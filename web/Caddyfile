@@ -1,0 +1,160 @@
+# The domain arrives from the environment so this image is not tied to one hostname.
+# Caddy obtains and renews the certificate itself over ACME HTTP-01, which is why port 80
+# must stay reachable and not merely redirect.
+#
+# REPRISE_LEGACY_DOMAIN is an optional legacy hostname the app moved away from. It serves the same app, not a redirect: an installed PWA keeps its
+# IndexedDB mirror and outbox per origin, so redirecting it at once would strand every mutation it
+# had not yet pushed. Its /mcp and OAuth discovery are not meant to work -- issuer and resource
+# name REPRISE_DOMAIN, so assistants reconnect there. Unset, it expands to nothing and only
+# REPRISE_DOMAIN is served.
+{$REPRISE_DOMAIN} {$REPRISE_LEGACY_DOMAIN} {
+	encode gzip zstd
+
+	# Applied to every response, including the proxied /api/* ones: `header` at site level
+	# wraps the handle blocks below rather than competing with them.
+	#
+	# HSTS matters more here than on an ordinary site. This is an installed PWA on a phone
+	# that is carried between untrusted networks, and it holds a JWT: without HSTS, the very
+	# first request of a session -- the one typed or tapped before any redirect -- can be
+	# answered by an attacker on the network. `includeSubDomains` is safe because nothing is
+	# served under this host; `preload` is deliberately NOT set: the preload list is close to
+	# irreversible, and the apex (reprise.fyi, the landing page on Cloudflare Pages) would have to
+	# carry it too.
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		# The reset link carries a one-time token in its query; nothing in the app needs a referrer.
+		Referrer-Policy "no-referrer"
+		# Nothing frames this app, and the OAuth consent page must never be framed: a framed
+		# Approve button is a clickjacking target (sub-project 29).
+		X-Frame-Options "DENY"
+		Content-Security-Policy "frame-ancestors 'none'"
+		# The whole policy, reporting only for now. A wrong one launches the app unthemed or dead on
+		# every device at once, so it spends one deploy logging what it would refuse to the browser
+		# console, refusing nothing, before the header above is replaced by it.
+		#
+		# The app loads nothing from another origin, so every source is 'self'. The exceptions:
+		#  - script-src names the one inline script, the pre-paint theme script in index.html, by
+		#    the SHA-256 of its text. `src/theme/index.css.test.ts` fails when the two disagree, and
+		#    deploy/smoke.sh compares the served page with the served header.
+		#  - style-src allows inline styles because React writes `style` attributes for computed
+		#    sizes (the chart, the plate drawing). That gives up nothing a script could use.
+		#  - img-src allows data: and blob: for images the bundler inlines.
+		# base-uri and form-action are named because default-src is no fallback for them, and
+		# object-src is 'none' because the app embeds nothing.
+		# It is one line because a quoted Caddyfile value keeps its line breaks, and a header value
+		# cannot carry one.
+		Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self' 'sha256-BwHvRwIxnmzSbkSJAHtO5UTogYF62nKPeehk0sC+VDo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+	}
+
+	# OAuth discovery (sub-project 29). The protected-resource metadata belongs to the MCP server
+	# (RFC 9728, with and without the /mcp suffix); the authorization-server metadata to the api
+	# (RFC 8414). Every other /.well-known path is a 404 rather than the SPA's index.html, so a
+	# client probing for, say, openid-configuration gets a clear "not here".
+	handle /.well-known/oauth-protected-resource* {
+		reverse_proxy mcp:8090
+	}
+	handle /.well-known/oauth-authorization-server {
+		reverse_proxy api:8080
+	}
+	# Android App Links (sub-project 55c): lets the signed app open /share/<token> links. Inline,
+	# not a bundle file, so the SPA fallback can never serve it at another path. The fingerprint is
+	# the release key's (`apksigner verify --print-certs` on android-v0.2.0); a new key needs it here.
+	handle /.well-known/assetlinks.json {
+		header Content-Type application/json
+		respond `[{"relation":["delegate_permission/common.handle_all_urls"],"target":{"namespace":"android_app","package_name":"fyi.reprise.app","sha256_cert_fingerprints":["52:2C:96:04:D4:34:5B:38:3A:F8:88:6F:CE:6A:9F:17:83:EB:F2:93:99:11:12:36:0B:7E:29:AA:E0:66:2A:E3"]}}]` 200
+	}
+	handle /.well-known/* {
+		respond 404
+	}
+
+	# The one health signal published to the internet, for an uptime monitor outside the host. The
+	# overall health, not the readiness probe the container healthcheck uses: readiness says the
+	# app accepts traffic, and stays UP with the database gone, which is exactly the outage a
+	# monitor is for. `show-details: never` keeps the body to the status and the group names, and
+	# a DOWN answers 503. The rest of /actuator stays unrouted (see below).
+	handle /healthz {
+		rewrite * /actuator/health
+		reverse_proxy api:8080
+	}
+
+	# Only /api/* crosses to the application, beside the single /healthz route above. /actuator/*
+	# deliberately does NOT: the actuator endpoints (health, info, prometheus) are reachable
+	# inside the compose network and from an SSH session, and are not published to the internet.
+	handle /api/* {
+		# 16 MB: above the 10 MB multipart import and any real sync push, and far below what the
+		# api's heap survives. Without it a JSON body has no ceiling at all -- Spring caps only
+		# multipart -- and the rate limiter runs after the body has been read, so a few large
+		# unauthenticated posts could exhaust a 512 MB container. Refused here with a 413, before
+		# it crosses the network.
+		request_body {
+			max_size 16MB
+		}
+
+		# OAuth access tokens are minted for /mcp, and only the mcp container presents them to
+		# the api, over the compose network. One arriving here from outside is refused before it
+		# reaches the api (the api also checks the token's audience; this is the second line).
+		@oauthBearer header_regexp Authorization (?i)^bearer\s+rpr_oat_
+		respond @oauthBearer "OAuth tokens are accepted only at /mcp." 403
+		reverse_proxy api:8080
+	}
+
+	# Exercise images from the exercise_media volume (sub-project 23). Its own handle, so a missing
+	# file is a 404 rather than the SPA's index.html. 30 days, not immutable: upstream can replace a
+	# picture under the same name.
+	# The long lifetime goes on files that exist only (checked with a local Caddy: an unconditional
+	# header lands on the 404 too). A 404 carrying it would stay in the phone's HTTP cache for 30
+	# days, past the mirror run that fills the gap, and the service worker's fetch would keep
+	# reading that cached 404. The 404 itself goes out with no Cache-Control and no Last-Modified,
+	# so no browser caches it heuristically.
+	handle /media/exercises/* {
+		root * /srv
+		@exists file
+		header @exists Cache-Control "public, max-age=2592000"
+		file_server
+	}
+
+	# The remote MCP endpoint (sub-project 28): exactly /mcp, proxied to the mcp container with
+	# the client's own Host (Caddy's default), which the server checks. 1 MiB matches the server's
+	# own maxBodyBytes (1_048_576); Caddy refuses a larger body before it crosses the network.
+	handle /mcp {
+		request_body {
+			max_size 1MiB
+		}
+		reverse_proxy mcp:8090 {
+			# Stays under Node's 5 s keep-alive timeout, so Caddy never reuses a socket Node is closing.
+			# A POST is not retried, and reusing such a socket would surface as a 502.
+			transport http {
+				keepalive 4s
+			}
+		}
+	}
+
+	handle {
+		root * /srv
+
+		# Vite emits content-hashed filenames under /assets, so they can never go stale.
+		@immutable path /assets/*
+		header @immutable Cache-Control "public, max-age=31536000, immutable"
+
+		# Everything that is not a content-hashed asset must revalidate: the shell, the
+		# service worker, the manifest, and every client-side route. Cache the service
+		# worker and the application permanently loses the ability to update itself --
+		# silently, and only fixable from the user's own device.
+		#
+		# Matched as "not /assets/*" rather than by naming the four files, because this
+		# directive runs BEFORE the try_files rewrite below. A browser navigating to / or
+		# /routines never asks for /index.html by name, so naming it left exactly the two
+		# paths users actually visit with no Cache-Control at all, and therefore subject to
+		# the browser's heuristic freshness -- a stale shell pointing at asset hashes that
+		# no longer exist.
+		@revalidate not path /assets/*
+		header @revalidate Cache-Control "no-cache"
+
+		# react-router owns the path. Without this, a cold load of /routines is a 404
+		# from the file server -- the service worker's NavigationRoute covers it once
+		# installed, but not on the first visit, which is the one that installs it.
+		try_files {path} /index.html
+		file_server
+	}
+}

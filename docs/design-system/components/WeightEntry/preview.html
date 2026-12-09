@@ -1,0 +1,16 @@
+<!-- @dsCard group="Session" height=250 subtitle="Readout and the chips used at this place" -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>WeightEntry — preview</title>
+<style>body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-sans)} #root{max-width:430px;padding:16px}</style></head>
+<body>
+<div id="root"></div>
+<script>
+  var R = window.Reprise, h = React.createElement;
+  var Demo = function () { var s = React.useState(22); var v = s[0];
+    var chips = [16, 18, 20, 22, 24].map(function (kg) { return { kg: kg, state: kg === v ? 'CURRENT' : 'USED' }; }).concat([{ kg: 26, state: 'NEXT' }]);
+    return h(R.WeightEntry, { label: 'Dumbbell press · set 2', value: v, onChange: s[1], chips: chips, caption: 'Type anything. A weight is never blocked for not being on file.' }); };
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

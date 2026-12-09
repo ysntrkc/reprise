@@ -1,0 +1,1456 @@
+{
+  "symptomEntryInput": [
+    {
+      "name": "minimal valid entry",
+      "today": "2026-09-23",
+      "input": {
+        "occurredOn": "2026-09-23",
+        "bodyRegion": "KNEE_LEFT",
+        "severity": 3
+      },
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "severity zero",
+      "today": "2026-09-23",
+      "input": {
+        "occurredOn": "2026-09-23",
+        "bodyRegion": "KNEE_LEFT",
+        "severity": 0
+      },
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "severity ten",
+      "today": "2026-09-23",
+      "input": {
+        "occurredOn": "2026-09-23",
+        "bodyRegion": "KNEE_LEFT",
+        "severity": 10
+      },
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "severity eleven",
+      "today": "2026-09-23",
+      "input": {
+        "occurredOn": "2026-09-23",
+        "bodyRegion": "KNEE_LEFT",
+        "severity": 11
+      },
+      "expected": {
+        "errors": {
+          "severity": "Number must be less than or equal to 10"
+        }
+      }
+    },
+    {
+      "name": "severity negative",
+      "today": "2026-09-23",
+      "input": {
+        "occurredOn": "2026-09-23",
+        "bodyRegion": "KNEE_LEFT",
+        "severity": -1
+      },
+      "expected": {
+        "errors": {
+          "severity": "Number must be greater than or equal to 0"
+        }
+      }
+    },
+    {
+      "name": "first region",
+      "today": "2026-09-23",
+      "input": {
+        "occurredOn": "2026-09-23",
+        "bodyRegion": "HEAD",
+        "severity": 3
+      },
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "last region",
+      "today": "2026-09-23",
+      "input": {
+        "occurredOn": "2026-09-23",
+        "bodyRegion": "OTHER",
+        "severity": 3
+      },
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "unknown region",
+      "today": "2026-09-23",
+      "input": {
+        "occurredOn": "2026-09-23",
+        "bodyRegion": "UNKNOWN",
+        "severity": 3
+      },
+      "expected": {
+        "errors": {
+          "bodyRegion": "Invalid enum value. Expected 'HEAD' | 'NECK' | 'SHOULDER_LEFT' | 'SHOULDER_RIGHT' | 'UPPER_ARM_LEFT' | 'UPPER_ARM_RIGHT' | 'ELBOW_LEFT' | 'ELBOW_RIGHT' | 'FOREARM_LEFT' | 'FOREARM_RIGHT' | 'WRIST_HAND_LEFT' | 'WRIST_HAND_RIGHT' | 'CHEST' | 'ABDOMEN' | 'UPPER_BACK' | 'LOWER_BACK' | 'HIP_LEFT' | 'HIP_RIGHT' | 'GLUTE_LEFT' | 'GLUTE_RIGHT' | 'THIGH_LEFT' | 'THIGH_RIGHT' | 'KNEE_LEFT' | 'KNEE_RIGHT' | 'CALF_LEFT' | 'CALF_RIGHT' | 'ANKLE_FOOT_LEFT' | 'ANKLE_FOOT_RIGHT' | 'OTHER', received 'UNKNOWN'"
+        }
+      }
+    },
+    {
+      "name": "lowercase region",
+      "today": "2026-09-23",
+      "input": {
+        "occurredOn": "2026-09-23",
+        "bodyRegion": "knee_left",
+        "severity": 3
+      },
+      "expected": {
+        "errors": {
+          "bodyRegion": "Invalid enum value. Expected 'HEAD' | 'NECK' | 'SHOULDER_LEFT' | 'SHOULDER_RIGHT' | 'UPPER_ARM_LEFT' | 'UPPER_ARM_RIGHT' | 'ELBOW_LEFT' | 'ELBOW_RIGHT' | 'FOREARM_LEFT' | 'FOREARM_RIGHT' | 'WRIST_HAND_LEFT' | 'WRIST_HAND_RIGHT' | 'CHEST' | 'ABDOMEN' | 'UPPER_BACK' | 'LOWER_BACK' | 'HIP_LEFT' | 'HIP_RIGHT' | 'GLUTE_LEFT' | 'GLUTE_RIGHT' | 'THIGH_LEFT' | 'THIGH_RIGHT' | 'KNEE_LEFT' | 'KNEE_RIGHT' | 'CALF_LEFT' | 'CALF_RIGHT' | 'ANKLE_FOOT_LEFT' | 'ANKLE_FOOT_RIGHT' | 'OTHER', received 'knee_left'"
+        }
+      }
+    },
+    {
+      "name": "today is allowed",
+      "today": "2026-09-23",
+      "input": {
+        "occurredOn": "2026-09-23",
+        "bodyRegion": "KNEE_LEFT",
+        "severity": 3
+      },
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "yesterday is allowed",
+      "today": "2026-09-23",
+      "input": {
+        "occurredOn": "2026-09-22",
+        "bodyRegion": "KNEE_LEFT",
+        "severity": 3
+      },
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "tomorrow is future",
+      "today": "2026-09-23",
+      "input": {
+        "occurredOn": "2026-09-24",
+        "bodyRegion": "KNEE_LEFT",
+        "severity": 3
+      },
+      "expected": {
+        "errors": {
+          "occurredOn": "Date must not be in the future"
+        }
+      }
+    },
+    {
+      "name": "far future",
+      "today": "2026-09-23",
+      "input": {
+        "occurredOn": "2027-01-01",
+        "bodyRegion": "KNEE_LEFT",
+        "severity": 3
+      },
+      "expected": {
+        "errors": {
+          "occurredOn": "Date must not be in the future"
+        }
+      }
+    },
+    {
+      "name": "impossible date",
+      "today": "2026-09-23",
+      "input": {
+        "occurredOn": "2026-02-31",
+        "bodyRegion": "KNEE_LEFT",
+        "severity": 3
+      },
+      "expected": {
+        "errors": {
+          "occurredOn": "Enter a calendar date"
+        }
+      }
+    },
+    {
+      "name": "leap day real",
+      "today": "2026-09-23",
+      "input": {
+        "occurredOn": "2024-02-29",
+        "bodyRegion": "KNEE_LEFT",
+        "severity": 3
+      },
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "leap day not real",
+      "today": "2026-09-23",
+      "input": {
+        "occurredOn": "2026-02-29",
+        "bodyRegion": "KNEE_LEFT",
+        "severity": 3
+      },
+      "expected": {
+        "errors": {
+          "occurredOn": "Enter a calendar date"
+        }
+      }
+    },
+    {
+      "name": "unpadded date",
+      "today": "2026-09-23",
+      "input": {
+        "occurredOn": "2026-9-1",
+        "bodyRegion": "KNEE_LEFT",
+        "severity": 3
+      },
+      "expected": {
+        "errors": {
+          "occurredOn": "Invalid"
+        }
+      }
+    },
+    {
+      "name": "empty date",
+      "today": "2026-09-23",
+      "input": {
+        "occurredOn": "",
+        "bodyRegion": "KNEE_LEFT",
+        "severity": 3
+      },
+      "expected": {
+        "errors": {
+          "occurredOn": "Invalid"
+        }
+      }
+    },
+    {
+      "name": "first of year today",
+      "today": "2026-01-01",
+      "input": {
+        "occurredOn": "2026-01-01",
+        "bodyRegion": "KNEE_LEFT",
+        "severity": 3
+      },
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "description at limit",
+      "today": "2026-09-23",
+      "input": {
+        "occurredOn": "2026-09-23",
+        "bodyRegion": "KNEE_LEFT",
+        "severity": 3,
+        "description": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "description over limit",
+      "today": "2026-09-23",
+      "input": {
+        "occurredOn": "2026-09-23",
+        "bodyRegion": "KNEE_LEFT",
+        "severity": 3,
+        "description": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      "expected": {
+        "errors": {
+          "description": "String must contain at most 2000 character(s)"
+        }
+      }
+    },
+    {
+      "name": "description null",
+      "today": "2026-09-23",
+      "input": {
+        "occurredOn": "2026-09-23",
+        "bodyRegion": "KNEE_LEFT",
+        "severity": 3,
+        "description": null
+      },
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "custom name at limit",
+      "today": "2026-09-23",
+      "input": {
+        "occurredOn": "2026-09-23",
+        "bodyRegion": "KNEE_LEFT",
+        "severity": 3,
+        "customExerciseName": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "custom name over limit",
+      "today": "2026-09-23",
+      "input": {
+        "occurredOn": "2026-09-23",
+        "bodyRegion": "KNEE_LEFT",
+        "severity": 3,
+        "customExerciseName": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      "expected": {
+        "errors": {
+          "customExerciseName": "String must contain at most 120 character(s)"
+        }
+      }
+    },
+    {
+      "name": "exercise id with custom name",
+      "today": "2026-09-23",
+      "input": {
+        "occurredOn": "2026-09-23",
+        "bodyRegion": "KNEE_LEFT",
+        "severity": 3,
+        "relatedExerciseId": "0199a1b2-c3d4-7000-8000-000000000011",
+        "customExerciseName": "Named movement"
+      },
+      "expected": {
+        "errors": {
+          "customExerciseName": "Choose an exercise or enter its name"
+        }
+      }
+    },
+    {
+      "name": "exercise id with null custom name",
+      "today": "2026-09-23",
+      "input": {
+        "occurredOn": "2026-09-23",
+        "bodyRegion": "KNEE_LEFT",
+        "severity": 3,
+        "relatedExerciseId": "0199a1b2-c3d4-7000-8000-000000000011",
+        "customExerciseName": null
+      },
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "null exercise id with custom name",
+      "today": "2026-09-23",
+      "input": {
+        "occurredOn": "2026-09-23",
+        "bodyRegion": "KNEE_LEFT",
+        "severity": 3,
+        "relatedExerciseId": null,
+        "customExerciseName": "Named movement"
+      },
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "exercise id with empty custom name",
+      "today": "2026-09-23",
+      "input": {
+        "occurredOn": "2026-09-23",
+        "bodyRegion": "KNEE_LEFT",
+        "severity": 3,
+        "relatedExerciseId": "0199a1b2-c3d4-7000-8000-000000000011",
+        "customExerciseName": ""
+      },
+      "expected": {
+        "errors": {
+          "customExerciseName": "Choose an exercise or enter its name"
+        }
+      }
+    },
+    {
+      "name": "all links valid",
+      "today": "2026-09-23",
+      "input": {
+        "occurredOn": "2026-09-23",
+        "bodyRegion": "KNEE_LEFT",
+        "severity": 3,
+        "relatedSessionId": "0199a1b2-c3d4-7000-8000-000000000011",
+        "relatedExerciseId": "0199a1b2-c3d4-7000-8000-000000000022",
+        "issueId": "0199a1b2-c3d4-7000-8000-000000000011"
+      },
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "all links null",
+      "today": "2026-09-23",
+      "input": {
+        "occurredOn": "2026-09-23",
+        "bodyRegion": "KNEE_LEFT",
+        "severity": 3,
+        "relatedSessionId": null,
+        "relatedExerciseId": null,
+        "issueId": null
+      },
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "session id not a uuid",
+      "today": "2026-09-23",
+      "input": {
+        "occurredOn": "2026-09-23",
+        "bodyRegion": "KNEE_LEFT",
+        "severity": 3,
+        "relatedSessionId": "session-1"
+      },
+      "expected": {
+        "errors": {
+          "relatedSessionId": "Invalid uuid"
+        }
+      }
+    },
+    {
+      "name": "exercise id not a uuid",
+      "today": "2026-09-23",
+      "input": {
+        "occurredOn": "2026-09-23",
+        "bodyRegion": "KNEE_LEFT",
+        "severity": 3,
+        "relatedExerciseId": "abc"
+      },
+      "expected": {
+        "errors": {
+          "relatedExerciseId": "Invalid uuid"
+        }
+      }
+    },
+    {
+      "name": "issue id not a uuid",
+      "today": "2026-09-23",
+      "input": {
+        "occurredOn": "2026-09-23",
+        "bodyRegion": "KNEE_LEFT",
+        "severity": 3,
+        "issueId": ""
+      },
+      "expected": {
+        "errors": {
+          "issueId": "Invalid uuid"
+        }
+      }
+    },
+    {
+      "name": "uuid with a bad version digit",
+      "today": "2026-09-23",
+      "input": {
+        "occurredOn": "2026-09-23",
+        "bodyRegion": "KNEE_LEFT",
+        "severity": 3,
+        "issueId": "0199a1b2-c3d4-9000-8000-000000000011"
+      },
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "uuid with a bad variant digit",
+      "today": "2026-09-23",
+      "input": {
+        "occurredOn": "2026-09-23",
+        "bodyRegion": "KNEE_LEFT",
+        "severity": 3,
+        "issueId": "0199a1b2-c3d4-7000-c000-000000000011"
+      },
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "uppercase uuid",
+      "today": "2026-09-23",
+      "input": {
+        "occurredOn": "2026-09-23",
+        "bodyRegion": "KNEE_LEFT",
+        "severity": 3,
+        "issueId": "0199A1B2-C3D4-7000-8000-000000000011"
+      },
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "nil uuid",
+      "today": "2026-09-23",
+      "input": {
+        "occurredOn": "2026-09-23",
+        "bodyRegion": "KNEE_LEFT",
+        "severity": 3,
+        "issueId": "00000000-0000-0000-0000-000000000000"
+      },
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "edit with id and version",
+      "today": "2026-09-23",
+      "input": {
+        "occurredOn": "2026-09-23",
+        "bodyRegion": "KNEE_LEFT",
+        "severity": 3,
+        "id": "0199a1b2-c3d4-7000-8000-000000000011",
+        "version": 2
+      },
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "edit with version zero",
+      "today": "2026-09-23",
+      "input": {
+        "occurredOn": "2026-09-23",
+        "bodyRegion": "KNEE_LEFT",
+        "severity": 3,
+        "id": "0199a1b2-c3d4-7000-8000-000000000011",
+        "version": 0
+      },
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "id without version",
+      "today": "2026-09-23",
+      "input": {
+        "occurredOn": "2026-09-23",
+        "bodyRegion": "KNEE_LEFT",
+        "severity": 3,
+        "id": "0199a1b2-c3d4-7000-8000-000000000011"
+      },
+      "expected": {
+        "errors": {
+          "version": "An edit needs its id and version"
+        }
+      }
+    },
+    {
+      "name": "version without id",
+      "today": "2026-09-23",
+      "input": {
+        "occurredOn": "2026-09-23",
+        "bodyRegion": "KNEE_LEFT",
+        "severity": 3,
+        "version": 2
+      },
+      "expected": {
+        "errors": {
+          "version": "An edit needs its id and version"
+        }
+      }
+    },
+    {
+      "name": "negative version",
+      "today": "2026-09-23",
+      "input": {
+        "occurredOn": "2026-09-23",
+        "bodyRegion": "KNEE_LEFT",
+        "severity": 3,
+        "id": "0199a1b2-c3d4-7000-8000-000000000011",
+        "version": -1
+      },
+      "expected": {
+        "errors": {
+          "version": "Number must be greater than or equal to 0"
+        }
+      }
+    },
+    {
+      "name": "id not a uuid",
+      "today": "2026-09-23",
+      "input": {
+        "occurredOn": "2026-09-23",
+        "bodyRegion": "KNEE_LEFT",
+        "severity": 3,
+        "id": "x",
+        "version": 1
+      },
+      "expected": {
+        "errors": {
+          "id": "Invalid uuid"
+        }
+      }
+    },
+    {
+      "name": "conflict and missing version",
+      "today": "2026-09-23",
+      "input": {
+        "occurredOn": "2026-09-23",
+        "bodyRegion": "KNEE_LEFT",
+        "severity": 3,
+        "id": "0199a1b2-c3d4-7000-8000-000000000011",
+        "relatedExerciseId": "0199a1b2-c3d4-7000-8000-000000000011",
+        "customExerciseName": "n"
+      },
+      "expected": {
+        "errors": {
+          "customExerciseName": "Choose an exercise or enter its name",
+          "version": "An edit needs its id and version"
+        }
+      }
+    },
+    {
+      "name": "severity and exercise conflict",
+      "today": "2026-09-23",
+      "input": {
+        "occurredOn": "2026-09-23",
+        "bodyRegion": "KNEE_LEFT",
+        "severity": 11,
+        "relatedExerciseId": "0199a1b2-c3d4-7000-8000-000000000011",
+        "customExerciseName": "n"
+      },
+      "expected": {
+        "errors": {
+          "severity": "Number must be less than or equal to 10",
+          "customExerciseName": "Choose an exercise or enter its name"
+        }
+      }
+    },
+    {
+      "name": "region and exercise conflict",
+      "today": "2026-09-23",
+      "input": {
+        "occurredOn": "2026-09-23",
+        "bodyRegion": "X",
+        "severity": 3,
+        "relatedExerciseId": "0199a1b2-c3d4-7000-8000-000000000011",
+        "customExerciseName": "n"
+      },
+      "expected": {
+        "errors": {
+          "bodyRegion": "Invalid enum value. Expected 'HEAD' | 'NECK' | 'SHOULDER_LEFT' | 'SHOULDER_RIGHT' | 'UPPER_ARM_LEFT' | 'UPPER_ARM_RIGHT' | 'ELBOW_LEFT' | 'ELBOW_RIGHT' | 'FOREARM_LEFT' | 'FOREARM_RIGHT' | 'WRIST_HAND_LEFT' | 'WRIST_HAND_RIGHT' | 'CHEST' | 'ABDOMEN' | 'UPPER_BACK' | 'LOWER_BACK' | 'HIP_LEFT' | 'HIP_RIGHT' | 'GLUTE_LEFT' | 'GLUTE_RIGHT' | 'THIGH_LEFT' | 'THIGH_RIGHT' | 'KNEE_LEFT' | 'KNEE_RIGHT' | 'CALF_LEFT' | 'CALF_RIGHT' | 'ANKLE_FOOT_LEFT' | 'ANKLE_FOOT_RIGHT' | 'OTHER', received 'X'"
+        }
+      }
+    },
+    {
+      "name": "future date and exercise conflict",
+      "today": "2026-09-23",
+      "input": {
+        "occurredOn": "2026-09-24",
+        "bodyRegion": "KNEE_LEFT",
+        "severity": 3,
+        "relatedExerciseId": "0199a1b2-c3d4-7000-8000-000000000011",
+        "customExerciseName": "n"
+      },
+      "expected": {
+        "errors": {
+          "occurredOn": "Date must not be in the future",
+          "customExerciseName": "Choose an exercise or enter its name"
+        }
+      }
+    },
+    {
+      "name": "description and version mismatch",
+      "today": "2026-09-23",
+      "input": {
+        "occurredOn": "2026-09-23",
+        "bodyRegion": "KNEE_LEFT",
+        "severity": 3,
+        "description": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "version": 1
+      },
+      "expected": {
+        "errors": {
+          "description": "String must contain at most 2000 character(s)",
+          "version": "An edit needs its id and version"
+        }
+      }
+    },
+    {
+      "name": "impossible and future date",
+      "today": "2026-09-23",
+      "input": {
+        "occurredOn": "2027-02-31",
+        "bodyRegion": "KNEE_LEFT",
+        "severity": 3
+      },
+      "expected": {
+        "errors": {
+          "occurredOn": "Enter a calendar date"
+        }
+      }
+    },
+    {
+      "name": "unpadded and impossible date",
+      "today": "2026-09-23",
+      "input": {
+        "occurredOn": "2026-9-31",
+        "bodyRegion": "KNEE_LEFT",
+        "severity": 3
+      },
+      "expected": {
+        "errors": {
+          "occurredOn": "Invalid"
+        }
+      }
+    },
+    {
+      "name": "year below 100 is a real date",
+      "today": "2026-09-23",
+      "input": {
+        "occurredOn": "0050-01-01",
+        "bodyRegion": "KNEE_LEFT",
+        "severity": 3
+      },
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "year zero leap day",
+      "today": "2026-09-23",
+      "input": {
+        "occurredOn": "0000-02-29",
+        "bodyRegion": "KNEE_LEFT",
+        "severity": 3
+      },
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "century non-leap day",
+      "today": "2026-09-23",
+      "input": {
+        "occurredOn": "1900-02-29",
+        "bodyRegion": "KNEE_LEFT",
+        "severity": 3
+      },
+      "expected": {
+        "errors": {
+          "occurredOn": "Enter a calendar date"
+        }
+      }
+    },
+    {
+      "name": "month thirteen",
+      "today": "2026-09-23",
+      "input": {
+        "occurredOn": "2026-13-01",
+        "bodyRegion": "KNEE_LEFT",
+        "severity": 3
+      },
+      "expected": {
+        "errors": {
+          "occurredOn": "Enter a calendar date"
+        }
+      }
+    },
+    {
+      "name": "day zero",
+      "today": "2026-09-23",
+      "input": {
+        "occurredOn": "2026-01-00",
+        "bodyRegion": "KNEE_LEFT",
+        "severity": 3
+      },
+      "expected": {
+        "errors": {
+          "occurredOn": "Enter a calendar date"
+        }
+      }
+    },
+    {
+      "name": "thirty-first of a thirty-day month",
+      "today": "2026-09-23",
+      "input": {
+        "occurredOn": "2026-04-31",
+        "bodyRegion": "KNEE_LEFT",
+        "severity": 3
+      },
+      "expected": {
+        "errors": {
+          "occurredOn": "Enter a calendar date"
+        }
+      }
+    },
+    {
+      "name": "id not a uuid with conflict",
+      "today": "2026-09-23",
+      "input": {
+        "occurredOn": "2026-09-23",
+        "bodyRegion": "KNEE_LEFT",
+        "severity": 3,
+        "id": "x",
+        "version": 1,
+        "relatedExerciseId": "0199a1b2-c3d4-7000-8000-000000000011",
+        "customExerciseName": "n"
+      },
+      "expected": {
+        "errors": {
+          "id": "Invalid uuid",
+          "customExerciseName": "Choose an exercise or enter its name"
+        }
+      }
+    },
+    {
+      "name": "missing region with conflict",
+      "today": "2026-09-23",
+      "input": {
+        "occurredOn": "2026-09-23",
+        "severity": 3,
+        "relatedExerciseId": "0199a1b2-c3d4-7000-8000-000000000011",
+        "customExerciseName": "n"
+      },
+      "expected": {
+        "errors": {
+          "bodyRegion": "Required"
+        }
+      }
+    },
+    {
+      "name": "missing date",
+      "today": "2026-09-23",
+      "input": {
+        "bodyRegion": "KNEE_LEFT",
+        "severity": 3
+      },
+      "expected": {
+        "errors": {
+          "occurredOn": "Required"
+        }
+      }
+    },
+    {
+      "name": "missing region",
+      "today": "2026-09-23",
+      "input": {
+        "occurredOn": "2026-09-23",
+        "severity": 3
+      },
+      "expected": {
+        "errors": {
+          "bodyRegion": "Required"
+        }
+      }
+    },
+    {
+      "name": "missing severity",
+      "today": "2026-09-23",
+      "input": {
+        "occurredOn": "2026-09-23",
+        "bodyRegion": "KNEE_LEFT"
+      },
+      "expected": {
+        "errors": {
+          "severity": "Required"
+        }
+      }
+    },
+    {
+      "name": "missing everything",
+      "today": "2026-09-23",
+      "input": {},
+      "expected": {
+        "errors": {
+          "occurredOn": "Required",
+          "bodyRegion": "Required",
+          "severity": "Required"
+        }
+      }
+    }
+  ],
+  "symptomIssueInput": [
+    {
+      "name": "minimal valid issue",
+      "input": {
+        "title": "Left knee",
+        "openedOn": "2026-09-23"
+      },
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "title at limit",
+      "input": {
+        "title": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "openedOn": "2026-09-23"
+      },
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "title over limit",
+      "input": {
+        "title": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "openedOn": "2026-09-23"
+      },
+      "expected": {
+        "errors": {
+          "title": "String must contain at most 80 character(s)"
+        }
+      }
+    },
+    {
+      "name": "empty title",
+      "input": {
+        "title": "",
+        "openedOn": "2026-09-23"
+      },
+      "expected": {
+        "errors": {
+          "title": "A title is required"
+        }
+      }
+    },
+    {
+      "name": "blank title",
+      "input": {
+        "title": "   ",
+        "openedOn": "2026-09-23"
+      },
+      "expected": {
+        "errors": {
+          "title": "A title is required"
+        }
+      }
+    },
+    {
+      "name": "padded title",
+      "input": {
+        "title": "  Left knee  ",
+        "openedOn": "2026-09-23"
+      },
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "region set",
+      "input": {
+        "title": "Left knee",
+        "openedOn": "2026-09-23",
+        "bodyRegion": "KNEE_LEFT"
+      },
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "region null",
+      "input": {
+        "title": "Left knee",
+        "openedOn": "2026-09-23",
+        "bodyRegion": null
+      },
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "region unknown",
+      "input": {
+        "title": "Left knee",
+        "openedOn": "2026-09-23",
+        "bodyRegion": "UNKNOWN"
+      },
+      "expected": {
+        "errors": {
+          "bodyRegion": "Invalid enum value. Expected 'HEAD' | 'NECK' | 'SHOULDER_LEFT' | 'SHOULDER_RIGHT' | 'UPPER_ARM_LEFT' | 'UPPER_ARM_RIGHT' | 'ELBOW_LEFT' | 'ELBOW_RIGHT' | 'FOREARM_LEFT' | 'FOREARM_RIGHT' | 'WRIST_HAND_LEFT' | 'WRIST_HAND_RIGHT' | 'CHEST' | 'ABDOMEN' | 'UPPER_BACK' | 'LOWER_BACK' | 'HIP_LEFT' | 'HIP_RIGHT' | 'GLUTE_LEFT' | 'GLUTE_RIGHT' | 'THIGH_LEFT' | 'THIGH_RIGHT' | 'KNEE_LEFT' | 'KNEE_RIGHT' | 'CALF_LEFT' | 'CALF_RIGHT' | 'ANKLE_FOOT_LEFT' | 'ANKLE_FOOT_RIGHT' | 'OTHER', received 'UNKNOWN'"
+        }
+      }
+    },
+    {
+      "name": "opened on an impossible date",
+      "input": {
+        "title": "Left knee",
+        "openedOn": "2026-02-31"
+      },
+      "expected": {
+        "errors": {
+          "openedOn": "Enter a calendar date"
+        }
+      }
+    },
+    {
+      "name": "opened on an unpadded date",
+      "input": {
+        "title": "Left knee",
+        "openedOn": "2026-9-1"
+      },
+      "expected": {
+        "errors": {
+          "openedOn": "Invalid"
+        }
+      }
+    },
+    {
+      "name": "opened in the future is allowed",
+      "input": {
+        "title": "Left knee",
+        "openedOn": "2030-01-01"
+      },
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "resolved after opening",
+      "input": {
+        "title": "Left knee",
+        "openedOn": "2026-09-23",
+        "resolvedOn": "2026-09-24"
+      },
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "resolved the same day",
+      "input": {
+        "title": "Left knee",
+        "openedOn": "2026-09-23",
+        "resolvedOn": "2026-09-23"
+      },
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "resolved before opening",
+      "input": {
+        "title": "Left knee",
+        "openedOn": "2026-09-23",
+        "resolvedOn": "2026-09-22"
+      },
+      "expected": {
+        "errors": {
+          "resolvedOn": "Resolution cannot precede opening"
+        }
+      }
+    },
+    {
+      "name": "resolved null",
+      "input": {
+        "title": "Left knee",
+        "openedOn": "2026-09-23",
+        "resolvedOn": null
+      },
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "resolved on an impossible date",
+      "input": {
+        "title": "Left knee",
+        "openedOn": "2026-09-23",
+        "resolvedOn": "2026-02-31"
+      },
+      "expected": {
+        "errors": {
+          "resolvedOn": "Enter a calendar date"
+        }
+      }
+    },
+    {
+      "name": "edit with id and version",
+      "input": {
+        "title": "Left knee",
+        "openedOn": "2026-09-23",
+        "id": "0199a1b2-c3d4-7000-8000-000000000011",
+        "version": 2
+      },
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "id without version",
+      "input": {
+        "title": "Left knee",
+        "openedOn": "2026-09-23",
+        "id": "0199a1b2-c3d4-7000-8000-000000000011"
+      },
+      "expected": {
+        "errors": {
+          "version": "An edit needs its id and version"
+        }
+      }
+    },
+    {
+      "name": "version without id",
+      "input": {
+        "title": "Left knee",
+        "openedOn": "2026-09-23",
+        "version": 2
+      },
+      "expected": {
+        "errors": {
+          "version": "An edit needs its id and version"
+        }
+      }
+    },
+    {
+      "name": "negative version",
+      "input": {
+        "title": "Left knee",
+        "openedOn": "2026-09-23",
+        "id": "0199a1b2-c3d4-7000-8000-000000000011",
+        "version": -1
+      },
+      "expected": {
+        "errors": {
+          "version": "Number must be greater than or equal to 0"
+        }
+      }
+    },
+    {
+      "name": "title and resolution both wrong",
+      "input": {
+        "title": "",
+        "openedOn": "2026-09-23",
+        "resolvedOn": "2026-09-22"
+      },
+      "expected": {
+        "errors": {
+          "title": "A title is required",
+          "resolvedOn": "Resolution cannot precede opening"
+        }
+      }
+    },
+    {
+      "name": "resolution and version both wrong",
+      "input": {
+        "title": "Left knee",
+        "openedOn": "2026-09-23",
+        "resolvedOn": "2026-09-22",
+        "version": 1
+      },
+      "expected": {
+        "errors": {
+          "resolvedOn": "Resolution cannot precede opening",
+          "version": "An edit needs its id and version"
+        }
+      }
+    },
+    {
+      "name": "unknown region with early resolution",
+      "input": {
+        "title": "Left knee",
+        "openedOn": "2026-09-23",
+        "bodyRegion": "X",
+        "resolvedOn": "2026-09-22"
+      },
+      "expected": {
+        "errors": {
+          "bodyRegion": "Invalid enum value. Expected 'HEAD' | 'NECK' | 'SHOULDER_LEFT' | 'SHOULDER_RIGHT' | 'UPPER_ARM_LEFT' | 'UPPER_ARM_RIGHT' | 'ELBOW_LEFT' | 'ELBOW_RIGHT' | 'FOREARM_LEFT' | 'FOREARM_RIGHT' | 'WRIST_HAND_LEFT' | 'WRIST_HAND_RIGHT' | 'CHEST' | 'ABDOMEN' | 'UPPER_BACK' | 'LOWER_BACK' | 'HIP_LEFT' | 'HIP_RIGHT' | 'GLUTE_LEFT' | 'GLUTE_RIGHT' | 'THIGH_LEFT' | 'THIGH_RIGHT' | 'KNEE_LEFT' | 'KNEE_RIGHT' | 'CALF_LEFT' | 'CALF_RIGHT' | 'ANKLE_FOOT_LEFT' | 'ANKLE_FOOT_RIGHT' | 'OTHER', received 'X'"
+        }
+      }
+    },
+    {
+      "name": "missing title with early resolution",
+      "input": {
+        "openedOn": "2026-09-23",
+        "resolvedOn": "2026-09-22"
+      },
+      "expected": {
+        "errors": {
+          "title": "Required"
+        }
+      }
+    },
+    {
+      "name": "missing title",
+      "input": {
+        "openedOn": "2026-09-23"
+      },
+      "expected": {
+        "errors": {
+          "title": "Required"
+        }
+      }
+    },
+    {
+      "name": "missing opened on",
+      "input": {
+        "title": "Left knee"
+      },
+      "expected": {
+        "errors": {
+          "openedOn": "Required"
+        }
+      }
+    }
+  ],
+  "customNameSnapshot": [
+    {
+      "name": "null stays null",
+      "input": null,
+      "expected": null
+    },
+    {
+      "name": "undefined reads as null",
+      "expected": null
+    },
+    {
+      "name": "short name kept",
+      "input": "Rehab knee raise",
+      "expected": "Rehab knee raise"
+    },
+    {
+      "name": "empty name kept",
+      "input": "",
+      "expected": ""
+    },
+    {
+      "name": "name at limit kept",
+      "input": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "expected": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    {
+      "name": "name cut to 120",
+      "input": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "expected": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    }
+  ],
+  "sessionPrefill": [
+    {
+      "name": "session alone",
+      "sessionId": "018f0000-0000-7000-8000-0000000000a1",
+      "performedOn": "2026-09-23",
+      "expected": {
+        "occurredOn": "2026-09-23",
+        "relatedSessionId": "018f0000-0000-7000-8000-0000000000a1"
+      }
+    },
+    {
+      "name": "null exercise",
+      "sessionId": "018f0000-0000-7000-8000-0000000000a1",
+      "performedOn": "2026-09-23",
+      "exercise": null,
+      "expected": {
+        "occurredOn": "2026-09-23",
+        "relatedSessionId": "018f0000-0000-7000-8000-0000000000a1"
+      }
+    },
+    {
+      "name": "catalogue exercise",
+      "sessionId": "018f0000-0000-7000-8000-0000000000a1",
+      "performedOn": "2026-09-23",
+      "exercise": {
+        "exerciseId": "018f0000-0000-7000-8000-0000000000c1",
+        "customName": null
+      },
+      "expected": {
+        "occurredOn": "2026-09-23",
+        "relatedSessionId": "018f0000-0000-7000-8000-0000000000a1",
+        "relatedExerciseId": "018f0000-0000-7000-8000-0000000000c1",
+        "customExerciseName": null
+      }
+    },
+    {
+      "name": "catalogue exercise ignores a custom name",
+      "sessionId": "018f0000-0000-7000-8000-0000000000a1",
+      "performedOn": "2026-09-23",
+      "exercise": {
+        "exerciseId": "018f0000-0000-7000-8000-0000000000c1",
+        "customName": "Ignored"
+      },
+      "expected": {
+        "occurredOn": "2026-09-23",
+        "relatedSessionId": "018f0000-0000-7000-8000-0000000000a1",
+        "relatedExerciseId": "018f0000-0000-7000-8000-0000000000c1",
+        "customExerciseName": null
+      }
+    },
+    {
+      "name": "free text exercise",
+      "sessionId": "018f0000-0000-7000-8000-0000000000a1",
+      "performedOn": "2026-09-23",
+      "exercise": {
+        "exerciseId": null,
+        "customName": "Uncatalogued carry"
+      },
+      "expected": {
+        "occurredOn": "2026-09-23",
+        "relatedSessionId": "018f0000-0000-7000-8000-0000000000a1",
+        "relatedExerciseId": null,
+        "customExerciseName": "Uncatalogued carry"
+      }
+    },
+    {
+      "name": "free text exercise with exerciseId omitted",
+      "sessionId": "018f0000-0000-7000-8000-0000000000a1",
+      "performedOn": "2026-09-23",
+      "exercise": {
+        "customName": "Uncatalogued carry"
+      },
+      "expected": {
+        "occurredOn": "2026-09-23",
+        "relatedSessionId": "018f0000-0000-7000-8000-0000000000a1",
+        "relatedExerciseId": null,
+        "customExerciseName": "Uncatalogued carry"
+      }
+    },
+    {
+      "name": "long free text name cut",
+      "sessionId": "018f0000-0000-7000-8000-0000000000a1",
+      "performedOn": "2026-09-23",
+      "exercise": {
+        "exerciseId": null,
+        "customName": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+      },
+      "expected": {
+        "occurredOn": "2026-09-23",
+        "relatedSessionId": "018f0000-0000-7000-8000-0000000000a1",
+        "relatedExerciseId": null,
+        "customExerciseName": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+      }
+    },
+    {
+      "name": "free text exercise with no name",
+      "sessionId": "018f0000-0000-7000-8000-0000000000a1",
+      "performedOn": "2026-09-23",
+      "exercise": {
+        "exerciseId": null,
+        "customName": null
+      },
+      "expected": {
+        "occurredOn": "2026-09-23",
+        "relatedSessionId": "018f0000-0000-7000-8000-0000000000a1",
+        "relatedExerciseId": null,
+        "customExerciseName": null
+      }
+    },
+    {
+      "name": "exercise with neither",
+      "sessionId": "018f0000-0000-7000-8000-0000000000a1",
+      "performedOn": "2026-09-23",
+      "exercise": {},
+      "expected": {
+        "occurredOn": "2026-09-23",
+        "relatedSessionId": "018f0000-0000-7000-8000-0000000000a1",
+        "relatedExerciseId": null,
+        "customExerciseName": null
+      }
+    }
+  ],
+  "removeSymptomLink": [
+    {
+      "name": "session link",
+      "link": "session",
+      "expected": "relatedSessionId"
+    },
+    {
+      "name": "exercise link",
+      "link": "exercise",
+      "expected": "relatedExerciseId"
+    },
+    {
+      "name": "issue link",
+      "link": "issue",
+      "expected": "issueId"
+    }
+  ],
+  "symptomQueuedAt": [
+    {
+      "name": "alone",
+      "retained": "2026-09-23T10:00:00.000Z",
+      "parents": [],
+      "expected": "2026-09-23T10:00:00.000Z"
+    },
+    {
+      "name": "both parents unsent-less",
+      "retained": "2026-09-23T10:00:00.000Z",
+      "parents": [
+        null,
+        null
+      ],
+      "expected": "2026-09-23T10:00:00.000Z"
+    },
+    {
+      "name": "behind its new issue",
+      "retained": "2026-09-23T10:00:00.000Z",
+      "parents": [
+        "2026-09-23T10:00:00.000Z",
+        null
+      ],
+      "expected": "2026-09-23T10:00:00.001Z"
+    },
+    {
+      "name": "behind its unsent session",
+      "retained": "2026-09-23T10:00:00.000Z",
+      "parents": [
+        null,
+        "2026-09-23T10:00:00.000Z"
+      ],
+      "expected": "2026-09-23T10:00:00.001Z"
+    },
+    {
+      "name": "behind both uses the newest",
+      "retained": "2026-09-23T10:00:00.000Z",
+      "parents": [
+        "2026-09-23T10:00:00.000Z",
+        "2026-09-23T10:00:00.500Z"
+      ],
+      "expected": "2026-09-23T10:00:00.501Z"
+    },
+    {
+      "name": "behind a parent newer than itself",
+      "retained": "2026-09-23T10:00:00.000Z",
+      "parents": [
+        "2026-09-23T10:05:00.000Z"
+      ],
+      "expected": "2026-09-23T10:05:00.001Z"
+    },
+    {
+      "name": "older parents leave it",
+      "retained": "2026-09-23T10:00:00.000Z",
+      "parents": [
+        "2026-09-23T09:00:00.000Z",
+        "2026-09-23T09:59:59.999Z"
+      ],
+      "expected": "2026-09-23T10:00:00.000Z"
+    },
+    {
+      "name": "one millisecond older leaves it",
+      "retained": "2026-09-23T10:00:00.000Z",
+      "parents": [
+        "2026-09-23T09:59:59.999Z"
+      ],
+      "expected": "2026-09-23T10:00:00.000Z"
+    },
+    {
+      "name": "stamp without milliseconds is moved",
+      "retained": "2026-09-23T10:00:00Z",
+      "parents": [
+        "2026-09-23T10:00:00Z"
+      ],
+      "expected": "2026-09-23T10:00:00.001Z"
+    },
+    {
+      "name": "retained is newest",
+      "retained": "2026-09-23T10:00:00.002Z",
+      "parents": [
+        "2026-09-23T10:00:00.001Z"
+      ],
+      "expected": "2026-09-23T10:00:00.002Z"
+    }
+  ]
+}

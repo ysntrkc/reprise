@@ -1,0 +1,135 @@
+# Deliberately not named "CI": Deploy triggers on `workflow_run` for the workflow of that name,
+# and a second workflow answering to it would deploy on this one's schedule.
+name: Storage cleanup
+
+# GitHub evicts Actions caches on its own — after seven unused days, and least-recently-used once
+# a repository passes 10 GB. That cache allowance is its own and never shared with the 2 GB of
+# artifact storage, so a full cache evicts and cannot fail an upload ("Actions storage budget" in
+# docs/reprise-cicd.md). This workflow is a safety net under GitHub's rules, not a replacement.
+on:
+  # Weekly only. This also ran on every closed pull request, to delete that pull request's caches
+  # at once, and cost ~3 billed minutes each time (three jobs) — 84 minutes in the month the
+  # account ran out. Nothing needed the speed: a closed pull request's caches can be read by no
+  # other ref, are never touched again, and so are the first things GitHub's own least-recently-
+  # used eviction drops at 10 GB; this pass then deletes them as stale off-main entries. The
+  # weekly cadence keeps the budget below, and the package floor of five versions, just the same.
+  # Off-hours and off the hour, so it never queues behind a real build.
+  schedule:
+    - cron: '41 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  # Deleting Actions caches and artifacts.
+  actions: write
+  # Deleting superseded container image versions, in the job at the bottom.
+  packages: write
+
+concurrency:
+  group: cache-cleanup
+  cancel-in-progress: false
+
+env:
+  # What the caches may occupy in total after a pass, against the **10 GB per-repository cache
+  # allowance** — which is its own allowance, free, and never shared with artifact storage.
+  #
+  # This was 1 GB, set while the cache was wrongly believed to share the 2 GB artifact quota, and
+  # that number did real damage: the repository's legitimate warm cache is about 1.8 GB, of which
+  # Trivy's vulnerability database (`cache-trivy-<date>`) is 1.0 GB on its own. A budget smaller
+  # than a single necessary entry cannot be met by deleting anything less than everything, so
+  # every run of this workflow emptied the cache outright — sending the next CI run to a cold
+  # start: the whole Maven tree, the Trivy database and `npm ci` all fetched again. A cleanup
+  # that guarantees a cold build is not cleanup; it is the leak it was written to stop, wearing
+  # the opposite sign.
+  #
+  # 8 GB instead: a safety net that sits below GitHub's own eviction rather than replacing it.
+  # GitHub already evicts least-recently-used entries at 10 GB and drops anything untouched for
+  # seven days, and those two rules are the right mechanism for the date-keyed Trivy database,
+  # which is replaced daily and never read again once it is. This budget exists only to catch
+  # something pathological before the ceiling does.
+  CACHE_BUDGET_BYTES: '8000000000'
+
+jobs:
+  prune:
+    runs-on: ubuntu-latest
+    steps:
+      # Two passes, in this order, because they answer different questions. The first asks
+      # whether a cache still belongs to anything: one on a ref other than main that nothing has
+      # touched in two days outlived the branch that made it. The second asks whether what
+      # remains fits, and drops the least recently used until it does — main's caches included,
+      # since a rebuilt main cache costs one slow build and a full quota costs every build.
+      - name: Prune by age, then to budget
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -uo pipefail
+
+          fetch() {
+            gh cache list -R "${REPO}" --limit 500 --sort last_accessed_at --order asc \
+              --json id,ref,key,sizeInBytes,lastAccessedAt
+          }
+
+          cutoff=$(date -u -d '2 days ago' +%s)
+          echo "== stale caches off main (not accessed since $(date -u -d @"${cutoff}" -Is))"
+          # `fromdateiso8601` parses %Y-%m-%dT%H:%M:%SZ and nothing else, while GitHub stamps
+          # these with fractional seconds (2026-09-16T13:31:24.396781Z) — so the fraction is
+          # stripped before parsing. Left in, every run of this pass dies on the first row.
+          while IFS=$'\t' read -r id size ref key; do
+            echo "deleting ${id} (${size} bytes, ${ref}) ${key}"
+            gh cache delete "${id}" -R "${REPO}" || true
+          done < <(fetch | jq -r --argjson cutoff "${cutoff}" '
+            .[]
+            | select(.ref != "refs/heads/main")
+            | select((.lastAccessedAt | sub("\\.[0-9]+"; "") | fromdateiso8601) < $cutoff)
+            | "\(.id)\t\(.sizeInBytes)\t\(.ref)\t\(.key)"
+          ')
+
+          echo "== budget pass"
+          total=$(fetch | jq '[.[].sizeInBytes] | add // 0')
+          echo "total after the age pass: ${total} / ${CACHE_BUDGET_BYTES} bytes"
+          if [ "${total}" -le "${CACHE_BUDGET_BYTES}" ]; then
+            echo "within budget, nothing further to do"
+            exit 0
+          fi
+          # Least recently accessed first — `fetch` is already sorted that way.
+          # Fed by process substitution, not by a pipe: a piped `while` runs in a subshell, and
+          # the running total it subtracts from would be discarded at the `done` — leaving the
+          # loop to delete every cache it was handed instead of stopping at the budget.
+          while IFS=$'\t' read -r id size ref key; do
+            if [ "${total}" -le "${CACHE_BUDGET_BYTES}" ]; then
+              break
+            fi
+            echo "over budget by $((total - CACHE_BUDGET_BYTES)); deleting ${id} (${size} bytes, ${ref}) ${key}"
+            if gh cache delete "${id}" -R "${REPO}"; then
+              total=$((total - size))
+            fi
+          done < <(fetch | jq -r '.[] | "\(.id)\t\(.sizeInBytes)\t\(.ref)\t\(.key)"')
+          echo "done; approximate total now ${total} bytes"
+
+  # Every commit that lands on main publishes four image versions and deletes none, so this
+  # grows forever on its own. It had reached 33 api versions and 14 web ones — several gigabytes
+  # of a private registry — before anybody looked. Packages are metered separately from Actions
+  # storage, so this was not what broke the builds; it is the same shape of problem one tab over,
+  # and left alone it becomes the next outage rather than the last one.
+  #
+  # `min-versions-to-keep` is the whole safety story: `latest` and the running deployment are
+  # always among the newest, and five is a rollback window of roughly the last five releases.
+  # The action is GitHub's own and pinned to a release, for the reason the Trivy pin in ci.yml
+  # gives.
+  packages:
+    runs-on: ubuntu-latest
+    strategy:
+      # One image's pruning failing should not hide the other's result.
+      fail-fast: false
+      matrix:
+        image: [api, web]
+    steps:
+      - uses: actions/delete-package-versions@v5
+        with:
+          owner: ${{ github.repository_owner }}
+          package-name: reprise/${{ matrix.image }}
+          package-type: container
+          # Tagged and untagged versions alike are pruned oldest first (the action's default);
+          # what protects `latest` and the running deployment is this count alone.
+          min-versions-to-keep: 5

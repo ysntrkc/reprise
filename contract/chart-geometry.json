@@ -1,0 +1,338 @@
+{
+  "niceTicks": [
+    {
+      "name": "should_landOnCleanNumbers_when_theDomainIsArbitrary [88.75, 103.75]",
+      "min": 88.75,
+      "max": 103.75,
+      "expected": [85, 90, 95, 100, 105]
+    },
+    {
+      "name": "should_landOnCleanNumbers_when_theDomainIsArbitrary [0.5, 9.5]",
+      "min": 0.5,
+      "max": 9.5,
+      "expected": [0, 5, 10]
+    },
+    {
+      "name": "should_landOnCleanNumbers_when_theDomainIsArbitrary [19.8, 20.2]",
+      "min": 19.8,
+      "max": 20.2,
+      "expected": [19.8, 19.9, 20, 20.1, 20.2]
+    },
+    {
+      "name": "should_produceThreeToFiveTicks_when_givenAnyOrdinaryDomain [0, 1]",
+      "min": 0,
+      "max": 1,
+      "expected": [0, 0.5, 1]
+    },
+    {
+      "name": "should_produceThreeToFiveTicks_when_givenAnyOrdinaryDomain [0, 1.1]",
+      "min": 0,
+      "max": 1.1,
+      "expected": [0, 0.5, 1, 1.5]
+    },
+    {
+      "name": "should_produceThreeToFiveTicks_when_givenAnyOrdinaryDomain [0, 0.3]",
+      "min": 0,
+      "max": 0.3,
+      "expected": [0, 0.1, 0.2, 0.3]
+    },
+    {
+      "name": "should_produceThreeToFiveTicks_when_givenAnyOrdinaryDomain [1000, 12500]",
+      "min": 1000,
+      "max": 12500,
+      "expected": [0, 5000, 10000, 15000]
+    }
+  ],
+  "paddedDomain": [
+    {
+      "name": "should_padTenPercent_when_valuesDiffer",
+      "values": [90, 102.5],
+      "expected": [88.75, 103.75]
+    },
+    {
+      "name": "should_padAroundTheValue_when_everyValueIsEqual [100]",
+      "values": [100, 100],
+      "expected": [90, 110]
+    },
+    {
+      "name": "should_padAroundTheValue_when_everyValueIsEqual [0]",
+      "values": [0],
+      "expected": [0, 1]
+    },
+    {
+      "name": "should_neverGoNegative_when_everyValueIsNonNegative",
+      "values": [0.5, 10],
+      "expected": [0, 10.95]
+    },
+    {
+      "name": "should_keepTheNegativeFloor_when_valuesCanBeNegative",
+      "values": [-3, -2],
+      "expected": [-3.1, -1.9]
+    }
+  ],
+  "layoutChart": [
+    {
+      "name": "should_placePointsByRealTime_when_sessionsAreUnevenlySpaced",
+      "points": [
+        {"date": "2026-07-01", "value": 90},
+        {"date": "2026-07-11", "value": 95},
+        {"date": "2026-09-12", "value": 102.5}
+      ],
+      "box": {
+        "width": 360,
+        "height": 224,
+        "padding": {"top": 12, "right": 16, "bottom": 28, "left": 52}
+      },
+      "expected": {
+        "plot": {"left": 52, "right": 344, "top": 12, "bottom": 196},
+        "points": [
+          {"date": "2026-07-01", "value": 90, "x": 52, "y": 150, "index": 0},
+          {"date": "2026-07-11", "value": 95, "x": 92, "y": 104, "index": 1},
+          {"date": "2026-09-12", "value": 102.5, "x": 344, "y": 35, "index": 2}
+        ],
+        "yTicks": [
+          {"value": 85, "y": 196},
+          {"value": 90, "y": 150},
+          {"value": 95, "y": 104},
+          {"value": 100, "y": 58},
+          {"value": 105, "y": 12}
+        ],
+        "xLabels": [
+          {"label": "1 Jul 2026", "x": 52, "anchor": "start"},
+          {"label": "12 Sept 2026", "x": 344, "anchor": "end"}
+        ]
+      }
+    },
+    {
+      "name": "should_mapValuesOntoTheTickedScale_when_laidOut",
+      "points": [
+        {"date": "2026-07-18", "value": 90},
+        {"date": "2026-08-09", "value": 102.5}
+      ],
+      "box": {
+        "width": 360,
+        "height": 224,
+        "padding": {"top": 12, "right": 16, "bottom": 28, "left": 52}
+      },
+      "expected": {
+        "plot": {"left": 52, "right": 344, "top": 12, "bottom": 196},
+        "points": [
+          {"date": "2026-07-18", "value": 90, "x": 52, "y": 150, "index": 0},
+          {"date": "2026-08-09", "value": 102.5, "x": 344, "y": 35, "index": 1}
+        ],
+        "yTicks": [
+          {"value": 85, "y": 196},
+          {"value": 90, "y": 150},
+          {"value": 95, "y": 104},
+          {"value": 100, "y": 58},
+          {"value": 105, "y": 12}
+        ],
+        "xLabels": [
+          {"label": "18 Jul 2026", "x": 52, "anchor": "start"},
+          {"label": "9 Aug 2026", "x": 344, "anchor": "end"}
+        ]
+      }
+    },
+    {
+      "name": "should_centreASinglePoint_when_thereIsOnlyOneDate",
+      "points": [
+        {"date": "2026-08-09", "value": 100}
+      ],
+      "box": {
+        "width": 360,
+        "height": 224,
+        "padding": {"top": 12, "right": 16, "bottom": 28, "left": 52}
+      },
+      "expected": {
+        "plot": {"left": 52, "right": 344, "top": 12, "bottom": 196},
+        "points": [
+          {"date": "2026-08-09", "value": 100, "x": 198, "y": 104, "index": 0}
+        ],
+        "yTicks": [
+          {"value": 90, "y": 196},
+          {"value": 95, "y": 150},
+          {"value": 100, "y": 104},
+          {"value": 105, "y": 58},
+          {"value": 110, "y": 12}
+        ],
+        "xLabels": [
+          {"label": "9 Aug 2026", "x": 198, "anchor": "middle"}
+        ]
+      }
+    },
+    {
+      "name": "should_drawNothing_when_thereAreNoPoints",
+      "points": [],
+      "box": {
+        "width": 360,
+        "height": 224,
+        "padding": {"top": 12, "right": 16, "bottom": 28, "left": 52}
+      },
+      "expected": {
+        "plot": {"left": 52, "right": 344, "top": 12, "bottom": 196},
+        "points": [],
+        "yTicks": [],
+        "xLabels": []
+      }
+    },
+    {
+      "name": "should_respectFixedDomain_when_domainIsSpecified",
+      "points": [
+        {"date": "2026-09-27", "value": 3}
+      ],
+      "box": {
+        "width": 360,
+        "height": 224,
+        "padding": {"top": 12, "right": 16, "bottom": 28, "left": 52}
+      },
+      "domain": [0, 10],
+      "expected": {
+        "plot": {"left": 52, "right": 344, "top": 12, "bottom": 196},
+        "points": [
+          {"date": "2026-09-27", "value": 3, "x": 198, "y": 140.8, "index": 0}
+        ],
+        "yTicks": [
+          {"value": 0, "y": 196},
+          {"value": 5, "y": 104},
+          {"value": 10, "y": 12}
+        ],
+        "xLabels": [
+          {"label": "27 Sept 2026", "x": 198, "anchor": "middle"}
+        ]
+      }
+    },
+    {
+      "name": "should_snapToTheClosestPointByX_when_tappedAnywhere",
+      "points": [
+        {"date": "2026-07-18", "value": 90},
+        {"date": "2026-07-29", "value": 95},
+        {"date": "2026-08-09", "value": 102.5}
+      ],
+      "box": {
+        "width": 360,
+        "height": 224,
+        "padding": {"top": 12, "right": 16, "bottom": 28, "left": 52}
+      },
+      "expected": {
+        "plot": {"left": 52, "right": 344, "top": 12, "bottom": 196},
+        "points": [
+          {"date": "2026-07-18", "value": 90, "x": 52, "y": 150, "index": 0},
+          {"date": "2026-07-29", "value": 95, "x": 198, "y": 104, "index": 1},
+          {"date": "2026-08-09", "value": 102.5, "x": 344, "y": 35, "index": 2}
+        ],
+        "yTicks": [
+          {"value": 85, "y": 196},
+          {"value": 90, "y": 150},
+          {"value": 95, "y": 104},
+          {"value": 100, "y": 58},
+          {"value": 105, "y": 12}
+        ],
+        "xLabels": [
+          {"label": "18 Jul 2026", "x": 52, "anchor": "start"},
+          {"label": "9 Aug 2026", "x": 344, "anchor": "end"}
+        ]
+      }
+    },
+    {
+      "name": "should_preferTheLaterSession_when_twoShareADate",
+      "points": [
+        {"date": "2026-08-09", "value": 90},
+        {"date": "2026-08-09", "value": 95}
+      ],
+      "box": {
+        "width": 360,
+        "height": 224,
+        "padding": {"top": 12, "right": 16, "bottom": 28, "left": 52}
+      },
+      "expected": {
+        "plot": {"left": 52, "right": 344, "top": 12, "bottom": 196},
+        "points": [
+          {"date": "2026-08-09", "value": 90, "x": 198, "y": 150, "index": 0},
+          {"date": "2026-08-09", "value": 95, "x": 198, "y": 35, "index": 1}
+        ],
+        "yTicks": [
+          {"value": 88, "y": 196},
+          {"value": 90, "y": 150},
+          {"value": 92, "y": 104},
+          {"value": 94, "y": 58},
+          {"value": 96, "y": 12}
+        ],
+        "xLabels": [
+          {"label": "9 Aug 2026", "x": 198, "anchor": "middle"}
+        ]
+      }
+    }
+  ],
+  "nearestIndex": [
+    {
+      "name": "should_snapToTheClosestPointByX_when_tappedAnywhere [x=0]",
+      "points": [
+        {"date": "2026-07-18", "value": 90},
+        {"date": "2026-07-29", "value": 95},
+        {"date": "2026-08-09", "value": 102.5}
+      ],
+      "box": {
+        "width": 360,
+        "height": 224,
+        "padding": {"top": 12, "right": 16, "bottom": 28, "left": 52}
+      },
+      "x": 0,
+      "expected": 0
+    },
+    {
+      "name": "should_snapToTheClosestPointByX_when_tappedAnywhere [x=150]",
+      "points": [
+        {"date": "2026-07-18", "value": 90},
+        {"date": "2026-07-29", "value": 95},
+        {"date": "2026-08-09", "value": 102.5}
+      ],
+      "box": {
+        "width": 360,
+        "height": 224,
+        "padding": {"top": 12, "right": 16, "bottom": 28, "left": 52}
+      },
+      "x": 150,
+      "expected": 1
+    },
+    {
+      "name": "should_snapToTheClosestPointByX_when_tappedAnywhere [x=400]",
+      "points": [
+        {"date": "2026-07-18", "value": 90},
+        {"date": "2026-07-29", "value": 95},
+        {"date": "2026-08-09", "value": 102.5}
+      ],
+      "box": {
+        "width": 360,
+        "height": 224,
+        "padding": {"top": 12, "right": 16, "bottom": 28, "left": 52}
+      },
+      "x": 400,
+      "expected": 2
+    },
+    {
+      "name": "should_preferTheLaterSession_when_twoShareADate [x=198]",
+      "points": [
+        {"date": "2026-08-09", "value": 90},
+        {"date": "2026-08-09", "value": 95}
+      ],
+      "box": {
+        "width": 360,
+        "height": 224,
+        "padding": {"top": 12, "right": 16, "bottom": 28, "left": 52}
+      },
+      "x": 198,
+      "expected": 1
+    },
+    {
+      "name": "should_returnNull_when_thereIsNothingToSelect [x=100]",
+      "points": [],
+      "box": {
+        "width": 360,
+        "height": 224,
+        "padding": {"top": 12, "right": 16, "bottom": 28, "left": 52}
+      },
+      "x": 100,
+      "expected": null
+    }
+  ]
+}

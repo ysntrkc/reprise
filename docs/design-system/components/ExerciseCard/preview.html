@@ -1,0 +1,16 @@
+<!-- @dsCard group="Session" height=360 subtitle="Live exercise with ledger" -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>ExerciseCard — preview</title>
+<style>body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-sans)} #root{max-width:430px;padding:16px}</style></head>
+<body>
+<div id="root"></div>
+<script>
+  var R = window.Reprise, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h(R.ExerciseCard, {
+    eyebrow: 'Push A · exercise 1 of 4', name: 'Bench press', target: '4 × 8', live: true,
+    sets: [{ weightKg: 82.5, reps: 8, done: true }, { weightKg: 82.5, reps: 8, done: true }, { weightKg: 85, reps: null }, { weightKg: 85, reps: 8 }],
+    note: 'Last time: 82.5 × 8, 8, 7, 7 — three days ago.', onAddSet: function () {}, onComplete: function () {} }));
+</script>
+</body>
+</html>

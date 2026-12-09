@@ -1,0 +1,324 @@
+{
+  "parseProblem": [
+    {
+      "name": "reads every field of a full problem document",
+      "status": 400,
+      "body": {
+        "type": "https://reprise.io/errors/validation",
+        "title": "Validation failed",
+        "status": 400,
+        "detail": "name must not be blank",
+        "code": "VALIDATION_FAILED",
+        "traceId": "5118d8e7-c65",
+        "errors": [
+          {
+            "field": "name",
+            "message": "must not be blank"
+          }
+        ]
+      },
+      "expected": {
+        "status": 400,
+        "title": "Validation failed",
+        "detail": "name must not be blank",
+        "errors": [
+          {
+            "field": "name",
+            "message": "must not be blank"
+          }
+        ],
+        "type": "https://reprise.io/errors/validation",
+        "code": "VALIDATION_FAILED",
+        "traceId": "5118d8e7-c65"
+      }
+    },
+    {
+      "name": "keeps the problem type so two conflicts can be told apart",
+      "status": 409,
+      "body": {
+        "type": "https://reprise.io/errors/version-conflict",
+        "title": "Conflict",
+        "detail": "The row changed"
+      },
+      "expected": {
+        "status": 409,
+        "title": "Conflict",
+        "detail": "The row changed",
+        "errors": [],
+        "type": "https://reprise.io/errors/version-conflict"
+      }
+    },
+    {
+      "name": "still produces a problem when the body is not JSON",
+      "status": 502,
+      "body": "<html>502 Bad Gateway</html>",
+      "expected": {
+        "status": 502,
+        "title": "Request failed with status 502",
+        "detail": "The server returned an unexpected response (HTTP 502).",
+        "errors": []
+      }
+    },
+    {
+      "name": "defaults errors to an empty list when the document omits them",
+      "status": 404,
+      "body": {
+        "title": "Not Found",
+        "status": 404,
+        "detail": "No such routine"
+      },
+      "expected": {
+        "status": 404,
+        "title": "Not Found",
+        "detail": "No such routine",
+        "errors": []
+      }
+    },
+    {
+      "name": "drops malformed field errors",
+      "status": 400,
+      "body": {
+        "title": "Bad",
+        "status": 400,
+        "errors": [
+          {
+            "field": "name"
+          },
+          "nope",
+          {
+            "field": "x",
+            "message": "y"
+          }
+        ]
+      },
+      "expected": {
+        "status": 400,
+        "title": "Bad",
+        "detail": "Bad",
+        "errors": [
+          {
+            "field": "x",
+            "message": "y"
+          }
+        ]
+      }
+    },
+    {
+      "name": "falls back to the title when there is no detail",
+      "status": 400,
+      "body": {
+        "title": "Bad request"
+      },
+      "expected": {
+        "status": 400,
+        "title": "Bad request",
+        "detail": "Bad request",
+        "errors": []
+      }
+    },
+    {
+      "name": "reads retryAfterSeconds from the body",
+      "status": 429,
+      "body": {
+        "retryAfterSeconds": 272
+      },
+      "expected": {
+        "status": 429,
+        "title": "Request failed with status 429",
+        "detail": "The server returned an unexpected response (HTTP 429).",
+        "errors": [],
+        "retryAfterSeconds": 272
+      }
+    },
+    {
+      "name": "falls back to the Retry-After header",
+      "status": 429,
+      "body": {},
+      "expected": {
+        "status": 429,
+        "title": "Request failed with status 429",
+        "detail": "The server returned an unexpected response (HTTP 429).",
+        "errors": [],
+        "retryAfterSeconds": 90
+      },
+      "retryAfterHeader": "90"
+    },
+    {
+      "name": "prefers the body over the header",
+      "status": 429,
+      "body": {
+        "retryAfterSeconds": 10
+      },
+      "expected": {
+        "status": 429,
+        "title": "Request failed with status 429",
+        "detail": "The server returned an unexpected response (HTTP 429).",
+        "errors": [],
+        "retryAfterSeconds": 10
+      },
+      "retryAfterHeader": "90"
+    },
+    {
+      "name": "omits a negative retryAfterSeconds",
+      "status": 429,
+      "body": {
+        "retryAfterSeconds": -1
+      },
+      "expected": {
+        "status": 429,
+        "title": "Request failed with status 429",
+        "detail": "The server returned an unexpected response (HTTP 429).",
+        "errors": []
+      }
+    },
+    {
+      "name": "omits a fractional retryAfterSeconds",
+      "status": 429,
+      "body": {
+        "retryAfterSeconds": 1.5
+      },
+      "expected": {
+        "status": 429,
+        "title": "Request failed with status 429",
+        "detail": "The server returned an unexpected response (HTTP 429).",
+        "errors": []
+      }
+    },
+    {
+      "name": "omits a not a number retryAfterSeconds",
+      "status": 429,
+      "body": {
+        "retryAfterSeconds": "x"
+      },
+      "expected": {
+        "status": 429,
+        "title": "Request failed with status 429",
+        "detail": "The server returned an unexpected response (HTTP 429).",
+        "errors": []
+      }
+    },
+    {
+      "name": "omits an HTTP-date Retry-After header",
+      "status": 429,
+      "body": {},
+      "expected": {
+        "status": 429,
+        "title": "Request failed with status 429",
+        "detail": "The server returned an unexpected response (HTTP 429).",
+        "errors": []
+      },
+      "retryAfterHeader": "Wed, 21 Oct 2026 07:28:00 GMT"
+    },
+    {
+      "name": "omits a blank Retry-After header",
+      "status": 429,
+      "body": {},
+      "expected": {
+        "status": 429,
+        "title": "Request failed with status 429",
+        "detail": "The server returned an unexpected response (HTTP 429).",
+        "errors": []
+      },
+      "retryAfterHeader": "  "
+    },
+    {
+      "name": "never throws when the body is null",
+      "status": 400,
+      "body": null,
+      "expected": {
+        "status": 400,
+        "title": "Request failed with status 400",
+        "detail": "The server returned an unexpected response (HTTP 400).",
+        "errors": []
+      }
+    },
+    {
+      "name": "never throws when the body is an array",
+      "status": 400,
+      "body": [
+        1,
+        2,
+        3
+      ],
+      "expected": {
+        "status": 400,
+        "title": "Request failed with status 400",
+        "detail": "The server returned an unexpected response (HTTP 400).",
+        "errors": []
+      }
+    },
+    {
+      "name": "never throws when the body is a number",
+      "status": 400,
+      "body": 502,
+      "expected": {
+        "status": 400,
+        "title": "Request failed with status 400",
+        "detail": "The server returned an unexpected response (HTTP 400).",
+        "errors": []
+      }
+    },
+    {
+      "name": "never throws when the body is a numeric title",
+      "status": 400,
+      "body": {
+        "title": 7,
+        "status": 400
+      },
+      "expected": {
+        "status": 400,
+        "title": "Request failed with status 400",
+        "detail": "The server returned an unexpected response (HTTP 400).",
+        "errors": []
+      }
+    },
+    {
+      "name": "never throws when the body is an object title",
+      "status": 400,
+      "body": {
+        "title": {
+          "en": "Bad"
+        },
+        "status": 400
+      },
+      "expected": {
+        "status": 400,
+        "title": "Request failed with status 400",
+        "detail": "The server returned an unexpected response (HTTP 400).",
+        "errors": []
+      }
+    },
+    {
+      "name": "never throws when the body is errors that is not an array",
+      "status": 400,
+      "body": {
+        "title": "Bad",
+        "status": 400,
+        "errors": "nope"
+      },
+      "expected": {
+        "status": 400,
+        "title": "Bad",
+        "detail": "Bad",
+        "errors": []
+      }
+    },
+    {
+      "name": "never throws when the body is errors containing null",
+      "status": 400,
+      "body": {
+        "title": "Bad",
+        "status": 400,
+        "errors": [
+          null
+        ]
+      },
+      "expected": {
+        "status": 400,
+        "title": "Bad",
+        "detail": "Bad",
+        "errors": []
+      }
+    }
+  ]
+}

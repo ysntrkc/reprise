@@ -1,0 +1,317 @@
+name: Deploy
+
+# Triggered by CI finishing, not by the push itself: a deploy pulls images that CI's own
+# `build` job publishes, and that job runs after `lint` and `test` and finishes minutes after
+# the push lands. A push-triggered deploy races the images it depends on and can lose --
+# `workflow_run` makes the dependency explicit instead of assuming CI is already done.
+on:
+  workflow_dispatch:
+    inputs:
+      skip_backup:
+        description: Deploy without the backup first. Only for a host that has no database yet.
+        type: boolean
+        default: false
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+env:
+  # Not secret, and deliberately visible here rather than hidden in a secret: these are reviewable
+  # configuration, and a wrong hostname should be readable in a diff. At workflow level because
+  # `notify` needs the domain as well, and two copies of a hostname is one that drifts.
+  REPRISE_DOMAIN: app.reprise.fyi
+  # The old hostname, still serving the app so installed PWAs can push what they hold before their
+  # users move (web/Caddyfile). Its CORS origin below goes with it. Remove both once it redirects.
+  REPRISE_LEGACY_DOMAIN: reprise-app.duckdns.org
+
+jobs:
+  # Whether this commit changes anything the running stack is built from. A merge that touched only
+  # documents would otherwise pull the same images, take a backup and restart every container for
+  # nothing. Main takes merges only (the ruleset requires a pull request, merge or squash), so the
+  # first parent is the previous main and this diff is the whole pull request. A manual run skips
+  # this job and always deploys.
+  # Only CI runs of a push to this repository's main may lead here. `branches: [main]` alone
+  # matches a fork's pull request from a branch it named main, and its CI run completes in this
+  # repository too; every job that checks code out or reads a secret repeats this gate.
+  changes:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      runtime: ${{ steps.diff.outputs.runtime }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 2
+      - id: diff
+        # Anything outside docs/, mobile/, contract/ and Markdown counts (the Android app and
+        # the rule cases it shares with web ship through a GitHub release, not this deploy). An empty diff counts too: when in
+        # doubt, deploy.
+        run: |
+          set -euo pipefail
+          # A root commit (a fresh repository's first push) has no parent: diff it against the
+          # empty tree, so everything counts and it deploys.
+          if git rev-parse -q --verify HEAD^1 >/dev/null; then base=HEAD^1; else base=$(git hash-object -t tree /dev/null); fi
+          changed=$(git diff --name-only "$base" HEAD)
+          printf '%s\n' "$changed"
+          if printf '%s\n' "$changed" | grep -qvE '^(docs/|mobile/|contract/)|\.md$'; then
+            echo "runtime=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "runtime=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  # Before anything restarts. The new api runs its Flyway migrations as it starts, and a migration
+  # is not reversible: rolling one back means restoring a dump taken before it ran. The nightly
+  # dump is up to a day old by then, so every deploy takes its own -- the same workflow, with the
+  # same restore drill, and `deploy` does not start unless it is in the bucket.
+  #
+  # The same gate as `deploy`, so a failed CI run on main costs no backup. `skip_backup` exists for
+  # one case: a new host, where there is no database to dump and this job could only fail.
+  backup:
+    needs: changes
+    if: >-
+      !cancelled() && needs.changes.result != 'failure' &&
+      ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || (github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository)) &&
+      ((github.event_name == 'workflow_dispatch' && !inputs.skip_backup) ||
+       (github.event.workflow_run.conclusion == 'success' &&
+        needs.changes.outputs.runtime == 'true'))
+    permissions:
+      contents: read
+    uses: ./.github/workflows/backup.yml
+    with:
+      pre_deploy: true
+    secrets: inherit
+
+  deploy:
+    needs: [changes, backup]
+    # `!cancelled()` is what lets this run after a skipped backup at all: without a status
+    # function a job whose `needs` did not succeed is skipped before the rest is read. A failed
+    # backup stops here.
+    if: >-
+      !cancelled() &&
+      ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || (github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository)) &&
+      (needs.backup.result == 'success' || needs.backup.result == 'skipped') &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event.workflow_run.conclusion == 'success' &&
+        needs.changes.outputs.runtime == 'true'))
+    runs-on: ubuntu-latest
+    environment: reprise
+    permissions:
+      contents: read
+      packages: read
+    env:
+      APP_RESET_URL: https://app.reprise.fyi/reset-password
+      CORS_ALLOWED_ORIGINS: https://app.reprise.fyi,https://reprise-app.duckdns.org
+      DB_USERNAME: reprise
+      # The operator's switch for every token write; set to "false" and merge to turn it off
+      APP_FEATURES_MCP_WRITE_TOOLS: "true"
+    steps:
+      # workflow_run checks out the default branch's current head by default, not the
+      # commit that triggered the run -- pin it so the compose file and smoke script deployed
+      # are the ones CI actually validated.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - name: Load the deploy key
+        # A key generated for this purpose alone. The operator's personal key is never used
+        # here: it opens more than this host, and a GitHub compromise should be confined to
+        # the one machine that is supposed to be redeployable.
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          # The host key is pinned, not discovered: scanning it at job time would trust
+          # whatever answers, and the very next step writes every production secret over
+          # this connection. SSH_KNOWN_HOSTS holds the real key captured ahead of time, with
+          # no discovery fallback -- a fallback that runs when the pin fails is the pin not
+          # existing.
+          printf '%s\n' "${{ secrets.SSH_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Copy the compose file
+        run: |
+          rsync -az -e "ssh -i ~/.ssh/deploy_key" \
+            deploy/compose.prod.yml \
+            "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:/opt/reprise/compose.prod.yml"
+
+      - name: Write .env.prod on the host
+        # The heredoc is QUOTED (<<'EOF'), so the runner's shell expands nothing inside it.
+        # Every value is substituted by Actions before the shell ever sees the text, which
+        # means a secret containing $, ` or \ is written literally instead of being mangled
+        # or partially expanded -- a real hazard for a generated password.
+        # `umask 077` on the far side creates the file 0600 from the outset, rather than
+        # creating it readable and narrowing it afterwards.
+        run: |
+          ssh -i ~/.ssh/deploy_key "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}" \
+            "umask 077 && cat > /opt/reprise/.env.prod" <<'EOF'
+          REPRISE_DOMAIN=${{ env.REPRISE_DOMAIN }}
+          REPRISE_LEGACY_DOMAIN=${{ env.REPRISE_LEGACY_DOMAIN }}
+          APP_RESET_URL=${{ env.APP_RESET_URL }}
+          CORS_ALLOWED_ORIGINS=${{ env.CORS_ALLOWED_ORIGINS }}
+          DB_USERNAME=${{ env.DB_USERNAME }}
+          APP_FEATURES_MCP_WRITE_TOOLS=${{ env.APP_FEATURES_MCP_WRITE_TOOLS }}
+          IMAGE_TAG=${{ github.event.workflow_run.head_sha || github.sha }}
+          DB_PASSWORD=${{ secrets.DB_PASSWORD }}
+          JWT_SECRET=${{ secrets.JWT_SECRET }}
+          FIELD_ENCRYPTION_KEY=${{ secrets.FIELD_ENCRYPTION_KEY }}
+          BOOTSTRAP_INVITE_CODE=${{ secrets.BOOTSTRAP_INVITE_CODE }}
+          MAIL_HOST=${{ secrets.MAIL_HOST }}
+          MAIL_PORT=${{ secrets.MAIL_PORT }}
+          MAIL_USERNAME=${{ secrets.MAIL_USERNAME }}
+          MAIL_PASSWORD=${{ secrets.MAIL_PASSWORD }}
+          MAIL_FROM=${{ secrets.MAIL_FROM }}
+          VAPID_PUBLIC_KEY=${{ secrets.VAPID_PUBLIC_KEY }}
+          VAPID_PRIVATE_KEY=${{ secrets.VAPID_PRIVATE_KEY }}
+          EOF
+
+      - name: Pull and start
+        # GITHUB_TOKEN is valid only for the length of this job, so no standing registry
+        # credential is left on the host. The final step logs out of even that one.
+        run: |
+          ssh -i ~/.ssh/deploy_key "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}" bash -s <<'REMOTE'
+          set -euo pipefail
+          # Assigned here, inside the heredoc body, rather than on the ssh command line:
+          # anything on that command line is visible to `ps` on the host for as long as this
+          # step runs. The heredoc stays quoted, which stops the runner's own shell from
+          # touching the body; Actions still substitutes its own expressions textually before
+          # bash ever sees the text, so the values below are filled in regardless.
+          GHCR_TOKEN='${{ secrets.GITHUB_TOKEN }}'
+          GHCR_USER='${{ github.actor }}'
+          echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
+          cd /opt/reprise
+          docker compose -f compose.prod.yml --env-file .env.prod pull
+          docker compose -f compose.prod.yml --env-file .env.prod up -d --remove-orphans
+          docker compose -f compose.prod.yml --env-file .env.prod ps
+          REMOTE
+
+      - name: Smoke test
+        run: ./deploy/smoke.sh "${REPRISE_DOMAIN}" "${REPRISE_LEGACY_DOMAIN}"
+
+      - name: Log out of the registry
+        if: always()
+        run: |
+          ssh -i ~/.ssh/deploy_key "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}" \
+            'docker logout ghcr.io >/dev/null 2>&1 || true'
+
+  # Its own job, not a step in `deploy`, so it can also report the case `deploy` cannot: when CI
+  # fails on main the deploy job's own `if` skips it, and a step inside a skipped job never runs —
+  # the outcome you most want to hear about would have been the one that stayed silent. `needs`
+  # plus `!cancelled()` runs this whether `deploy` succeeded, failed or was skipped, and
+  # `needs.deploy.result` says which. `backup` is in `needs` for its result alone: a failed backup
+  # also leaves `deploy` skipped, and the mail has to say which of the two happened.
+  notify:
+    needs: [changes, backup, deploy]
+    if: >-
+      !cancelled() &&
+      ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || (github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository))
+    runs-on: ubuntu-latest
+    # For the MAIL_* secrets, which live in this environment alongside the deploy credentials.
+    environment: reprise
+    # It reads the repository for deploy/send-mail.sh and sends one mail. Nothing else, and
+    # nothing from the registry.
+    permissions:
+      contents: read
+    steps:
+      # A deploy nobody is told about is one you learn about from the app behaving oddly. This
+      # sends through the same relay the application itself uses -- those credentials are already
+      # written to the host by the deploy job, so this adds a recipient, not a secret.
+      #
+      # The SMTP handling itself lives in deploy/send-mail.sh, shared with the backup workflow,
+      # which is why this job checks the repository out at all. curl rather than a mail action,
+      # deliberately: an action that sends mail is an action that is handed the SMTP password,
+      # and this workflow pins a deploy key, pins the host key and pins its actions specifically
+      # to keep that surface small.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - name: Report the outcome by mail
+        env:
+          DEPLOY_RESULT: ${{ needs.deploy.result }}
+          BACKUP_RESULT: ${{ needs.backup.result }}
+          RUNTIME_CHANGED: ${{ needs.changes.outputs.runtime }}
+          CHANGES_RESULT: ${{ needs.changes.result }}
+          CI_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          MAIL_HOST: ${{ secrets.MAIL_HOST }}
+          MAIL_PORT: ${{ secrets.MAIL_PORT }}
+          MAIL_USERNAME: ${{ secrets.MAIL_USERNAME }}
+          MAIL_PASSWORD: ${{ secrets.MAIL_PASSWORD }}
+          MAIL_FROM: ${{ secrets.MAIL_FROM }}
+          NOTIFY_TO: ${{ secrets.DEPLOY_NOTIFY_TO }}
+          DEPLOYED_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -uo pipefail
+
+          SHORT_SHA="$(printf '%.7s' "${DEPLOYED_SHA}")"
+          # A merge of documents only: nothing was meant to be released, so there is nothing to say.
+          if [ "${RUNTIME_CHANGED}" = "false" ]; then
+            echo "Only documents changed in ${SHORT_SHA}; nothing was deployed and no mail is sent."
+            exit 0
+          fi
+          # Skipped has two causes, and only the backup's result tells them apart. Anything but a
+          # success or a skip counts: a backup cancelled while it waited its turn stops the deploy
+          # just the same.
+          if [ "${DEPLOY_RESULT}" = "skipped" ] && [ "${BACKUP_RESULT}" != "success" ] \
+               && [ "${BACKUP_RESULT}" != "skipped" ]; then
+            DEPLOY_RESULT="no-backup"
+          fi
+          if [ "${DEPLOY_RESULT}" = "skipped" ] && [ "${CHANGES_RESULT}" = "failure" ]; then
+            DEPLOY_RESULT="no-diff"
+          fi
+          case "${DEPLOY_RESULT}" in
+            no-diff)
+              SUBJECT="Reprise NOT deployed - could not tell what changed (${SHORT_SHA})"
+              SUMMARY="The step that decides whether a merge touched anything deployable failed, so nothing was released. The previous build is still serving."
+              ADVICE="Check the run log, then run Deploy again from the Actions tab."
+              ;;
+            no-backup)
+              SUBJECT="Reprise NOT deployed - the backup before it ended as '${BACKUP_RESULT}' (${SHORT_SHA})"
+              SUMMARY="Every deploy takes a verified backup first, and this one did not complete, so nothing was released. The previous build is still serving."
+              ADVICE="Open the run log and look at which backup step failed: taking the dump points at the server or the SSH key, proving it restores at the dump itself, encrypting at AGE_BACKUP_RECIPIENT, uploading at Object Storage. Then run Deploy again from the Actions tab."
+              ;;
+            success)
+              SUBJECT="Reprise deployed - ${SHORT_SHA}"
+              SUMMARY="The smoke test passed, so the site is serving this build."
+              ADVICE="Reload the app if you have it open - the service worker swaps the bundle in on reload, and an old bundle stalls sync against a newer server until it does."
+              ;;
+            failure)
+              SUBJECT="Reprise DEPLOY FAILED - ${SHORT_SHA}"
+              SUMMARY="The deploy job ran and failed. The previous build may still be serving, or the site may be down."
+              ADVICE="Check the run log before redeploying."
+              ;;
+            skipped)
+              # The gap this job exists to close: CI did not succeed on main, so nothing was
+              # deployed and no step inside `deploy` could have said so.
+              SUBJECT="Reprise NOT deployed - CI failed on main (${SHORT_SHA})"
+              SUMMARY="CI finished on main with conclusion '${CI_CONCLUSION:-unknown}', so the deploy job was skipped and nothing was released. The previous build is still serving."
+              ADVICE="Fix main and the next successful CI run deploys it automatically."
+              ;;
+            *)
+              SUBJECT="Reprise deploy ended as '${DEPLOY_RESULT}' - ${SHORT_SHA}"
+              SUMMARY="The deploy job ended in a state this notifier does not have wording for."
+              ADVICE="Check the run log."
+              ;;
+          esac
+
+          {
+            printf 'Result:  %s\n' "${DEPLOY_RESULT}"
+            printf 'Commit:  %s\n' "${DEPLOYED_SHA}"
+            printf 'App:     https://%s\n' "${REPRISE_DOMAIN}"
+            printf 'Run log: %s\n' "${RUN_URL}"
+            printf '\n'
+            printf '%s\n' "${SUMMARY}"
+            printf '%s\n' "${ADVICE}"
+          } | ./deploy/send-mail.sh "${SUBJECT}"

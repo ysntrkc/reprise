@@ -1,0 +1,3371 @@
+{
+  "planRoutineUpdate": [
+    {
+      "name": "should_reportUnchanged_when_sessionFollowedRoutine",
+      "args": [
+        {
+          "id": "r1",
+          "name": "Push A",
+          "version": 4,
+          "exercises": [
+            {
+              "id": "a",
+              "exerciseId": "e-bench",
+              "orderIndex": 0,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "targetSets": 3,
+              "targetReps": "8-12",
+              "targetRestSeconds": 120
+            },
+            {
+              "id": "b",
+              "exerciseId": "e-dips",
+              "orderIndex": 1,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "targetSets": 3,
+              "targetReps": "8-12",
+              "targetRestSeconds": 120
+            }
+          ]
+        },
+        {
+          "id": "s1",
+          "status": "COMPLETED",
+          "performedOn": "2026-10-09",
+          "routineId": "r1",
+          "exercises": [
+            {
+              "id": "s-0",
+              "exerciseId": "e-bench",
+              "orderIndex": 0,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "sets": [
+                {
+                  "setType": "WORKING",
+                  "reps": 10,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 10,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 9,
+                  "restSeconds": 90,
+                  "completed": true
+                }
+              ]
+            },
+            {
+              "id": "s-1",
+              "exerciseId": "e-dips",
+              "orderIndex": 1,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "sets": [
+                {
+                  "setType": "WORKING",
+                  "reps": 10,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 10,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 9,
+                  "restSeconds": 90,
+                  "completed": true
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "ids": [],
+      "expected": {
+        "draft": {
+          "name": "Push A",
+          "exercises": [
+            {
+              "id": "a",
+              "exerciseId": "e-bench",
+              "orderIndex": 0,
+              "supersetGroup": null,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "targetSets": 3,
+              "targetReps": "8-12",
+              "targetRestSeconds": 120
+            },
+            {
+              "id": "b",
+              "exerciseId": "e-dips",
+              "orderIndex": 1,
+              "supersetGroup": null,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "targetSets": 3,
+              "targetReps": "8-12",
+              "targetRestSeconds": 120
+            }
+          ]
+        },
+        "changes": {},
+        "removed": [],
+        "unchanged": true,
+        "empty": false
+      },
+      "sources": [
+        "planRoutineUpdate > should_reportUnchanged_when_sessionFollowedRoutine"
+      ]
+    },
+    {
+      "name": "should_writeSessionSetCount_when_routineHadTargetSets",
+      "args": [
+        {
+          "id": "r1",
+          "name": "Push A",
+          "version": 4,
+          "exercises": [
+            {
+              "id": "a",
+              "exerciseId": "e-bench",
+              "orderIndex": 0,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "targetSets": 3,
+              "targetReps": "8-12",
+              "targetRestSeconds": 120
+            }
+          ]
+        },
+        {
+          "id": "s1",
+          "status": "COMPLETED",
+          "performedOn": "2026-10-09",
+          "routineId": "r1",
+          "exercises": [
+            {
+              "id": "s-0",
+              "exerciseId": "e-bench",
+              "orderIndex": 0,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "sets": [
+                {
+                  "setType": "WARMUP",
+                  "reps": 12,
+                  "restSeconds": 60,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 10,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 10,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 9,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 8,
+                  "restSeconds": 90,
+                  "completed": false
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "ids": [],
+      "expected": {
+        "draft": {
+          "name": "Push A",
+          "exercises": [
+            {
+              "id": "a",
+              "exerciseId": "e-bench",
+              "orderIndex": 0,
+              "supersetGroup": null,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "targetSets": 4,
+              "targetReps": "8-12",
+              "targetRestSeconds": 120
+            }
+          ]
+        },
+        "changes": {
+          "a": {
+            "added": false,
+            "setsFrom": 3,
+            "setsTo": 4
+          }
+        },
+        "removed": [],
+        "unchanged": false,
+        "empty": false
+      },
+      "sources": [
+        "planRoutineUpdate > should_writeSessionSetCount_when_routineHadTargetSets"
+      ]
+    },
+    {
+      "name": "should_resizePerSetTargets_when_theWorkingSetCountChanges",
+      "args": [
+        {
+          "id": "r1",
+          "name": "Push A",
+          "version": 4,
+          "exercises": [
+            {
+              "id": "a",
+              "exerciseId": "e-bench",
+              "orderIndex": 0,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "targetSets": 3,
+              "targetRestSeconds": 120,
+              "targetSetReps": [
+                "12",
+                "10",
+                "8"
+              ],
+              "targetSetWeightsKg": [
+                60,
+                null,
+                80
+              ]
+            }
+          ]
+        },
+        {
+          "id": "s1",
+          "status": "COMPLETED",
+          "performedOn": "2026-10-09",
+          "routineId": "r1",
+          "exercises": [
+            {
+              "id": "s-0",
+              "exerciseId": "e-bench",
+              "orderIndex": 0,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "sets": [
+                {
+                  "setType": "WORKING",
+                  "reps": 10,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 10,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 9,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 8,
+                  "restSeconds": 90,
+                  "completed": true
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "ids": [],
+      "expected": {
+        "draft": {
+          "name": "Push A",
+          "exercises": [
+            {
+              "id": "a",
+              "exerciseId": "e-bench",
+              "orderIndex": 0,
+              "supersetGroup": null,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "targetSets": 4,
+              "targetRestSeconds": 120,
+              "targetSetReps": [
+                "12",
+                "10",
+                "8",
+                "8"
+              ],
+              "targetSetWeightsKg": [
+                60,
+                null,
+                80,
+                80
+              ]
+            }
+          ]
+        },
+        "changes": {
+          "a": {
+            "added": false,
+            "setsFrom": 3,
+            "setsTo": 4
+          }
+        },
+        "removed": [],
+        "unchanged": false,
+        "empty": false
+      },
+      "sources": [
+        "planRoutineUpdate > should_resizePerSetTargets_when_theWorkingSetCountChanges"
+      ]
+    },
+    {
+      "name": "should_resizePerSetTargets_when_theWorkingSetCountChanges",
+      "args": [
+        {
+          "id": "r1",
+          "name": "Push A",
+          "version": 4,
+          "exercises": [
+            {
+              "id": "a",
+              "exerciseId": "e-bench",
+              "orderIndex": 0,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "targetSets": 3,
+              "targetRestSeconds": 120,
+              "targetSetReps": [
+                "12",
+                "10",
+                "8"
+              ],
+              "targetSetWeightsKg": [
+                60,
+                null,
+                80
+              ]
+            }
+          ]
+        },
+        {
+          "id": "s1",
+          "status": "COMPLETED",
+          "performedOn": "2026-10-09",
+          "routineId": "r1",
+          "exercises": [
+            {
+              "id": "s-0",
+              "exerciseId": "e-bench",
+              "orderIndex": 0,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "sets": [
+                {
+                  "setType": "WORKING",
+                  "reps": 10,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 9,
+                  "restSeconds": 90,
+                  "completed": true
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "ids": [],
+      "expected": {
+        "draft": {
+          "name": "Push A",
+          "exercises": [
+            {
+              "id": "a",
+              "exerciseId": "e-bench",
+              "orderIndex": 0,
+              "supersetGroup": null,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "targetSets": 2,
+              "targetRestSeconds": 120,
+              "targetSetReps": [
+                "12",
+                "10"
+              ],
+              "targetSetWeightsKg": [
+                60,
+                null
+              ]
+            }
+          ]
+        },
+        "changes": {
+          "a": {
+            "added": false,
+            "setsFrom": 3,
+            "setsTo": 2
+          }
+        },
+        "removed": [],
+        "unchanged": false,
+        "empty": false
+      },
+      "sources": [
+        "planRoutineUpdate > should_resizePerSetTargets_when_theWorkingSetCountChanges"
+      ]
+    },
+    {
+      "name": "should_keepNoTargetSets_when_routineHadNone",
+      "args": [
+        {
+          "id": "r1",
+          "name": "Push A",
+          "version": 4,
+          "exercises": [
+            {
+              "id": "a",
+              "exerciseId": "e-bench",
+              "orderIndex": 0,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "targetReps": "8-12",
+              "targetRestSeconds": 120
+            }
+          ]
+        },
+        {
+          "id": "s1",
+          "status": "COMPLETED",
+          "performedOn": "2026-10-09",
+          "routineId": "r1",
+          "exercises": [
+            {
+              "id": "s-0",
+              "exerciseId": "e-bench",
+              "orderIndex": 0,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "sets": [
+                {
+                  "setType": "WORKING",
+                  "reps": 10,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 10,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 9,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 8,
+                  "restSeconds": 90,
+                  "completed": true
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "ids": [],
+      "expected": {
+        "draft": {
+          "name": "Push A",
+          "exercises": [
+            {
+              "id": "a",
+              "exerciseId": "e-bench",
+              "orderIndex": 0,
+              "supersetGroup": null,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "targetReps": "8-12",
+              "targetRestSeconds": 120
+            }
+          ]
+        },
+        "changes": {},
+        "removed": [],
+        "unchanged": true,
+        "empty": false
+      },
+      "sources": [
+        "planRoutineUpdate > should_keepNoTargetSets_when_routineHadNone"
+      ]
+    },
+    {
+      "name": "should_keepRoutineCount_when_sessionEntryHasNoWorkingSets",
+      "args": [
+        {
+          "id": "r1",
+          "name": "Push A",
+          "version": 4,
+          "exercises": [
+            {
+              "id": "a",
+              "exerciseId": "e-bench",
+              "orderIndex": 0,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "targetSets": 3,
+              "targetReps": "8-12",
+              "targetRestSeconds": 120
+            }
+          ]
+        },
+        {
+          "id": "s1",
+          "status": "COMPLETED",
+          "performedOn": "2026-10-09",
+          "routineId": "r1",
+          "exercises": [
+            {
+              "id": "s-0",
+              "exerciseId": "e-bench",
+              "orderIndex": 0,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "sets": [
+                {
+                  "setType": "WARMUP",
+                  "reps": 12,
+                  "restSeconds": 60,
+                  "completed": true
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "ids": [],
+      "expected": {
+        "draft": {
+          "name": "Push A",
+          "exercises": [
+            {
+              "id": "a",
+              "exerciseId": "e-bench",
+              "orderIndex": 0,
+              "supersetGroup": null,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "targetSets": 3,
+              "targetReps": "8-12",
+              "targetRestSeconds": 120
+            }
+          ]
+        },
+        "changes": {},
+        "removed": [],
+        "unchanged": true,
+        "empty": false
+      },
+      "sources": [
+        "planRoutineUpdate > should_keepRoutineCount_when_sessionEntryHasNoWorkingSets"
+      ]
+    },
+    {
+      "name": "should_keepPlanFields_when_sessionTargetsDiffer",
+      "args": [
+        {
+          "id": "r1",
+          "name": "Push A",
+          "version": 4,
+          "exercises": [
+            {
+              "id": "a",
+              "exerciseId": "e-bench",
+              "orderIndex": 0,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "targetSets": 3,
+              "targetReps": "8-12",
+              "targetRestSeconds": 120,
+              "targetDurationSeconds": 45,
+              "targetWeightKg": 60,
+              "note": "Pause on the chest"
+            }
+          ]
+        },
+        {
+          "id": "s1",
+          "status": "COMPLETED",
+          "performedOn": "2026-10-09",
+          "routineId": "r1",
+          "exercises": [
+            {
+              "id": "s-0",
+              "exerciseId": "e-bench",
+              "orderIndex": 0,
+              "kind": "HOLD",
+              "bodyweight": true,
+              "sets": [
+                {
+                  "setType": "WORKING",
+                  "reps": 9,
+                  "restSeconds": 60,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 9,
+                  "restSeconds": 60,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 8,
+                  "restSeconds": 60,
+                  "completed": true
+                }
+              ],
+              "targetReps": 9,
+              "targetWeightKg": 100,
+              "targetRestSeconds": 60,
+              "note": "felt heavy"
+            }
+          ]
+        }
+      ],
+      "ids": [],
+      "expected": {
+        "draft": {
+          "name": "Push A",
+          "exercises": [
+            {
+              "id": "a",
+              "exerciseId": "e-bench",
+              "orderIndex": 0,
+              "supersetGroup": null,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "targetSets": 3,
+              "targetReps": "8-12",
+              "targetDurationSeconds": 45,
+              "targetRestSeconds": 120,
+              "targetWeightKg": 60,
+              "note": "Pause on the chest"
+            }
+          ]
+        },
+        "changes": {},
+        "removed": [],
+        "unchanged": true,
+        "empty": false
+      },
+      "sources": [
+        "planRoutineUpdate > should_keepPlanFields_when_sessionTargetsDiffer"
+      ]
+    },
+    {
+      "name": "should_addEntryFromSession_when_exerciseIsNew",
+      "args": [
+        {
+          "id": "r1",
+          "name": "Push A",
+          "version": 4,
+          "exercises": [
+            {
+              "id": "a",
+              "exerciseId": "e-bench",
+              "orderIndex": 0,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "targetSets": 3,
+              "targetReps": "8-12",
+              "targetRestSeconds": 120
+            }
+          ]
+        },
+        {
+          "id": "s1",
+          "status": "COMPLETED",
+          "performedOn": "2026-10-09",
+          "routineId": "r1",
+          "exercises": [
+            {
+              "id": "s-0",
+              "exerciseId": "e-bench",
+              "orderIndex": 0,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "sets": [
+                {
+                  "setType": "WORKING",
+                  "reps": 10,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 10,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 9,
+                  "restSeconds": 90,
+                  "completed": true
+                }
+              ]
+            },
+            {
+              "id": "s-1",
+              "exerciseId": "e-fly",
+              "orderIndex": 1,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "sets": [
+                {
+                  "setType": "WORKING",
+                  "reps": 15,
+                  "restSeconds": 60,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 12,
+                  "restSeconds": 60,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 12,
+                  "restSeconds": 60,
+                  "completed": true
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "ids": [
+        "new-1"
+      ],
+      "expected": {
+        "draft": {
+          "name": "Push A",
+          "exercises": [
+            {
+              "id": "a",
+              "exerciseId": "e-bench",
+              "orderIndex": 0,
+              "supersetGroup": null,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "targetSets": 3,
+              "targetReps": "8-12",
+              "targetRestSeconds": 120
+            },
+            {
+              "exerciseId": "e-fly",
+              "orderIndex": 1,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "supersetGroup": null,
+              "targetSets": 3,
+              "targetSetReps": [
+                "15",
+                "12",
+                "12"
+              ],
+              "targetRestSeconds": 60,
+              "id": "new-1"
+            }
+          ]
+        },
+        "changes": {
+          "new-1": {
+            "added": true
+          }
+        },
+        "removed": [],
+        "unchanged": false,
+        "empty": false
+      },
+      "sources": [
+        "planRoutineUpdate > should_addEntryFromSession_when_exerciseIsNew"
+      ]
+    },
+    {
+      "name": "should_removeEntry_when_sessionDroppedIt",
+      "args": [
+        {
+          "id": "r1",
+          "name": "Push A",
+          "version": 4,
+          "exercises": [
+            {
+              "id": "a",
+              "exerciseId": "e-bench",
+              "orderIndex": 0,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "targetSets": 3,
+              "targetReps": "8-12",
+              "targetRestSeconds": 120
+            },
+            {
+              "id": "b",
+              "exerciseId": "e-dips",
+              "orderIndex": 1,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "targetSets": 3,
+              "targetReps": "8-12",
+              "targetRestSeconds": 120
+            }
+          ]
+        },
+        {
+          "id": "s1",
+          "status": "COMPLETED",
+          "performedOn": "2026-10-09",
+          "routineId": "r1",
+          "exercises": [
+            {
+              "id": "s-0",
+              "exerciseId": "e-bench",
+              "orderIndex": 0,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "sets": [
+                {
+                  "setType": "WORKING",
+                  "reps": 10,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 10,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 9,
+                  "restSeconds": 90,
+                  "completed": true
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "ids": [],
+      "expected": {
+        "draft": {
+          "name": "Push A",
+          "exercises": [
+            {
+              "id": "a",
+              "exerciseId": "e-bench",
+              "orderIndex": 0,
+              "supersetGroup": null,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "targetSets": 3,
+              "targetReps": "8-12",
+              "targetRestSeconds": 120
+            }
+          ]
+        },
+        "changes": {},
+        "removed": [
+          {
+            "id": "b",
+            "exerciseId": "e-dips",
+            "orderIndex": 1,
+            "supersetGroup": null,
+            "kind": "STRENGTH",
+            "bodyweight": false,
+            "targetSets": 3,
+            "targetReps": "8-12",
+            "targetRestSeconds": 120
+          }
+        ],
+        "unchanged": false,
+        "empty": false
+      },
+      "sources": [
+        "planRoutineUpdate > should_removeEntry_when_sessionDroppedIt"
+      ]
+    },
+    {
+      "name": "should_removeAndAdd_when_exerciseSwapped",
+      "args": [
+        {
+          "id": "r1",
+          "name": "Push A",
+          "version": 4,
+          "exercises": [
+            {
+              "id": "a",
+              "exerciseId": "e-bench",
+              "orderIndex": 0,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "targetSets": 3,
+              "targetReps": "8-12",
+              "targetRestSeconds": 120
+            },
+            {
+              "id": "b",
+              "exerciseId": "e-dips",
+              "orderIndex": 1,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "targetSets": 3,
+              "targetReps": "8-12",
+              "targetRestSeconds": 120
+            }
+          ]
+        },
+        {
+          "id": "s1",
+          "status": "COMPLETED",
+          "performedOn": "2026-10-09",
+          "routineId": "r1",
+          "exercises": [
+            {
+              "id": "s-0",
+              "exerciseId": "e-bench",
+              "orderIndex": 0,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "sets": [
+                {
+                  "setType": "WORKING",
+                  "reps": 10,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 10,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 9,
+                  "restSeconds": 90,
+                  "completed": true
+                }
+              ]
+            },
+            {
+              "id": "s-1",
+              "exerciseId": "e-row",
+              "orderIndex": 1,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "sets": [
+                {
+                  "setType": "WORKING",
+                  "reps": 10,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 10,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 9,
+                  "restSeconds": 90,
+                  "completed": true
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "ids": [
+        "new-1"
+      ],
+      "expected": {
+        "draft": {
+          "name": "Push A",
+          "exercises": [
+            {
+              "id": "a",
+              "exerciseId": "e-bench",
+              "orderIndex": 0,
+              "supersetGroup": null,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "targetSets": 3,
+              "targetReps": "8-12",
+              "targetRestSeconds": 120
+            },
+            {
+              "exerciseId": "e-row",
+              "orderIndex": 1,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "supersetGroup": null,
+              "targetSets": 3,
+              "targetSetReps": [
+                "10",
+                "10",
+                "9"
+              ],
+              "targetRestSeconds": 90,
+              "id": "new-1"
+            }
+          ]
+        },
+        "changes": {
+          "new-1": {
+            "added": true
+          }
+        },
+        "removed": [
+          {
+            "id": "b",
+            "exerciseId": "e-dips",
+            "orderIndex": 1,
+            "supersetGroup": null,
+            "kind": "STRENGTH",
+            "bodyweight": false,
+            "targetSets": 3,
+            "targetReps": "8-12",
+            "targetRestSeconds": 120
+          }
+        ],
+        "unchanged": false,
+        "empty": false
+      },
+      "sources": [
+        "planRoutineUpdate > should_removeAndAdd_when_exerciseSwapped"
+      ]
+    },
+    {
+      "name": "should_keepOldAndAddNew_when_swapSplitEntry",
+      "args": [
+        {
+          "id": "r1",
+          "name": "Push A",
+          "version": 4,
+          "exercises": [
+            {
+              "id": "a",
+              "exerciseId": "e-dips",
+              "orderIndex": 0,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "targetSets": 3,
+              "targetReps": "8-12",
+              "targetRestSeconds": 120
+            }
+          ]
+        },
+        {
+          "id": "s1",
+          "status": "COMPLETED",
+          "performedOn": "2026-10-09",
+          "routineId": "r1",
+          "exercises": [
+            {
+              "id": "s-0",
+              "exerciseId": "e-dips",
+              "orderIndex": 0,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "sets": [
+                {
+                  "setType": "WORKING",
+                  "reps": 10,
+                  "restSeconds": 90,
+                  "completed": true
+                }
+              ]
+            },
+            {
+              "id": "s-1",
+              "exerciseId": "e-row",
+              "orderIndex": 1,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "sets": [
+                {
+                  "setType": "WORKING",
+                  "reps": 10,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 10,
+                  "restSeconds": 90,
+                  "completed": true
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "ids": [
+        "new-1"
+      ],
+      "expected": {
+        "draft": {
+          "name": "Push A",
+          "exercises": [
+            {
+              "id": "a",
+              "exerciseId": "e-dips",
+              "orderIndex": 0,
+              "supersetGroup": null,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "targetSets": 1,
+              "targetReps": "8-12",
+              "targetRestSeconds": 120
+            },
+            {
+              "exerciseId": "e-row",
+              "orderIndex": 1,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "supersetGroup": null,
+              "targetSets": 2,
+              "targetReps": "10",
+              "targetRestSeconds": 90,
+              "id": "new-1"
+            }
+          ]
+        },
+        "changes": {
+          "a": {
+            "added": false,
+            "setsFrom": 3,
+            "setsTo": 1
+          },
+          "new-1": {
+            "added": true
+          }
+        },
+        "removed": [],
+        "unchanged": false,
+        "empty": false
+      },
+      "sources": [
+        "planRoutineUpdate > should_keepOldAndAddNew_when_swapSplitEntry"
+      ]
+    },
+    {
+      "name": "should_matchByOccurrence_when_exerciseRepeats",
+      "args": [
+        {
+          "id": "r1",
+          "name": "Push A",
+          "version": 4,
+          "exercises": [
+            {
+              "id": "a",
+              "exerciseId": "e-bench",
+              "orderIndex": 0,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "targetSets": 3,
+              "targetReps": "8-12",
+              "targetRestSeconds": 120
+            },
+            {
+              "id": "b",
+              "exerciseId": "e-dips",
+              "orderIndex": 1,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "targetSets": 3,
+              "targetReps": "8-12",
+              "targetRestSeconds": 120
+            },
+            {
+              "id": "c",
+              "exerciseId": "e-bench",
+              "orderIndex": 2,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "targetSets": 3,
+              "targetReps": "8-12",
+              "targetRestSeconds": 120
+            }
+          ]
+        },
+        {
+          "id": "s1",
+          "status": "COMPLETED",
+          "performedOn": "2026-10-09",
+          "routineId": "r1",
+          "exercises": [
+            {
+              "id": "s-0",
+              "exerciseId": "e-bench",
+              "orderIndex": 0,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "sets": [
+                {
+                  "setType": "WORKING",
+                  "reps": 10,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 10,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 9,
+                  "restSeconds": 90,
+                  "completed": true
+                }
+              ]
+            },
+            {
+              "id": "s-1",
+              "exerciseId": "e-dips",
+              "orderIndex": 1,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "sets": [
+                {
+                  "setType": "WORKING",
+                  "reps": 10,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 10,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 9,
+                  "restSeconds": 90,
+                  "completed": true
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "ids": [],
+      "expected": {
+        "draft": {
+          "name": "Push A",
+          "exercises": [
+            {
+              "id": "a",
+              "exerciseId": "e-bench",
+              "orderIndex": 0,
+              "supersetGroup": null,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "targetSets": 3,
+              "targetReps": "8-12",
+              "targetRestSeconds": 120
+            },
+            {
+              "id": "b",
+              "exerciseId": "e-dips",
+              "orderIndex": 1,
+              "supersetGroup": null,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "targetSets": 3,
+              "targetReps": "8-12",
+              "targetRestSeconds": 120
+            }
+          ]
+        },
+        "changes": {},
+        "removed": [
+          {
+            "id": "c",
+            "exerciseId": "e-bench",
+            "orderIndex": 2,
+            "supersetGroup": null,
+            "kind": "STRENGTH",
+            "bodyweight": false,
+            "targetSets": 3,
+            "targetReps": "8-12",
+            "targetRestSeconds": 120
+          }
+        ],
+        "unchanged": false,
+        "empty": false
+      },
+      "sources": [
+        "planRoutineUpdate > should_matchByOccurrence_when_exerciseRepeats"
+      ]
+    },
+    {
+      "name": "should_matchCustomName_when_noExerciseId",
+      "args": [
+        {
+          "id": "r1",
+          "name": "Push A",
+          "version": 4,
+          "exercises": [
+            {
+              "id": "a",
+              "customName": "Sled push",
+              "orderIndex": 0,
+              "targetSets": 2
+            },
+            {
+              "id": "b",
+              "customName": "Sled pull",
+              "orderIndex": 1,
+              "targetSets": 2
+            }
+          ]
+        },
+        {
+          "id": "s1",
+          "status": "COMPLETED",
+          "performedOn": "2026-10-09",
+          "routineId": "r1",
+          "exercises": [
+            {
+              "id": "s-0",
+              "orderIndex": 0,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "sets": [
+                {
+                  "setType": "WORKING",
+                  "reps": 1,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 1,
+                  "restSeconds": 90,
+                  "completed": true
+                }
+              ],
+              "customName": "Sled push"
+            }
+          ]
+        }
+      ],
+      "ids": [],
+      "expected": {
+        "draft": {
+          "name": "Push A",
+          "exercises": [
+            {
+              "id": "a",
+              "exerciseId": null,
+              "orderIndex": 0,
+              "supersetGroup": null,
+              "customName": "Sled push",
+              "targetSets": 2
+            }
+          ]
+        },
+        "changes": {},
+        "removed": [
+          {
+            "id": "b",
+            "exerciseId": null,
+            "orderIndex": 1,
+            "supersetGroup": null,
+            "customName": "Sled pull",
+            "targetSets": 2
+          }
+        ],
+        "unchanged": false,
+        "empty": false
+      },
+      "sources": [
+        "planRoutineUpdate > should_matchCustomName_when_noExerciseId"
+      ]
+    },
+    {
+      "name": "should_followSessionOrder_when_reordered",
+      "args": [
+        {
+          "id": "r1",
+          "name": "Push A",
+          "version": 4,
+          "exercises": [
+            {
+              "id": "a",
+              "exerciseId": "e-bench",
+              "orderIndex": 0,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "targetSets": 3,
+              "targetReps": "8-12",
+              "targetRestSeconds": 120
+            },
+            {
+              "id": "b",
+              "exerciseId": "e-dips",
+              "orderIndex": 1,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "targetSets": 3,
+              "targetReps": "8-12",
+              "targetRestSeconds": 120
+            }
+          ]
+        },
+        {
+          "id": "s1",
+          "status": "COMPLETED",
+          "performedOn": "2026-10-09",
+          "routineId": "r1",
+          "exercises": [
+            {
+              "id": "s-0",
+              "exerciseId": "e-dips",
+              "orderIndex": 0,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "sets": [
+                {
+                  "setType": "WORKING",
+                  "reps": 10,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 10,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 9,
+                  "restSeconds": 90,
+                  "completed": true
+                }
+              ]
+            },
+            {
+              "id": "s-1",
+              "exerciseId": "e-bench",
+              "orderIndex": 1,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "sets": [
+                {
+                  "setType": "WORKING",
+                  "reps": 10,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 10,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 9,
+                  "restSeconds": 90,
+                  "completed": true
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "ids": [],
+      "expected": {
+        "draft": {
+          "name": "Push A",
+          "exercises": [
+            {
+              "id": "b",
+              "exerciseId": "e-dips",
+              "orderIndex": 0,
+              "supersetGroup": null,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "targetSets": 3,
+              "targetReps": "8-12",
+              "targetRestSeconds": 120
+            },
+            {
+              "id": "a",
+              "exerciseId": "e-bench",
+              "orderIndex": 1,
+              "supersetGroup": null,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "targetSets": 3,
+              "targetReps": "8-12",
+              "targetRestSeconds": 120
+            }
+          ]
+        },
+        "changes": {},
+        "removed": [],
+        "unchanged": false,
+        "empty": false
+      },
+      "sources": [
+        "planRoutineUpdate > should_followSessionOrder_when_reordered"
+      ]
+    },
+    {
+      "name": "should_takeSessionSupersets_when_groupFormed",
+      "args": [
+        {
+          "id": "r1",
+          "name": "Push A",
+          "version": 4,
+          "exercises": [
+            {
+              "id": "a",
+              "exerciseId": "e-bench",
+              "orderIndex": 0,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "targetSets": 3,
+              "targetReps": "8-12",
+              "targetRestSeconds": 120
+            },
+            {
+              "id": "b",
+              "exerciseId": "e-fly",
+              "orderIndex": 1,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "targetSets": 3,
+              "targetReps": "8-12",
+              "targetRestSeconds": 120
+            }
+          ]
+        },
+        {
+          "id": "s1",
+          "status": "COMPLETED",
+          "performedOn": "2026-10-09",
+          "routineId": "r1",
+          "exercises": [
+            {
+              "id": "s-0",
+              "exerciseId": "e-bench",
+              "orderIndex": 0,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "sets": [
+                {
+                  "setType": "WORKING",
+                  "reps": 10,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 10,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 9,
+                  "restSeconds": 90,
+                  "completed": true
+                }
+              ],
+              "supersetGroup": "g1"
+            },
+            {
+              "id": "s-1",
+              "exerciseId": "e-fly",
+              "orderIndex": 1,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "sets": [
+                {
+                  "setType": "WORKING",
+                  "reps": 10,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 10,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 9,
+                  "restSeconds": 90,
+                  "completed": true
+                }
+              ],
+              "supersetGroup": "g1"
+            }
+          ]
+        }
+      ],
+      "ids": [],
+      "expected": {
+        "draft": {
+          "name": "Push A",
+          "exercises": [
+            {
+              "id": "a",
+              "exerciseId": "e-bench",
+              "orderIndex": 0,
+              "supersetGroup": "g1",
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "targetSets": 3,
+              "targetReps": "8-12",
+              "targetRestSeconds": 120
+            },
+            {
+              "id": "b",
+              "exerciseId": "e-fly",
+              "orderIndex": 1,
+              "supersetGroup": "g1",
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "targetSets": 3,
+              "targetReps": "8-12",
+              "targetRestSeconds": 120
+            }
+          ]
+        },
+        "changes": {},
+        "removed": [],
+        "unchanged": false,
+        "empty": false
+      },
+      "sources": [
+        "planRoutineUpdate > should_takeSessionSupersets_when_groupFormed"
+      ]
+    },
+    {
+      "name": "should_clearLoneSupersetMember_when_partnerRemoved",
+      "args": [
+        {
+          "id": "r1",
+          "name": "Push A",
+          "version": 4,
+          "exercises": [
+            {
+              "id": "a",
+              "exerciseId": "e-bench",
+              "orderIndex": 0,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "targetSets": 3,
+              "targetReps": "8-12",
+              "targetRestSeconds": 120,
+              "supersetGroup": "g1"
+            },
+            {
+              "id": "b",
+              "exerciseId": "e-fly",
+              "orderIndex": 1,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "targetSets": 3,
+              "targetReps": "8-12",
+              "targetRestSeconds": 120,
+              "supersetGroup": "g1"
+            }
+          ]
+        },
+        {
+          "id": "s1",
+          "status": "COMPLETED",
+          "performedOn": "2026-10-09",
+          "routineId": "r1",
+          "exercises": [
+            {
+              "id": "s-0",
+              "exerciseId": "e-bench",
+              "orderIndex": 0,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "sets": [
+                {
+                  "setType": "WORKING",
+                  "reps": 10,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 10,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 9,
+                  "restSeconds": 90,
+                  "completed": true
+                }
+              ],
+              "supersetGroup": "g1"
+            }
+          ]
+        }
+      ],
+      "ids": [],
+      "expected": {
+        "draft": {
+          "name": "Push A",
+          "exercises": [
+            {
+              "id": "a",
+              "exerciseId": "e-bench",
+              "orderIndex": 0,
+              "supersetGroup": null,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "targetSets": 3,
+              "targetReps": "8-12",
+              "targetRestSeconds": 120
+            }
+          ]
+        },
+        "changes": {},
+        "removed": [
+          {
+            "id": "b",
+            "exerciseId": "e-fly",
+            "orderIndex": 1,
+            "supersetGroup": "g1",
+            "kind": "STRENGTH",
+            "bodyweight": false,
+            "targetSets": 3,
+            "targetReps": "8-12",
+            "targetRestSeconds": 120
+          }
+        ],
+        "unchanged": false,
+        "empty": false
+      },
+      "sources": [
+        "planRoutineUpdate > should_clearLoneSupersetMember_when_partnerRemoved"
+      ]
+    },
+    {
+      "name": "should_reportUnchanged_when_supersetsMatch",
+      "args": [
+        {
+          "id": "r1",
+          "name": "Push A",
+          "version": 4,
+          "exercises": [
+            {
+              "id": "a",
+              "exerciseId": "e-bench",
+              "orderIndex": 0,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "targetSets": 3,
+              "targetReps": "8-12",
+              "targetRestSeconds": 120,
+              "supersetGroup": "g1"
+            },
+            {
+              "id": "b",
+              "exerciseId": "e-fly",
+              "orderIndex": 1,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "targetSets": 3,
+              "targetReps": "8-12",
+              "targetRestSeconds": 120,
+              "supersetGroup": "g1"
+            }
+          ]
+        },
+        {
+          "id": "s1",
+          "status": "COMPLETED",
+          "performedOn": "2026-10-09",
+          "routineId": "r1",
+          "exercises": [
+            {
+              "id": "s-0",
+              "exerciseId": "e-bench",
+              "orderIndex": 0,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "sets": [
+                {
+                  "setType": "WORKING",
+                  "reps": 10,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 10,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 9,
+                  "restSeconds": 90,
+                  "completed": true
+                }
+              ],
+              "supersetGroup": "g1"
+            },
+            {
+              "id": "s-1",
+              "exerciseId": "e-fly",
+              "orderIndex": 1,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "sets": [
+                {
+                  "setType": "WORKING",
+                  "reps": 10,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 10,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 9,
+                  "restSeconds": 90,
+                  "completed": true
+                }
+              ],
+              "supersetGroup": "g1"
+            }
+          ]
+        }
+      ],
+      "ids": [],
+      "expected": {
+        "draft": {
+          "name": "Push A",
+          "exercises": [
+            {
+              "id": "a",
+              "exerciseId": "e-bench",
+              "orderIndex": 0,
+              "supersetGroup": "g1",
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "targetSets": 3,
+              "targetReps": "8-12",
+              "targetRestSeconds": 120
+            },
+            {
+              "id": "b",
+              "exerciseId": "e-fly",
+              "orderIndex": 1,
+              "supersetGroup": "g1",
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "targetSets": 3,
+              "targetReps": "8-12",
+              "targetRestSeconds": 120
+            }
+          ]
+        },
+        "changes": {},
+        "removed": [],
+        "unchanged": true,
+        "empty": false
+      },
+      "sources": [
+        "planRoutineUpdate > should_reportUnchanged_when_supersetsMatch"
+      ]
+    },
+    {
+      "name": "should_reportUnchanged_when_theSameSupersetWasRelinkedUnderANewKey",
+      "args": [
+        {
+          "id": "r1",
+          "name": "Push A",
+          "version": 4,
+          "exercises": [
+            {
+              "id": "a",
+              "exerciseId": "e-bench",
+              "orderIndex": 0,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "targetSets": 3,
+              "targetReps": "8-12",
+              "targetRestSeconds": 120,
+              "supersetGroup": "g1"
+            },
+            {
+              "id": "b",
+              "exerciseId": "e-fly",
+              "orderIndex": 1,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "targetSets": 3,
+              "targetReps": "8-12",
+              "targetRestSeconds": 120,
+              "supersetGroup": "g1"
+            }
+          ]
+        },
+        {
+          "id": "s1",
+          "status": "COMPLETED",
+          "performedOn": "2026-10-09",
+          "routineId": "r1",
+          "exercises": [
+            {
+              "id": "s-0",
+              "exerciseId": "e-bench",
+              "orderIndex": 0,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "sets": [
+                {
+                  "setType": "WORKING",
+                  "reps": 10,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 10,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 9,
+                  "restSeconds": 90,
+                  "completed": true
+                }
+              ],
+              "supersetGroup": "g2"
+            },
+            {
+              "id": "s-1",
+              "exerciseId": "e-fly",
+              "orderIndex": 1,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "sets": [
+                {
+                  "setType": "WORKING",
+                  "reps": 10,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 10,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 9,
+                  "restSeconds": 90,
+                  "completed": true
+                }
+              ],
+              "supersetGroup": "g2"
+            }
+          ]
+        }
+      ],
+      "ids": [],
+      "expected": {
+        "draft": {
+          "name": "Push A",
+          "exercises": [
+            {
+              "id": "a",
+              "exerciseId": "e-bench",
+              "orderIndex": 0,
+              "supersetGroup": "g2",
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "targetSets": 3,
+              "targetReps": "8-12",
+              "targetRestSeconds": 120
+            },
+            {
+              "id": "b",
+              "exerciseId": "e-fly",
+              "orderIndex": 1,
+              "supersetGroup": "g2",
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "targetSets": 3,
+              "targetReps": "8-12",
+              "targetRestSeconds": 120
+            }
+          ]
+        },
+        "changes": {},
+        "removed": [],
+        "unchanged": true,
+        "empty": false
+      },
+      "sources": [
+        "planRoutineUpdate > should_reportUnchanged_when_theSameSupersetWasRelinkedUnderANewKey"
+      ]
+    },
+    {
+      "name": "should_keepRoutineFields_when_merging",
+      "args": [
+        {
+          "id": "r1",
+          "name": "Push A",
+          "version": 4,
+          "exercises": [
+            {
+              "id": "a",
+              "exerciseId": "e-bench",
+              "orderIndex": 0,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "targetSets": 3,
+              "targetReps": "8-12",
+              "targetRestSeconds": 120
+            }
+          ],
+          "description": "Heavy day",
+          "placeId": "p1",
+          "archived": true,
+          "createdAt": "x"
+        },
+        {
+          "id": "s1",
+          "status": "COMPLETED",
+          "performedOn": "2026-10-09",
+          "routineId": "r1",
+          "exercises": [
+            {
+              "id": "s-0",
+              "exerciseId": "e-bench",
+              "orderIndex": 0,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "sets": [
+                {
+                  "setType": "WORKING",
+                  "reps": 10,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 10,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 9,
+                  "restSeconds": 90,
+                  "completed": true
+                }
+              ]
+            }
+          ],
+          "placeId": "p2",
+          "note": "Different name"
+        }
+      ],
+      "ids": [],
+      "expected": {
+        "draft": {
+          "name": "Push A",
+          "description": "Heavy day",
+          "placeId": "p1",
+          "archived": true,
+          "exercises": [
+            {
+              "id": "a",
+              "exerciseId": "e-bench",
+              "orderIndex": 0,
+              "supersetGroup": null,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "targetSets": 3,
+              "targetReps": "8-12",
+              "targetRestSeconds": 120
+            }
+          ]
+        },
+        "changes": {},
+        "removed": [],
+        "unchanged": true,
+        "empty": false
+      },
+      "sources": [
+        "planRoutineUpdate > should_keepRoutineFields_when_merging"
+      ]
+    },
+    {
+      "name": "should_reportEmpty_when_sessionHasNoExercises",
+      "args": [
+        {
+          "id": "r1",
+          "name": "Push A",
+          "version": 4,
+          "exercises": [
+            {
+              "id": "a",
+              "exerciseId": "e-bench",
+              "orderIndex": 0,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "targetSets": 3,
+              "targetReps": "8-12",
+              "targetRestSeconds": 120
+            }
+          ]
+        },
+        {
+          "id": "s1",
+          "status": "COMPLETED",
+          "performedOn": "2026-10-09",
+          "routineId": "r1",
+          "exercises": []
+        }
+      ],
+      "ids": [],
+      "expected": {
+        "draft": {
+          "name": "Push A",
+          "exercises": []
+        },
+        "changes": {},
+        "removed": [
+          {
+            "id": "a",
+            "exerciseId": "e-bench",
+            "orderIndex": 0,
+            "supersetGroup": null,
+            "kind": "STRENGTH",
+            "bodyweight": false,
+            "targetSets": 3,
+            "targetReps": "8-12",
+            "targetRestSeconds": 120
+          }
+        ],
+        "unchanged": false,
+        "empty": true
+      },
+      "sources": [
+        "planRoutineUpdate > should_reportEmpty_when_sessionHasNoExercises"
+      ]
+    },
+    {
+      "name": "should_treatOmittedNullsAsAbsent_when_dataComesFromSync",
+      "args": [
+        {
+          "id": "r1",
+          "name": "Push A",
+          "exercises": [
+            {
+              "id": "a",
+              "exerciseId": "e-bench",
+              "orderIndex": 0
+            }
+          ]
+        },
+        {
+          "performedOn": "2026-10-09",
+          "exercises": [
+            {
+              "exerciseId": "e-bench",
+              "orderIndex": 0,
+              "sets": [
+                {
+                  "setType": "WORKING",
+                  "reps": 5,
+                  "restSeconds": 90,
+                  "completed": true
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "ids": [],
+      "expected": {
+        "draft": {
+          "name": "Push A",
+          "exercises": [
+            {
+              "id": "a",
+              "exerciseId": "e-bench",
+              "orderIndex": 0,
+              "supersetGroup": null
+            }
+          ]
+        },
+        "changes": {},
+        "removed": [],
+        "unchanged": true,
+        "empty": false
+      },
+      "sources": [
+        "planRoutineUpdate > should_treatOmittedNullsAsAbsent_when_dataComesFromSync"
+      ]
+    },
+    {
+      "name": "should_showTheRoutineAfterTheUpdate_when_opened",
+      "args": [
+        {
+          "id": "018f0000-0000-7000-8000-0000000000b1",
+          "name": "Push A",
+          "placeId": "p1",
+          "exercises": [
+            {
+              "id": "a",
+              "exerciseId": "018f0000-0000-7000-8000-0000000000c1",
+              "orderIndex": 0,
+              "kind": "STRENGTH",
+              "targetSets": 3,
+              "targetReps": "6-8",
+              "targetRestSeconds": 150
+            },
+            {
+              "id": "b",
+              "customName": "Dips",
+              "orderIndex": 1,
+              "kind": "STRENGTH",
+              "targetSets": 3,
+              "targetReps": "10"
+            }
+          ]
+        },
+        {
+          "id": "018f0000-0000-7000-8000-000000000001",
+          "performedOn": "2026-10-09",
+          "status": "COMPLETED",
+          "routineId": "018f0000-0000-7000-8000-0000000000b1",
+          "startedAt": "2026-10-09T17:00:00Z",
+          "completedAt": "2026-10-09T18:00:00Z",
+          "exercises": [
+            {
+              "exerciseId": "018f0000-0000-7000-8000-0000000000c1",
+              "orderIndex": 0,
+              "sets": [
+                {
+                  "setType": "WORKING",
+                  "reps": 8,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 8,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 7,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 6,
+                  "restSeconds": 90,
+                  "completed": true
+                }
+              ]
+            },
+            {
+              "customName": "Face pull",
+              "orderIndex": 1,
+              "sets": [
+                {
+                  "setType": "WORKING",
+                  "reps": 15,
+                  "restSeconds": 60,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 12,
+                  "restSeconds": 60,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 12,
+                  "restSeconds": 60,
+                  "completed": true
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "ids": [
+        "new-1"
+      ],
+      "expected": {
+        "draft": {
+          "name": "Push A",
+          "placeId": "p1",
+          "exercises": [
+            {
+              "id": "a",
+              "exerciseId": "018f0000-0000-7000-8000-0000000000c1",
+              "orderIndex": 0,
+              "supersetGroup": null,
+              "kind": "STRENGTH",
+              "targetSets": 4,
+              "targetReps": "6-8",
+              "targetRestSeconds": 150
+            },
+            {
+              "exerciseId": null,
+              "orderIndex": 1,
+              "kind": "STRENGTH",
+              "bodyweight": false,
+              "supersetGroup": null,
+              "customName": "Face pull",
+              "targetSets": 3,
+              "targetSetReps": [
+                "15",
+                "12",
+                "12"
+              ],
+              "targetRestSeconds": 60,
+              "id": "new-1"
+            }
+          ]
+        },
+        "changes": {
+          "a": {
+            "added": false,
+            "setsFrom": 3,
+            "setsTo": 4
+          },
+          "new-1": {
+            "added": true
+          }
+        },
+        "removed": [
+          {
+            "id": "b",
+            "exerciseId": null,
+            "orderIndex": 1,
+            "supersetGroup": null,
+            "customName": "Dips",
+            "kind": "STRENGTH",
+            "targetSets": 3,
+            "targetReps": "10"
+          }
+        ],
+        "unchanged": false,
+        "empty": false
+      },
+      "sources": [
+        "UpdateRoutineSheet > should_showTheRoutineAfterTheUpdate_when_opened",
+        "UpdateRoutineSheet > should_warn_when_routineChangedAfterTheSessionStarted",
+        "UpdateRoutineSheet > should_warn_when_anUnsavedEditorDraftExists",
+        "UpdateRoutineSheet > should_queueOneRoutineUpdate_when_updateIsPressedTwice",
+        "UpdateRoutineSheet > should_sendTheSnapshotVersion_when_aPullLandsWhileOpen",
+        "UpdateRoutineSheet > should_clearTheEditorDraft_when_updateSucceeds",
+        "UpdateRoutineSheet > should_showAnAlertAndAllowRetry_when_theWriteFails",
+        "UpdateRoutineSheet > should_close_when_cancelIsPressed"
+      ]
+    },
+    {
+      "name": "should_offerCloseOnly_when_theSessionFollowedTheRoutine",
+      "args": [
+        {
+          "id": "018f0000-0000-7000-8000-0000000000b1",
+          "name": "Push A",
+          "placeId": "p1",
+          "exercises": [
+            {
+              "id": "a",
+              "exerciseId": "018f0000-0000-7000-8000-0000000000c1",
+              "orderIndex": 0,
+              "kind": "STRENGTH",
+              "targetSets": 3,
+              "targetReps": "6-8",
+              "targetRestSeconds": 150
+            },
+            {
+              "id": "b",
+              "customName": "Dips",
+              "orderIndex": 1,
+              "kind": "STRENGTH",
+              "targetSets": 3,
+              "targetReps": "10"
+            }
+          ]
+        },
+        {
+          "id": "018f0000-0000-7000-8000-000000000001",
+          "performedOn": "2026-10-09",
+          "status": "COMPLETED",
+          "routineId": "018f0000-0000-7000-8000-0000000000b1",
+          "startedAt": "2026-10-09T17:00:00Z",
+          "completedAt": "2026-10-09T18:00:00Z",
+          "exercises": [
+            {
+              "exerciseId": "018f0000-0000-7000-8000-0000000000c1",
+              "orderIndex": 0,
+              "sets": [
+                {
+                  "setType": "WORKING",
+                  "reps": 8,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 8,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 7,
+                  "restSeconds": 90,
+                  "completed": true
+                }
+              ]
+            },
+            {
+              "customName": "Dips",
+              "orderIndex": 1,
+              "sets": [
+                {
+                  "setType": "WORKING",
+                  "reps": 10,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 10,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 10,
+                  "restSeconds": 90,
+                  "completed": true
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "ids": [],
+      "expected": {
+        "draft": {
+          "name": "Push A",
+          "placeId": "p1",
+          "exercises": [
+            {
+              "id": "a",
+              "exerciseId": "018f0000-0000-7000-8000-0000000000c1",
+              "orderIndex": 0,
+              "supersetGroup": null,
+              "kind": "STRENGTH",
+              "targetSets": 3,
+              "targetReps": "6-8",
+              "targetRestSeconds": 150
+            },
+            {
+              "id": "b",
+              "exerciseId": null,
+              "orderIndex": 1,
+              "supersetGroup": null,
+              "customName": "Dips",
+              "kind": "STRENGTH",
+              "targetSets": 3,
+              "targetReps": "10"
+            }
+          ]
+        },
+        "changes": {},
+        "removed": [],
+        "unchanged": true,
+        "empty": false
+      },
+      "sources": [
+        "UpdateRoutineSheet > should_offerCloseOnly_when_theSessionFollowedTheRoutine",
+        "UpdateRoutineSheet > should_notWarnAboutLaterChanges_when_thereIsNothingToUpdate"
+      ]
+    },
+    {
+      "name": "should_offerCloseOnly_when_theSessionHasNoExercises",
+      "args": [
+        {
+          "id": "018f0000-0000-7000-8000-0000000000b1",
+          "name": "Push A",
+          "placeId": "p1",
+          "exercises": [
+            {
+              "id": "a",
+              "exerciseId": "018f0000-0000-7000-8000-0000000000c1",
+              "orderIndex": 0,
+              "kind": "STRENGTH",
+              "targetSets": 3,
+              "targetReps": "6-8",
+              "targetRestSeconds": 150
+            },
+            {
+              "id": "b",
+              "customName": "Dips",
+              "orderIndex": 1,
+              "kind": "STRENGTH",
+              "targetSets": 3,
+              "targetReps": "10"
+            }
+          ]
+        },
+        {
+          "id": "018f0000-0000-7000-8000-000000000001",
+          "performedOn": "2026-10-09",
+          "status": "COMPLETED",
+          "routineId": "018f0000-0000-7000-8000-0000000000b1",
+          "startedAt": "2026-10-09T17:00:00Z",
+          "completedAt": "2026-10-09T18:00:00Z",
+          "exercises": []
+        }
+      ],
+      "ids": [],
+      "expected": {
+        "draft": {
+          "name": "Push A",
+          "placeId": "p1",
+          "exercises": []
+        },
+        "changes": {},
+        "removed": [
+          {
+            "id": "a",
+            "exerciseId": "018f0000-0000-7000-8000-0000000000c1",
+            "orderIndex": 0,
+            "supersetGroup": null,
+            "kind": "STRENGTH",
+            "targetSets": 3,
+            "targetReps": "6-8",
+            "targetRestSeconds": 150
+          },
+          {
+            "id": "b",
+            "exerciseId": null,
+            "orderIndex": 1,
+            "supersetGroup": null,
+            "customName": "Dips",
+            "kind": "STRENGTH",
+            "targetSets": 3,
+            "targetReps": "10"
+          }
+        ],
+        "unchanged": false,
+        "empty": true
+      },
+      "sources": [
+        "UpdateRoutineSheet > should_offerCloseOnly_when_theSessionHasNoExercises"
+      ]
+    },
+    {
+      "name": "should_keepCreateBaseVersion_when_routineNeverSynced",
+      "args": [
+        {
+          "name": "Push A",
+          "exercises": [
+            {
+              "id": "a",
+              "exerciseId": "018f0000-0000-7000-8000-0000000000c1",
+              "orderIndex": 0,
+              "supersetGroup": null,
+              "targetSets": 3,
+              "targetReps": "6-8"
+            }
+          ]
+        },
+        {
+          "id": "018f0000-0000-7000-8000-000000000001",
+          "performedOn": "2026-10-09",
+          "status": "COMPLETED",
+          "routineId": "01a1f0cc-061e-7000-8944-0e2a69823a0d",
+          "startedAt": "2026-10-09T17:00:00Z",
+          "completedAt": "2026-10-09T18:00:00Z",
+          "exercises": [
+            {
+              "exerciseId": "018f0000-0000-7000-8000-0000000000c1",
+              "orderIndex": 0,
+              "sets": [
+                {
+                  "setType": "WORKING",
+                  "reps": 8,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 8,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 8,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 8,
+                  "restSeconds": 90,
+                  "completed": true
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "ids": [],
+      "expected": {
+        "draft": {
+          "name": "Push A",
+          "exercises": [
+            {
+              "id": "a",
+              "exerciseId": "018f0000-0000-7000-8000-0000000000c1",
+              "orderIndex": 0,
+              "supersetGroup": null,
+              "targetSets": 4,
+              "targetReps": "6-8"
+            }
+          ]
+        },
+        "changes": {
+          "a": {
+            "added": false,
+            "setsFrom": 3,
+            "setsTo": 4
+          }
+        },
+        "removed": [],
+        "unchanged": false,
+        "empty": false
+      },
+      "sources": [
+        "UpdateRoutineSheet > should_keepCreateBaseVersion_when_routineNeverSynced"
+      ]
+    }
+  ],
+  "routineChangedSince": [
+    {
+      "name": "should_beTrue_when_serverUpdateIsLater",
+      "args": [
+        {
+          "updatedAt": "2026-10-09T17:30:00Z",
+          "clientUpdatedAt": null
+        },
+        {
+          "id": "s1",
+          "status": "COMPLETED",
+          "performedOn": "2026-10-09",
+          "routineId": "r1",
+          "exercises": [],
+          "startedAt": "2026-10-09T17:00:00Z",
+          "completedAt": "2026-10-09T18:00:00Z"
+        }
+      ],
+      "expected": true,
+      "sources": [
+        "routineChangedSince > should_beTrue_when_serverUpdateIsLater"
+      ]
+    },
+    {
+      "name": "should_beTrue_when_clientUpdateIsLater",
+      "args": [
+        {
+          "updatedAt": "2026-10-08T10:00:00Z",
+          "clientUpdatedAt": "2026-10-09T17:01:00Z"
+        },
+        {
+          "id": "s1",
+          "status": "COMPLETED",
+          "performedOn": "2026-10-09",
+          "routineId": "r1",
+          "exercises": [],
+          "startedAt": "2026-10-09T17:00:00Z",
+          "completedAt": "2026-10-09T18:00:00Z"
+        }
+      ],
+      "expected": true,
+      "sources": [
+        "routineChangedSince > should_beTrue_when_clientUpdateIsLater"
+      ]
+    },
+    {
+      "name": "should_beFalse_when_bothAreEarlier",
+      "args": [
+        {
+          "updatedAt": "2026-10-08T10:00:00Z",
+          "clientUpdatedAt": "2026-10-08T10:00:00Z"
+        },
+        {
+          "id": "s1",
+          "status": "COMPLETED",
+          "performedOn": "2026-10-09",
+          "routineId": "r1",
+          "exercises": [],
+          "startedAt": "2026-10-09T17:00:00Z",
+          "completedAt": "2026-10-09T18:00:00Z"
+        }
+      ],
+      "expected": false,
+      "sources": [
+        "routineChangedSince > should_beFalse_when_bothAreEarlier"
+      ]
+    },
+    {
+      "name": "should_fallBackToCompletedAt_when_sessionNeverStarted",
+      "args": [
+        {
+          "updatedAt": "2026-10-09T17:30:00Z",
+          "clientUpdatedAt": null
+        },
+        {
+          "id": "s1",
+          "status": "COMPLETED",
+          "performedOn": "2026-10-09",
+          "routineId": "r1",
+          "exercises": [],
+          "completedAt": "2026-10-09T18:00:00Z"
+        }
+      ],
+      "expected": false,
+      "sources": [
+        "routineChangedSince > should_fallBackToCompletedAt_when_sessionNeverStarted"
+      ]
+    },
+    {
+      "name": "should_beFalse_when_sessionHasNoTimes",
+      "args": [
+        {
+          "updatedAt": "2026-10-09T17:30:00Z",
+          "clientUpdatedAt": null
+        },
+        {
+          "id": "s1",
+          "status": "COMPLETED",
+          "performedOn": "2026-10-09",
+          "routineId": "r1",
+          "exercises": []
+        }
+      ],
+      "expected": false,
+      "sources": [
+        "routineChangedSince > should_beFalse_when_sessionHasNoTimes"
+      ]
+    },
+    {
+      "name": "should_showTheRoutineAfterTheUpdate_when_opened",
+      "args": [
+        {
+          "id": "018f0000-0000-7000-8000-0000000000b1",
+          "version": 4,
+          "updatedAt": "2026-10-01T10:00:00Z",
+          "deletedAt": null,
+          "clientUpdatedAt": "2026-10-01T10:00:00Z",
+          "data": {
+            "id": "018f0000-0000-7000-8000-0000000000b1",
+            "name": "Push A",
+            "placeId": "p1",
+            "exercises": [
+              {
+                "id": "a",
+                "exerciseId": "018f0000-0000-7000-8000-0000000000c1",
+                "orderIndex": 0,
+                "kind": "STRENGTH",
+                "targetSets": 3,
+                "targetReps": "6-8",
+                "targetRestSeconds": 150
+              },
+              {
+                "id": "b",
+                "customName": "Dips",
+                "orderIndex": 1,
+                "kind": "STRENGTH",
+                "targetSets": 3,
+                "targetReps": "10"
+              }
+            ]
+          }
+        },
+        {
+          "id": "018f0000-0000-7000-8000-000000000001",
+          "performedOn": "2026-10-09",
+          "status": "COMPLETED",
+          "routineId": "018f0000-0000-7000-8000-0000000000b1",
+          "startedAt": "2026-10-09T17:00:00Z",
+          "completedAt": "2026-10-09T18:00:00Z",
+          "exercises": [
+            {
+              "exerciseId": "018f0000-0000-7000-8000-0000000000c1",
+              "orderIndex": 0,
+              "sets": [
+                {
+                  "setType": "WORKING",
+                  "reps": 8,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 8,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 7,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 6,
+                  "restSeconds": 90,
+                  "completed": true
+                }
+              ]
+            },
+            {
+              "customName": "Face pull",
+              "orderIndex": 1,
+              "sets": [
+                {
+                  "setType": "WORKING",
+                  "reps": 15,
+                  "restSeconds": 60,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 12,
+                  "restSeconds": 60,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 12,
+                  "restSeconds": 60,
+                  "completed": true
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": false,
+      "sources": [
+        "UpdateRoutineSheet > should_showTheRoutineAfterTheUpdate_when_opened",
+        "UpdateRoutineSheet > should_warn_when_anUnsavedEditorDraftExists",
+        "UpdateRoutineSheet > should_queueOneRoutineUpdate_when_updateIsPressedTwice",
+        "UpdateRoutineSheet > should_sendTheSnapshotVersion_when_aPullLandsWhileOpen",
+        "UpdateRoutineSheet > should_clearTheEditorDraft_when_updateSucceeds",
+        "UpdateRoutineSheet > should_showAnAlertAndAllowRetry_when_theWriteFails",
+        "UpdateRoutineSheet > should_close_when_cancelIsPressed"
+      ]
+    },
+    {
+      "name": "should_warn_when_routineChangedAfterTheSessionStarted",
+      "args": [
+        {
+          "id": "018f0000-0000-7000-8000-0000000000b1",
+          "version": 4,
+          "updatedAt": "2026-10-09T17:30:00Z",
+          "deletedAt": null,
+          "clientUpdatedAt": "2026-10-01T10:00:00Z",
+          "data": {
+            "id": "018f0000-0000-7000-8000-0000000000b1",
+            "name": "Push A",
+            "placeId": "p1",
+            "exercises": [
+              {
+                "id": "a",
+                "exerciseId": "018f0000-0000-7000-8000-0000000000c1",
+                "orderIndex": 0,
+                "kind": "STRENGTH",
+                "targetSets": 3,
+                "targetReps": "6-8",
+                "targetRestSeconds": 150
+              },
+              {
+                "id": "b",
+                "customName": "Dips",
+                "orderIndex": 1,
+                "kind": "STRENGTH",
+                "targetSets": 3,
+                "targetReps": "10"
+              }
+            ]
+          }
+        },
+        {
+          "id": "018f0000-0000-7000-8000-000000000001",
+          "performedOn": "2026-10-09",
+          "status": "COMPLETED",
+          "routineId": "018f0000-0000-7000-8000-0000000000b1",
+          "startedAt": "2026-10-09T17:00:00Z",
+          "completedAt": "2026-10-09T18:00:00Z",
+          "exercises": [
+            {
+              "exerciseId": "018f0000-0000-7000-8000-0000000000c1",
+              "orderIndex": 0,
+              "sets": [
+                {
+                  "setType": "WORKING",
+                  "reps": 8,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 8,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 7,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 6,
+                  "restSeconds": 90,
+                  "completed": true
+                }
+              ]
+            },
+            {
+              "customName": "Face pull",
+              "orderIndex": 1,
+              "sets": [
+                {
+                  "setType": "WORKING",
+                  "reps": 15,
+                  "restSeconds": 60,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 12,
+                  "restSeconds": 60,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 12,
+                  "restSeconds": 60,
+                  "completed": true
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": true,
+      "sources": [
+        "UpdateRoutineSheet > should_warn_when_routineChangedAfterTheSessionStarted"
+      ]
+    },
+    {
+      "name": "should_offerCloseOnly_when_theSessionFollowedTheRoutine",
+      "args": [
+        {
+          "id": "018f0000-0000-7000-8000-0000000000b1",
+          "version": 4,
+          "updatedAt": "2026-10-01T10:00:00Z",
+          "deletedAt": null,
+          "clientUpdatedAt": "2026-10-01T10:00:00Z",
+          "data": {
+            "id": "018f0000-0000-7000-8000-0000000000b1",
+            "name": "Push A",
+            "placeId": "p1",
+            "exercises": [
+              {
+                "id": "a",
+                "exerciseId": "018f0000-0000-7000-8000-0000000000c1",
+                "orderIndex": 0,
+                "kind": "STRENGTH",
+                "targetSets": 3,
+                "targetReps": "6-8",
+                "targetRestSeconds": 150
+              },
+              {
+                "id": "b",
+                "customName": "Dips",
+                "orderIndex": 1,
+                "kind": "STRENGTH",
+                "targetSets": 3,
+                "targetReps": "10"
+              }
+            ]
+          }
+        },
+        {
+          "id": "018f0000-0000-7000-8000-000000000001",
+          "performedOn": "2026-10-09",
+          "status": "COMPLETED",
+          "routineId": "018f0000-0000-7000-8000-0000000000b1",
+          "startedAt": "2026-10-09T17:00:00Z",
+          "completedAt": "2026-10-09T18:00:00Z",
+          "exercises": [
+            {
+              "exerciseId": "018f0000-0000-7000-8000-0000000000c1",
+              "orderIndex": 0,
+              "sets": [
+                {
+                  "setType": "WORKING",
+                  "reps": 8,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 8,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 7,
+                  "restSeconds": 90,
+                  "completed": true
+                }
+              ]
+            },
+            {
+              "customName": "Dips",
+              "orderIndex": 1,
+              "sets": [
+                {
+                  "setType": "WORKING",
+                  "reps": 10,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 10,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 10,
+                  "restSeconds": 90,
+                  "completed": true
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": false,
+      "sources": [
+        "UpdateRoutineSheet > should_offerCloseOnly_when_theSessionFollowedTheRoutine"
+      ]
+    },
+    {
+      "name": "should_notWarnAboutLaterChanges_when_thereIsNothingToUpdate",
+      "args": [
+        {
+          "id": "018f0000-0000-7000-8000-0000000000b1",
+          "version": 4,
+          "updatedAt": "2026-10-01T10:00:00Z",
+          "deletedAt": null,
+          "clientUpdatedAt": "2026-10-09T18:05:00Z",
+          "data": {
+            "id": "018f0000-0000-7000-8000-0000000000b1",
+            "name": "Push A",
+            "placeId": "p1",
+            "exercises": [
+              {
+                "id": "a",
+                "exerciseId": "018f0000-0000-7000-8000-0000000000c1",
+                "orderIndex": 0,
+                "kind": "STRENGTH",
+                "targetSets": 3,
+                "targetReps": "6-8",
+                "targetRestSeconds": 150
+              },
+              {
+                "id": "b",
+                "customName": "Dips",
+                "orderIndex": 1,
+                "kind": "STRENGTH",
+                "targetSets": 3,
+                "targetReps": "10"
+              }
+            ]
+          }
+        },
+        {
+          "id": "018f0000-0000-7000-8000-000000000001",
+          "performedOn": "2026-10-09",
+          "status": "COMPLETED",
+          "routineId": "018f0000-0000-7000-8000-0000000000b1",
+          "startedAt": "2026-10-09T17:00:00Z",
+          "completedAt": "2026-10-09T18:00:00Z",
+          "exercises": [
+            {
+              "exerciseId": "018f0000-0000-7000-8000-0000000000c1",
+              "orderIndex": 0,
+              "sets": [
+                {
+                  "setType": "WORKING",
+                  "reps": 8,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 8,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 7,
+                  "restSeconds": 90,
+                  "completed": true
+                }
+              ]
+            },
+            {
+              "customName": "Dips",
+              "orderIndex": 1,
+              "sets": [
+                {
+                  "setType": "WORKING",
+                  "reps": 10,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 10,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 10,
+                  "restSeconds": 90,
+                  "completed": true
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": true,
+      "sources": [
+        "UpdateRoutineSheet > should_notWarnAboutLaterChanges_when_thereIsNothingToUpdate"
+      ]
+    },
+    {
+      "name": "should_offerCloseOnly_when_theSessionHasNoExercises",
+      "args": [
+        {
+          "id": "018f0000-0000-7000-8000-0000000000b1",
+          "version": 4,
+          "updatedAt": "2026-10-01T10:00:00Z",
+          "deletedAt": null,
+          "clientUpdatedAt": "2026-10-01T10:00:00Z",
+          "data": {
+            "id": "018f0000-0000-7000-8000-0000000000b1",
+            "name": "Push A",
+            "placeId": "p1",
+            "exercises": [
+              {
+                "id": "a",
+                "exerciseId": "018f0000-0000-7000-8000-0000000000c1",
+                "orderIndex": 0,
+                "kind": "STRENGTH",
+                "targetSets": 3,
+                "targetReps": "6-8",
+                "targetRestSeconds": 150
+              },
+              {
+                "id": "b",
+                "customName": "Dips",
+                "orderIndex": 1,
+                "kind": "STRENGTH",
+                "targetSets": 3,
+                "targetReps": "10"
+              }
+            ]
+          }
+        },
+        {
+          "id": "018f0000-0000-7000-8000-000000000001",
+          "performedOn": "2026-10-09",
+          "status": "COMPLETED",
+          "routineId": "018f0000-0000-7000-8000-0000000000b1",
+          "startedAt": "2026-10-09T17:00:00Z",
+          "completedAt": "2026-10-09T18:00:00Z",
+          "exercises": []
+        }
+      ],
+      "expected": false,
+      "sources": [
+        "UpdateRoutineSheet > should_offerCloseOnly_when_theSessionHasNoExercises"
+      ]
+    },
+    {
+      "name": "should_keepCreateBaseVersion_when_routineNeverSynced",
+      "args": [
+        {
+          "id": "01a1f0cc-061e-7000-8944-0e2a69823a0d",
+          "version": 0,
+          "updatedAt": "2026-10-01T10:00:00Z",
+          "deletedAt": null,
+          "clientUpdatedAt": "2026-10-01T10:00:00Z",
+          "data": {
+            "name": "Push A",
+            "exercises": [
+              {
+                "id": "a",
+                "exerciseId": "018f0000-0000-7000-8000-0000000000c1",
+                "orderIndex": 0,
+                "supersetGroup": null,
+                "targetSets": 3,
+                "targetReps": "6-8"
+              }
+            ]
+          }
+        },
+        {
+          "id": "018f0000-0000-7000-8000-000000000001",
+          "performedOn": "2026-10-09",
+          "status": "COMPLETED",
+          "routineId": "01a1f0cc-061e-7000-8944-0e2a69823a0d",
+          "startedAt": "2026-10-09T17:00:00Z",
+          "completedAt": "2026-10-09T18:00:00Z",
+          "exercises": [
+            {
+              "exerciseId": "018f0000-0000-7000-8000-0000000000c1",
+              "orderIndex": 0,
+              "sets": [
+                {
+                  "setType": "WORKING",
+                  "reps": 8,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 8,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 8,
+                  "restSeconds": 90,
+                  "completed": true
+                },
+                {
+                  "setType": "WORKING",
+                  "reps": 8,
+                  "restSeconds": 90,
+                  "completed": true
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": false,
+      "sources": [
+        "UpdateRoutineSheet > should_keepCreateBaseVersion_when_routineNeverSynced"
+      ]
+    }
+  ]
+}

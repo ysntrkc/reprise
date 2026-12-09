@@ -1,0 +1,230 @@
+{
+  "isShareToken": [
+    {
+      "name": "should_acceptOnly43Base64urlCharacters",
+      "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa_-",
+      "expected": true,
+      "sources": [
+        "share links > should_acceptOnly43Base64urlCharacters"
+      ]
+    },
+    {
+      "name": "should_acceptOnly43Base64urlCharacters",
+      "value": null,
+      "expected": false,
+      "sources": [
+        "share links > should_acceptOnly43Base64urlCharacters"
+      ]
+    },
+    {
+      "name": "should_acceptOnly43Base64urlCharacters",
+      "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "expected": false,
+      "sources": [
+        "share links > should_acceptOnly43Base64urlCharacters"
+      ]
+    },
+    {
+      "name": "should_acceptOnly43Base64urlCharacters",
+      "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "expected": false,
+      "sources": [
+        "share links > should_acceptOnly43Base64urlCharacters"
+      ]
+    },
+    {
+      "name": "should_acceptOnly43Base64urlCharacters",
+      "value": "+++++++++++++++++++++++++++++++++++++++++++",
+      "expected": false,
+      "sources": [
+        "share links > should_acceptOnly43Base64urlCharacters"
+      ]
+    },
+    {
+      "name": "should_acceptOnly43Base64urlCharacters",
+      "value": "///////////////////////////////////////////",
+      "expected": false,
+      "sources": [
+        "share links > should_acceptOnly43Base64urlCharacters"
+      ]
+    }
+  ],
+  "tokenFromPaste": [
+    {
+      "name": "should_parseTheTokenOrRefuse_when_'bareToken'",
+      "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa_-",
+      "expected": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa_-",
+      "sources": [
+        "tokenFromPaste > should_parseTheTokenOrRefuse_when_'bareToken'"
+      ]
+    },
+    {
+      "name": "should_parseTheTokenOrRefuse_when_'trimmedToken'",
+      "text": " \naaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa_-\t",
+      "expected": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa_-",
+      "sources": [
+        "tokenFromPaste > should_parseTheTokenOrRefuse_when_'trimmedToken'"
+      ]
+    },
+    {
+      "name": "should_parseTheTokenOrRefuse_when_'httpsLink'",
+      "text": "https://app.test/share/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa_-",
+      "expected": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa_-",
+      "sources": [
+        "tokenFromPaste > should_parseTheTokenOrRefuse_when_'httpsLink'"
+      ]
+    },
+    {
+      "name": "should_parseTheTokenOrRefuse_when_'anyHostWithQueryAndFragment'",
+      "text": " https://other.test:8443/share/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa_-?from=mail#preview ",
+      "expected": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa_-",
+      "sources": [
+        "tokenFromPaste > should_parseTheTokenOrRefuse_when_'anyHostWithQueryAndFragment'"
+      ]
+    },
+    {
+      "name": "should_parseTheTokenOrRefuse_when_'uppercaseScheme'",
+      "text": "HTTPS://app.test/share/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa_-",
+      "expected": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa_-",
+      "sources": [
+        "tokenFromPaste > should_parseTheTokenOrRefuse_when_'uppercaseScheme'"
+      ]
+    },
+    {
+      "name": "should_parseTheTokenOrRefuse_when_'uppercasePath'",
+      "text": "https://app.test/SHARE/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa_-",
+      "expected": null,
+      "sources": [
+        "tokenFromPaste > should_parseTheTokenOrRefuse_when_'uppercasePath'"
+      ]
+    },
+    {
+      "name": "should_parseTheTokenOrRefuse_when_'ipv6Host'",
+      "text": "https://[::1]:8443/share/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa_-#preview",
+      "expected": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa_-",
+      "sources": [
+        "tokenFromPaste > should_parseTheTokenOrRefuse_when_'ipv6Host'"
+      ]
+    },
+    {
+      "name": "should_parseTheTokenOrRefuse_when_'credentialsInUrl'",
+      "text": "https://user:pass@app.test/share/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa_-",
+      "expected": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa_-",
+      "sources": [
+        "tokenFromPaste > should_parseTheTokenOrRefuse_when_'credentialsInUrl'"
+      ]
+    },
+    {
+      "name": "should_parseTheTokenOrRefuse_when_'byteOrderMarkWhitespace'",
+      "text": "\ufeff aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa_- \ufeff",
+      "expected": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa_-",
+      "sources": [
+        "tokenFromPaste > should_parseTheTokenOrRefuse_when_'byteOrderMarkWhitespace'"
+      ]
+    },
+    {
+      "name": "should_parseTheTokenOrRefuse_when_'invalidPort'",
+      "text": "https://app.test:65536/share/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa_-",
+      "expected": null,
+      "sources": [
+        "tokenFromPaste > should_parseTheTokenOrRefuse_when_'invalidPort'"
+      ]
+    },
+    {
+      "name": "should_parseTheTokenOrRefuse_when_'invalidHost'",
+      "text": "https://bad host/share/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa_-",
+      "expected": null,
+      "sources": [
+        "tokenFromPaste > should_parseTheTokenOrRefuse_when_'invalidHost'"
+      ]
+    },
+    {
+      "name": "should_parseTheTokenOrRefuse_when_'encodedToken'",
+      "text": "https://app.test/share/%61aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa_-",
+      "expected": null,
+      "sources": [
+        "tokenFromPaste > should_parseTheTokenOrRefuse_when_'encodedToken'"
+      ]
+    },
+    {
+      "name": "should_parseTheTokenOrRefuse_when_'httpLink'",
+      "text": "http://app.test/share/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa_-",
+      "expected": null,
+      "sources": [
+        "tokenFromPaste > should_parseTheTokenOrRefuse_when_'httpLink'"
+      ]
+    },
+    {
+      "name": "should_parseTheTokenOrRefuse_when_'relativeLink'",
+      "text": "/share/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa_-",
+      "expected": null,
+      "sources": [
+        "tokenFromPaste > should_parseTheTokenOrRefuse_when_'relativeLink'"
+      ]
+    },
+    {
+      "name": "should_parseTheTokenOrRefuse_when_'wrongPath'",
+      "text": "https://app.test/routines/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa_-",
+      "expected": null,
+      "sources": [
+        "tokenFromPaste > should_parseTheTokenOrRefuse_when_'wrongPath'"
+      ]
+    },
+    {
+      "name": "should_parseTheTokenOrRefuse_when_'extraSegment'",
+      "text": "https://app.test/share/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa_-/more",
+      "expected": null,
+      "sources": [
+        "tokenFromPaste > should_parseTheTokenOrRefuse_when_'extraSegment'"
+      ]
+    },
+    {
+      "name": "should_parseTheTokenOrRefuse_when_'trailingSlash'",
+      "text": "https://app.test/share/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa_-/",
+      "expected": null,
+      "sources": [
+        "tokenFromPaste > should_parseTheTokenOrRefuse_when_'trailingSlash'"
+      ]
+    },
+    {
+      "name": "should_parseTheTokenOrRefuse_when_'shortToken'",
+      "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "expected": null,
+      "sources": [
+        "tokenFromPaste > should_parseTheTokenOrRefuse_when_'shortToken'"
+      ]
+    },
+    {
+      "name": "should_parseTheTokenOrRefuse_when_'invalidLinkToken'",
+      "text": "https://app.test/share/+++++++++++++++++++++++++++++++++++++++++++",
+      "expected": null,
+      "sources": [
+        "tokenFromPaste > should_parseTheTokenOrRefuse_when_'invalidLinkToken'"
+      ]
+    },
+    {
+      "name": "should_parseTheTokenOrRefuse_when_'emptyPaste'",
+      "text": "",
+      "expected": null,
+      "sources": [
+        "tokenFromPaste > should_parseTheTokenOrRefuse_when_'emptyPaste'"
+      ]
+    },
+    {
+      "name": "should_parseTheTokenOrRefuse_when_'plainText'",
+      "text": "this is not a link",
+      "expected": null,
+      "sources": [
+        "tokenFromPaste > should_parseTheTokenOrRefuse_when_'plainText'"
+      ]
+    },
+    {
+      "name": "should_parseTheTokenOrRefuse_when_'missingHost'",
+      "text": "https:///share/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa_-",
+      "expected": null,
+      "sources": [
+        "tokenFromPaste > should_parseTheTokenOrRefuse_when_'missingHost'"
+      ]
+    }
+  ]
+}

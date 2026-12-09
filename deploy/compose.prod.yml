@@ -1,0 +1,182 @@
+# The production stack. Only `caddy` binds a public host port: publishing 5432 or 8080 on a
+# host whose security list already allows the internet would put Postgres and the API on it.
+# Postgres is published on 127.0.0.1 only, for SSH-tunnelled admin access (see below).
+name: reprise
+
+# Every service logs through json-file with a ceiling. The driver's default has none: a container's
+# log grows for as long as the container lives, and on a single-disk host the day it fills is the
+# day Postgres stops accepting writes. 3 x 10 MB each is far more history than anyone reads here.
+# bootstrap.sh caps the journal; this is the other log on the box.
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  caddy:
+    image: ghcr.io/ysntrkc/reprise/web:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    logging: *default-logging
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      REPRISE_DOMAIN: ${REPRISE_DOMAIN}
+      # The hostname being moved away from, still served during the move (see the Caddyfile).
+      REPRISE_LEGACY_DOMAIN: ${REPRISE_LEGACY_DOMAIN:-}
+    volumes:
+      # caddy_data holds the issued certificates and the ACME account key. Without a named
+      # volume every `down` discards them and the next start re-issues, which reaches Let's
+      # Encrypt's duplicate-certificate limit (5 per week) and then fails with no cert.
+      - caddy_data:/data
+      - caddy_config:/config
+      - exercise_media:/srv/media:ro
+    depends_on:
+      api:
+        condition: service_healthy
+    mem_limit: 64m
+
+  api:
+    image: ghcr.io/ysntrkc/reprise/api:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    logging: *default-logging
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:postgresql://postgres:5432/reprise
+      DB_USERNAME: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      FIELD_ENCRYPTION_KEY: ${FIELD_ENCRYPTION_KEY}
+      MAIL_HOST: ${MAIL_HOST}
+      MAIL_PORT: ${MAIL_PORT}
+      MAIL_USERNAME: ${MAIL_USERNAME}
+      MAIL_PASSWORD: ${MAIL_PASSWORD}
+      # Empty is a supported value, not a missing one: application-prod.yml falls back to
+      # MAIL_USERNAME, which is the address the relay authenticated and therefore accepts.
+      MAIL_FROM: ${MAIL_FROM:-}
+      APP_RESET_URL: ${APP_RESET_URL}
+      # Web Push for reminders. Empty keys keep reminders off, the supported state until the
+      # operator adds both secrets. With keys set a subject is required, so it is fixed here
+      # rather than left to the environment file.
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      VAPID_SUBJECT: https://${REPRISE_DOMAIN}
+      # OAuth for remote MCP (sub-project 29). The resource must equal the mcp service's
+      # MCP_PUBLIC_URL character for character: a token is bound to it, and the api refuses one
+      # minted for any other audience.
+      APP_OAUTH_ISSUER: https://${REPRISE_DOMAIN}
+      APP_OAUTH_RESOURCE: https://${REPRISE_DOMAIN}/mcp
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS}
+      BOOTSTRAP_INVITE_CODE: ${BOOTSTRAP_INVITE_CODE}
+      # Operator's switch for token writes (sub-project 35); defaults to false if unset
+      APP_FEATURES_MCP_WRITE_TOOLS: ${APP_FEATURES_MCP_WRITE_TOOLS:-false}
+      # 40% of 512 MB (about 205 MB of heap), not the Dockerfile's 75: metaspace needs the room.
+      # Measured in production on 2026-12-09: metaspace at 124 MB against a 128 MB cap with no
+      # PDF rendered yet, the heap at 87 MB, and the first PDF export then loading enough classes
+      # to end in `OutOfMemoryError: Metaspace`. Metaspace gets 192 MB. The heap keeps more than
+      # twice what it uses, and the PDF report renders within a 96 MB heap (PdfMemorySpikeTest).
+      # The metaspace cap stays so that a class-loading leak ends in a clean exit here rather
+      # than the kernel killing the container at mem_limit.
+      #
+      # ExitOnOutOfMemoryError because a JVM that has thrown one is not a JVM to keep: whichever
+      # thread took it is gone and the rest carry on half-working. Exiting hands the recovery to
+      # `restart: unless-stopped`, which starts a clean one.
+      JAVA_TOOL_OPTIONS: >-
+        -XX:MaxRAMPercentage=40
+        -XX:MaxMetaspaceSize=192m
+        -Xss512k
+        -XX:+UseSerialGC
+        -XX:+ExitOnOutOfMemoryError
+      # max_connections is 20 on the server below; a pool of 10 was sized for a database
+      # that is no longer there.
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: "5"
+      SERVER_TOMCAT_THREADS_MAX: "20"
+    volumes:
+      # Catalogue images the api mirrors (sub-project 23). Reproducible from upstream, so outside
+      # the database backup; caddy mounts the same volume read-only.
+      - exercise_media:/app/data/media
+    depends_on:
+      postgres:
+        condition: service_healthy
+    # Overrides the image's own HEALTHCHECK (--start-period=40s --interval=30s --retries=3,
+    # roughly a 130s window), which is too short for a small host. Measured first boot on a
+    # 1 GB host was 129.55s -- 15 Flyway migrations plus seeding the 876-exercise catalogue --
+    # and missed the image's window by seconds, so `caddy` (which waits on service_healthy)
+    # never started even though the app came up fine moments later. start_period failures don't
+    # count toward retries and the container goes healthy on the first successful probe, even
+    # during start_period -- so 240s costs nothing on a fast boot and leaves real margin here.
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health/readiness | grep -q UP || exit 1"]
+      interval: 15s
+      timeout: 5s
+      start_period: 240s
+      retries: 5
+    mem_limit: 512m
+
+  # The MCP server over HTTP (sub-project 28). Holds no token: every request carries its caller's
+  # own, which it forwards to the api. Reached only through Caddy's /mcp route; no host port.
+  mcp:
+    image: ghcr.io/ysntrkc/reprise/mcp:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    logging: *default-logging
+    environment:
+      MCP_API_BASE_URL: http://api:8080/api/v1
+      MCP_PUBLIC_URL: https://${REPRISE_DOMAIN}/mcp
+      MCP_AUTHORIZATION_SERVER: https://${REPRISE_DOMAIN}
+      MCP_HTTP_PORT: "8090"
+      # Heap well inside the container limit, leaving room for Node's own off-heap use.
+      NODE_OPTIONS: --max-old-space-size=48
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8090/healthz | grep -q ok || exit 1"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+    # A starting budget, measured after the first deploy (docs/reprise-cicd.md). Caddy does not
+    # depend on this service, so the app still serves if it cannot start.
+    mem_limit: 96m
+
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    logging: *default-logging
+    environment:
+      POSTGRES_DB: reprise
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    # Mounted at /var/lib/postgresql, NOT .../data. From 18 the image stores data in a
+    # major-version subdirectory and refuses to start when it finds a volume at the old
+    # path -- before any healthcheck runs. Same reason as commit 153255e.
+    volumes:
+      - pgdata_prod:/var/lib/postgresql
+    command:
+      - postgres
+      - -c
+      - shared_buffers=48MB
+      - -c
+      - max_connections=20
+      - -c
+      - work_mem=2MB
+      - -c
+      - maintenance_work_mem=32MB
+    # Published for admin access over an SSH tunnel. Bound to 127.0.0.1 only -- Docker writes
+    # its own iptables rules for published ports and bypasses ufw / the host firewall, so a bare
+    # 5432:5432 would expose the database to the internet, protected only by the cloud provider's
+    # security list. Binding to loopback limits access to whoever can already SSH to the host.
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME}"]
+      interval: 5s
+      retries: 10
+    mem_limit: 128m
+
+volumes:
+  pgdata_prod:
+  caddy_data:
+  caddy_config:
+  exercise_media:

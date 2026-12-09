@@ -1,0 +1,10 @@
+.git
+target
+api
+web
+docs
+*.md
+.env
+mcp/node_modules
+mcp/dist
+mcp/coverage

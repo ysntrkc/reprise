@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<!DOCTYPE suppressions PUBLIC
+    "-//Checkstyle//DTD SuppressionFilter Configuration 1.2//EN"
+    "https://checkstyle.org/dtds/suppressions_1_2.dtd">
+<suppressions>
+  <!-- jjwt's builder and parser take java.util.Date. The conversion is confined to this one
+       class so that no other file in the project may import it; JwtService takes an injected
+       java.time.Clock and converts at the boundary.
+
+       The pattern is anchored to the full path on purpose. Checkstyle matches `files` against
+       the whole path with find(), i.e. unanchored substring semantics, so a bare
+       "JwtService\.java" would also exempt RefreshJwtService.java, ApiTokenJwtService.java, or
+       a JwtService.java in any other package or module. Global constraint 10 allows exactly one
+       exempt file, so the path is spelled out and terminated with $. -->
+  <suppress files="[\\/]com[\\/]reprise[\\/]security[\\/]JwtService\.java$" checks="IllegalImport"/>
+  <!-- SessionExportRow takes 38 components, so the call that fans one record's cells out into it
+       cannot fit in 30 lines and no refactoring shortens it: it is one constructor invocation.
+       ExportRowAssembler exists to hold exactly that call and nothing else, so this exemption
+       names a file that is one method by construction rather than a file that merely contains a
+       long one. Anchored to the full path for the reason given above. -->
+  <suppress files="[\\/]com[\\/]reprise[\\/]importer[\\/]ExportRowAssembler\.java$" checks="MethodLength"/>
+</suppressions>

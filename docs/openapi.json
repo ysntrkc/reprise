@@ -1,0 +1,6764 @@
+{
+  "openapi" : "3.1.0",
+  "info" : {
+    "title" : "Reprise API",
+    "description" : "Offline-first workout logging. Not a medical device.",
+    "version" : "v1"
+  },
+  "servers" : [ {
+    "url" : "http://localhost",
+    "description" : "Generated server url"
+  } ],
+  "paths" : {
+    "/api/v1/workout-sessions/{id}" : {
+      "get" : {
+        "tags" : [ "workout-session-controller" ],
+        "operationId" : "get",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WorkoutSessionResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "workout-session-controller" ],
+        "operationId" : "replace",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "If-Match",
+          "in" : "header",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReplaceSessionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WorkoutSessionResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "workout-session-controller" ],
+        "operationId" : "delete",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "If-Match",
+          "in" : "header",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      },
+      "patch" : {
+        "tags" : [ "workout-session-controller" ],
+        "operationId" : "patch",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "If-Match",
+          "in" : "header",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PatchSessionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WorkoutSessionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/users/me/password" : {
+      "put" : {
+        "tags" : [ "user-controller" ],
+        "operationId" : "changePassword",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ChangePasswordRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/routines/{id}" : {
+      "get" : {
+        "tags" : [ "routine-controller" ],
+        "operationId" : "get_1",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RoutineDetailResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "routine-controller" ],
+        "operationId" : "replace_1",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "If-Match",
+          "in" : "header",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReplaceRoutineRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RoutineDetailResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "routine-controller" ],
+        "operationId" : "delete_1",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "If-Match",
+          "in" : "header",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      },
+      "patch" : {
+        "tags" : [ "routine-controller" ],
+        "operationId" : "patch_1",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "If-Match",
+          "in" : "header",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PatchRoutineRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RoutineDetailResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/body-measurements/{id}" : {
+      "get" : {
+        "tags" : [ "body-measurement-controller" ],
+        "operationId" : "get_2",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BodyMeasurementResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "body-measurement-controller" ],
+        "operationId" : "update",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "If-Match",
+          "in" : "header",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SaveBodyMeasurementRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BodyMeasurementResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "body-measurement-controller" ],
+        "operationId" : "delete_2",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "If-Match",
+          "in" : "header",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/test-errors/validated-body" : {
+      "post" : {
+        "tags" : [ "throwing-test-controller" ],
+        "operationId" : "validatedBody",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Payload"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/workout-sessions" : {
+      "get" : {
+        "tags" : [ "workout-session-controller" ],
+        "operationId" : "list",
+        "parameters" : [ {
+          "name" : "from",
+          "in" : "query",
+          "description" : "First day to include, as yyyy-MM-dd.",
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "to",
+          "in" : "query",
+          "description" : "Last day to include, as yyyy-MM-dd.",
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "placeId",
+          "in" : "query",
+          "description" : "Only sessions logged at this place; a malformed id is refused with 400.",
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "routineId",
+          "in" : "query",
+          "description" : "Only sessions composed from this routine; a malformed id is refused with 400.",
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "exerciseId",
+          "in" : "query",
+          "description" : "Only sessions that contain this exercise; a malformed id is refused with 400.",
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "status",
+          "in" : "query",
+          "description" : "Only sessions in this status; any other value is refused with 400.",
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "COMPLETED" ]
+          }
+        }, {
+          "name" : "cursor",
+          "in" : "query",
+          "description" : "The nextCursor of the previous page; absent for the first page.",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "limit",
+          "in" : "query",
+          "description" : "Page size. 0 or absent means 50; a negative value or one above 200 is refused with 400.",
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 50,
+            "maximum" : 200,
+            "minimum" : 0
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageWorkoutSessionSummary"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "workout-session-controller" ],
+        "operationId" : "create",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateSessionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WorkoutSessionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workout-sessions/{id}/reopen" : {
+      "post" : {
+        "tags" : [ "workout-session-controller" ],
+        "operationId" : "reopen",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "If-Match",
+          "in" : "header",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WorkoutSessionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workout-sessions/{id}/complete" : {
+      "post" : {
+        "tags" : [ "workout-session-controller" ],
+        "operationId" : "complete",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "If-Match",
+          "in" : "header",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CompleteSessionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WorkoutSessionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workout-sessions/from-routine/{routineId}" : {
+      "post" : {
+        "tags" : [ "workout-session-controller" ],
+        "operationId" : "draftFromRoutine",
+        "parameters" : [ {
+          "name" : "routineId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "dryRun",
+          "in" : "query",
+          "description" : "Lowercase true previews the draft and writes nothing; false or absent writes it. Any other value, an empty value, a repeated dryRun or any other query parameter is refused with 400.",
+          "schema" : {
+            "type" : "boolean",
+            "default" : false
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DraftSessionRequest"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WorkoutSessionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sync/push" : {
+      "post" : {
+        "tags" : [ "sync-controller" ],
+        "operationId" : "push",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PushRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PushResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/symptoms" : {
+      "get" : {
+        "tags" : [ "symptom-controller" ],
+        "operationId" : "list_1",
+        "parameters" : [ {
+          "name" : "from",
+          "in" : "query",
+          "description" : "First day to include, as yyyy-MM-dd. Refused with 400 if it is after to.",
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "to",
+          "in" : "query",
+          "description" : "Last day to include, as yyyy-MM-dd.",
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "cursor",
+          "in" : "query",
+          "description" : "The nextCursor of the previous page; absent for the first page.",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "limit",
+          "in" : "query",
+          "description" : "Page size. 0 or absent means 50; a negative value or one above 200 is refused with 400.",
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 50,
+            "maximum" : 200,
+            "minimum" : 0
+          }
+        }, {
+          "name" : "bodyRegion",
+          "in" : "query",
+          "description" : "Only entries for this body region; any other value is refused with 400.",
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "HEAD", "NECK", "SHOULDER_LEFT", "SHOULDER_RIGHT", "UPPER_ARM_LEFT", "UPPER_ARM_RIGHT", "ELBOW_LEFT", "ELBOW_RIGHT", "FOREARM_LEFT", "FOREARM_RIGHT", "WRIST_HAND_LEFT", "WRIST_HAND_RIGHT", "CHEST", "ABDOMEN", "UPPER_BACK", "LOWER_BACK", "HIP_LEFT", "HIP_RIGHT", "GLUTE_LEFT", "GLUTE_RIGHT", "THIGH_LEFT", "THIGH_RIGHT", "KNEE_LEFT", "KNEE_RIGHT", "CALF_LEFT", "CALF_RIGHT", "ANKLE_FOOT_LEFT", "ANKLE_FOOT_RIGHT", "OTHER" ]
+          }
+        }, {
+          "name" : "minSeverity",
+          "in" : "query",
+          "description" : "Only entries with at least this severity, a whole number from 0 to 10.",
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 10,
+            "minimum" : 0
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageSymptomEntryResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "symptom-controller" ],
+        "operationId" : "create_1",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateSymptomEntryRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SymptomEntryResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/routines" : {
+      "get" : {
+        "tags" : [ "routine-controller" ],
+        "operationId" : "list_2",
+        "parameters" : [ {
+          "name" : "includeArchived",
+          "in" : "query",
+          "description" : "true also lists archived routines; false or absent lists only the others. Any other value is refused with 400.",
+          "schema" : {
+            "type" : "boolean",
+            "default" : false
+          }
+        }, {
+          "name" : "cursor",
+          "in" : "query",
+          "description" : "The nextCursor of the previous page; absent for the first page.",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "limit",
+          "in" : "query",
+          "description" : "Page size. 0 or absent means 50; a negative value or one above 200 is refused with 400.",
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 50,
+            "maximum" : 200,
+            "minimum" : 0
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageRoutineSummaryResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "routine-controller" ],
+        "operationId" : "create_2",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateRoutineRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RoutineDetailResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/routines/{id}/shares" : {
+      "post" : {
+        "tags" : [ "routine-share-controller" ],
+        "operationId" : "share",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateRoutineShareRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RoutineShareLinkResponse"
+                }
+              }
+            }
+          },
+          "202" : {
+            "description" : "Email share accepted for delivery; body {}",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/routines/{id}/duplicate" : {
+      "post" : {
+        "tags" : [ "routine-controller" ],
+        "operationId" : "duplicate",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RoutineDetailResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/routines/from-session/{sessionId}" : {
+      "post" : {
+        "tags" : [ "routine-controller" ],
+        "operationId" : "draftFromSession",
+        "parameters" : [ {
+          "name" : "sessionId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "dryRun",
+          "in" : "query",
+          "description" : "Lowercase true previews the draft and writes nothing; false or absent writes it. Any other value, an empty value, a repeated dryRun or any other query parameter is refused with 400.",
+          "schema" : {
+            "type" : "boolean",
+            "default" : false
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DraftRoutineRequest"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RoutineDetailResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/routine-shares/{id}/decline" : {
+      "post" : {
+        "tags" : [ "routine-share-controller" ],
+        "operationId" : "decline",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/routine-shares/{id}/accept" : {
+      "post" : {
+        "tags" : [ "routine-share-controller" ],
+        "operationId" : "accept",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AcceptedShareResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/routine-shares/token/{token}/accept" : {
+      "post" : {
+        "tags" : [ "routine-share-controller" ],
+        "operationId" : "acceptByToken",
+        "parameters" : [ {
+          "name" : "token",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AcceptedShareResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/places" : {
+      "get" : {
+        "tags" : [ "place-controller" ],
+        "operationId" : "list_3",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/PlaceResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "place-controller" ],
+        "operationId" : "create_3",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreatePlaceRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlaceResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/oauth/requests/{id}/deny" : {
+      "post" : {
+        "tags" : [ "consent-controller" ],
+        "operationId" : "deny",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ConsentRedirectResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/oauth/requests/{id}/approve" : {
+      "post" : {
+        "tags" : [ "consent-controller" ],
+        "operationId" : "approve",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ApproveRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ConsentRedirectResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/notifications/test" : {
+      "post" : {
+        "tags" : [ "notification-controller" ],
+        "operationId" : "test",
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/notifications/subscriptions" : {
+      "get" : {
+        "tags" : [ "notification-controller" ],
+        "operationId" : "listSubscriptions",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/SubscriptionSummaryResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "notification-controller" ],
+        "operationId" : "subscribe",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateSubscriptionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SubscriptionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/notifications/reminders" : {
+      "get" : {
+        "tags" : [ "notification-controller" ],
+        "operationId" : "listReminders",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ReminderResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "notification-controller" ],
+        "operationId" : "createReminder",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReminderRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReminderResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/invites" : {
+      "get" : {
+        "tags" : [ "invite-controller" ],
+        "operationId" : "list_4",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/InviteSummaryResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "invite-controller" ],
+        "operationId" : "create_4",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateInviteRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/InviteResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/import/sessions" : {
+      "post" : {
+        "tags" : [ "import-controller" ],
+        "operationId" : "preview",
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "type" : "object",
+                "properties" : {
+                  "file" : {
+                    "type" : "string",
+                    "format" : "binary"
+                  },
+                  "timeZone" : {
+                    "type" : "string"
+                  },
+                  "weightUnit" : {
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "file" ]
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ImportPreviewResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/import/sessions/confirm" : {
+      "post" : {
+        "tags" : [ "import-controller" ],
+        "operationId" : "confirm",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ImportConfirmRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ImportResultResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/exercises" : {
+      "get" : {
+        "tags" : [ "exercise-controller" ],
+        "operationId" : "search",
+        "parameters" : [ {
+          "name" : "q",
+          "in" : "query",
+          "description" : "Name search: matches a name that contains the text, or one that is similar to it.",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "equipment",
+          "in" : "query",
+          "description" : "Only exercises with exactly this equipment; the values are listed by /exercises/filters.",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "muscle",
+          "in" : "query",
+          "description" : "Only exercises with this muscle among their primary muscles; the values are listed by /exercises/filters.",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "category",
+          "in" : "query",
+          "description" : "Only exercises of exactly this category; the values are listed by /exercises/filters.",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "level",
+          "in" : "query",
+          "description" : "Only exercises of exactly this level.",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "ownedOnly",
+          "in" : "query",
+          "description" : "true lists only the caller's own exercises; false or absent also lists the shared catalogue. Any other value is refused with 400.",
+          "schema" : {
+            "type" : "boolean",
+            "default" : false
+          }
+        }, {
+          "name" : "cursor",
+          "in" : "query",
+          "description" : "The nextCursor of the previous page; absent for the first page.",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "limit",
+          "in" : "query",
+          "description" : "Page size. 0 or absent means 50; a negative value or one above 200 is refused with 400.",
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 50,
+            "maximum" : 200,
+            "minimum" : 0
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageExerciseResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "exercise-controller" ],
+        "operationId" : "create_5",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateExerciseRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExerciseDetailResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/body-measurements" : {
+      "get" : {
+        "tags" : [ "body-measurement-controller" ],
+        "operationId" : "list_5",
+        "parameters" : [ {
+          "name" : "from",
+          "in" : "query",
+          "description" : "First day to include, as yyyy-MM-dd. Refused with 400 if it is after to.",
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "to",
+          "in" : "query",
+          "description" : "Last day to include, as yyyy-MM-dd.",
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "cursor",
+          "in" : "query",
+          "description" : "The nextCursor of the previous page; absent for the first page.",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "limit",
+          "in" : "query",
+          "description" : "Page size. 0 or absent means 50; a negative value or one above 200 is refused with 400.",
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 50,
+            "maximum" : 200,
+            "minimum" : 0
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageBodyMeasurementResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "body-measurement-controller" ],
+        "operationId" : "create_6",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SaveBodyMeasurementRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BodyMeasurementResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/register" : {
+      "post" : {
+        "tags" : [ "auth-controller" ],
+        "operationId" : "register",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RegisterRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TokenPairResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/refresh" : {
+      "post" : {
+        "tags" : [ "auth-controller" ],
+        "operationId" : "refresh",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RefreshRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TokenPairResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/password/reset" : {
+      "post" : {
+        "tags" : [ "auth-controller" ],
+        "operationId" : "resetPassword",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ResetPasswordRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/password/forgot" : {
+      "post" : {
+        "tags" : [ "auth-controller" ],
+        "operationId" : "forgotPassword",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ForgotPasswordRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/logout" : {
+      "post" : {
+        "tags" : [ "auth-controller" ],
+        "operationId" : "logout",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RefreshRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/login" : {
+      "post" : {
+        "tags" : [ "auth-controller" ],
+        "operationId" : "login",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TokenPairResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/api-tokens" : {
+      "get" : {
+        "tags" : [ "api-token-controller" ],
+        "operationId" : "list_6",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ApiTokenResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "api-token-controller" ],
+        "operationId" : "create_7",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateApiTokenRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CreatedApiTokenResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/account/deletion" : {
+      "post" : {
+        "tags" : [ "account-controller" ],
+        "operationId" : "request",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DeletionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DeletionScheduleResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "account-controller" ],
+        "operationId" : "cancel",
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/users/me" : {
+      "get" : {
+        "tags" : [ "user-controller" ],
+        "operationId" : "me",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UserResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch" : {
+        "tags" : [ "user-controller" ],
+        "operationId" : "updateMe",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateProfileRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UserResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/places/{id}" : {
+      "patch" : {
+        "tags" : [ "place-controller" ],
+        "operationId" : "update_1",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "If-Match",
+          "in" : "header",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdatePlaceRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlaceResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/notifications/reminders/{id}" : {
+      "delete" : {
+        "tags" : [ "notification-controller" ],
+        "operationId" : "deleteReminder",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      },
+      "patch" : {
+        "tags" : [ "notification-controller" ],
+        "operationId" : "updateReminder",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReminderRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReminderResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/exercises/{id}" : {
+      "get" : {
+        "tags" : [ "exercise-controller" ],
+        "operationId" : "get_3",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExerciseDetailResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "exercise-controller" ],
+        "operationId" : "delete_3",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "If-Match",
+          "in" : "header",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      },
+      "patch" : {
+        "tags" : [ "exercise-controller" ],
+        "operationId" : "update_2",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "If-Match",
+          "in" : "header",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateExerciseRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExerciseDetailResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/test-errors/version-conflict" : {
+      "get" : {
+        "tags" : [ "throwing-test-controller" ],
+        "operationId" : "versionConflict",
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        }
+      }
+    },
+    "/test-errors/validated-param" : {
+      "get" : {
+        "tags" : [ "throwing-test-controller" ],
+        "operationId" : "validatedParam",
+        "parameters" : [ {
+          "name" : "reps",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "exclusiveMinimum" : 0
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        }
+      }
+    },
+    "/test-errors/unauthenticated" : {
+      "get" : {
+        "tags" : [ "throwing-test-controller" ],
+        "operationId" : "unauthenticated",
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        }
+      }
+    },
+    "/test-errors/required-param" : {
+      "get" : {
+        "tags" : [ "throwing-test-controller" ],
+        "operationId" : "requiredParam",
+        "parameters" : [ {
+          "name" : "category",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        }
+      }
+    },
+    "/test-errors/required-header" : {
+      "get" : {
+        "tags" : [ "throwing-test-controller" ],
+        "operationId" : "requiredHeader",
+        "parameters" : [ {
+          "name" : "If-Match",
+          "in" : "header",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        }
+      }
+    },
+    "/test-errors/refusing-model-attribute" : {
+      "get" : {
+        "tags" : [ "throwing-test-controller" ],
+        "operationId" : "refusingModelAttribute",
+        "parameters" : [ {
+          "name" : "request",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/Refusing"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Refusing"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/test-errors/refused" : {
+      "get" : {
+        "tags" : [ "throwing-test-controller" ],
+        "operationId" : "refused",
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        }
+      }
+    },
+    "/test-errors/rate-limited" : {
+      "get" : {
+        "tags" : [ "throwing-test-controller" ],
+        "operationId" : "rateLimited",
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        }
+      }
+    },
+    "/test-errors/optimistic-lock" : {
+      "get" : {
+        "tags" : [ "throwing-test-controller" ],
+        "operationId" : "optimisticLock",
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        }
+      }
+    },
+    "/test-errors/not-found" : {
+      "get" : {
+        "tags" : [ "throwing-test-controller" ],
+        "operationId" : "notFound",
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        }
+      }
+    },
+    "/test-errors/missing-path-variable" : {
+      "get" : {
+        "tags" : [ "throwing-test-controller" ],
+        "operationId" : "missingPathVariable",
+        "parameters" : [ ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        }
+      }
+    },
+    "/test-errors/invalid-request" : {
+      "get" : {
+        "tags" : [ "throwing-test-controller" ],
+        "operationId" : "invalidRequest",
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        }
+      }
+    },
+    "/test-errors/forbidden" : {
+      "get" : {
+        "tags" : [ "throwing-test-controller" ],
+        "operationId" : "forbidden",
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        }
+      }
+    },
+    "/test-errors/field-violations" : {
+      "get" : {
+        "tags" : [ "throwing-test-controller" ],
+        "operationId" : "fieldViolations",
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        }
+      }
+    },
+    "/test-errors/feature-disabled" : {
+      "get" : {
+        "tags" : [ "throwing-test-controller" ],
+        "operationId" : "featureDisabled",
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        }
+      }
+    },
+    "/test-errors/exploding-model-attribute" : {
+      "get" : {
+        "tags" : [ "throwing-test-controller" ],
+        "operationId" : "explodingModelAttribute",
+        "parameters" : [ {
+          "name" : "request",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/Exploding"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Exploding"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/test-errors/duplicate" : {
+      "get" : {
+        "tags" : [ "throwing-test-controller" ],
+        "operationId" : "duplicate_1",
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        }
+      }
+    },
+    "/test-errors/decryption/{shape}" : {
+      "get" : {
+        "tags" : [ "throwing-test-controller" ],
+        "operationId" : "decryption",
+        "parameters" : [ {
+          "name" : "shape",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        }
+      }
+    },
+    "/test-errors/decrypting-model-attribute" : {
+      "get" : {
+        "tags" : [ "throwing-test-controller" ],
+        "operationId" : "decryptingModelAttribute",
+        "parameters" : [ {
+          "name" : "request",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/Decrypting"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Decrypting"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/test-errors/data-integrity" : {
+      "get" : {
+        "tags" : [ "throwing-test-controller" ],
+        "operationId" : "dataIntegrity",
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        }
+      }
+    },
+    "/test-errors/data-integrity/{shape}" : {
+      "get" : {
+        "tags" : [ "throwing-test-controller" ],
+        "operationId" : "dataIntegrityShape",
+        "parameters" : [ {
+          "name" : "shape",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        }
+      }
+    },
+    "/test-errors/cursor" : {
+      "get" : {
+        "tags" : [ "throwing-test-controller" ],
+        "operationId" : "cursor",
+        "parameters" : [ {
+          "name" : "cursor",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "limit",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorRequest"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/test-errors/cursor-model-attribute" : {
+      "get" : {
+        "tags" : [ "throwing-test-controller" ],
+        "operationId" : "cursorModelAttribute",
+        "parameters" : [ {
+          "name" : "request",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/CursorRequest"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorRequest"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/test-errors/constraint-violation" : {
+      "get" : {
+        "tags" : [ "throwing-test-controller" ],
+        "operationId" : "constraintViolation",
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        }
+      }
+    },
+    "/test-errors/business-rule" : {
+      "get" : {
+        "tags" : [ "throwing-test-controller" ],
+        "operationId" : "businessRule",
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        }
+      }
+    },
+    "/test-errors/boom" : {
+      "get" : {
+        "tags" : [ "throwing-test-controller" ],
+        "operationId" : "boom",
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        }
+      }
+    },
+    "/test-errors/access-denied" : {
+      "get" : {
+        "tags" : [ "throwing-test-controller" ],
+        "operationId" : "accessDenied",
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/workout-sessions/last-values" : {
+      "get" : {
+        "tags" : [ "workout-session-controller" ],
+        "operationId" : "lastValues",
+        "parameters" : [ {
+          "name" : "exerciseIds",
+          "in" : "query",
+          "description" : "Required. Comma-separated exercise UUIDs, at most 200, none repeated or empty. One parameter carrying a list: repeating exerciseIds is refused with 400.",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LastValuesResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sync/status" : {
+      "get" : {
+        "tags" : [ "sync-controller" ],
+        "operationId" : "status",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SyncStatusResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sync/pull" : {
+      "get" : {
+        "tags" : [ "sync-controller" ],
+        "operationId" : "pull",
+        "parameters" : [ {
+          "name" : "cursor",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "limit",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0
+          }
+        }, {
+          "name" : "full",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean",
+            "default" : false
+          }
+        }, {
+          "name" : "types",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PullResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/symptoms/{id}" : {
+      "get" : {
+        "tags" : [ "symptom-controller" ],
+        "operationId" : "get_4",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SymptomEntryResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/symptom-issues" : {
+      "get" : {
+        "tags" : [ "symptom-controller" ],
+        "operationId" : "issues",
+        "parameters" : [ {
+          "name" : "cursor",
+          "in" : "query",
+          "description" : "The nextCursor of the previous page; absent for the first page.",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "limit",
+          "in" : "query",
+          "description" : "Page size. 0 or absent means 50; a negative value or one above 200 is refused with 400.",
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 50,
+            "maximum" : 200,
+            "minimum" : 0
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageSymptomIssueResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/routine-shares/{id}" : {
+      "get" : {
+        "tags" : [ "routine-share-controller" ],
+        "operationId" : "preview_1",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SharedRoutinePayload"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "routine-share-controller" ],
+        "operationId" : "revoke",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/routine-shares/token/{token}" : {
+      "get" : {
+        "tags" : [ "routine-share-controller" ],
+        "operationId" : "previewByToken",
+        "parameters" : [ {
+          "name" : "token",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SharedRoutinePayload"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/routine-shares/outgoing" : {
+      "get" : {
+        "tags" : [ "routine-share-controller" ],
+        "operationId" : "outgoing",
+        "parameters" : [ {
+          "name" : "routineId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "cursor",
+          "in" : "query",
+          "description" : "The nextCursor of the previous page; absent for the first page.",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "limit",
+          "in" : "query",
+          "description" : "Page size. 0 or absent means 50; a negative value or one above 200 is refused with 400.",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 50,
+            "maximum" : 200,
+            "minimum" : 0
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageOutgoingShareResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/routine-shares/incoming" : {
+      "get" : {
+        "tags" : [ "routine-share-controller" ],
+        "operationId" : "incoming",
+        "parameters" : [ {
+          "name" : "cursor",
+          "in" : "query",
+          "description" : "The nextCursor of the previous page; absent for the first page.",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "limit",
+          "in" : "query",
+          "description" : "Page size. 0 or absent means 50; a negative value or one above 200 is refused with 400.",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 50,
+            "maximum" : 200,
+            "minimum" : 0
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageIncomingShareResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/probe/whoami" : {
+      "get" : {
+        "tags" : [ "security-probe-controller" ],
+        "operationId" : "whoami",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "uuid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/oauth/requests/{id}" : {
+      "get" : {
+        "tags" : [ "consent-controller" ],
+        "operationId" : "describe",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AuthorizationRequestResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/oauth/grants" : {
+      "get" : {
+        "tags" : [ "grant-controller" ],
+        "operationId" : "list_7",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/GrantResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/notifications/vapid-key" : {
+      "get" : {
+        "tags" : [ "notification-controller" ],
+        "operationId" : "vapidKey",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VapidKeyResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/export/symptoms" : {
+      "get" : {
+        "tags" : [ "export-controller" ],
+        "operationId" : "symptoms",
+        "parameters" : [ {
+          "name" : "format",
+          "in" : "query",
+          "description" : "Required. CSV, JSON or PDF, in any letter case; any other value is refused with 400.",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "from",
+          "in" : "query",
+          "description" : "First day to include, as yyyy-MM-dd. Refused with 400 if it is after to.",
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "to",
+          "in" : "query",
+          "description" : "Last day to include, as yyyy-MM-dd.",
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/export/sessions" : {
+      "get" : {
+        "tags" : [ "export-controller" ],
+        "operationId" : "sessions",
+        "parameters" : [ {
+          "name" : "format",
+          "in" : "query",
+          "description" : "Required. CSV, JSON or PDF, in any letter case; any other value is refused with 400.",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "profile",
+          "in" : "query",
+          "description" : "FULL (every column; used when absent) or SUMMARY (the readable subset), in any letter case. Any other value, or any profile with format PDF, is refused with 400.",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "from",
+          "in" : "query",
+          "description" : "First day to include, as yyyy-MM-dd. Refused with 400 if it is after to.",
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "to",
+          "in" : "query",
+          "description" : "Last day to include, as yyyy-MM-dd.",
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/export/sessions/template" : {
+      "get" : {
+        "tags" : [ "export-controller" ],
+        "operationId" : "sessionTemplate",
+        "parameters" : [ {
+          "name" : "format",
+          "in" : "query",
+          "description" : "Required. CSV or JSON in any letter case; PDF and any other value are refused with 400.",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/export/measurements" : {
+      "get" : {
+        "tags" : [ "export-controller" ],
+        "operationId" : "measurements",
+        "parameters" : [ {
+          "name" : "format",
+          "in" : "query",
+          "description" : "Required. CSV or JSON in any letter case; PDF and any other value are refused with 400.",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "from",
+          "in" : "query",
+          "description" : "First day to include, as yyyy-MM-dd. Refused with 400 if it is after to.",
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "to",
+          "in" : "query",
+          "description" : "Last day to include, as yyyy-MM-dd.",
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/export/archive" : {
+      "get" : {
+        "tags" : [ "export-controller" ],
+        "operationId" : "archive",
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/exercises/filters" : {
+      "get" : {
+        "tags" : [ "exercise-controller" ],
+        "operationId" : "filters",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExerciseFiltersResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/body-measurements/series" : {
+      "get" : {
+        "tags" : [ "body-measurement-controller" ],
+        "operationId" : "series",
+        "parameters" : [ {
+          "name" : "field",
+          "in" : "query",
+          "description" : "The measurement to chart; absent or any other value is refused with 400.",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "weightKg", "bodyFatPercent", "waistCm", "chestCm", "hipCm", "armCm", "thighCm", "neckCm" ]
+          }
+        }, {
+          "name" : "from",
+          "in" : "query",
+          "description" : "First day to include, as yyyy-MM-dd. Refused with 400 if it is after to.",
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "to",
+          "in" : "query",
+          "description" : "Last day to include, as yyyy-MM-dd.",
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MeasurementSeriesResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/api-tokens/current" : {
+      "get" : {
+        "tags" : [ "api-token-controller" ],
+        "operationId" : "current",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CurrentApiTokenResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analytics/summary" : {
+      "get" : {
+        "tags" : [ "analytics-controller" ],
+        "summary" : "Summarise training over an inclusive date range",
+        "description" : "Requires from and to ISO dates covering 1–366 days and analytics:read for tokens.",
+        "operationId" : "summary",
+        "parameters" : [ {
+          "name" : "from",
+          "in" : "query",
+          "description" : "Required. First day to include, as yyyy-MM-dd. Refused with 400 if it is after to or the range covers more than 366 days.",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "to",
+          "in" : "query",
+          "description" : "Required. Last day to include, as yyyy-MM-dd.",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Training summary",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TrainingSummaryResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Missing, invalid, repeated or unknown parameters, reversed dates or more than 366 days"
+          },
+          "401" : {
+            "description" : "Unauthenticated"
+          },
+          "403" : {
+            "description" : "Token lacks analytics:read"
+          }
+        }
+      }
+    },
+    "/api/v1/analytics/progression" : {
+      "get" : {
+        "tags" : [ "analytics-controller" ],
+        "operationId" : "progression",
+        "parameters" : [ {
+          "name" : "exerciseId",
+          "in" : "query",
+          "description" : "Required. The exercise to chart; a malformed id is refused with 400.",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "metric",
+          "in" : "query",
+          "description" : "Required. The series to compute; any other value is refused with 400.",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "TOP_SET_WEIGHT", "EST_ONE_REP_MAX", "TOTAL_VOLUME", "DURATION", "DISTANCE" ]
+          }
+        }, {
+          "name" : "from",
+          "in" : "query",
+          "description" : "First day to include, as yyyy-MM-dd. Refused with 400 if it is after to.",
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "to",
+          "in" : "query",
+          "description" : "Last day to include, as yyyy-MM-dd.",
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProgressionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analytics/personal-records" : {
+      "get" : {
+        "tags" : [ "analytics-controller" ],
+        "operationId" : "personalRecords",
+        "parameters" : [ {
+          "name" : "exerciseId",
+          "in" : "query",
+          "description" : "Only this exercise's records; absent answers for every exercise with history. A malformed id is refused with 400.",
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PersonalRecordsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/oauth/grants/{id}" : {
+      "delete" : {
+        "tags" : [ "grant-controller" ],
+        "operationId" : "revoke_1",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/notifications/subscriptions/{id}" : {
+      "delete" : {
+        "tags" : [ "notification-controller" ],
+        "operationId" : "unsubscribe",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/invites/{id}" : {
+      "delete" : {
+        "tags" : [ "invite-controller" ],
+        "operationId" : "revoke_2",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/api-tokens/{id}" : {
+      "delete" : {
+        "tags" : [ "api-token-controller" ],
+        "operationId" : "revoke_3",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    }
+  },
+  "components" : {
+    "schemas" : {
+      "ExerciseSetFields" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "setIndex" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "setType" : {
+            "type" : "string",
+            "enum" : [ "WARMUP", "WORKING", "DROP", "FAILURE" ]
+          },
+          "reps" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 0
+          },
+          "repsLabel" : {
+            "type" : "string",
+            "maxLength" : 20,
+            "minLength" : 0
+          },
+          "weightKg" : {
+            "type" : "number"
+          },
+          "perSide" : {
+            "type" : "boolean"
+          },
+          "durationSeconds" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 0
+          },
+          "distanceKm" : {
+            "type" : "number",
+            "minimum" : 0
+          },
+          "rpm" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 0
+          },
+          "rir" : {
+            "type" : "number",
+            "maximum" : 10,
+            "minimum" : 0
+          },
+          "rpe" : {
+            "type" : "number",
+            "maximum" : 10,
+            "minimum" : 6
+          },
+          "restSeconds" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 0
+          },
+          "completed" : {
+            "type" : "boolean"
+          },
+          "note" : {
+            "type" : "string",
+            "maxLength" : 255,
+            "minLength" : 0
+          }
+        }
+      },
+      "ReplaceSessionRequest" : {
+        "type" : "object",
+        "properties" : {
+          "performedOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "placeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "COMPLETED" ]
+          },
+          "startedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "completedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "durationSeconds" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 0
+          },
+          "perceivedEffort" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 10,
+            "minimum" : 1
+          },
+          "note" : {
+            "type" : "string"
+          },
+          "clientUpdatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "exercises" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SessionExerciseFields"
+            },
+            "maxItems" : 200,
+            "minItems" : 0
+          },
+          "reopenedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "performedOn" ]
+      },
+      "SessionExerciseFields" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "exerciseId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "customName" : {
+            "type" : "string",
+            "maxLength" : 160,
+            "minLength" : 0
+          },
+          "orderIndex" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "STRENGTH", "CARDIO", "HOLD" ]
+          },
+          "supersetGroup" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "bodyweight" : {
+            "type" : "boolean"
+          },
+          "targetSets" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 0
+          },
+          "targetReps" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 0
+          },
+          "targetSetReps" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "maxLength" : 20,
+              "minLength" : 0
+            },
+            "maxItems" : 100,
+            "minItems" : 1
+          },
+          "targetWeightKg" : {
+            "type" : "number"
+          },
+          "targetDurationSeconds" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 0
+          },
+          "targetRestSeconds" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 0
+          },
+          "note" : {
+            "type" : "string"
+          },
+          "sets" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ExerciseSetFields"
+            },
+            "maxItems" : 100,
+            "minItems" : 0
+          }
+        }
+      },
+      "ExerciseSetResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "setIndex" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "setType" : {
+            "type" : "string",
+            "enum" : [ "WARMUP", "WORKING", "DROP", "FAILURE" ]
+          },
+          "reps" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "repsLabel" : {
+            "type" : "string"
+          },
+          "weightKg" : {
+            "type" : "number"
+          },
+          "perSide" : {
+            "type" : "boolean"
+          },
+          "durationSeconds" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "distanceKm" : {
+            "type" : "number"
+          },
+          "rpm" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "rir" : {
+            "type" : "number"
+          },
+          "rpe" : {
+            "type" : "number"
+          },
+          "restSeconds" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "completed" : {
+            "type" : "boolean"
+          },
+          "note" : {
+            "type" : "string"
+          }
+        }
+      },
+      "SessionExerciseResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "exerciseId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "customName" : {
+            "type" : "string"
+          },
+          "orderIndex" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "STRENGTH", "CARDIO", "HOLD" ]
+          },
+          "supersetGroup" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "bodyweight" : {
+            "type" : "boolean"
+          },
+          "targetSets" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "targetReps" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "targetSetReps" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "targetWeightKg" : {
+            "type" : "number"
+          },
+          "targetDurationSeconds" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "targetRestSeconds" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "note" : {
+            "type" : "string"
+          },
+          "sets" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ExerciseSetResponse"
+            }
+          }
+        }
+      },
+      "WorkoutSessionResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "routineId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "performedOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "placeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "COMPLETED" ]
+          },
+          "startedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "completedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "durationSeconds" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "perceivedEffort" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "note" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "exercises" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SessionExerciseResponse"
+            }
+          },
+          "clientUpdatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "ChangePasswordRequest" : {
+        "type" : "object",
+        "properties" : {
+          "currentPassword" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "newPassword" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 12
+          }
+        },
+        "required" : [ "currentPassword", "newPassword" ]
+      },
+      "ReplaceRoutineRequest" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 0
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "placeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "archived" : {
+            "type" : "boolean"
+          },
+          "clientUpdatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "exercises" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RoutineExerciseFields"
+            },
+            "maxItems" : 200,
+            "minItems" : 0
+          },
+          "perSetTargets" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "name" ]
+      },
+      "RoutineExerciseFields" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "exerciseId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "customName" : {
+            "type" : "string",
+            "maxLength" : 160,
+            "minLength" : 0
+          },
+          "orderIndex" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "STRENGTH", "CARDIO", "HOLD" ]
+          },
+          "supersetGroup" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "bodyweight" : {
+            "type" : "boolean"
+          },
+          "targetSets" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 0
+          },
+          "targetReps" : {
+            "type" : "string",
+            "maxLength" : 20,
+            "minLength" : 0
+          },
+          "targetRestSeconds" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 0
+          },
+          "targetDurationSeconds" : {
+            "type" : "integer",
+            "format" : "int32",
+            "exclusiveMinimum" : 0
+          },
+          "targetWeightKg" : {
+            "type" : "number",
+            "minimum" : 0
+          },
+          "targetSetReps" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "targetSetWeightsKg" : {
+            "type" : "array",
+            "items" : {
+              "type" : [ "number", "null" ]
+            }
+          },
+          "note" : {
+            "type" : "string"
+          }
+        }
+      },
+      "RoutineDetailResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "placeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "archived" : {
+            "type" : "boolean"
+          },
+          "originRoutineId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "exercises" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RoutineExerciseResponse"
+            }
+          },
+          "clientUpdatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "RoutineExerciseResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "exerciseId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "customName" : {
+            "type" : "string"
+          },
+          "orderIndex" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "STRENGTH", "CARDIO", "HOLD" ]
+          },
+          "supersetGroup" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "bodyweight" : {
+            "type" : "boolean"
+          },
+          "targetSets" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "targetReps" : {
+            "type" : "string"
+          },
+          "targetRestSeconds" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "targetDurationSeconds" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "targetWeightKg" : {
+            "type" : "number"
+          },
+          "targetSetReps" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "targetSetWeightsKg" : {
+            "type" : "array",
+            "items" : {
+              "type" : [ "number", "null" ]
+            }
+          },
+          "note" : {
+            "type" : "string"
+          }
+        }
+      },
+      "SaveBodyMeasurementRequest" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "measuredOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "weightKg" : {
+            "type" : "number",
+            "maximum" : 500,
+            "minimum" : 20
+          },
+          "bodyFatPercent" : {
+            "type" : "number",
+            "maximum" : 75,
+            "minimum" : 1
+          },
+          "waistCm" : {
+            "type" : "number",
+            "maximum" : 300,
+            "minimum" : 10
+          },
+          "chestCm" : {
+            "type" : "number",
+            "maximum" : 300,
+            "minimum" : 10
+          },
+          "hipCm" : {
+            "type" : "number",
+            "maximum" : 300,
+            "minimum" : 10
+          },
+          "armCm" : {
+            "type" : "number",
+            "maximum" : 300,
+            "minimum" : 10
+          },
+          "thighCm" : {
+            "type" : "number",
+            "maximum" : 300,
+            "minimum" : 10
+          },
+          "neckCm" : {
+            "type" : "number",
+            "maximum" : 300,
+            "minimum" : 10
+          },
+          "note" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "measuredOn" ]
+      },
+      "BodyMeasurementResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "measuredOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "weightKg" : {
+            "type" : "number"
+          },
+          "bodyFatPercent" : {
+            "type" : "number"
+          },
+          "waistCm" : {
+            "type" : "number"
+          },
+          "chestCm" : {
+            "type" : "number"
+          },
+          "hipCm" : {
+            "type" : "number"
+          },
+          "armCm" : {
+            "type" : "number"
+          },
+          "thighCm" : {
+            "type" : "number"
+          },
+          "neckCm" : {
+            "type" : "number"
+          },
+          "note" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "Payload" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "reps" : {
+            "type" : "integer",
+            "format" : "int32",
+            "exclusiveMinimum" : 0
+          }
+        },
+        "required" : [ "name" ]
+      },
+      "CreateSessionRequest" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "performedOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "placeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "COMPLETED" ]
+          },
+          "startedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "completedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "durationSeconds" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 0
+          },
+          "perceivedEffort" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 10,
+            "minimum" : 1
+          },
+          "note" : {
+            "type" : "string"
+          },
+          "routineId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "clientUpdatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "exercises" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SessionExerciseFields"
+            },
+            "maxItems" : 200,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "performedOn" ]
+      },
+      "CompleteSessionRequest" : {
+        "type" : "object",
+        "properties" : {
+          "perceivedEffort" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 10,
+            "minimum" : 1
+          }
+        }
+      },
+      "DraftSessionRequest" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "performedOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "placeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "note" : {
+            "type" : "string",
+            "maxLength" : 2000,
+            "minLength" : 0
+          }
+        }
+      },
+      "MutationRequest" : {
+        "type" : "object",
+        "properties" : {
+          "entityType" : {
+            "type" : "string",
+            "enum" : [ "WORKOUT_SESSION", "ROUTINE", "EXERCISE", "PLACE", "SYMPTOM_ENTRY", "SYMPTOM_ISSUE" ]
+          },
+          "operation" : {
+            "type" : "string",
+            "enum" : [ "UPSERT", "DELETE" ]
+          },
+          "entityId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "baseVersion" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 0
+          },
+          "clientUpdatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "payload" : {
+            "type" : "object",
+            "additionalProperties" : true,
+            "description" : "The full post-mutation state of the row, as the client holds it. Free-form by design: the handler for each SyncEntityType binds it to that type's own DTO, so this boundary is deliberately untyped."
+          }
+        },
+        "required" : [ "clientUpdatedAt", "entityId", "entityType", "operation" ]
+      },
+      "PushRequest" : {
+        "type" : "object",
+        "properties" : {
+          "clientId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "mutations" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MutationRequest"
+            },
+            "maxItems" : 500,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "clientId", "mutations" ]
+      },
+      "ConflictResponse" : {
+        "type" : "object",
+        "properties" : {
+          "entityType" : {
+            "type" : "string",
+            "enum" : [ "WORKOUT_SESSION", "ROUTINE", "EXERCISE", "PLACE", "SYMPTOM_ENTRY", "SYMPTOM_ISSUE" ]
+          },
+          "entityId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "reason" : {
+            "type" : "string",
+            "enum" : [ "VERSION_MISMATCH", "DELETED", "NOT_FOUND", "FORBIDDEN", "APPLY_FAILED", "MALFORMED", "REOPEN_WINDOW_CLOSED", "UNRESOLVED_REFERENCE" ]
+          },
+          "serverVersion" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "serverPayload" : { },
+          "stampVersion" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Server version that stored the client timestamp, when known"
+          }
+        }
+      },
+      "PushResponse" : {
+        "type" : "object",
+        "properties" : {
+          "applied" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          },
+          "conflicts" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ConflictResponse"
+            }
+          },
+          "serverTime" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "CreateSymptomEntryRequest" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "occurredOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "bodyRegion" : {
+            "type" : "string"
+          },
+          "severity" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "issueId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "relatedSessionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "relatedExerciseId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "customExerciseName" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "bodyRegion", "id", "occurredOn", "severity" ]
+      },
+      "SymptomEntryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "occurredOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "bodyRegion" : {
+            "type" : "string"
+          },
+          "severity" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "issueId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "relatedSessionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "relatedExerciseId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "customExerciseName" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "CreateRoutineRequest" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 0
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "placeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "clientUpdatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "exercises" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RoutineExerciseFields"
+            },
+            "maxItems" : 200,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "id", "name" ]
+      },
+      "CreateRoutineShareRequest" : {
+        "type" : "object",
+        "properties" : {
+          "email" : {
+            "type" : "string",
+            "format" : "email",
+            "maxLength" : 255,
+            "minLength" : 0
+          },
+          "link" : {
+            "$ref" : "#/components/schemas/Link"
+          }
+        }
+      },
+      "Link" : {
+        "type" : "object",
+        "properties" : {
+          "reusable" : {
+            "type" : "boolean"
+          },
+          "expiresInDays" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "RoutineShareLinkResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "url" : {
+            "type" : "string"
+          },
+          "expiresAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "reusable" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "DraftRoutineRequest" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 0,
+            "pattern" : ".*\\S.*"
+          },
+          "description" : {
+            "type" : "string"
+          }
+        }
+      },
+      "AcceptedShareResponse" : {
+        "type" : "object",
+        "properties" : {
+          "routineId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "CreatePlaceRequest" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 60,
+            "minLength" : 0
+          },
+          "mode" : {
+            "type" : "string",
+            "pattern" : "INFERRED|DESCRIBED"
+          },
+          "equipment" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RackEntryDto"
+            }
+          },
+          "nativeEquipmentVersion" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Optional capability marker, exactly integer 1. Absent or null preserves unmarked behavior; omission never removes native equipment.",
+            "maximum" : 1,
+            "minimum" : 1,
+            "writeOnly" : true
+          },
+          "removeNativeEquipment" : {
+            "type" : "array",
+            "description" : "Explicit native (kind, unit) removals under the outer If-Match/baseVersion. Nonempty removals require marker 1 and present equipment; duplicate keys or keys also in equipment are invalid. Missing stored keys are no-ops. Nonempty removals on create are invalid.",
+            "items" : {
+              "$ref" : "#/components/schemas/NativeEquipmentRemoval"
+            },
+            "maxItems" : 0,
+            "minItems" : 0,
+            "writeOnly" : true
+          }
+        },
+        "required" : [ "id", "name" ]
+      },
+      "NativeEquipmentRemoval" : {
+        "type" : "object",
+        "properties" : {
+          "kind" : {
+            "type" : "string",
+            "pattern" : "[A-Z_]{1,32}"
+          },
+          "unit" : {
+            "type" : "string",
+            "pattern" : "kg|lb"
+          }
+        },
+        "required" : [ "kind", "unit" ]
+      },
+      "Plate" : {
+        "type" : "object",
+        "properties" : {
+          "sizeKg" : {
+            "type" : "number",
+            "exclusiveMinimum" : 0
+          },
+          "size" : {
+            "type" : "number",
+            "exclusiveMinimum" : 0
+          },
+          "count" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 0
+          }
+        },
+        "required" : [ "count" ]
+      },
+      "RackEntryDto" : {
+        "type" : "object",
+        "description" : "Legacy kg or native kg/lb hardware. Native entries allow at most 12 distinct plate sizes, numbers up to 100000 and counts up to 100. Clients add at most one entry per kind; stored cross-unit entries remain preserved. There is no equipment-array cap.",
+        "properties" : {
+          "kind" : {
+            "type" : "string",
+            "pattern" : "[A-Z_]{1,32}"
+          },
+          "mode" : {
+            "type" : "string",
+            "pattern" : "PLENTIFUL|COUNT|RANGE"
+          },
+          "baseKg" : {
+            "type" : "number",
+            "minimum" : 0
+          },
+          "implementCount" : {
+            "type" : "integer",
+            "format" : "int32",
+            "exclusiveMinimum" : 0
+          },
+          "stepKg" : {
+            "type" : "number",
+            "exclusiveMinimum" : 0
+          },
+          "minKg" : {
+            "type" : "number",
+            "minimum" : 0
+          },
+          "maxKg" : {
+            "type" : "number",
+            "exclusiveMinimum" : 0
+          },
+          "plates" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Plate"
+            }
+          },
+          "additions" : {
+            "type" : "array",
+            "items" : {
+              "type" : "number",
+              "exclusiveMinimum" : 0
+            }
+          },
+          "exclusions" : {
+            "type" : "array",
+            "items" : {
+              "type" : "number",
+              "exclusiveMinimum" : 0
+            }
+          },
+          "unit" : {
+            "type" : "string",
+            "pattern" : "kg|lb"
+          },
+          "base" : {
+            "type" : "number",
+            "minimum" : 0
+          },
+          "step" : {
+            "type" : "number",
+            "exclusiveMinimum" : 0
+          },
+          "min" : {
+            "type" : "number",
+            "minimum" : 0
+          },
+          "max" : {
+            "type" : "number",
+            "exclusiveMinimum" : 0
+          }
+        },
+        "required" : [ "implementCount", "kind", "mode" ]
+      },
+      "PlaceResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "archived" : {
+            "type" : "boolean"
+          },
+          "mode" : {
+            "type" : "string",
+            "enum" : [ "INFERRED", "DESCRIBED" ]
+          },
+          "equipment" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RackEntryDto"
+            }
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "clientUpdatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "ConsentRedirectResponse" : {
+        "type" : "object",
+        "properties" : {
+          "redirectTo" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ApproveRequest" : {
+        "type" : "object",
+        "properties" : {
+          "scopes" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        },
+        "required" : [ "scopes" ]
+      },
+      "CreateSubscriptionRequest" : {
+        "type" : "object",
+        "properties" : {
+          "endpoint" : {
+            "type" : "string",
+            "maxLength" : 2048,
+            "minLength" : 0
+          },
+          "keys" : {
+            "$ref" : "#/components/schemas/SubscriptionKeys"
+          },
+          "userAgent" : {
+            "type" : "string",
+            "maxLength" : 255,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "endpoint", "keys" ]
+      },
+      "SubscriptionKeys" : {
+        "type" : "object",
+        "properties" : {
+          "p256dh" : {
+            "type" : "string",
+            "maxLength" : 256,
+            "minLength" : 0
+          },
+          "auth" : {
+            "type" : "string",
+            "maxLength" : 256,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "auth", "p256dh" ]
+      },
+      "SubscriptionResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "ReminderRequest" : {
+        "type" : "object",
+        "properties" : {
+          "daysOfWeek" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int32",
+              "maximum" : 7,
+              "minimum" : 1
+            },
+            "maxItems" : 7,
+            "minItems" : 1
+          },
+          "timeOfDay" : {
+            "type" : "string",
+            "example" : "18:00",
+            "pattern" : "([01][0-9]|2[0-3]):[0-5][0-9]"
+          },
+          "timeZone" : {
+            "type" : "string",
+            "maxLength" : 64,
+            "minLength" : 1
+          },
+          "enabled" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ReminderResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "daysOfWeek" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int32"
+            }
+          },
+          "timeOfDay" : {
+            "type" : "string",
+            "example" : "18:00"
+          },
+          "timeZone" : {
+            "type" : "string"
+          },
+          "enabled" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "CreateInviteRequest" : {
+        "type" : "object",
+        "properties" : {
+          "email" : {
+            "type" : "string",
+            "format" : "email",
+            "maxLength" : 255,
+            "minLength" : 0
+          },
+          "expiresInDays" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 365,
+            "minimum" : 1
+          }
+        }
+      },
+      "InviteResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "expiresAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "ExerciseSuggestion" : {
+        "type" : "object",
+        "properties" : {
+          "exerciseId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "confidence" : {
+            "type" : "number"
+          }
+        }
+      },
+      "ImportNotice" : {
+        "type" : "object",
+        "properties" : {
+          "performedOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "message" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ImportPreviewResponse" : {
+        "type" : "object",
+        "properties" : {
+          "profile" : {
+            "type" : "string"
+          },
+          "foreign" : {
+            "type" : "boolean"
+          },
+          "rowCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "mappedColumns" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "ignoredColumns" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "rows" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SessionExportRow"
+            }
+          },
+          "unresolvedNames" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/UnresolvedName"
+            }
+          },
+          "problems" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ImportProblem"
+            }
+          },
+          "notices" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ImportNotice"
+            }
+          }
+        }
+      },
+      "ImportProblem" : {
+        "type" : "object",
+        "properties" : {
+          "line" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "message" : {
+            "type" : "string"
+          }
+        }
+      },
+      "SessionExportRow" : {
+        "type" : "object",
+        "properties" : {
+          "sessionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "routineId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "performedOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "place" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "startedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "completedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "sessionDurationSeconds" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "perceivedEffort" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "sessionNote" : {
+            "type" : "string"
+          },
+          "sessionExerciseId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "orderIndex" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "exerciseId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "exerciseName" : {
+            "type" : "string"
+          },
+          "kind" : {
+            "type" : "string"
+          },
+          "bodyweight" : {
+            "type" : "boolean"
+          },
+          "supersetGroup" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "exerciseNote" : {
+            "type" : "string"
+          },
+          "targetSets" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "targetReps" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "targetSetReps" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "targetWeightKg" : {
+            "type" : "number"
+          },
+          "targetDurationSeconds" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "targetRestSeconds" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "setId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "setIndex" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "setType" : {
+            "type" : "string"
+          },
+          "reps" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "repsLabel" : {
+            "type" : "string"
+          },
+          "weightKg" : {
+            "type" : "number"
+          },
+          "perSide" : {
+            "type" : "boolean"
+          },
+          "setDurationSeconds" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "distanceKm" : {
+            "type" : "number"
+          },
+          "rpm" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "rir" : {
+            "type" : "number"
+          },
+          "rpe" : {
+            "type" : "number"
+          },
+          "restSeconds" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "completed" : {
+            "type" : "boolean"
+          },
+          "setNote" : {
+            "type" : "string"
+          }
+        }
+      },
+      "UnresolvedName" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "suggestions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ExerciseSuggestion"
+            }
+          }
+        }
+      },
+      "ImportConfirmRequest" : {
+        "type" : "object",
+        "properties" : {
+          "rows" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SessionExportRow"
+            },
+            "maxItems" : 50000,
+            "minItems" : 1
+          },
+          "decisions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/NameDecision"
+            }
+          }
+        },
+        "required" : [ "rows" ]
+      },
+      "NameDecision" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "action" : {
+            "type" : "string",
+            "enum" : [ "LINK", "CREATE", "SKIP" ]
+          },
+          "exerciseId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "action", "name" ]
+      },
+      "ImportResultResponse" : {
+        "type" : "object",
+        "properties" : {
+          "created" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "updated" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "skipped" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "CreateExerciseRequest" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 160,
+            "minLength" : 0
+          },
+          "externalId" : {
+            "type" : "string"
+          },
+          "force" : {
+            "type" : "string",
+            "maxLength" : 20,
+            "minLength" : 0
+          },
+          "level" : {
+            "type" : "string",
+            "maxLength" : 20,
+            "minLength" : 0
+          },
+          "mechanic" : {
+            "type" : "string",
+            "maxLength" : 20,
+            "minLength" : 0
+          },
+          "equipment" : {
+            "type" : "string",
+            "maxLength" : 40,
+            "minLength" : 0
+          },
+          "category" : {
+            "type" : "string",
+            "maxLength" : 30,
+            "minLength" : 0
+          },
+          "primaryMuscles" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "secondaryMuscles" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "instructions" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "defaultKind" : {
+            "type" : "string",
+            "enum" : [ "STRENGTH", "CARDIO", "HOLD" ]
+          }
+        },
+        "required" : [ "name" ]
+      },
+      "ExerciseDetailResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "force" : {
+            "type" : "string"
+          },
+          "level" : {
+            "type" : "string"
+          },
+          "mechanic" : {
+            "type" : "string"
+          },
+          "equipment" : {
+            "type" : "string"
+          },
+          "category" : {
+            "type" : "string"
+          },
+          "defaultKind" : {
+            "type" : "string",
+            "enum" : [ "STRENGTH", "CARDIO", "HOLD" ]
+          },
+          "primaryMuscles" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "secondaryMuscles" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "instructions" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "imagePaths" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "source" : {
+            "type" : "string",
+            "enum" : [ "FREE_EXERCISE_DB", "WGER", "USER" ]
+          },
+          "ownerId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "licenseCode" : {
+            "type" : "string"
+          },
+          "licenseAuthor" : {
+            "type" : "string"
+          },
+          "sourceUrl" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "RegisterRequest" : {
+        "type" : "object",
+        "properties" : {
+          "inviteCode" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 0
+          },
+          "email" : {
+            "type" : "string",
+            "format" : "email",
+            "maxLength" : 255,
+            "minLength" : 0
+          },
+          "password" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 12
+          },
+          "displayName" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "displayName", "email", "inviteCode", "password" ]
+      },
+      "TokenPairResponse" : {
+        "type" : "object",
+        "properties" : {
+          "accessToken" : {
+            "type" : "string"
+          },
+          "refreshToken" : {
+            "type" : "string"
+          },
+          "expiresIn" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "user" : {
+            "$ref" : "#/components/schemas/UserResponse"
+          }
+        }
+      },
+      "UserResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "displayName" : {
+            "type" : "string"
+          },
+          "locale" : {
+            "type" : "string"
+          },
+          "unitSystem" : {
+            "type" : "string",
+            "enum" : [ "METRIC", "IMPERIAL" ]
+          },
+          "timezone" : {
+            "type" : "string"
+          },
+          "role" : {
+            "type" : "string",
+            "enum" : [ "USER", "ADMIN" ]
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "deletionScheduledFor" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "RefreshRequest" : {
+        "type" : "object",
+        "properties" : {
+          "refreshToken" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "refreshToken" ]
+      },
+      "ResetPasswordRequest" : {
+        "type" : "object",
+        "properties" : {
+          "token" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "newPassword" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 12
+          }
+        },
+        "required" : [ "newPassword", "token" ]
+      },
+      "ForgotPasswordRequest" : {
+        "type" : "object",
+        "properties" : {
+          "email" : {
+            "type" : "string",
+            "maxLength" : 255,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "email" ]
+      },
+      "LoginRequest" : {
+        "type" : "object",
+        "properties" : {
+          "email" : {
+            "type" : "string",
+            "maxLength" : 255,
+            "minLength" : 0
+          },
+          "password" : {
+            "type" : "string",
+            "minLength" : 1
+          }
+        },
+        "required" : [ "email", "password" ]
+      },
+      "CreateApiTokenRequest" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "scopes" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "exercises:read", "exercises:write", "sessions:read", "sessions:write", "routines:read", "routines:write", "measurements:read", "measurements:write", "symptoms:read", "symptoms:write", "analytics:read", "places:read" ]
+            },
+            "minItems" : 1,
+            "uniqueItems" : true
+          },
+          "expiresInDays" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 365,
+            "minimum" : 1
+          }
+        },
+        "required" : [ "name", "scopes" ]
+      },
+      "CreatedApiTokenResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "token" : {
+            "type" : "string"
+          },
+          "tokenPrefix" : {
+            "type" : "string"
+          },
+          "scopes" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "exercises:read", "exercises:write", "sessions:read", "sessions:write", "routines:read", "routines:write", "measurements:read", "measurements:write", "symptoms:read", "symptoms:write", "analytics:read", "places:read" ]
+            }
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "expiresAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "DeletionRequest" : {
+        "type" : "object",
+        "properties" : {
+          "currentPassword" : {
+            "type" : "string",
+            "minLength" : 1
+          }
+        },
+        "required" : [ "currentPassword" ]
+      },
+      "DeletionScheduleResponse" : {
+        "type" : "object",
+        "properties" : {
+          "deletionScheduledFor" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "PatchSessionRequest" : {
+        "type" : "object",
+        "properties" : {
+          "performedOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "placeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "startedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "durationSeconds" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 0
+          },
+          "perceivedEffort" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 10,
+            "minimum" : 1
+          },
+          "note" : {
+            "type" : "string"
+          },
+          "clientUpdatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "clearFields" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "note", "placeId", "startedAt", "durationSeconds", "perceivedEffort" ]
+            },
+            "uniqueItems" : true
+          }
+        }
+      },
+      "UpdateProfileRequest" : {
+        "type" : "object",
+        "properties" : {
+          "displayName" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 0,
+            "pattern" : ".*\\S.*"
+          },
+          "locale" : {
+            "type" : "string",
+            "maxLength" : 10,
+            "minLength" : 0,
+            "pattern" : ".*\\S.*"
+          },
+          "unitSystem" : {
+            "type" : "string",
+            "enum" : [ "METRIC", "IMPERIAL" ]
+          },
+          "timezone" : {
+            "type" : "string",
+            "maxLength" : 64,
+            "minLength" : 0,
+            "pattern" : ".*\\S.*"
+          }
+        }
+      },
+      "PatchRoutineRequest" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 0,
+            "pattern" : ".*\\S.*"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "placeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "archived" : {
+            "type" : "boolean"
+          },
+          "clientUpdatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "UpdatePlaceRequest" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "maxLength" : 60,
+            "minLength" : 0
+          },
+          "archived" : {
+            "type" : "boolean"
+          },
+          "mode" : {
+            "type" : "string",
+            "pattern" : "INFERRED|DESCRIBED"
+          },
+          "equipment" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RackEntryDto"
+            }
+          },
+          "nativeEquipmentVersion" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Optional capability marker, exactly integer 1. Absent or null preserves unmarked behavior; omission never removes native equipment.",
+            "maximum" : 1,
+            "minimum" : 1,
+            "writeOnly" : true
+          },
+          "removeNativeEquipment" : {
+            "type" : "array",
+            "description" : "Explicit native (kind, unit) removals under the outer If-Match/baseVersion. Nonempty removals require marker 1 and present equipment; duplicate keys or keys also in equipment are invalid. Missing stored keys are no-ops. Nonempty removals on create are invalid.",
+            "items" : {
+              "$ref" : "#/components/schemas/NativeEquipmentRemoval"
+            },
+            "writeOnly" : true
+          }
+        },
+        "required" : [ "name" ]
+      },
+      "UpdateExerciseRequest" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "maxLength" : 160,
+            "minLength" : 0
+          },
+          "force" : {
+            "type" : "string",
+            "maxLength" : 20,
+            "minLength" : 0
+          },
+          "level" : {
+            "type" : "string",
+            "maxLength" : 20,
+            "minLength" : 0
+          },
+          "mechanic" : {
+            "type" : "string",
+            "maxLength" : 20,
+            "minLength" : 0
+          },
+          "equipment" : {
+            "type" : "string",
+            "maxLength" : 40,
+            "minLength" : 0
+          },
+          "category" : {
+            "type" : "string",
+            "maxLength" : 30,
+            "minLength" : 0
+          },
+          "primaryMuscles" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "secondaryMuscles" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "instructions" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "defaultKind" : {
+            "type" : "string",
+            "enum" : [ "STRENGTH", "CARDIO", "HOLD" ]
+          },
+          "clearFields" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "force", "level", "mechanic", "equipment", "category" ]
+            },
+            "uniqueItems" : true
+          }
+        }
+      },
+      "Refusing" : {
+        "type" : "object",
+        "properties" : {
+          "value" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "Exploding" : {
+        "type" : "object",
+        "properties" : {
+          "value" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "Decrypting" : {
+        "type" : "object",
+        "properties" : {
+          "value" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "CursorRequest" : {
+        "type" : "object",
+        "properties" : {
+          "cursor" : {
+            "type" : "string"
+          },
+          "limit" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "CursorPageWorkoutSessionSummary" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/WorkoutSessionSummary"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string"
+          },
+          "hasMore" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "WorkoutSessionSummary" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "performedOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "placeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "COMPLETED" ]
+          },
+          "exerciseCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "ExerciseLastValues" : {
+        "type" : "object",
+        "properties" : {
+          "exerciseId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "sessionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "performedOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "topSet" : {
+            "$ref" : "#/components/schemas/ExerciseSetResponse"
+          },
+          "sets" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ExerciseSetResponse"
+            }
+          }
+        }
+      },
+      "LastValuesResponse" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ExerciseLastValues"
+            }
+          }
+        }
+      },
+      "SyncStatusResponse" : {
+        "type" : "object",
+        "properties" : {
+          "serverTime" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "latestChangeAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "tombstoneHorizon" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "ChangeResponse" : {
+        "type" : "object",
+        "additionalProperties" : true,
+        "description" : "One live row on its way down. entityType is declared explicitly; the row's own fields (id, name, and the rest of that entity type's payload) appear as siblings of it, not nested under a wrapper key.",
+        "properties" : {
+          "entityType" : {
+            "type" : "string",
+            "enum" : [ "WORKOUT_SESSION", "ROUTINE", "EXERCISE", "PLACE", "SYMPTOM_ENTRY", "SYMPTOM_ISSUE" ]
+          }
+        }
+      },
+      "DeletionResponse" : {
+        "type" : "object",
+        "properties" : {
+          "entityType" : {
+            "type" : "string",
+            "enum" : [ "WORKOUT_SESSION", "ROUTINE", "EXERCISE", "PLACE", "SYMPTOM_ENTRY", "SYMPTOM_ISSUE" ]
+          },
+          "entityId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "deletedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "PullResponse" : {
+        "type" : "object",
+        "properties" : {
+          "changes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ChangeResponse"
+            }
+          },
+          "deletions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DeletionResponse"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string"
+          },
+          "hasMore" : {
+            "type" : "boolean"
+          },
+          "serverTime" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "omittedTypes" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "WORKOUT_SESSION", "ROUTINE", "EXERCISE", "PLACE", "SYMPTOM_ENTRY", "SYMPTOM_ISSUE" ]
+            }
+          }
+        }
+      },
+      "CursorPageSymptomEntryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SymptomEntryResponse"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string"
+          },
+          "hasMore" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "CursorPageSymptomIssueResponse" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SymptomIssueResponse"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string"
+          },
+          "hasMore" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "SymptomIssueResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "bodyRegion" : {
+            "type" : "string"
+          },
+          "openedOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "resolvedOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "CursorPageRoutineSummaryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RoutineSummaryResponse"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string"
+          },
+          "hasMore" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "RoutineSummaryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "placeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "archived" : {
+            "type" : "boolean"
+          },
+          "exerciseCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "SharePerson" : {
+        "type" : "object",
+        "properties" : {
+          "displayName" : {
+            "type" : "string"
+          }
+        }
+      },
+      "SharedRoutineEntry" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "STRENGTH", "CARDIO", "HOLD" ]
+          },
+          "bodyweight" : {
+            "type" : "boolean"
+          },
+          "supersetGroup" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "targetSets" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "targetReps" : {
+            "type" : "string"
+          },
+          "targetSetReps" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "targetDurationSeconds" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "targetRestSeconds" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "note" : {
+            "type" : "string"
+          },
+          "custom" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "SharedRoutinePayload" : {
+        "type" : "object",
+        "properties" : {
+          "routineName" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "sharedBy" : {
+            "$ref" : "#/components/schemas/SharePerson"
+          },
+          "exercises" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SharedRoutineEntry"
+            }
+          }
+        }
+      },
+      "CursorPageOutgoingShareResponse" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/OutgoingShareResponse"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string"
+          },
+          "hasMore" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "OutgoingShareResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "EMAIL", "LINK" ]
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "PENDING", "ACCEPTED", "DECLINED", "REVOKED", "EXPIRED" ]
+          },
+          "recipient" : {
+            "$ref" : "#/components/schemas/SharePerson"
+          },
+          "reusable" : {
+            "type" : "boolean"
+          },
+          "expiresAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "acceptedCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "CursorPageIncomingShareResponse" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/IncomingShareResponse"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string"
+          },
+          "hasMore" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "IncomingShareResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "routineName" : {
+            "type" : "string"
+          },
+          "sharedBy" : {
+            "$ref" : "#/components/schemas/SharePerson"
+          },
+          "exerciseCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "AuthorizationRequestResponse" : {
+        "type" : "object",
+        "properties" : {
+          "clientName" : {
+            "type" : "string"
+          },
+          "clientHost" : {
+            "type" : "string"
+          },
+          "redirectHost" : {
+            "type" : "string"
+          },
+          "loopback" : {
+            "type" : "boolean"
+          },
+          "requestedScopes" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "unavailableScopes" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "expiresAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "GrantResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "clientName" : {
+            "type" : "string"
+          },
+          "clientHost" : {
+            "type" : "string"
+          },
+          "scopes" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "lastUsedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "VapidKeyResponse" : {
+        "type" : "object",
+        "properties" : {
+          "publicKey" : {
+            "type" : "string"
+          }
+        }
+      },
+      "SubscriptionSummaryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "lastSuccessAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "InviteSummaryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "expiresAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "acceptedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "CursorPageExerciseResponse" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ExerciseResponse"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string"
+          },
+          "hasMore" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ExerciseResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "equipment" : {
+            "type" : "string"
+          },
+          "category" : {
+            "type" : "string"
+          },
+          "defaultKind" : {
+            "type" : "string",
+            "enum" : [ "STRENGTH", "CARDIO", "HOLD" ]
+          },
+          "level" : {
+            "type" : "string"
+          },
+          "primaryMuscles" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "secondaryMuscles" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "source" : {
+            "type" : "string",
+            "enum" : [ "FREE_EXERCISE_DB", "WGER", "USER" ]
+          }
+        }
+      },
+      "ExerciseFiltersResponse" : {
+        "type" : "object",
+        "properties" : {
+          "equipment" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "muscles" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "categories" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
+      "CursorPageBodyMeasurementResponse" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BodyMeasurementResponse"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string"
+          },
+          "hasMore" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "MeasurementSeriesResponse" : {
+        "type" : "object",
+        "properties" : {
+          "field" : {
+            "type" : "string"
+          },
+          "unit" : {
+            "type" : "string"
+          },
+          "points" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Point"
+            }
+          }
+        }
+      },
+      "Point" : {
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "value" : {
+            "type" : "number"
+          }
+        }
+      },
+      "ApiTokenResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "tokenPrefix" : {
+            "type" : "string"
+          },
+          "scopes" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "exercises:read", "exercises:write", "sessions:read", "sessions:write", "routines:read", "routines:write", "measurements:read", "measurements:write", "symptoms:read", "symptoms:write", "analytics:read", "places:read" ]
+            }
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "expiresAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "lastUsedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "CurrentApiTokenResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "tokenPrefix" : {
+            "type" : "string"
+          },
+          "scopes" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "exercises:read", "exercises:write", "sessions:read", "sessions:write", "routines:read", "routines:write", "measurements:read", "measurements:write", "symptoms:read", "symptoms:write", "analytics:read", "places:read" ]
+            }
+          },
+          "expiresAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "writeToolsEnabled" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "MuscleVolume" : {
+        "type" : "object",
+        "properties" : {
+          "muscle" : {
+            "type" : "string"
+          },
+          "hardSets" : {
+            "type" : "number"
+          },
+          "setsPerWeek" : {
+            "type" : "number"
+          }
+        }
+      },
+      "SessionsSummary" : {
+        "type" : "object",
+        "properties" : {
+          "completed" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "perWeek" : {
+            "type" : "number"
+          },
+          "activeWeeks" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalWeeks" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "longestWeekStreak" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "weeks" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/WeekCount"
+            }
+          }
+        }
+      },
+      "TopExercise" : {
+        "type" : "object",
+        "properties" : {
+          "exerciseId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "exerciseName" : {
+            "type" : "string"
+          },
+          "sessions" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "workingSets" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "TrainingSummaryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "from" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "to" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "days" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "sessions" : {
+            "$ref" : "#/components/schemas/SessionsSummary"
+          },
+          "volume" : {
+            "$ref" : "#/components/schemas/VolumeSummary"
+          },
+          "topExercises" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TopExercise"
+            }
+          }
+        }
+      },
+      "VolumeSummary" : {
+        "type" : "object",
+        "properties" : {
+          "muscles" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MuscleVolume"
+            }
+          },
+          "notTrained" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "unattributedSets" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "WeekCount" : {
+        "type" : "object",
+        "properties" : {
+          "weekStart" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "sessions" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "ProgressionPoint" : {
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "value" : {
+            "type" : "number"
+          },
+          "sessionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "changePercent" : {
+            "type" : "number"
+          }
+        }
+      },
+      "ProgressionResponse" : {
+        "type" : "object",
+        "properties" : {
+          "exerciseId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "exerciseName" : {
+            "type" : "string"
+          },
+          "metric" : {
+            "type" : "string",
+            "enum" : [ "TOP_SET_WEIGHT", "EST_ONE_REP_MAX", "TOTAL_VOLUME", "DURATION", "DISTANCE" ]
+          },
+          "unit" : {
+            "type" : "string"
+          },
+          "points" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ProgressionPoint"
+            }
+          },
+          "trend" : {
+            "$ref" : "#/components/schemas/Trend"
+          }
+        }
+      },
+      "Trend" : {
+        "type" : "object",
+        "properties" : {
+          "direction" : {
+            "type" : "string"
+          },
+          "totalChange" : {
+            "type" : "number"
+          },
+          "totalChangePercent" : {
+            "type" : "number"
+          }
+        }
+      },
+      "PersonalRecordResponse" : {
+        "type" : "object",
+        "properties" : {
+          "exerciseId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "exerciseName" : {
+            "type" : "string"
+          },
+          "recordType" : {
+            "type" : "string",
+            "enum" : [ "MAX_WEIGHT", "MAX_REPS", "MAX_VOLUME", "EST_1RM", "MAX_DURATION", "MAX_DISTANCE" ]
+          },
+          "value" : {
+            "type" : "number"
+          },
+          "unit" : {
+            "type" : "string"
+          },
+          "achievedOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "sessionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "producingSet" : {
+            "$ref" : "#/components/schemas/ProducingSet"
+          }
+        }
+      },
+      "PersonalRecordsResponse" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PersonalRecordResponse"
+            }
+          }
+        }
+      },
+      "ProducingSet" : {
+        "type" : "object",
+        "properties" : {
+          "reps" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "weightKg" : {
+            "type" : "number"
+          },
+          "perSide" : {
+            "type" : "boolean"
+          },
+          "durationSeconds" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "distanceKm" : {
+            "type" : "number"
+          }
+        }
+      },
+      "SymptomEntryPayload" : {
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "occurredOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "bodyRegion" : {
+            "type" : "string"
+          },
+          "severity" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "relatedSessionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "relatedExerciseId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "customExerciseName" : {
+            "type" : "string"
+          },
+          "issueId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "deletedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "clientUpdatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "SymptomIssuePayload" : {
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "bodyRegion" : {
+            "type" : "string"
+          },
+          "openedOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "resolvedOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "deletedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "clientUpdatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      }
+    }
+  }
+}

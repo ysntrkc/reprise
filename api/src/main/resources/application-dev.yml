@@ -1,0 +1,79 @@
+spring:
+  config:
+    # .env is read in dev and only in dev. Both paths are tried because spring-boot:run
+    # resolves relative to api/ while java -jar runs from the repository root; the file is
+    # optional so a checkout without one still starts on the defaults below.
+    import: optional:file:.env[.properties], optional:file:../.env[.properties]
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/reprise}
+    username: ${DB_USERNAME:reprise}
+    password: ${DB_PASSWORD:reprise}
+  jpa:
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+  mail:
+    # mailpit, from compose.yml: it accepts everything and delivers nothing, so a local
+    # password reset is read at http://localhost:8025 instead of in somebody's inbox.
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:1025}
+
+logging:
+  level:
+    com.reprise: DEBUG
+    org.hibernate.SQL: DEBUG
+    # org.hibernate.orm.jdbc.bind: TRACE is deliberately absent, and this comment is the record
+    # of that decision rather than a note that it was skipped. It logs every bound parameter, so
+    # on this profile it printed `binding parameter (N:VARCHAR) <- [ada@example.com]` for every
+    # findByEmail and the bcrypt hash for every registration and password change. Requirements 4.4
+    # forbids the first at any level and constraint 17 forbids the second, and neither is
+    # qualified by profile — the table's dev allowance is for SQL at DEBUG, which is the statement
+    # and not the values bound into it.
+    #
+    # "Dev is a throwaway database on a developer's own machine" is true of the rows and not of
+    # the values: the developer's own address and their own password's hash go through these code
+    # paths, into a terminal, a scrollback and whatever gets pasted into an issue. Three places in
+    # this codebase pay a real price to keep exactly those out of a log — GlobalExceptionHandler
+    # gives up an entire cause chain, AuthService.insert drops a cause, AuthRateLimiter hashes a
+    # cache key — and one line here defeated all three on the profile developers actually run.
+    #
+    # Nothing diagnostic is lost by default: show-sql and format_sql above still print the
+    # statement. A developer who needs the values for one session asks for them by name and does
+    # not commit them:
+    #   ./mvnw -pl api spring-boot:run -Dspring-boot.run.profiles=dev \
+    #     -Dspring-boot.run.jvmArguments=-Dlogging.level.org.hibernate.orm.jdbc.bind=TRACE
+    #
+    # org.hibernate.orm.core: DEBUG is absent for the same reason, and was added to this list
+    # when the build moved to Boot 4. That is the category Hibernate's EntityPrinter logs to,
+    # and at DEBUG it prints "Listing entities:" followed by every flushed entity's whole
+    # state — for User that is the address and the bcrypt hash, in one line, on every flush.
+    # AuthRegistrationIT holds it at INFO while it raises the rest of org.hibernate, and its
+    # HIBERNATE_ENTITY_DUMP javadoc is the longer version of this note.
+
+springdoc:
+  swagger-ui:
+    enabled: true
+
+app:
+  cors:
+    allowed-origins: http://localhost:5173
+  jwt:
+    # Development only, and worthless as a secret precisely because it is committed: 95 bytes of
+    # 'a', comfortably past the 512 bits HS512 needs. A checkout starts without a .env; a real
+    # JWT_SECRET in the environment still wins.
+    secret: ${JWT_SECRET:YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWE=}
+  encryption:
+    keys:
+      1: ${FIELD_ENCRYPTION_KEY:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=}
+  push:
+    # Blank: reminders stay off locally unless a pair is set in .env (VAPID_PUBLIC_KEY,
+    # VAPID_PRIVATE_KEY, VAPID_SUBJECT).
+    public-key: ${VAPID_PUBLIC_KEY:}
+    private-key: ${VAPID_PRIVATE_KEY:}
+    subject: ${VAPID_SUBJECT:}
+  auth:
+    # A committed value, and safe to commit for the same reason the key above is: it only works
+    # against an empty users table, so it opens a freshly created local database exactly once
+    # and is inert from the first account onward. A real BOOTSTRAP_INVITE_CODE still wins.
+    bootstrap-invite-code: ${BOOTSTRAP_INVITE_CODE:dev-bootstrap}

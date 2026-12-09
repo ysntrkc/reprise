@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- First, before anything loads: the reset page's URL carries a one-time token (spec R15). -->
+    <meta name="referrer" content="no-referrer" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Reprise</title>
+    <!-- Night's ground. The script below corrects it when another preset is stored. -->
+    <meta name="theme-color" content="#0b0b0c" />
+    <!-- Without these the browser asks for /favicon.ico, which the SPA fallback answers with HTML. -->
+    <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/icons/192.png" sizes="192x192" type="image/png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/180.png" />
+    <!--
+      The only inline script in the application, and it has to be inline and here: `main.tsx` is a
+      module and therefore deferred, so applying the preference from React paints Night and then
+      flips to the chosen preset — a visible flash on every launch, with no way to avoid it after
+      first paint.
+
+      The ground map duplicates `src/theme/presets.ts` and the legacy map duplicates
+      `LEGACY_PRESET_IDS` in `src/theme/apply.ts` (phase-1 ids map forward so the first paint
+      already uses the mapped theme); `src/theme/index.css.test.ts` asserts both agree.
+
+      `web/Caddyfile`'s Content-Security-Policy names this script by the SHA-256 of its text, and
+      the same test asserts the two agree. Change a character between the script tags and the hash
+      there has to change with it, or the application launches unthemed on every device (spec §3.2).
+    -->
+    <script>
+      (function () {
+        var GROUNDS = {
+          night: '#0b0b0c',
+          day: '#ebeae6',
+          contrast: '#000000',
+          late: '#070708',
+          okabe: '#0b0b0c',
+        }
+        var LEGACY = {
+          iron: 'night',
+          chalk: 'day',
+          platform: 'contrast',
+          late: 'late',
+          okabe: 'okabe',
+          nocturne: 'night',
+        }
+        try {
+          var stored = localStorage.getItem('reprise.theme')
+          if (stored && Object.prototype.hasOwnProperty.call(LEGACY, stored)) stored = LEGACY[stored]
+          if (stored && Object.prototype.hasOwnProperty.call(GROUNDS, stored)) {
+            document.documentElement.setAttribute('data-theme', stored)
+            var meta = document.querySelector('meta[name="theme-color"]')
+            if (meta) meta.setAttribute('content', GROUNDS[stored])
+          }
+        } catch {
+          /* Storage blocked. The default preset is already correct in the markup above. */
+        }
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

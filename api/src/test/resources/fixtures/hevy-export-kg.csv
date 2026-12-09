@@ -1,0 +1,7 @@
+title,start_time,end_time,description,exercise_title,superset_id,exercise_notes,set_index,set_type,weight_kg,reps,distance_km,duration_seconds,rpe
+"Evening Push","30 Jun 2025, 19:56","30 Jun 2025, 21:05","Felt good, a bit tight","Bench Press (Barbell)",,"paused reps",0,warmup,40,10,,,
+"Evening Push","30 Jun 2025, 19:56","30 Jun 2025, 21:05","Felt good, a bit tight","Bench Press (Barbell)",,"paused reps",1,normal,62.5,8,,,8.5
+"Evening Push","30 Jun 2025, 19:56","30 Jun 2025, 21:05","Felt good, a bit tight","Bench Press (Barbell)",,"paused reps",2,dropset,45,6,,,
+"Evening Push","30 Jun 2025, 19:56","30 Jun 2025, 21:05","Felt good, a bit tight","Bench Press (Barbell)",,"paused reps",3,failure,45,3,,,
+"Evening Push","30 Jun 2025, 19:56","30 Jun 2025, 21:05","Felt good, a bit tight","Treadmill",,,0,normal,0,0,2.5,1800,
+"Morning Run","30 Jun 2025, 07:30","30 Jun 2025, 08:00",,"Treadmill",,,0,normal,,,3,1500,

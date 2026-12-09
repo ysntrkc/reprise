@@ -1,0 +1,375 @@
+{
+  "createBody": [
+    {
+      "name": "should_sendSelectedKind_when_creating",
+      "draft": {
+        "name": "Sled Drag",
+        "defaultKind": "CARDIO",
+        "force": null,
+        "level": null,
+        "mechanic": null,
+        "equipment": "sled",
+        "category": null,
+        "primaryMuscles": [
+          "quadriceps"
+        ],
+        "secondaryMuscles": [],
+        "instructions": [
+          "Load the sled."
+        ]
+      },
+      "expected": {
+        "name": "Sled Drag",
+        "defaultKind": "CARDIO",
+        "equipment": "sled",
+        "primaryMuscles": [
+          "quadriceps"
+        ],
+        "instructions": [
+          "Load the sled."
+        ]
+      },
+      "sources": [
+        "createExercise > should_sendSelectedKind_when_creating"
+      ]
+    },
+    {
+      "name": "should_postAClientMintedId_when_creating",
+      "draft": {
+        "name": "Sled Drag",
+        "defaultKind": "STRENGTH",
+        "force": null,
+        "level": null,
+        "mechanic": null,
+        "equipment": "sled",
+        "category": null,
+        "primaryMuscles": [
+          "quadriceps"
+        ],
+        "secondaryMuscles": [],
+        "instructions": [
+          "Load the sled."
+        ]
+      },
+      "expected": {
+        "name": "Sled Drag",
+        "defaultKind": "STRENGTH",
+        "equipment": "sled",
+        "primaryMuscles": [
+          "quadriceps"
+        ],
+        "instructions": [
+          "Load the sled."
+        ]
+      },
+      "sources": [
+        "createExercise > should_postAClientMintedId_when_creating",
+        "createExercise > should_sendNeitherExternalIdNorSourceNorOwnerId_when_creating",
+        "createExercise > should_surfaceTheRefusal_when_theIdIsAlreadyTaken",
+        "createExercise > should_writeNeitherTheOutboxNorTheMirror_when_creating"
+      ]
+    },
+    {
+      "name": "should_keepDroppingBlanks_when_creating",
+      "draft": {
+        "name": "Sled Drag",
+        "defaultKind": "STRENGTH",
+        "force": "   ",
+        "level": null,
+        "mechanic": null,
+        "equipment": "",
+        "category": null,
+        "primaryMuscles": [
+          "quadriceps"
+        ],
+        "secondaryMuscles": [],
+        "instructions": []
+      },
+      "expected": {
+        "name": "Sled Drag",
+        "defaultKind": "STRENGTH",
+        "primaryMuscles": [
+          "quadriceps"
+        ]
+      },
+      "sources": [
+        "createExercise > should_keepDroppingBlanks_when_creating"
+      ]
+    },
+    {
+      "name": "should_preserveNonblankText_when_creatingPaddedValues",
+      "draft": {
+        "name": " Sled Drag ",
+        "defaultKind": "STRENGTH",
+        "force": null,
+        "level": null,
+        "mechanic": null,
+        "equipment": " sled ",
+        "category": "\ufeff ",
+        "primaryMuscles": [
+          "quadriceps"
+        ],
+        "secondaryMuscles": [],
+        "instructions": [
+          "Load the sled."
+        ]
+      },
+      "expected": {
+        "name": " Sled Drag ",
+        "defaultKind": "STRENGTH",
+        "equipment": " sled ",
+        "primaryMuscles": [
+          "quadriceps"
+        ],
+        "instructions": [
+          "Load the sled."
+        ]
+      },
+      "sources": [
+        "createExercise > should_preserveNonblankText_when_creatingPaddedValues"
+      ]
+    }
+  ],
+  "updateBody": [
+    {
+      "name": "should_sendSelectedKind_when_editing",
+      "draft": {
+        "name": "Sled Drag",
+        "defaultKind": "HOLD",
+        "force": null,
+        "level": null,
+        "mechanic": null,
+        "equipment": "sled",
+        "category": null,
+        "primaryMuscles": [
+          "quadriceps"
+        ],
+        "secondaryMuscles": [],
+        "instructions": [
+          "Load the sled."
+        ]
+      },
+      "expected": {
+        "name": "Sled Drag",
+        "defaultKind": "HOLD",
+        "primaryMuscles": [
+          "quadriceps"
+        ],
+        "secondaryMuscles": [],
+        "instructions": [
+          "Load the sled."
+        ],
+        "equipment": "sled",
+        "clearFields": [
+          "force",
+          "level",
+          "mechanic",
+          "category"
+        ]
+      },
+      "sources": [
+        "updateExercise > should_sendSelectedKind_when_editing"
+      ]
+    },
+    {
+      "name": "should_sendIfMatchAsABareInteger_when_editing",
+      "draft": {
+        "name": "Sled Drag",
+        "defaultKind": "STRENGTH",
+        "force": null,
+        "level": null,
+        "mechanic": null,
+        "equipment": "sled",
+        "category": null,
+        "primaryMuscles": [
+          "quadriceps"
+        ],
+        "secondaryMuscles": [],
+        "instructions": [
+          "Load the sled."
+        ]
+      },
+      "expected": {
+        "name": "Sled Drag",
+        "defaultKind": "STRENGTH",
+        "primaryMuscles": [
+          "quadriceps"
+        ],
+        "secondaryMuscles": [],
+        "instructions": [
+          "Load the sled."
+        ],
+        "equipment": "sled",
+        "clearFields": [
+          "force",
+          "level",
+          "mechanic",
+          "category"
+        ]
+      },
+      "sources": [
+        "updateExercise > should_sendIfMatchAsABareInteger_when_editing",
+        "updateExercise > should_surfaceTheRefusal_when_theServerVersionDoesNotMatch",
+        "updateExercise > should_surfaceTheRefusal_when_theServerForbidsEditingACatalogueRow"
+      ]
+    },
+    {
+      "name": "should_sendClearFieldsForBlankTextAndEmptyListsAsArrays_when_updating",
+      "draft": {
+        "name": "Sled Drag",
+        "defaultKind": "STRENGTH",
+        "force": "   ",
+        "level": "beginner",
+        "mechanic": "compound",
+        "equipment": "",
+        "category": null,
+        "primaryMuscles": [
+          "quadriceps"
+        ],
+        "secondaryMuscles": [],
+        "instructions": []
+      },
+      "expected": {
+        "name": "Sled Drag",
+        "defaultKind": "STRENGTH",
+        "primaryMuscles": [
+          "quadriceps"
+        ],
+        "secondaryMuscles": [],
+        "instructions": [],
+        "level": "beginner",
+        "mechanic": "compound",
+        "clearFields": [
+          "force",
+          "equipment",
+          "category"
+        ]
+      },
+      "sources": [
+        "updateExercise > should_sendClearFieldsForBlankTextAndEmptyListsAsArrays_when_updating"
+      ]
+    },
+    {
+      "name": "should_clearEquipment_when_itWasAlreadyNull",
+      "draft": {
+        "name": "Sled Drag",
+        "defaultKind": "STRENGTH",
+        "force": null,
+        "level": null,
+        "mechanic": null,
+        "equipment": null,
+        "category": null,
+        "primaryMuscles": [
+          "quadriceps"
+        ],
+        "secondaryMuscles": [],
+        "instructions": [
+          "Load the sled."
+        ]
+      },
+      "expected": {
+        "name": "Sled Drag",
+        "defaultKind": "STRENGTH",
+        "primaryMuscles": [
+          "quadriceps"
+        ],
+        "secondaryMuscles": [],
+        "instructions": [
+          "Load the sled."
+        ],
+        "clearFields": [
+          "force",
+          "level",
+          "mechanic",
+          "equipment",
+          "category"
+        ]
+      },
+      "sources": [
+        "updateExercise > should_clearEquipment_when_itWasAlreadyNull"
+      ]
+    },
+    {
+      "name": "should_omitClearFields_when_nothingIsBlank",
+      "draft": {
+        "name": "Bench Press",
+        "defaultKind": "STRENGTH",
+        "force": "push",
+        "level": "intermediate",
+        "mechanic": "compound",
+        "equipment": "barbell",
+        "category": "strength",
+        "primaryMuscles": [
+          "chest"
+        ],
+        "secondaryMuscles": [
+          "triceps"
+        ],
+        "instructions": [
+          "Lower bar to chest and press."
+        ]
+      },
+      "expected": {
+        "name": "Bench Press",
+        "defaultKind": "STRENGTH",
+        "primaryMuscles": [
+          "chest"
+        ],
+        "secondaryMuscles": [
+          "triceps"
+        ],
+        "instructions": [
+          "Lower bar to chest and press."
+        ],
+        "force": "push",
+        "level": "intermediate",
+        "mechanic": "compound",
+        "equipment": "barbell",
+        "category": "strength"
+      },
+      "sources": [
+        "updateExercise > should_omitClearFields_when_nothingIsBlank"
+      ]
+    },
+    {
+      "name": "should_trimOptionalText_when_editingPaddedValues",
+      "draft": {
+        "name": "Sled Drag",
+        "defaultKind": "STRENGTH",
+        "force": " push ",
+        "level": null,
+        "mechanic": null,
+        "equipment": " sled ",
+        "category": "\ufeff ",
+        "primaryMuscles": [
+          "quadriceps"
+        ],
+        "secondaryMuscles": [],
+        "instructions": [
+          "Load the sled."
+        ]
+      },
+      "expected": {
+        "name": "Sled Drag",
+        "defaultKind": "STRENGTH",
+        "primaryMuscles": [
+          "quadriceps"
+        ],
+        "secondaryMuscles": [],
+        "instructions": [
+          "Load the sled."
+        ],
+        "force": "push",
+        "equipment": "sled",
+        "clearFields": [
+          "level",
+          "mechanic",
+          "category"
+        ]
+      },
+      "sources": [
+        "updateExercise > should_trimOptionalText_when_editingPaddedValues"
+      ]
+    }
+  ]
+}

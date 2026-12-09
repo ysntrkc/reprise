@@ -1,0 +1,259 @@
+{
+  "_comment": "Shared contract between RoutineDraftFactory (api) and web/src/features/routine/fromSession.ts composeFromSession. Each case is a WorkoutSessionResponse as the API sends it (nulls omitted) and the factory's raw output: session order and superset keys kept, no ids, no normalisation. An absent key means null. targetDurationSeconds, targetWeightKg, targetSetWeightsKg and description are always null and are asserted by both tests, not listed here. Expected values were derived by reading RoutineDraftFactory.java; if the JUnit side fails, the fixture is wrong, not the factory.",
+  "cases": [
+    {
+      "name": "warmups-excluded-range-and-modal-rest",
+      "session": {
+        "id": "01a00000-0000-7000-8000-000000000001", "performedOn": "2026-10-09", "placeId": "01a00000-0000-7000-8000-0000000000aa",
+        "status": "COMPLETED", "version": 3, "exercises": [
+          { "id": "01a00000-0000-7000-8000-000000000101", "exerciseId": "01a00000-0000-7000-8000-000000000e01", "orderIndex": 0, "kind": "STRENGTH", "bodyweight": false, "note": "Pause the first rep", "sets": [
+            { "id": "01a00000-0000-7000-8000-000000001001", "setIndex": 0, "setType": "WARMUP", "reps": 10, "weightKg": 40, "perSide": false, "restSeconds": 60, "completed": true },
+            { "id": "01a00000-0000-7000-8000-000000001002", "setIndex": 1, "setType": "WORKING", "reps": 8, "weightKg": 80, "perSide": false, "restSeconds": 150, "completed": true },
+            { "id": "01a00000-0000-7000-8000-000000001003", "setIndex": 2, "setType": "WORKING", "reps": 8, "weightKg": 80, "perSide": false, "restSeconds": 150, "completed": true },
+            { "id": "01a00000-0000-7000-8000-000000001004", "setIndex": 3, "setType": "WORKING", "reps": 7, "weightKg": 80, "perSide": false, "restSeconds": 150, "completed": true }
+          ] }
+        ]
+      },
+      "explicitName": null,
+      "expected": { "name": "Session of 2026-10-09", "placeId": "01a00000-0000-7000-8000-0000000000aa", "exercises": [
+        { "exerciseId": "01a00000-0000-7000-8000-000000000e01", "orderIndex": 0, "kind": "STRENGTH", "bodyweight": false, "targetSets": 3, "targetSetReps": ["8", "8", "7"], "targetRestSeconds": 150, "note": "Pause the first rep" }
+      ] }
+    },
+    {
+      "name": "incomplete-drop-and-failure-sets-count-equal-reps-collapse",
+      "session": {
+        "id": "01a00000-0000-7000-8000-000000000002", "performedOn": "2026-10-10", "status": "COMPLETED", "version": 1, "exercises": [
+          { "id": "01a00000-0000-7000-8000-000000000201", "exerciseId": "01a00000-0000-7000-8000-000000000e02", "orderIndex": 0, "kind": "STRENGTH", "bodyweight": false, "sets": [
+            { "id": "01a00000-0000-7000-8000-000000002001", "setIndex": 0, "setType": "WORKING", "reps": 10, "perSide": false, "completed": true },
+            { "id": "01a00000-0000-7000-8000-000000002002", "setIndex": 1, "setType": "DROP", "reps": 10, "perSide": false, "completed": false },
+            { "id": "01a00000-0000-7000-8000-000000002003", "setIndex": 2, "setType": "FAILURE", "reps": 10, "perSide": false, "completed": true }
+          ] }
+        ]
+      },
+      "explicitName": null,
+      "expected": { "name": "Session of 2026-10-10", "exercises": [
+        { "exerciseId": "01a00000-0000-7000-8000-000000000e02", "orderIndex": 0, "kind": "STRENGTH", "bodyweight": false, "targetSets": 3, "targetReps": "10" }
+      ] }
+    },
+    {
+      "name": "zero-eligible-sets-and-no-sets-leave-targets-null",
+      "session": {
+        "id": "01a00000-0000-7000-8000-000000000003", "performedOn": "2026-10-11", "status": "COMPLETED", "version": 1, "exercises": [
+          { "id": "01a00000-0000-7000-8000-000000000301", "exerciseId": "01a00000-0000-7000-8000-000000000e03", "orderIndex": 0, "kind": "STRENGTH", "bodyweight": false, "sets": [
+            { "id": "01a00000-0000-7000-8000-000000003001", "setIndex": 0, "setType": "WARMUP", "reps": 12, "perSide": false, "restSeconds": 45, "completed": true }
+          ] },
+          { "id": "01a00000-0000-7000-8000-000000000302", "exerciseId": "01a00000-0000-7000-8000-000000000e04", "orderIndex": 1, "kind": "STRENGTH", "bodyweight": false, "sets": [] }
+        ]
+      },
+      "explicitName": null,
+      "expected": { "name": "Session of 2026-10-11", "exercises": [
+        { "exerciseId": "01a00000-0000-7000-8000-000000000e03", "orderIndex": 0, "kind": "STRENGTH", "bodyweight": false },
+        { "exerciseId": "01a00000-0000-7000-8000-000000000e04", "orderIndex": 1, "kind": "STRENGTH", "bodyweight": false }
+      ] }
+    },
+    {
+      "name": "mixed-reps-unordered-range-and-null-rests-ignored",
+      "session": {
+        "id": "01a00000-0000-7000-8000-000000000004", "performedOn": "2026-10-12", "status": "COMPLETED", "version": 1, "exercises": [
+          { "id": "01a00000-0000-7000-8000-000000000401", "exerciseId": "01a00000-0000-7000-8000-000000000e05", "orderIndex": 0, "kind": "STRENGTH", "bodyweight": false, "sets": [
+            { "id": "01a00000-0000-7000-8000-000000004001", "setIndex": 0, "setType": "WORKING", "reps": 10, "perSide": false, "completed": true },
+            { "id": "01a00000-0000-7000-8000-000000004002", "setIndex": 1, "setType": "WORKING", "reps": 6, "perSide": false, "completed": true },
+            { "id": "01a00000-0000-7000-8000-000000004003", "setIndex": 2, "setType": "WORKING", "reps": 8, "perSide": false, "restSeconds": 60, "completed": true }
+          ] }
+        ]
+      },
+      "explicitName": null,
+      "expected": { "name": "Session of 2026-10-12", "exercises": [
+        { "exerciseId": "01a00000-0000-7000-8000-000000000e05", "orderIndex": 0, "kind": "STRENGTH", "bodyweight": false, "targetSets": 3, "targetSetReps": ["10", "6", "8"], "targetRestSeconds": 60 }
+      ] }
+    },
+    {
+      "name": "label-fallback-tie-and-rest-tie-take-first-occurrence",
+      "session": {
+        "id": "01a00000-0000-7000-8000-000000000005", "performedOn": "2026-10-13", "status": "COMPLETED", "version": 1, "exercises": [
+          { "id": "01a00000-0000-7000-8000-000000000501", "exerciseId": "01a00000-0000-7000-8000-000000000e06", "orderIndex": 0, "kind": "STRENGTH", "bodyweight": false, "sets": [
+            { "id": "01a00000-0000-7000-8000-000000005001", "setIndex": 0, "setType": "WARMUP", "repsLabel": "AMRAP", "perSide": false, "restSeconds": 120, "completed": true },
+            { "id": "01a00000-0000-7000-8000-000000005002", "setIndex": 1, "setType": "WORKING", "repsLabel": "8/leg", "perSide": true, "restSeconds": 90, "completed": true },
+            { "id": "01a00000-0000-7000-8000-000000005003", "setIndex": 2, "setType": "WORKING", "repsLabel": "AMRAP", "perSide": true, "restSeconds": 120, "completed": true },
+            { "id": "01a00000-0000-7000-8000-000000005004", "setIndex": 3, "setType": "WORKING", "repsLabel": "AMRAP", "perSide": true, "restSeconds": 120, "completed": true },
+            { "id": "01a00000-0000-7000-8000-000000005005", "setIndex": 4, "setType": "WORKING", "repsLabel": "8/leg", "perSide": true, "restSeconds": 90, "completed": true }
+          ] }
+        ]
+      },
+      "explicitName": null,
+      "expected": { "name": "Session of 2026-10-13", "exercises": [
+        { "exerciseId": "01a00000-0000-7000-8000-000000000e06", "orderIndex": 0, "kind": "STRENGTH", "bodyweight": false, "targetSets": 4, "targetSetReps": ["8/leg", "AMRAP", "AMRAP", "8/leg"], "targetRestSeconds": 90 }
+      ] }
+    },
+    {
+      "name": "numeric-reps-win-over-labels",
+      "session": {
+        "id": "01a00000-0000-7000-8000-000000000006", "performedOn": "2026-10-14", "status": "COMPLETED", "version": 1, "exercises": [
+          { "id": "01a00000-0000-7000-8000-000000000601", "exerciseId": "01a00000-0000-7000-8000-000000000e07", "orderIndex": 0, "kind": "STRENGTH", "bodyweight": true, "sets": [
+            { "id": "01a00000-0000-7000-8000-000000006001", "setIndex": 0, "setType": "WORKING", "repsLabel": "AMRAP", "perSide": false, "completed": true },
+            { "id": "01a00000-0000-7000-8000-000000006002", "setIndex": 1, "setType": "WORKING", "repsLabel": "AMRAP", "perSide": false, "completed": true },
+            { "id": "01a00000-0000-7000-8000-000000006003", "setIndex": 2, "setType": "WORKING", "reps": 12, "perSide": false, "completed": true }
+          ] }
+        ]
+      },
+      "explicitName": null,
+      "expected": { "name": "Session of 2026-10-14", "exercises": [
+        { "exerciseId": "01a00000-0000-7000-8000-000000000e07", "orderIndex": 0, "kind": "STRENGTH", "bodyweight": true, "targetSets": 3, "targetSetReps": ["AMRAP", "AMRAP", "12"] }
+      ] }
+    },
+    {
+      "name": "hold-and-cardio-carry-sets-and-rest-but-no-time",
+      "session": {
+        "id": "01a00000-0000-7000-8000-000000000007", "performedOn": "2026-10-15", "status": "COMPLETED", "version": 1, "exercises": [
+          { "id": "01a00000-0000-7000-8000-000000000701", "exerciseId": "01a00000-0000-7000-8000-000000000e08", "orderIndex": 0, "kind": "HOLD", "bodyweight": true, "targetDurationSeconds": 60, "sets": [
+            { "id": "01a00000-0000-7000-8000-000000007001", "setIndex": 0, "setType": "WORKING", "durationSeconds": 60, "perSide": false, "restSeconds": 60, "completed": true },
+            { "id": "01a00000-0000-7000-8000-000000007002", "setIndex": 1, "setType": "WORKING", "durationSeconds": 55, "perSide": false, "restSeconds": 60, "completed": true }
+          ] },
+          { "id": "01a00000-0000-7000-8000-000000000702", "exerciseId": "01a00000-0000-7000-8000-000000000e09", "orderIndex": 1, "kind": "CARDIO", "bodyweight": false, "sets": [
+            { "id": "01a00000-0000-7000-8000-000000007003", "setIndex": 0, "setType": "WORKING", "durationSeconds": 600, "distanceKm": 2.5, "rpm": 80, "perSide": false, "completed": true }
+          ] }
+        ]
+      },
+      "explicitName": null,
+      "expected": { "name": "Session of 2026-10-15", "exercises": [
+        { "exerciseId": "01a00000-0000-7000-8000-000000000e08", "orderIndex": 0, "kind": "HOLD", "bodyweight": true, "targetSets": 2, "targetRestSeconds": 60 },
+        { "exerciseId": "01a00000-0000-7000-8000-000000000e09", "orderIndex": 1, "kind": "CARDIO", "bodyweight": false, "targetSets": 1 }
+      ] }
+    },
+    {
+      "name": "custom-name-superset-keys-and-order-carried-as-sent",
+      "session": {
+        "id": "01a00000-0000-7000-8000-000000000008", "performedOn": "2026-10-16", "status": "COMPLETED", "version": 1, "exercises": [
+          { "id": "01a00000-0000-7000-8000-000000000801", "exerciseId": "01a00000-0000-7000-8000-000000000e10", "orderIndex": 2, "kind": "STRENGTH", "supersetGroup": "01a00000-0000-7000-8000-00000000cc01", "bodyweight": false, "sets": [] },
+          { "id": "01a00000-0000-7000-8000-000000000802", "customName": "Sled push", "orderIndex": 0, "kind": "STRENGTH", "bodyweight": false, "note": "Lane 3", "sets": [
+            { "id": "01a00000-0000-7000-8000-000000008001", "setIndex": 0, "setType": "WORKING", "reps": 20, "perSide": false, "completed": true }
+          ] },
+          { "id": "01a00000-0000-7000-8000-000000000803", "exerciseId": "01a00000-0000-7000-8000-000000000e11", "orderIndex": 1, "kind": "STRENGTH", "supersetGroup": "01a00000-0000-7000-8000-00000000cc02", "bodyweight": false, "sets": [] },
+          { "id": "01a00000-0000-7000-8000-000000000804", "exerciseId": "01a00000-0000-7000-8000-000000000e12", "orderIndex": 3, "kind": "STRENGTH", "supersetGroup": "01a00000-0000-7000-8000-00000000cc01", "bodyweight": false, "sets": [] }
+        ]
+      },
+      "explicitName": null,
+      "expected": { "name": "Session of 2026-10-16", "exercises": [
+        { "exerciseId": "01a00000-0000-7000-8000-000000000e10", "orderIndex": 2, "kind": "STRENGTH", "supersetGroup": "01a00000-0000-7000-8000-00000000cc01", "bodyweight": false },
+        { "customName": "Sled push", "orderIndex": 0, "kind": "STRENGTH", "bodyweight": false, "targetSets": 1, "targetReps": "20", "note": "Lane 3" },
+        { "exerciseId": "01a00000-0000-7000-8000-000000000e11", "orderIndex": 1, "kind": "STRENGTH", "supersetGroup": "01a00000-0000-7000-8000-00000000cc02", "bodyweight": false },
+        { "exerciseId": "01a00000-0000-7000-8000-000000000e12", "orderIndex": 3, "kind": "STRENGTH", "supersetGroup": "01a00000-0000-7000-8000-00000000cc01", "bodyweight": false }
+      ] }
+    },
+    {
+      "name": "name-from-note-stripped",
+      "session": { "id": "01a00000-0000-7000-8000-000000000009", "performedOn": "2026-10-09", "status": "COMPLETED", "version": 1, "note": "  Heavy bench, light accessories \n", "exercises": [] },
+      "explicitName": null,
+      "expected": { "name": "Heavy bench, light accessories", "exercises": [] }
+    },
+    {
+      "name": "name-from-long-note-cut-to-120",
+      "session": { "id": "01a00000-0000-7000-8000-000000000010", "performedOn": "2026-10-09", "status": "COMPLETED", "version": 1, "note": " 0123456789abcdefghij0123456789abcdefghij0123456789abcdefghij0123456789abcdefghij0123456789abcdefghij0123456789abcdefghijKLMNOPQRST ", "exercises": [] },
+      "explicitName": null,
+      "expected": { "name": "0123456789abcdefghij0123456789abcdefghij0123456789abcdefghij0123456789abcdefghij0123456789abcdefghij0123456789abcdefghij", "exercises": [] }
+    },
+    {
+      "name": "whitespace-only-note-falls-back-to-the-date",
+      "session": { "id": "01a00000-0000-7000-8000-000000000011", "performedOn": "2026-10-09", "status": "COMPLETED", "version": 1, "note": " \t\n\r ", "exercises": [] },
+      "explicitName": null,
+      "expected": { "name": "Session of 2026-10-09", "exercises": [] }
+    },
+    {
+      "name": "java-whitespace-keeps-nbsp-and-strips-unit-separator",
+      "session": { "id": "01a00000-0000-7000-8000-000000000012", "performedOn": "2026-10-09", "status": "COMPLETED", "version": 1, "note": "\u001f Push \u001f", "exercises": [] },
+      "explicitName": null,
+      "expected": { "name": " Push ", "exercises": [] }
+    },
+    {
+      "name": "nbsp-only-note-is-not-blank-in-java",
+      "session": { "id": "01a00000-0000-7000-8000-000000000013", "performedOn": "2026-10-09", "status": "COMPLETED", "version": 1, "note": " ", "exercises": [] },
+      "explicitName": null,
+      "expected": { "name": " ", "exercises": [] }
+    },
+    {
+      "name": "explicit-name-wins-verbatim",
+      "session": { "id": "01a00000-0000-7000-8000-000000000014", "performedOn": "2026-10-09", "status": "COMPLETED", "version": 1, "note": "Ignored note", "exercises": [] },
+      "explicitName": "Push A ",
+      "expected": { "name": "Push A ", "exercises": [] }
+    },
+    {
+      "name": "pyramid-per-set",
+      "session": {
+        "id": "01a00000-0000-7000-8000-000000000015", "performedOn": "2026-10-17", "status": "COMPLETED", "version": 1, "exercises": [
+          { "id": "01a00000-0000-7000-8000-000000001501", "exerciseId": "01a00000-0000-7000-8000-000000000e15", "orderIndex": 0, "kind": "STRENGTH", "bodyweight": false, "sets": [
+            { "id": "01a00000-0000-7000-8000-000000015001", "setIndex": 0, "setType": "WORKING", "reps": 12, "perSide": false, "completed": true },
+            { "id": "01a00000-0000-7000-8000-000000015002", "setIndex": 1, "setType": "WORKING", "reps": 10, "perSide": false, "completed": true },
+            { "id": "01a00000-0000-7000-8000-000000015003", "setIndex": 2, "setType": "WORKING", "reps": 8, "perSide": false, "completed": true }
+          ] }
+        ]
+      },
+      "explicitName": null,
+      "expected": { "name": "Session of 2026-10-17", "exercises": [
+        { "exerciseId": "01a00000-0000-7000-8000-000000000e15", "orderIndex": 0, "kind": "STRENGTH", "bodyweight": false, "targetSets": 3, "targetSetReps": ["12", "10", "8"] }
+      ] }
+    },
+    {
+      "name": "equal-reps-scalar",
+      "session": {
+        "id": "01a00000-0000-7000-8000-000000000016", "performedOn": "2026-10-17", "status": "COMPLETED", "version": 1, "exercises": [
+          { "id": "01a00000-0000-7000-8000-000000001601", "exerciseId": "01a00000-0000-7000-8000-000000000e16", "orderIndex": 0, "kind": "STRENGTH", "bodyweight": false, "sets": [
+            { "id": "01a00000-0000-7000-8000-000000016001", "setIndex": 0, "setType": "WORKING", "reps": 8, "perSide": false, "completed": true },
+            { "id": "01a00000-0000-7000-8000-000000016002", "setIndex": 1, "setType": "WORKING", "reps": 8, "perSide": false, "completed": true },
+            { "id": "01a00000-0000-7000-8000-000000016003", "setIndex": 2, "setType": "WORKING", "reps": 8, "perSide": false, "completed": true }
+          ] }
+        ]
+      },
+      "explicitName": null,
+      "expected": { "name": "Session of 2026-10-17", "exercises": [
+        { "exerciseId": "01a00000-0000-7000-8000-000000000e16", "orderIndex": 0, "kind": "STRENGTH", "bodyweight": false, "targetSets": 3, "targetReps": "8" }
+      ] }
+    },
+    {
+      "name": "label-mixed-per-set",
+      "session": {
+        "id": "01a00000-0000-7000-8000-000000000017", "performedOn": "2026-10-17", "status": "COMPLETED", "version": 1, "exercises": [
+          { "id": "01a00000-0000-7000-8000-000000001701", "exerciseId": "01a00000-0000-7000-8000-000000000e17", "orderIndex": 0, "kind": "STRENGTH", "bodyweight": false, "sets": [
+            { "id": "01a00000-0000-7000-8000-000000017001", "setIndex": 0, "setType": "WORKING", "reps": 10, "perSide": false, "completed": true },
+            { "id": "01a00000-0000-7000-8000-000000017002", "setIndex": 1, "setType": "WORKING", "reps": 10, "perSide": false, "completed": true },
+            { "id": "01a00000-0000-7000-8000-000000017003", "setIndex": 2, "setType": "WORKING", "repsLabel": "AMRAP", "perSide": false, "completed": true }
+          ] }
+        ]
+      },
+      "explicitName": null,
+      "expected": { "name": "Session of 2026-10-17", "exercises": [
+        { "exerciseId": "01a00000-0000-7000-8000-000000000e17", "orderIndex": 0, "kind": "STRENGTH", "bodyweight": false, "targetSets": 3, "targetSetReps": ["10", "10", "AMRAP"] }
+      ] }
+    },
+    {
+      "name": "missing-element-old-rule",
+      "session": {
+        "id": "01a00000-0000-7000-8000-000000000018", "performedOn": "2026-10-17", "status": "COMPLETED", "version": 1, "exercises": [
+          { "id": "01a00000-0000-7000-8000-000000001801", "exerciseId": "01a00000-0000-7000-8000-000000000e18", "orderIndex": 0, "kind": "STRENGTH", "bodyweight": false, "sets": [
+            { "id": "01a00000-0000-7000-8000-000000018001", "setIndex": 0, "setType": "WORKING", "reps": 8, "perSide": false, "completed": true },
+            { "id": "01a00000-0000-7000-8000-000000018002", "setIndex": 1, "setType": "WORKING", "perSide": false, "completed": true },
+            { "id": "01a00000-0000-7000-8000-000000018003", "setIndex": 2, "setType": "WORKING", "reps": 6, "perSide": false, "completed": true }
+          ] }
+        ]
+      },
+      "explicitName": null,
+      "expected": { "name": "Session of 2026-10-17", "exercises": [
+        { "exerciseId": "01a00000-0000-7000-8000-000000000e18", "orderIndex": 0, "kind": "STRENGTH", "bodyweight": false, "targetSets": 3, "targetReps": "6-8" }
+      ] }
+    },
+    {
+      "name": "hold-entry-old-rule",
+      "session": {
+        "id": "01a00000-0000-7000-8000-000000000019", "performedOn": "2026-10-17", "status": "COMPLETED", "version": 1, "exercises": [
+          { "id": "01a00000-0000-7000-8000-000000001901", "exerciseId": "01a00000-0000-7000-8000-000000000e19", "orderIndex": 0, "kind": "HOLD", "bodyweight": true, "sets": [
+            { "id": "01a00000-0000-7000-8000-000000019001", "setIndex": 0, "setType": "WORKING", "reps": 30, "durationSeconds": 30, "perSide": false, "completed": true },
+            { "id": "01a00000-0000-7000-8000-000000019002", "setIndex": 1, "setType": "WORKING", "reps": 45, "durationSeconds": 45, "perSide": false, "completed": true }
+          ] }
+        ]
+      },
+      "explicitName": null,
+      "expected": { "name": "Session of 2026-10-17", "exercises": [
+        { "exerciseId": "01a00000-0000-7000-8000-000000000e19", "orderIndex": 0, "kind": "HOLD", "bodyweight": true, "targetSets": 2, "targetReps": "30-45" }
+      ] }
+    }
+  ]
+}

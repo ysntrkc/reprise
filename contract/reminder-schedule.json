@@ -1,0 +1,414 @@
+{
+  "describeSchedule": [
+    {
+      "name": "lists the days and time when the reminder is on",
+      "reminders": [
+        {
+          "id": "r1",
+          "daysOfWeek": [
+            1,
+            3,
+            5
+          ],
+          "timeOfDay": "18:00",
+          "timeZone": "Europe/Istanbul",
+          "enabled": true
+        }
+      ],
+      "sources": [
+        "schedule.test.ts"
+      ],
+      "expected": "Mon · Wed · Fri at 18:00"
+    },
+    {
+      "name": "says every day when all seven are chosen",
+      "reminders": [
+        {
+          "id": "r1",
+          "daysOfWeek": [
+            7,
+            6,
+            5,
+            4,
+            3,
+            2,
+            1
+          ],
+          "timeOfDay": "18:00",
+          "timeZone": "Europe/Istanbul",
+          "enabled": true
+        }
+      ],
+      "sources": [
+        "schedule.test.ts"
+      ],
+      "expected": "Every day at 18:00"
+    },
+    {
+      "name": "orders the days from Monday",
+      "reminders": [
+        {
+          "id": "r1",
+          "daysOfWeek": [
+            7,
+            1
+          ],
+          "timeOfDay": "18:00",
+          "timeZone": "Europe/Istanbul",
+          "enabled": true
+        }
+      ],
+      "sources": [
+        "schedule.test.ts"
+      ],
+      "expected": "Mon · Sun at 18:00"
+    },
+    {
+      "name": "says Off when the reminder is switched off",
+      "reminders": [
+        {
+          "id": "r1",
+          "daysOfWeek": [
+            1,
+            3,
+            5
+          ],
+          "timeOfDay": "18:00",
+          "timeZone": "Europe/Istanbul",
+          "enabled": false
+        }
+      ],
+      "sources": [
+        "schedule.test.ts"
+      ],
+      "expected": "Off"
+    },
+    {
+      "name": "says Off when there is no reminder yet",
+      "reminders": [],
+      "sources": [
+        "schedule.test.ts"
+      ],
+      "expected": "Off"
+    },
+    {
+      "name": "is nothing while the list has not loaded",
+      "sources": [
+        "schedule.test.ts"
+      ],
+      "expected": null
+    },
+    {
+      "name": "reads only the first reminder",
+      "reminders": [
+        {
+          "id": "r1",
+          "daysOfWeek": [
+            2
+          ],
+          "timeOfDay": "18:00",
+          "timeZone": "Europe/Istanbul",
+          "enabled": true
+        },
+        {
+          "id": "r1",
+          "daysOfWeek": [
+            1,
+            3,
+            5
+          ],
+          "timeOfDay": "18:00",
+          "timeZone": "Europe/Istanbul",
+          "enabled": true
+        }
+      ],
+      "sources": [
+        "hand"
+      ],
+      "expected": "Tue at 18:00"
+    },
+    {
+      "name": "a switched-off first reminder is Off whatever follows",
+      "reminders": [
+        {
+          "id": "r1",
+          "daysOfWeek": [
+            1,
+            3,
+            5
+          ],
+          "timeOfDay": "18:00",
+          "timeZone": "Europe/Istanbul",
+          "enabled": false
+        },
+        {
+          "id": "r1",
+          "daysOfWeek": [
+            1,
+            3,
+            5
+          ],
+          "timeOfDay": "18:00",
+          "timeZone": "Europe/Istanbul",
+          "enabled": true
+        }
+      ],
+      "sources": [
+        "hand"
+      ],
+      "expected": "Off"
+    },
+    {
+      "name": "one day",
+      "reminders": [
+        {
+          "id": "r1",
+          "daysOfWeek": [
+            4
+          ],
+          "timeOfDay": "06:30",
+          "timeZone": "Europe/Istanbul",
+          "enabled": true
+        }
+      ],
+      "sources": [
+        "hand"
+      ],
+      "expected": "Thu at 06:30"
+    },
+    {
+      "name": "six days is not every day",
+      "reminders": [
+        {
+          "id": "r1",
+          "daysOfWeek": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "timeOfDay": "18:00",
+          "timeZone": "Europe/Istanbul",
+          "enabled": true
+        }
+      ],
+      "sources": [
+        "hand"
+      ],
+      "expected": "Mon · Tue · Wed · Thu · Fri · Sat at 18:00"
+    },
+    {
+      "name": "a day outside 1 to 7 is left out",
+      "reminders": [
+        {
+          "id": "r1",
+          "daysOfWeek": [
+            1,
+            9
+          ],
+          "timeOfDay": "18:00",
+          "timeZone": "Europe/Istanbul",
+          "enabled": true
+        }
+      ],
+      "sources": [
+        "hand"
+      ],
+      "expected": "Mon at 18:00"
+    }
+  ],
+  "toggleDay": [
+    {
+      "name": "adds the day in order when it is not chosen",
+      "days": [
+        1,
+        5
+      ],
+      "day": 3,
+      "sources": [
+        "schedule.test.ts"
+      ],
+      "expected": [
+        1,
+        3,
+        5
+      ]
+    },
+    {
+      "name": "removes the day when it is chosen",
+      "days": [
+        1,
+        3,
+        5
+      ],
+      "day": 3,
+      "sources": [
+        "schedule.test.ts"
+      ],
+      "expected": [
+        1,
+        5
+      ]
+    },
+    {
+      "name": "refuses when it would leave no day",
+      "days": [
+        3
+      ],
+      "day": 3,
+      "sources": [
+        "schedule.test.ts"
+      ],
+      "expected": null
+    },
+    {
+      "name": "adds at the start",
+      "days": [
+        3,
+        5
+      ],
+      "day": 1,
+      "sources": [
+        "hand"
+      ],
+      "expected": [
+        1,
+        3,
+        5
+      ]
+    },
+    {
+      "name": "adds at the end",
+      "days": [
+        1,
+        3
+      ],
+      "day": 7,
+      "sources": [
+        "hand"
+      ],
+      "expected": [
+        1,
+        3,
+        7
+      ]
+    },
+    {
+      "name": "adds to an empty list",
+      "days": [],
+      "day": 3,
+      "sources": [
+        "hand"
+      ],
+      "expected": [
+        3
+      ]
+    },
+    {
+      "name": "sorts the result when it adds to an unsorted list",
+      "days": [
+        5,
+        1
+      ],
+      "day": 3,
+      "sources": [
+        "hand"
+      ],
+      "expected": [
+        1,
+        3,
+        5
+      ]
+    },
+    {
+      "name": "removes without re-sorting",
+      "days": [
+        5,
+        1,
+        3
+      ],
+      "day": 1,
+      "sources": [
+        "hand"
+      ],
+      "expected": [
+        5,
+        3
+      ]
+    },
+    {
+      "name": "removes one of two",
+      "days": [
+        2,
+        6
+      ],
+      "day": 2,
+      "sources": [
+        "hand"
+      ],
+      "expected": [
+        6
+      ]
+    }
+  ],
+  "placeOf": [
+    {
+      "name": "the zone's city",
+      "zone": "Europe/Istanbul",
+      "sources": [
+        "RemindersSection.test.tsx"
+      ],
+      "expected": "Istanbul"
+    },
+    {
+      "name": "underscores become spaces",
+      "zone": "America/New_York",
+      "sources": [
+        "hand"
+      ],
+      "expected": "New York"
+    },
+    {
+      "name": "only the last segment",
+      "zone": "America/Argentina/Buenos_Aires",
+      "sources": [
+        "hand"
+      ],
+      "expected": "Buenos Aires"
+    },
+    {
+      "name": "no slash is kept as it is",
+      "zone": "UTC",
+      "sources": [
+        "hand"
+      ],
+      "expected": "UTC"
+    },
+    {
+      "name": "an offset-style zone",
+      "zone": "Etc/GMT+3",
+      "sources": [
+        "hand"
+      ],
+      "expected": "GMT+3"
+    },
+    {
+      "name": "a trailing slash leaves nothing",
+      "zone": "Europe/",
+      "sources": [
+        "hand"
+      ],
+      "expected": ""
+    },
+    {
+      "name": "empty",
+      "zone": "",
+      "sources": [
+        "hand"
+      ],
+      "expected": ""
+    }
+  ]
+}

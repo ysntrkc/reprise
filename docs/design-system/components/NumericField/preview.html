@@ -1,0 +1,17 @@
+<!-- @dsCard group="Forms" height=120 subtitle="Value, empty, error" -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>NumericField — preview</title>
+<style>body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-sans)} #root{padding:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}</style></head>
+<body>
+<div id="root"></div>
+<script>
+  var R = window.Reprise, h = React.createElement;
+  var Demo = function (p) { var s = React.useState(p.v); return h('div', { style: { width: 140 } }, h(R.NumericField, { label: p.l, value: s[0], onValueChange: s[1], unit: p.u, error: p.e, hint: p.hint })); };
+  ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null,
+    h(Demo, { l: 'Weight', v: 82.5, u: 'kg' }),
+    h(Demo, { l: 'Reps', v: null }),
+    h(Demo, { l: 'RIR', v: 12, e: 'Max is 10' })));
+</script>
+</body>
+</html>

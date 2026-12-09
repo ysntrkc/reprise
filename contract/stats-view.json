@@ -1,0 +1,253 @@
+{
+  "statsView": [
+    {
+      "name": "should_beLoading_when_theFirstFetchIsStillRunning",
+      "snapshot": {
+        "isPlaceholderData": false,
+        "fetchStatus": "fetching",
+        "isError": false,
+        "dataUpdatedAt": 0,
+        "online": true
+      },
+      "expected": {
+        "kind": "loading"
+      }
+    },
+    {
+      "name": "should_needAConnection_when_thereIsNoDataAndTheFetchIsPaused",
+      "snapshot": {
+        "isPlaceholderData": false,
+        "fetchStatus": "paused",
+        "isError": false,
+        "dataUpdatedAt": 0,
+        "online": true
+      },
+      "expected": {
+        "kind": "needs-connection"
+      }
+    },
+    {
+      "name": "should_beReadyAndStale_when_dataIsCachedAndTheFetchIsPaused",
+      "snapshot": {
+        "data": "chart",
+        "isPlaceholderData": false,
+        "fetchStatus": "paused",
+        "isError": false,
+        "dataUpdatedAt": 1000,
+        "online": true
+      },
+      "expected": {
+        "kind": "ready",
+        "data": "chart",
+        "refreshing": false,
+        "staleSince": 1000,
+        "refreshFailed": false
+      }
+    },
+    {
+      "name": "should_beReadyAndRefreshing_when_dataIsOnScreenAndAFetchIsRunning",
+      "snapshot": {
+        "data": "chart",
+        "isPlaceholderData": false,
+        "fetchStatus": "fetching",
+        "isError": false,
+        "dataUpdatedAt": 1000,
+        "online": true
+      },
+      "expected": {
+        "kind": "ready",
+        "data": "chart",
+        "refreshing": true,
+        "staleSince": null,
+        "refreshFailed": false
+      }
+    },
+    {
+      "name": "should_keepTheDataAndFlagTheFailure_when_aRefreshFailedWithDataOnScreen",
+      "snapshot": {
+        "data": "chart",
+        "isPlaceholderData": false,
+        "fetchStatus": "idle",
+        "isError": true,
+        "error": {
+          "tag": "problem",
+          "status": 503,
+          "detail": "The server returned an unexpected response (HTTP 503)."
+        },
+        "dataUpdatedAt": 1000,
+        "online": true
+      },
+      "expected": {
+        "kind": "ready",
+        "data": "chart",
+        "refreshing": false,
+        "staleSince": 1000,
+        "refreshFailed": true
+      }
+    },
+    {
+      "name": "should_needAConnection_when_theOnlyDataIsAPlaceholderAndTheFetchIsPaused",
+      "snapshot": {
+        "data": "other metric",
+        "isPlaceholderData": true,
+        "fetchStatus": "paused",
+        "isError": false,
+        "dataUpdatedAt": 0,
+        "online": true
+      },
+      "expected": {
+        "kind": "needs-connection"
+      }
+    },
+    {
+      "name": "should_beReadyAndRefreshing_when_aPlaceholderIsShownWhileFetching",
+      "snapshot": {
+        "data": "previous",
+        "isPlaceholderData": true,
+        "fetchStatus": "fetching",
+        "isError": false,
+        "dataUpdatedAt": 0,
+        "online": true
+      },
+      "expected": {
+        "kind": "ready",
+        "data": "previous",
+        "refreshing": true,
+        "staleSince": null,
+        "refreshFailed": false
+      }
+    },
+    {
+      "name": "should_reportNotFound_when_theServerAnswered404",
+      "snapshot": {
+        "isPlaceholderData": false,
+        "fetchStatus": "idle",
+        "isError": true,
+        "error": {
+          "tag": "problem-404"
+        },
+        "dataUpdatedAt": 0,
+        "online": true
+      },
+      "expected": {
+        "kind": "not-found"
+      }
+    },
+    {
+      "name": "should_reportTheUnreadableMessage_when_theResponseFailedTheSchema",
+      "snapshot": {
+        "isPlaceholderData": false,
+        "fetchStatus": "idle",
+        "isError": true,
+        "error": {
+          "tag": "schema"
+        },
+        "dataUpdatedAt": 0,
+        "online": true
+      },
+      "expected": {
+        "kind": "failed",
+        "message": "Reprise sent stats this version can't read."
+      }
+    },
+    {
+      "name": "should_reportTheUnreachableMessage_when_theFetchRejectedAtTheNetwork",
+      "snapshot": {
+        "isPlaceholderData": false,
+        "fetchStatus": "idle",
+        "isError": true,
+        "error": {
+          "tag": "network"
+        },
+        "dataUpdatedAt": 0,
+        "online": true
+      },
+      "expected": {
+        "kind": "failed",
+        "message": "Couldn't reach Reprise."
+      }
+    },
+    {
+      "name": "should_reportTheProblemsDetail_when_theServerAnsweredAnotherProblem",
+      "snapshot": {
+        "isPlaceholderData": false,
+        "fetchStatus": "idle",
+        "isError": true,
+        "error": {
+          "tag": "problem",
+          "status": 500,
+          "detail": "The database is asleep."
+        },
+        "dataUpdatedAt": 0,
+        "online": true
+      },
+      "expected": {
+        "kind": "failed",
+        "message": "The database is asleep."
+      }
+    },
+    {
+      "name": "should_fallBackToTheUnreachableMessage_when_theRejectionIsNotAnError",
+      "snapshot": {
+        "isPlaceholderData": false,
+        "fetchStatus": "idle",
+        "isError": true,
+        "error": {
+          "tag": "other"
+        },
+        "dataUpdatedAt": 0,
+        "online": true
+      },
+      "expected": {
+        "kind": "failed",
+        "message": "Couldn't reach Reprise."
+      }
+    },
+    {
+      "name": "should_markCachedDataStale_when_anIdleQueryGoesOffline",
+      "snapshot": {
+        "data": "chart",
+        "isPlaceholderData": false,
+        "fetchStatus": "idle",
+        "isError": false,
+        "dataUpdatedAt": 1000,
+        "online": false
+      },
+      "expected": {
+        "kind": "ready",
+        "data": "chart",
+        "refreshing": false,
+        "staleSince": 1000,
+        "refreshFailed": false
+      }
+    },
+    {
+      "name": "should_hidePlaceholderData_when_anIdleQueryGoesOffline",
+      "snapshot": {
+        "data": "previous",
+        "isPlaceholderData": true,
+        "fetchStatus": "idle",
+        "isError": false,
+        "dataUpdatedAt": 0,
+        "online": false
+      },
+      "expected": {
+        "kind": "needs-connection"
+      }
+    }
+  ],
+  "STATS_MESSAGES": [
+    {
+      "name": "screen copy",
+      "expected": {
+        "NEEDS_CONNECTION": "Stats need a connection.",
+        "UNREACHABLE": "Couldn't reach Reprise.",
+        "NOT_FOUND": "No stats for this exercise.",
+        "NO_HISTORY": "No sessions logged yet.",
+        "EMPTY_RANGE": "No sessions in this range.",
+        "UNREADABLE": "Reprise sent stats this version can't read.",
+        "RETRY": "Retry"
+      }
+    }
+  ]
+}

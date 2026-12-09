@@ -1,0 +1,628 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  JAVA_VERSION: '25'
+
+# Read-only by default: pull requests from forks run this workflow. Jobs that publish or clean up
+# widen it for themselves, and only on trusted events.
+permissions:
+  contents: read
+
+jobs:
+  # Which parts of the tree a pull request changes, so the jobs below can skip what it cannot
+  # affect. Pull requests only: on main every job but `build` and `scan` is skipped outright (see
+  # the note on `lint`), so this job would buy nothing there but a billed minute.
+  #
+  # The diff is HEAD^1..HEAD of the merge commit a pull_request run checks out, i.e. what the
+  # pull request changes against main as main stands now — not against the fork point.
+  # `--no-renames` lists both sides of a move, so a file moved out of `api/` still counts as an
+  # `api/` change.
+  #
+  # Why skipping is safe for a required check: a job skipped by its `if:` reports success (GitHub:
+  # "Troubleshooting required status checks"), and every job below that `needs:` another one
+  # carries `!cancelled()`, so a skipped upstream does not cascade into skipping a job whose own
+  # inputs changed. Each condition tests `!= 'false'`, never `== 'true'`, so a failed or missing
+  # `changes` result runs everything rather than skipping it — a skipped required job would
+  # otherwise report green on a run that checked nothing.
+  #
+  # The groups are the real input graph, and the one to keep current when a job starts reading
+  # something new:
+  #   api — lint, test, integration (and e2e, build, scan): the Maven reactor and the api image
+  #   web — web (and e2e, build): web/, plus parity.test.ts reading CanonicalMuscles.java
+  #   mcp — mcp (and build): mcp/
+  #   android — android: mobile/android/, plus contract/ (the shared rule cases its tests read)
+  #   docs/openapi.json is an input of all four (OpenApiSnapshotIT, PlaceControllerTest, both
+  #   check:types-current gates, mcp's spec tests, the Android API-model currency check).
+  #   contract/ is also an input of web (its tests read the same cases).
+  #   .github/, deploy/, compose.yml, and any path no pattern below recognises, run everything.
+  changes:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    outputs:
+      api: ${{ steps.diff.outputs.api }}
+      web: ${{ steps.diff.outputs.web }}
+      mcp: ${{ steps.diff.outputs.mcp }}
+      android: ${{ steps.diff.outputs.android }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+      - id: diff
+        env:
+          API: '^(api/|contract/|config/|\.mvn/|pom\.xml$|mvnw(\.cmd)?$|\.dockerignore$|docs/openapi\.json$)'
+          WEB: '^(web/|contract/|docs/openapi\.json$|api/src/main/java/com/reprise/analytics/CanonicalMuscles\.java$)'
+          MCP: '^(mcp/|docs/openapi\.json$)'
+          ANDROID: '^(mobile/android/|contract/|docs/openapi\.json$)'
+          ALL: '^(\.github/|deploy/|compose\.yml$)'
+          # Read by no job. Everything else must match a group above, or it runs everything.
+          INERT: '^(docs/|[^/]+\.md$|\.gitignore$|\.env\.example$)'
+        run: |
+          set -euo pipefail
+          files=$(git diff --name-only --no-renames HEAD^1 HEAD)
+          printf '%s\n' "${files}"
+          has() { grep -qE "$1" <<<"${files}"; }
+          api=false web=false mcp=false android=false
+          if has "${API}"; then api=true; fi
+          if has "${WEB}"; then web=true; fi
+          if has "${MCP}"; then mcp=true; fi
+          if has "${ANDROID}"; then android=true; fi
+          if has "${ALL}" || grep -vqE "${API}|${WEB}|${MCP}|${ANDROID}|${INERT}" <<<"${files}"; then
+            api=true web=true mcp=true android=true
+          fi
+          printf 'api=%s\nweb=%s\nmcp=%s\nandroid=%s\n' "${api}" "${web}" "${mcp}" "${android}" \
+            | tee -a "${GITHUB_OUTPUT}"
+
+  # lint, test, integration, web and e2e run on pull requests only. On main they would re-test a
+  # tree that has already passed them: the ruleset requires a pull request for every change to
+  # main (no bypass actors), strict up-to-date status checks, and merge or squash only (rebase
+  # merges are disabled, since a rebase can land a tree no check ran on). So the tree a merge lands
+  # is the tree its pull request last tested. If any of those rules is ever relaxed, drop the
+  # `github.event_name` test from these.
+  lint:
+    needs: changes
+    if: github.event_name == 'pull_request' && !cancelled() && needs.changes.outputs.api != 'false'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+          cache: maven
+      - run: ./mvnw -B spotless:check checkstyle:check
+
+  test:
+    needs: changes
+    if: github.event_name == 'pull_request' && !cancelled() && needs.changes.outputs.api != 'false'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+          cache: maven
+      - run: ./mvnw -B test
+      - uses: actions/upload-artifact@v7
+        if: always()
+        continue-on-error: true
+        with:
+          name: test-reports
+          path: api/target/surefire-reports/
+          # Without this the repository default applies, and that default is 90 days for a
+          # report nobody opens once the run it belongs to has been triaged.
+          retention-days: 3
+
+  web:
+    needs: changes
+    if: github.event_name == 'pull_request' && !cancelled() && needs.changes.outputs.web != 'false'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run check:types-current
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test:coverage
+      - run: npm run build
+
+  # The MCP server (F-20): same gate as web — types current, lint, typecheck, coverage, build.
+  mcp:
+    needs: changes
+    # On main as well, unlike the other test jobs: it is the only job there that saves mcp's npm
+    # cache key, which pull requests restore, and at ~1 minute it is the cheapest way to do so.
+    if: >-
+      !cancelled() &&
+      (github.event_name == 'push' || needs.changes.outputs.mcp != 'false')
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mcp
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: mcp/package-lock.json
+      - run: npm ci
+      - run: npm run check:types-current
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test:coverage
+      - run: npm run build
+
+  # The Android app (sub-project 55): unit tests, Android Lint, ktlint, the coverage gate and an
+  # unsigned release build, then the API-model currency check. No signing here: the keystore
+  # reaches only the release workflow. Not a required check until 55a merges.
+  android:
+    needs: changes
+    if: github.event_name == 'pull_request' && !cancelled() && needs.changes.outputs.android != 'false'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile/android
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v6
+      - run: ./gradlew check koverVerify assembleRelease
+      - run: scripts/check-api-models-current.sh
+
+  # The offline journey (docs/reprise-testing-strategy.md:337): a routine created with no network
+  # must survive the tab closing and reopening while still offline, then sync once the network
+  # returns and be visible from a second browser context. It needs a real Postgres, a real API on
+  # the dev profile, and an account seeded through the real registration endpoint — nothing here is
+  # mocked, because the round trip through the server is the assertion that matters.
+  e2e:
+    runs-on: ubuntu-latest
+    needs: [changes, test, web]
+    # Runs when either side of the journey changed. `!cancelled()` because on a web-only change
+    # `test` is skipped, and without it that skip would skip this job too.
+    if: >-
+      github.event_name == 'pull_request' && !cancelled() &&
+      (needs.changes.outputs.api != 'false' || needs.changes.outputs.web != 'false') &&
+      needs.test.result != 'failure' && needs.web.result != 'failure'
+    env:
+      BOOTSTRAP_INVITE_CODE: e2e-bootstrap
+    # Matches the `web` job's own pattern: declared once at job level rather than repeated on each
+    # step. The one step below that needs the repository root (the API lives outside `web/`)
+    # overrides it explicitly instead.
+    defaults:
+      run:
+        working-directory: web
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_DB: reprise
+          POSTGRES_USER: reprise
+          POSTGRES_PASSWORD: reprise
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U reprise"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+          cache: maven
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Start the API (dev profile)
+        # The job default above points every other step at `web/`; `./mvnw` and the `api` module
+        # live at the repository root, so this one step opts back out.
+        working-directory: ${{ github.workspace }}
+        env:
+          # The preview server the suite drives runs on :4173, not the :5173 the dev profile
+          # defaults to (that default is for `npm run dev`, unused here) — without this override
+          # every request the built app makes is same-origin-blocked before it reaches a handler.
+          APP_CORS_ALLOWED_ORIGINS: http://localhost:4173
+          # `app.auth.client-attempts` is five per fifteen minutes from one address, and this whole
+          # job is one address: the global setup registers, the journey signs in, and Playwright's
+          # `retries: 2` multiplies all of it by three. A retried run would spend the budget and
+          # fail on 429 — so the trace would show a rate limit instead of the failure being
+          # retried, which is exactly what makes a flaky test unactionable. Raised here rather than
+          # by weakening the test or the retries: the limit is production behaviour worth keeping,
+          # and it is a rate limit against guessing, not against this runner's own account.
+          # 300, not 100, since the suite runs twice (Chromium and WebKit iPhone, spec 2026-10-17 R3).
+          APP_AUTH_CLIENT_ATTEMPTS: '300'
+          # `app.auth.account-attempts` (20 per fifteen minutes per email) runs out the same way:
+          # every spec signs the one e2e account in, so each project alone sits near 20 before
+          # retries.
+          APP_AUTH_ACCOUNT_ATTEMPTS: '300'
+        run: |
+          nohup ./mvnw -B -pl api spring-boot:run -Dspring-boot.run.profiles=dev > api.log 2>&1 &
+          for _ in $(seq 1 60); do
+            if curl -sf http://localhost:8080/actuator/health >/dev/null; then
+              echo "API is up"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "API did not become healthy in time"
+          cat api.log
+          exit 1
+      - run: npm ci
+      # Both projects in this one job: one API, one database, one build, and the required check's
+      # name unchanged. WebKit is the iPhone profile (spec 2026-10-17 R3).
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Run the e2e journeys on Chromium and WebKit iPhone
+        env:
+          E2E_API_BASE_URL: http://localhost:8080/api/v1
+        run: npm run test:e2e
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report
+          path: web/playwright-report/
+          retention-days: 7
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: api-log
+          path: api.log
+          retention-days: 7
+
+  # Pull requests restore the Maven and web npm caches main saved, and with lint, test and web no
+  # longer running on main, nothing there would save a new key after a POM or lockfile change, or
+  # after an eviction — every later pull request would start cold. Same setup inputs as those jobs,
+  # so the same keys; the slow command runs only on a miss (the setup actions save on a miss, after
+  # a successful job). mcp's npm cache is already saved by the `mcp` job on main.
+  # `continue-on-error`, because a cache warm-up must never stop a deploy.
+  warm-caches:
+    if: github.event_name == 'push'
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - id: java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+          cache: maven
+      # The dependency tree (as api/Dockerfile's `deps` stage resolves it) plus lint's goals, whose
+      # formatter and checkstyle artifacts go-offline does not fetch.
+      - if: steps.java.outputs.cache-hit != 'true'
+        run: ./mvnw -B -pl api -am dependency:go-offline spotless:check checkstyle:check
+      - id: node
+        uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - if: steps.node.outputs.cache-hit != 'true'
+        working-directory: web
+        run: npm ci
+
+  integration:
+    runs-on: ubuntu-latest
+    needs: [changes, test]
+    if: >-
+      github.event_name == 'pull_request' && !cancelled() &&
+      needs.changes.outputs.api != 'false' && needs.test.result == 'success'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+          cache: maven
+      # Testcontainers' docker-java client falls back to Docker API 1.32 unless told
+      # otherwise; the root POM pins docker.api.version=1.44, which Docker Engine 29
+      # accepts but requires a daemon of Docker 25 or newer to understand at all.
+      # ubuntu-latest ships a Docker Engine that satisfies this today. If this job
+      # starts failing with an API-version mismatch, the runner's Docker downgraded
+      # below that floor.
+      - run: ./mvnw -B verify
+
+  build:
+    runs-on: ubuntu-latest
+    needs: [changes, lint, test]
+    # Always on main, where deploy pulls this commit's images. On a pull request, whenever any
+    # image's inputs changed. `!cancelled()` because `lint` and `test` are skipped on main and on
+    # a web- or mcp-only change.
+    if: >-
+      !cancelled() && needs.lint.result != 'failure' && needs.test.result != 'failure' &&
+      (github.event_name == 'push' || needs.changes.outputs.api != 'false' ||
+       needs.changes.outputs.web != 'false' || needs.changes.outputs.mcp != 'false')
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      # This call exists to export build cache, and it is the only call in this job that does.
+      # The image build below forbids *reading* the runtime stage from cache
+      # (`no-cache-filters: runtime`, explained there) — but `cache-to: mode=max` went on
+      # *writing* it every run, and those layers could never be read back by anything. They
+      # also never deduplicated: a Spring Boot fat jar is not byte-reproducible, so
+      # `COPY --from=build ... app.jar` minted a fresh ~65 MB cache blob on every single run,
+      # rerun or not. Fifteen reruns of one commit put 2.65 GB into the 10 GB per-repository
+      # cache allowance, evicting entries that were being read to make room for entries that
+      # never could be. A cache that cannot be read is not a cache; it is a leak.
+      #
+      # It was not, however, what broke the build, and the first diagnosis that said so was
+      # wrong. Actions cache is a separate allowance and is never shared with artifacts. The
+      # 2 GB artifact quota was filled by the artifacts themselves: a ~200 MB image tarball per
+      # run, kept at the repository default of 90 days, charged for every hour it sat there.
+      # When it filled, every upload in the repository began failing with
+      # `Failed to CreateArtifact: Artifact storage quota has been hit` — which fails `build`,
+      # which skips `scan`, which denies CI the `success` that Deploy's `workflow_run` waits
+      # for: a full disk, stopping releases, reported as an error about one upload.
+      #
+      # Storage accrues hourly and the meter does not run backwards. Deleting the artifacts
+      # stopped further accrual but returned none of the allowance, which resets only with the
+      # billing cycle — so the fix for a quota already spent is to stop needing it, not to wait.
+      # See "Actions storage budget" in docs/reprise-cicd.md.
+      #
+      # So cache the dependency stage alone — `deps`, not `build`. api/Dockerfile splits the two
+      # for this reason: `deps` is keyed on the POMs and stays byte-identical until a dependency
+      # actually changes, so it is written once and then deduplicates, while `build` re-runs
+      # `mvn package` and produces that unreproducible jar, ~185 MB of it, on every commit. It is
+      # also the half worth caching: downloading the whole dependency tree is the slow part, and
+      # `mvn package` would re-run on a source change regardless of any cache.
+      # `type=cacheonly` because nothing here wants the intermediate image, only its layers in
+      # the cache; the full build below then hits this builder's own local cache for `deps` and
+      # pays almost nothing for the split.
+      - name: Warm the Maven dependency cache
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: api/Dockerfile
+          target: deps
+          outputs: type=cacheonly
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      # Always build and load into the local daemon, on PRs and on main alike, so
+      # `scan` can inspect the exact image this run produced. buildx cannot both
+      # push to a registry and write a docker-save tarball in one build-push-action
+      # call, so pushing (below) is a separate step that reuses this already-built
+      # image instead of rebuilding it.
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: api/Dockerfile
+          push: false
+          load: true
+          tags: |
+            ghcr.io/${{ github.repository }}/api:${{ github.sha }}
+            ghcr.io/${{ github.repository }}/api:latest
+          cache-from: type=gha
+          # Deliberately no `cache-to`: the step above owns every byte this job writes to the
+          # Actions cache, for the reason given there.
+          # The runtime stage is rebuilt every run, deliberately. Its first layer is
+          # `apk upgrade`, which exists to take Alpine's security fixes without waiting
+          # for a new base tag — and a cached layer never runs, so the mitigation
+          # silently expires the moment the layer is first stored. That is not a theory:
+          # CVE-2026-14456 (openssl, fixed in 3.5.8-r0) failed `scan` while the image
+          # still carried 3.5.7-r0 and the build log read `#18 ... RUN apk upgrade
+          # --no-cache && ... CACHED`. Only this stage is excluded, and the one worth
+          # keeping is unaffected: `deps` holds `dependency:go-offline`, the layer that
+          # survives a source change. `build` re-runs on every commit anyway, because
+          # its inputs are the sources.
+          no-cache-filters: runtime
+      # The PWA bundle is built here and never on the deploy host: a Vite production build
+      # needs more memory than a 1 GB host can spare while Postgres and a JVM are
+      # resident. No `no-cache-filters` counterpart to the api image: this runtime stage is
+      # `caddy:2-alpine` with files copied in, and carries no `apk upgrade` to be defeated
+      # by a cache hit.
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: web/Dockerfile
+          push: false
+          load: true
+          tags: |
+            ghcr.io/${{ github.repository }}/web:${{ github.sha }}
+            ghcr.io/${{ github.repository }}/web:latest
+          cache-from: type=gha
+          # Written only from main. This runtime stage is importable — unlike the api image's,
+          # it carries no `apk upgrade` to be defeated by a cache hit — so exporting it buys
+          # something. What it is not worth is one copy per pull-request push and per rerun:
+          # the bundle layer changes with every commit and never deduplicates, and that churn
+          # is what filled the 2 GB allowance. Pull requests still read this cache; they just
+          # stop adding to it.
+          cache-to: "${{ github.ref == 'refs/heads/main' && 'type=gha,mode=max' || '' }}"
+      # The MCP server's HTTP image (sub-project 28). Small and rebuilt every run: its runtime
+      # stage starts with `apk upgrade`, and a cached layer would never take a fix (see the api
+      # image above). Scanned here, before anything is pushed, rather than through `scan`'s
+      # artifact handoff: the image is ~60 MB and needs no second source.
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: mcp/Dockerfile
+          push: false
+          load: true
+          no-cache-filters: runtime
+          tags: |
+            ghcr.io/${{ github.repository }}/mcp:${{ github.sha }}
+            ghcr.io/${{ github.repository }}/mcp:latest
+      - uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: ghcr.io/${{ github.repository }}/mcp:${{ github.sha }}
+          severity: HIGH,CRITICAL
+          exit-code: '1'
+      # Publishing only happens for commits actually landing on main. Gating the
+      # login step the same way means a fork PR — whose GITHUB_TOKEN carries no
+      # packages: write — never attempts to authenticate against ghcr.io at all.
+      - uses: docker/login-action@v4
+        if: github.ref == 'refs/heads/main'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - if: github.ref == 'refs/heads/main'
+        run: |
+          docker push ghcr.io/${{ github.repository }}/api:${{ github.sha }}
+          docker push ghcr.io/${{ github.repository }}/api:latest
+          docker push ghcr.io/${{ github.repository }}/web:${{ github.sha }}
+          docker push ghcr.io/${{ github.repository }}/web:latest
+          docker push ghcr.io/${{ github.repository }}/mcp:${{ github.sha }}
+          docker push ghcr.io/${{ github.repository }}/mcp:latest
+      # Last in the job, and deliberately so. This handoff to `scan` used to sit between the api
+      # build and the web build, which meant a failure here skipped every step after it: on main
+      # that included publishing the images the deploy pulls. A full artifact store then stopped
+      # a release twice over — once by failing `build`, and once by never pushing anything to
+      # release. Housekeeping does not get to gate publication, so it goes after it and is
+      # allowed to fail: `scan` has a second way to obtain this image (see that job), and a
+      # storage outage should cost a slower scan, not a deploy.
+      - run: docker save -o /tmp/api-image.tar ghcr.io/${{ github.repository }}/api:${{ github.sha }}
+      - uses: actions/upload-artifact@v7
+        continue-on-error: true
+        with:
+          name: api-image
+          path: /tmp/api-image.tar
+          retention-days: 1
+
+  scan:
+    runs-on: ubuntu-latest
+    needs: [changes, build]
+    # Always on main, which deploys exactly the bytes scanned here. On a pull request only when
+    # the api image's inputs changed: a CVE disclosed against an unchanged image is still caught
+    # before release, by this job on main.
+    if: >-
+      !cancelled() && needs.build.result == 'success' &&
+      (github.event_name == 'push' || needs.changes.outputs.api != 'false')
+    permissions:
+      contents: read
+      # For the artifact deletion at the end of this job.
+      actions: write
+      # For the fallback pull below, and for nothing else — this job never publishes.
+      packages: read
+    steps:
+      # Allowed to fail, because `build` is allowed to fail to upload it — see the step that
+      # does. The fallback below is what makes that safe.
+      - id: artifact
+        continue-on-error: true
+        uses: actions/download-artifact@v8
+        with:
+          name: api-image
+          path: /tmp
+      # The same image, obtained another way when the artifact is missing. On main the run has
+      # already published it by the time this job starts, so a missing tarball costs a pull
+      # rather than the release: the registry fallback further down scans the exact bytes `build`
+      # produced, because that is the push, not a rebuild.
+      # On a pull request nothing was published, so there is no image to pull and this run needs a
+      # third source. It rebuilds, from the same layer cache `build` itself used — which is what
+      # makes this both cheap and available: Actions cache is a separate 10 GB per-repository
+      # allowance, not shared with artifacts, so a full artifact quota leaves this path open. That
+      # is the whole point of it. An earlier version failed here instead, with an explanation, and
+      # the result was that a quota spent days ago held every pull request closed until the billing
+      # cycle turned over.
+      #
+      # The rebuilt jar is not byte-identical to `build`'s, because a Spring Boot fat jar is not
+      # reproducible, so this scans an equivalent image rather than the same one. That trade is
+      # made only on a pull request, where nothing is deployed and the question Trivy answers is
+      # which OS packages and dependencies the change brings in — and that answer is identical
+      # in both images, because both come from this Dockerfile and these POMs. `main` never
+      # reaches this path: it has the published image, and scans those exact bytes.
+      - uses: actions/checkout@v7
+        if: steps.artifact.outcome == 'failure' && github.ref != 'refs/heads/main'
+      - uses: docker/setup-buildx-action@v4
+        if: steps.artifact.outcome == 'failure' && github.ref != 'refs/heads/main'
+      - name: Rebuild the image to scan
+        if: steps.artifact.outcome == 'failure' && github.ref != 'refs/heads/main'
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: api/Dockerfile
+          push: false
+          load: true
+          tags: api:scan
+          cache-from: type=gha
+          # Deliberately no `cache-to`, for the reason given on `build`'s warm-cache step: one
+          # step in this repository writes the Actions cache, and it is not this one.
+          # Same exclusion as `build`, and for the same reason — a cached `apk upgrade` never
+          # runs, so a runtime stage restored from cache would present the base image's old
+          # packages to Trivy and pass on exactly the fixes that stage exists to take.
+          no-cache-filters: runtime
+      - name: Save the rebuilt image
+        if: steps.artifact.outcome == 'failure' && github.ref != 'refs/heads/main'
+        run: |
+          set -euo pipefail
+          echo "::warning::api-image artifact unavailable; scanning an equivalent image rebuilt from the layer cache."
+          docker save -o /tmp/api-image.tar api:scan
+      # Same gating as `build`'s own login, and the same reason: a token without packages
+      # access should never reach an authentication attempt.
+      - uses: docker/login-action@v4
+        if: steps.artifact.outcome == 'failure' && github.ref == 'refs/heads/main'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Fall back to the published image
+        if: steps.artifact.outcome == 'failure' && github.ref == 'refs/heads/main'
+        env:
+          IMAGE: ghcr.io/${{ github.repository }}/api:${{ github.sha }}
+        run: |
+          set -euo pipefail
+          echo "::warning::api-image artifact unavailable; scanning ${IMAGE} pulled from ghcr.io."
+          docker pull "${IMAGE}"
+          docker save -o /tmp/api-image.tar "${IMAGE}"
+      - name: Log out of the registry
+        if: always()
+        run: docker logout ghcr.io >/dev/null 2>&1 || true
+      # Pinned to a release: @master is a mutable ref that can change what CI runs
+      # without any change in this repository.
+      - uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          input: /tmp/api-image.tar
+          severity: HIGH,CRITICAL
+          exit-code: '1'
+      # That tarball exists to hand one image from `build` to this job and has no reader
+      # afterwards, but a saved api image is ~200 MB and `retention-days: 1` is the shortest
+      # life GitHub offers — a single busy day of runs outweighs the repository's entire 2 GB
+      # Actions storage allowance on its own. So it is reclaimed the moment Trivy is done with
+      # it, and `always()` because a scan that failed on a real CVE leaves exactly the same
+      # tarball behind. The consequence is worth stating, because it is a trap: once this has
+      # run, re-running `scan` on its own fails at `download-artifact` with a missing input
+      # rather than at Trivy — and "Re-run failed jobs" does exactly that when `scan` was the
+      # only job that failed. Re-run the whole workflow instead (`gh run rerun <id>`, or the
+      # Actions UI's "Re-run all jobs"), so `build` produces the tarball again. Little is lost
+      # by that: a scan re-run alone would only re-scan the identical image and fail
+      # identically, so the useful response to a real finding was always a new commit.
+      # Never fatal: on a fork pull request GITHUB_TOKEN is read-only and this cannot delete
+      # anything, and a green scan must not turn red over housekeeping.
+      - name: Reclaim the image tarball
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -uo pipefail
+          gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts" \
+            --jq '.artifacts[] | select(.name == "api-image") | .id' |
+          while read -r id; do
+            echo "Deleting api-image artifact ${id}"
+            gh api -X DELETE "repos/${{ github.repository }}/actions/artifacts/${id}" || true
+          done

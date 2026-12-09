@@ -1,0 +1,28 @@
+[
+  {
+    "id": "Seated_Cable_Rows",
+    "name": "Seated Cable Rows",
+    "force": "pull",
+    "level": "beginner",
+    "mechanic": "compound",
+    "equipment": "cable",
+    "primaryMuscles": ["middle back"],
+    "secondaryMuscles": ["biceps", "lats"],
+    "instructions": ["Sit down on the machine.", "Pull the handle to your torso."],
+    "category": "strength",
+    "images": ["Seated_Cable_Rows/0.jpg", "Seated_Cable_Rows/1.jpg"]
+  },
+  {
+    "id": "Barbell_Squat",
+    "name": "Barbell Squat",
+    "force": "push",
+    "level": "intermediate",
+    "mechanic": "compound",
+    "equipment": "barbell",
+    "primaryMuscles": ["quadriceps"],
+    "secondaryMuscles": ["glutes", "hamstrings"],
+    "instructions": ["Rack the bar.", "Squat."],
+    "category": "strength",
+    "images": ["Barbell_Squat/0.jpg"]
+  }
+]

@@ -1,0 +1,151 @@
+{
+  "v": 3,
+  "assetGroups": {
+    "Icons": {
+      "files": {
+        "check.svg": {
+          "blob": "ac7655ca926a3211ffb3f1854690d8ea",
+          "name": "check.svg",
+          "size": 214,
+          "type": "image/svg+xml"
+        },
+        "exercises.svg": {
+          "blob": "66eaee34e5135a2a52269c4fb0ffe10b",
+          "name": "exercises.svg",
+          "size": 282,
+          "type": "image/svg+xml"
+        },
+        "history.svg": {
+          "blob": "2d970f095c95471878826f18989c3e5f",
+          "name": "history.svg",
+          "size": 262,
+          "type": "image/svg+xml"
+        },
+        "offline.svg": {
+          "blob": "a1e4dee6a33a08b66a3b350e381ce355",
+          "name": "offline.svg",
+          "size": 312,
+          "type": "image/svg+xml"
+        },
+        "plates.svg": {
+          "blob": "1a9d772838961c17b997ea520c4bc001",
+          "name": "plates.svg",
+          "size": 287,
+          "type": "image/svg+xml"
+        },
+        "settings.svg": {
+          "blob": "fc37c0a844b6b44d13d368c394b78176",
+          "name": "settings.svg",
+          "size": 359,
+          "type": "image/svg+xml"
+        },
+        "stats.svg": {
+          "blob": "ec1f641e1ac240430d0b313b995a8b3b",
+          "name": "stats.svg",
+          "size": 285,
+          "type": "image/svg+xml"
+        },
+        "timer.svg": {
+          "blob": "8305893d37ae99e635c90e244cec53df",
+          "name": "timer.svg",
+          "size": 253,
+          "type": "image/svg+xml"
+        },
+        "train.svg": {
+          "blob": "0eaff68241a805ae078e991bfa91294c",
+          "name": "train.svg",
+          "size": 280,
+          "type": "image/svg+xml"
+        }
+      },
+      "name": "Icons",
+      "order": [
+        "train.svg",
+        "history.svg",
+        "exercises.svg",
+        "stats.svg",
+        "settings.svg",
+        "check.svg",
+        "plates.svg",
+        "timer.svg",
+        "offline.svg"
+      ],
+      "tile": "s"
+    },
+    "Logos": {
+      "files": {
+        "app-icon-192.png": {
+          "blob": "332c1013873dd2541a76dcc7529bcc7b",
+          "name": "app-icon-192.png",
+          "size": 1125,
+          "type": "image/png"
+        },
+        "app-icon-512.png": {
+          "blob": "3d35acb595c502cc07bfce33a8bb98e7",
+          "name": "app-icon-512.png",
+          "size": 3244,
+          "type": "image/png"
+        },
+        "app-icon-maskable-512.png": {
+          "blob": "43b7d78af8cf00fcf56b96101c1607fb",
+          "name": "app-icon-maskable-512.png",
+          "size": 3858,
+          "type": "image/png"
+        },
+        "reprise-mark-mono.svg": {
+          "blob": "38fc60d1f78faa3c9f7a26cb3a52d3bb",
+          "name": "reprise-mark-mono.svg",
+          "size": 362,
+          "type": "image/svg+xml"
+        },
+        "reprise-mark.svg": {
+          "blob": "929146171096d5adb4010be7710d8c5f",
+          "name": "reprise-mark.svg",
+          "size": 407,
+          "type": "image/svg+xml"
+        }
+      },
+      "name": "Logos",
+      "order": [
+        "reprise-mark.svg",
+        "reprise-mark-mono.svg",
+        "app-icon-192.png",
+        "app-icon-512.png",
+        "app-icon-maskable-512.png"
+      ],
+      "tile": "l"
+    }
+  },
+  "blobs": {},
+  "createdOnFiles": {
+    "at": "2026-10-02T11:25:00Z",
+    "v": 1
+  },
+  "docs": {
+    "sections": []
+  },
+  "groups": [
+    "Logos",
+    "Icons"
+  ],
+  "lastChange": {
+    "at": "2026-10-02T11:58:00Z",
+    "by": "maintainer",
+    "note": "Added 8 screen components, the Late theme, the Reprise mark, PWA icons and 9 line icons.",
+    "via": "Claude (Cowork)"
+  },
+  "layout": "files",
+  "libraries": [
+    {
+      "name": "react",
+      "version": "18"
+    },
+    {
+      "name": "react-dom",
+      "version": "18"
+    }
+  ],
+  "namespace": "Reprise",
+  "sections": {},
+  "title": "Reprise"
+}

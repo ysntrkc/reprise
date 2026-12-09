@@ -1,0 +1,17 @@
+target/
+!.mvn/wrapper/maven-wrapper.jar
+.env
+*.log
+.idea/
+*.iml
+.DS_Store
+
+web/node_modules/
+web/dist/
+web/coverage/
+mcp/node_modules/
+mcp/dist/
+mcp/coverage/
+web/playwright-report/
+web/test-results/
+.playwright-mcp/

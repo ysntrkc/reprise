@@ -1,0 +1,20 @@
+<!-- @dsCard group="Surfaces" height=200 subtitle="Default and live" -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Panel — preview</title>
+<style>body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-sans)} #root{padding:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}</style></head>
+<body>
+<div id="root"></div>
+<script>
+  var R = window.Reprise, h = React.createElement;
+  document.getElementById('root').style.flexDirection = 'column'; document.getElementById('root').style.alignItems = 'stretch';
+  var row = function (a, b, muted) { return h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' } },
+    h('span', { style: { fontWeight: 600 } }, a),
+    h('span', { style: { fontFamily: 'var(--font-display)', fontSize: 20, fontWeight: 600, fontVariantNumeric: 'tabular-nums', color: muted ? 'var(--text-muted)' : 'var(--text)' } }, b)); };
+  ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null,
+    h(R.Panel, { live: true }, row('Bench press · set 3', '85 × 8')),
+    h(R.Panel, null, row('Incline dumbbell press', '3 × 10 · 28', true)),
+    h(R.Panel, null, row('Cable fly', '3 × 12 · 15', true))));
+</script>
+</body>
+</html>

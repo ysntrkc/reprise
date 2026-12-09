@@ -1,0 +1,52 @@
+<?xml version="1.0"?>
+<!DOCTYPE module PUBLIC
+    "-//Checkstyle//DTD Checkstyle Configuration 1.3//EN"
+    "https://checkstyle.org/dtds/configuration_1_3.dtd">
+<module name="Checker">
+  <property name="severity" value="error"/>
+  <property name="fileExtensions" value="java"/>
+
+  <!-- A filter, so it belongs to Checker and not to TreeWalker. The path arrives from the Maven
+       plugin's `suppressionsLocation` as the `checkstyle.suppressions.file` property; the empty
+       default plus `optional` keep this ruleset loadable by a Checkstyle run that does not set
+       that property at all. It does not make a *configured* path optional — the plugin resolves
+       `suppressionsLocation` itself and fails outright if the file is missing. -->
+  <module name="SuppressionFilter">
+    <property name="file" value="${checkstyle.suppressions.file}" default=""/>
+    <property name="optional" value="true"/>
+  </module>
+
+  <!-- FileLength inspects the raw file, not the AST, so it is a Checker-level module.
+       Nesting it inside TreeWalker stops Checkstyle from starting at all. -->
+  <module name="FileLength">
+    <property name="max" value="300"/>
+  </module>
+
+  <module name="TreeWalker">
+    <module name="MethodLength">
+      <property name="max" value="30"/>
+      <property name="countEmpty" value="false"/>
+    </module>
+    <module name="CyclomaticComplexity">
+      <property name="max" value="10"/>
+    </module>
+
+    <module name="PackageName">
+      <property name="format" value="^[a-z]+(\.[a-z][a-z0-9]*)*$"/>
+    </module>
+    <module name="TypeName"/>
+    <module name="MethodName"/>
+    <module name="MemberName"/>
+    <module name="ConstantName"/>
+    <module name="LocalVariableName"/>
+    <module name="ParameterName"/>
+
+    <module name="IllegalImport">
+      <property name="illegalPkgs" value="java.util.Date, java.sql.Date, java.util.Calendar"/>
+      <property name="illegalClasses" value="java.util.Date, java.sql.Date, java.util.Calendar"/>
+    </module>
+    <module name="UnusedImports"/>
+    <module name="EqualsHashCode"/>
+    <module name="MissingOverride"/>
+  </module>
+</module>

@@ -1,0 +1,32 @@
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      # Compose substitutes these from .env in this directory, so the database container
+      # and the dev profile (which imports the same file) stay in agreement.
+      POSTGRES_DB: reprise
+      POSTGRES_USER: ${DB_USERNAME:-reprise}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-reprise}
+    ports:
+      - "5432:5432"
+    volumes:
+      # Mounted at /var/lib/postgresql, NOT at .../data. From 18 the official image stores
+      # data in a major-version-specific subdirectory so `pg_upgrade --link` does not have to
+      # cross a mount boundary, and it refuses to start when it finds a volume at the old
+      # path — "there appears to be PostgreSQL data in: /var/lib/postgresql/data (unused
+      # mount/volume)", exit 1, before any healthcheck runs.
+      # https://github.com/docker-library/postgres/pull/1259
+      - pgdata_dev:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-reprise}"]
+      interval: 5s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+
+volumes:
+  pgdata_dev:

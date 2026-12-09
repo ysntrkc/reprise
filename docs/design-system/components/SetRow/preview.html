@@ -1,0 +1,17 @@
+<!-- @dsCard group="Session" height=220 subtitle="Done, live, pending" -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>SetRow — preview</title>
+<style>body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-sans)} #root{max-width:430px;padding:16px 0}</style></head>
+<body>
+<div id="root"></div>
+<script>
+  var R = window.Reprise, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h('div', { style: { borderTop: '1px solid var(--line)' } },
+    h(R.SetRow, { index: 1, weightKg: 82.5, reps: 8, state: 'done' }),
+    h(R.SetRow, { index: 2, weightKg: 82.5, reps: 8, state: 'done' }),
+    h(R.SetRow, { index: 3, weightKg: 85, reps: null, state: 'live' }),
+    h(R.SetRow, { index: 4, weightKg: 85, reps: 8, state: 'pending' })));
+</script>
+</body>
+</html>

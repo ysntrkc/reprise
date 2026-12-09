@@ -1,0 +1,408 @@
+{
+  "cases": [
+    {
+      "name": "first session ever",
+      "earlier": [],
+      "set": {
+        "weightKg": 100,
+        "reps": 5
+      },
+      "expected": []
+    },
+    {
+      "name": "heavier set",
+      "earlier": [
+        {
+          "weightKg": 97.5,
+          "reps": 5
+        }
+      ],
+      "set": {
+        "weightKg": 100,
+        "reps": 5
+      },
+      "expected": [
+        {
+          "type": "MAX_WEIGHT",
+          "value": 100
+        },
+        {
+          "type": "EST_1RM",
+          "value": 116.67
+        }
+      ]
+    },
+    {
+      "name": "equal weight",
+      "earlier": [
+        {
+          "weightKg": 97.5,
+          "reps": 5
+        }
+      ],
+      "set": {
+        "weightKg": 97.5,
+        "reps": 5
+      },
+      "expected": []
+    },
+    {
+      "name": "warm-up ignored",
+      "earlier": [
+        {
+          "weightKg": 97.5,
+          "reps": 5
+        }
+      ],
+      "set": {
+        "weightKg": 100,
+        "reps": 5,
+        "setType": "WARMUP"
+      },
+      "expected": []
+    },
+    {
+      "name": "warm-up history ignored",
+      "earlier": [
+        {
+          "weightKg": 90,
+          "reps": 5,
+          "setType": "WARMUP"
+        }
+      ],
+      "set": {
+        "weightKg": 100,
+        "reps": 5
+      },
+      "expected": []
+    },
+    {
+      "name": "bodyweight history",
+      "earlier": [
+        {
+          "reps": 5
+        }
+      ],
+      "set": {
+        "weightKg": 100,
+        "reps": 5
+      },
+      "expected": []
+    },
+    {
+      "name": "longer hold",
+      "earlier": [
+        {
+          "durationSeconds": 60
+        }
+      ],
+      "set": {
+        "durationSeconds": 65
+      },
+      "expected": [
+        {
+          "type": "MAX_DURATION",
+          "value": 65
+        }
+      ]
+    },
+    {
+      "name": "farther distance",
+      "earlier": [
+        {
+          "distanceKm": 5
+        }
+      ],
+      "set": {
+        "distanceKm": 6
+      },
+      "expected": [
+        {
+          "type": "MAX_DISTANCE",
+          "value": 6
+        }
+      ]
+    },
+    {
+      "name": "more reps",
+      "earlier": [
+        {
+          "reps": 5
+        }
+      ],
+      "set": {
+        "reps": 6
+      },
+      "expected": [
+        {
+          "type": "MAX_REPS",
+          "value": 6
+        }
+      ]
+    },
+    {
+      "name": "first session later set",
+      "earlier": [
+        {
+          "weightKg": 97.5,
+          "reps": 5,
+          "fromEarlierSession": false
+        }
+      ],
+      "set": {
+        "weightKg": 100,
+        "reps": 6
+      },
+      "expected": []
+    },
+    {
+      "name": "earlier current set blocks tie",
+      "earlier": [
+        {
+          "weightKg": 97.5,
+          "reps": 5
+        },
+        {
+          "weightKg": 100,
+          "reps": 5,
+          "fromEarlierSession": false
+        }
+      ],
+      "set": {
+        "weightKg": 100,
+        "reps": 5
+      },
+      "expected": []
+    },
+    {
+      "name": "new type needs prior session",
+      "earlier": [
+        {
+          "reps": 5
+        },
+        {
+          "weightKg": 90,
+          "reps": 5,
+          "fromEarlierSession": false
+        }
+      ],
+      "set": {
+        "weightKg": 100,
+        "reps": 5
+      },
+      "expected": []
+    },
+    {
+      "name": "drop set counts",
+      "earlier": [
+        {
+          "weightKg": 97.5,
+          "reps": 5
+        }
+      ],
+      "set": {
+        "weightKg": 100,
+        "reps": 5,
+        "setType": "DROP"
+      },
+      "expected": [
+        {
+          "type": "MAX_WEIGHT",
+          "value": 100
+        },
+        {
+          "type": "EST_1RM",
+          "value": 116.67
+        }
+      ]
+    },
+    {
+      "name": "failure set counts",
+      "earlier": [
+        {
+          "weightKg": 97.5,
+          "reps": 5
+        }
+      ],
+      "set": {
+        "weightKg": 100,
+        "reps": 5,
+        "setType": "FAILURE"
+      },
+      "expected": [
+        {
+          "type": "MAX_WEIGHT",
+          "value": 100
+        },
+        {
+          "type": "EST_1RM",
+          "value": 116.67
+        }
+      ]
+    },
+    {
+      "name": "incomplete set ignored",
+      "earlier": [
+        {
+          "weightKg": 97.5,
+          "reps": 5
+        }
+      ],
+      "set": {
+        "weightKg": 100,
+        "reps": 5,
+        "completed": false
+      },
+      "expected": []
+    },
+    {
+      "name": "per-side not doubled",
+      "earlier": [
+        {
+          "weightKg": 40,
+          "reps": 5,
+          "perSide": true
+        }
+      ],
+      "set": {
+        "weightKg": 42.5,
+        "reps": 5,
+        "perSide": true
+      },
+      "expected": [
+        {
+          "type": "MAX_WEIGHT",
+          "value": 42.5
+        },
+        {
+          "type": "EST_1RM",
+          "value": 49.58
+        }
+      ]
+    },
+    {
+      "name": "zero baseline counts",
+      "earlier": [
+        {
+          "weightKg": 0
+        }
+      ],
+      "set": {
+        "weightKg": 1
+      },
+      "expected": [
+        {
+          "type": "MAX_WEIGHT",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "name": "negative weight rounds half up",
+      "earlier": [
+        {
+          "weightKg": -12,
+          "reps": 5
+        }
+      ],
+      "set": {
+        "weightKg": -11.25,
+        "reps": 5
+      },
+      "expected": [
+        {
+          "type": "MAX_WEIGHT",
+          "value": -11.25
+        },
+        {
+          "type": "EST_1RM",
+          "value": -13.13
+        }
+      ]
+    }
+  ],
+  "estimates": [
+    {
+      "weightKg": 100,
+      "reps": 1,
+      "expected": 100
+    },
+    {
+      "weightKg": 100,
+      "reps": 2,
+      "expected": 106.67
+    },
+    {
+      "weightKg": 100,
+      "reps": 12,
+      "expected": 140
+    },
+    {
+      "weightKg": 100,
+      "reps": 13,
+      "expected": null
+    },
+    {
+      "weightKg": 100,
+      "reps": 0,
+      "expected": null
+    },
+    {
+      "weightKg": 100,
+      "reps": -1,
+      "expected": null
+    },
+    {
+      "weightKg": 42.5,
+      "reps": 5,
+      "expected": 49.58
+    },
+    {
+      "weightKg": -11.25,
+      "reps": 5,
+      "expected": -13.13
+    },
+    {
+      "weightKg": 11.25,
+      "reps": 7,
+      "expected": 13.87
+    },
+    {
+      "weightKg": -11.25,
+      "reps": 7,
+      "expected": -13.87
+    }
+  ],
+  "pools": [
+    {
+      "name": "later sessions cannot erase an old record",
+      "performedOn": "2026-10-21",
+      "set": {
+        "weightKg": 100,
+        "reps": 5
+      },
+      "sessions": [
+        {
+          "performedOn": "2026-10-20",
+          "weightKg": 97.5,
+          "reps": 5
+        },
+        {
+          "performedOn": "2026-10-22",
+          "weightKg": 105,
+          "reps": 5
+        }
+      ],
+      "expected": [
+        {
+          "type": "MAX_WEIGHT",
+          "value": 100
+        },
+        {
+          "type": "EST_1RM",
+          "value": 116.67
+        }
+      ]
+    }
+  ]
+}

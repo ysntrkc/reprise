@@ -1,0 +1,39 @@
+spring:
+  datasource:
+    hikari:
+      # One container serves the whole suite, but not one application context: every test class
+      # that overrides a bean or a property gets a context of its own, Spring caches all of them,
+      # and each cached context keeps a pool. Hikari's minimum-idle defaults to maximum-pool-size,
+      # so each of those pools eagerly opens ten connections and holds them for the run — eight
+      # such contexts is eighty connections against a default max_connections of 100, and the
+      # ninth class to need its own context fails the whole build with "sorry, too many clients
+      # already", in whichever class happens to load last rather than in the one that added it.
+      # Idling at one connection lets a pool grow to the maximum on demand and cost nothing while
+      # a context sits cached between classes. The maximum is left alone: RefreshRotationIT races
+      # six callers through one context and documents that ceiling.
+      minimum-idle: 1
+  mail:
+    # Nothing listens on this port during the suite and nothing needs to: the tests that care
+    # replace either the mail port or the JavaMailSender. The host is set because the
+    # JavaMailSender bean — and so every bean that depends on it — exists only when it is.
+    host: localhost
+    port: 1025
+
+logging:
+  level:
+    root: WARN
+    com.reprise: WARN
+
+app:
+  catalog:
+    # An asynchronous import at startup would race every integration test's own fixtures, and the
+    # failure would read as a flaky query rather than as a startup import. CatalogSeedTest asserts
+    # the listener's behaviour directly instead.
+    seed-on-startup: false
+  jwt:
+    # Same throwaway key as the dev profile, for the same reason: the suite must start on a
+    # bare checkout and on CI, neither of which has a JWT_SECRET.
+    secret: ${JWT_SECRET:YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWE=}
+  encryption:
+    keys:
+      1: ${FIELD_ENCRYPTION_KEY:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=}

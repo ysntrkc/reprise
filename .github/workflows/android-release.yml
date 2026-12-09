@@ -1,0 +1,107 @@
+name: Android release
+
+# A signed APK for an `android-vMAJOR.MINOR.PATCH` tag, attached to a GitHub Release with its
+# SHA-256 in the body, where the app's update check reads both. The tag must sit on a commit of
+# main that already passed CI (checked below, before any secret is read), so this builds and signs;
+# it does not re-run the gates.
+on:
+  push:
+    tags: ['android-v*']
+
+permissions:
+  contents: write
+  # Reading CI's result for the tagged commit.
+  actions: read
+
+concurrency:
+  group: android-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    environment: reprise
+    defaults:
+      run:
+        working-directory: mobile/android
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      # Nothing below reads a secret until the tag is known to sit on main and CI passed there: a
+      # tag on any other commit would otherwise get that commit built and signed with the release key.
+      - name: The tagged commit is on main and passed CI
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git fetch --quiet origin main
+          if ! git merge-base --is-ancestor "${GITHUB_SHA}" origin/main; then
+            echo "::error::${GITHUB_REF_NAME} points at ${GITHUB_SHA}, which is not on main"
+            exit 1
+          fi
+          conclusion="$(gh run list --repo "${GITHUB_REPOSITORY}" --workflow ci.yml --branch main \
+            --event push --commit "${GITHUB_SHA}" --limit 1 --json conclusion -q '.[0].conclusion // ""')"
+          if [[ "${conclusion}" != "success" ]]; then
+            echo "::error::CI on main for ${GITHUB_SHA} is '${conclusion:-missing}', not success"
+            exit 1
+          fi
+      # The tag's own message becomes the release notes; checkout leaves the annotated tag object behind.
+      - run: git fetch --force origin "refs/tags/${GITHUB_REF_NAME}:refs/tags/${GITHUB_REF_NAME}"
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Version from the tag
+        id: version
+        run: |
+          set -euo pipefail
+          version="${GITHUB_REF_NAME#android-v}"
+          if [[ ! "${version}" =~ ^[0-9]+\.[0-9]{1,3}\.[0-9]{1,3}$ ]]; then
+            echo "::error::Tag must be android-vMAJOR.MINOR.PATCH, got ${GITHUB_REF_NAME}"
+            exit 1
+          fi
+          echo "version=${version}" >> "${GITHUB_OUTPUT}"
+
+      - name: Keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${ANDROID_KEYSTORE_BASE64}" ]]; then
+            echo "::error::ANDROID_KEYSTORE_BASE64 is not set in the reprise environment (docs/reprise-cicd.md#android-release)"
+            exit 1
+          fi
+          printf '%s' "${ANDROID_KEYSTORE_BASE64}" | base64 --decode > "${RUNNER_TEMP}/release.jks"
+
+      - name: Build and sign
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/release.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: ./gradlew assembleRelease "-Preprise.versionName=${VERSION}"
+
+      - name: Verify the signature
+        run: |
+          set -euo pipefail
+          apksigner="$(ls -d "${ANDROID_HOME}"/build-tools/* | sort -V | tail -1)/apksigner"
+          "${apksigner}" verify --print-certs app/build/outputs/apk/release/app-release.apk
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          apk="reprise-${VERSION}.apk"
+          cp app/build/outputs/apk/release/app-release.apk "${apk}"
+          sha="$(sha256sum "${apk}" | cut -d' ' -f1)"
+          notes="$(git for-each-ref "refs/tags/${GITHUB_REF_NAME}" --format='%(contents)')"
+          printf '%s\n\nSHA-256: %s\n' "${notes}" "${sha}" > "${RUNNER_TEMP}/notes.md"
+          gh release create "${GITHUB_REF_NAME}" "${apk}" \
+            --title "Reprise for Android ${VERSION}" \
+            --notes-file "${RUNNER_TEMP}/notes.md"

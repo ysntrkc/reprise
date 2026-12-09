@@ -1,0 +1,458 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>com.reprise</groupId>
+    <artifactId>reprise</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+  </parent>
+
+  <artifactId>api</artifactId>
+  <name>reprise-api</name>
+  <description>Reprise REST API</description>
+
+  <dependencies>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-webmvc</artifactId>
+    </dependency>
+    <!-- Boot 4 split RestClientAutoConfiguration (the RestClient.Builder bean) out of the web
+         starter into its own module. CatalogConfig.catalogRestClient is production code — the
+         weekly catalogue refresh, not a test — so this cannot be test-scoped the way
+         spring-boot-resttestclient (TestRestTemplate, genuinely test-only) is below: on
+         test-scope alone the context loads fine under every @SpringBootTest, because the test
+         classpath carries it, and only `spring-boot:run` or the packaged jar exposed the missing
+         bean, which is exactly why nothing in the test suite had caught it. -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-restclient</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-data-jpa</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-security</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-validation</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-actuator</artifactId>
+    </dependency>
+    <!-- Password recovery is the only thing that sends mail today. The JavaMailSender bean
+         this brings exists only where `spring.mail.host` is set, so every profile declares
+         one; without it the context fails to start on the missing dependency. -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-mail</artifactId>
+    </dependency>
+    <!-- The PDF report (F-13) renders a Thymeleaf template to HTML and that HTML to PDF.
+         Thymeleaf carries no view resolution here (this API returns JSON and has no server-
+         rendered pages); it is a template engine used offline, inside the export pipeline. -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-thymeleaf</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>io.github.openhtmltopdf</groupId>
+      <artifactId>openhtmltopdf-pdfbox</artifactId>
+      <version>${openhtmltopdf.version}</version>
+    </dependency>
+    <!-- The starter in place of the bare flyway-core: from Boot 4 a third-party Flyway dependency
+         no longer brings the auto-configuration with it, so the migrations would simply not run.
+         flyway-database-postgresql stays alongside it — the starter carries flyway-core and the
+         auto-configuration and no per-database module, and without this one Flyway starts and then
+         refuses the connection with "Unsupported Database: PostgreSQL 18". -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-flyway</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.flywaydb</groupId>
+      <artifactId>flyway-database-postgresql</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springdoc</groupId>
+      <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+      <version>${springdoc.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>io.micrometer</groupId>
+      <artifactId>micrometer-registry-prometheus</artifactId>
+    </dependency>
+
+    <!-- Caffeine backs two unrelated things: AuthRateLimiter's expiring windows, which use the
+         library directly and predate any cache abstraction, and — since the catalogue's filter
+         values — Spring's `@Cacheable`, which needs the starter for `CaffeineCacheManager` and
+         `@EnableCaching`. Versions are managed by the Spring Boot parent. -->
+    <dependency>
+      <groupId>com.github.ben-manes.caffeine</groupId>
+      <artifactId>caffeine</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-cache</artifactId>
+    </dependency>
+
+    <!-- Only jjwt-api is compiled against; the implementation and its Jackson serialiser are
+         resolved at runtime, so no production code can reach past the interface. -->
+    <dependency>
+      <groupId>io.jsonwebtoken</groupId>
+      <artifactId>jjwt-api</artifactId>
+      <version>${jjwt.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>io.jsonwebtoken</groupId>
+      <artifactId>jjwt-impl</artifactId>
+      <version>${jjwt.version}</version>
+      <scope>runtime</scope>
+    </dependency>
+    <dependency>
+      <groupId>io.jsonwebtoken</groupId>
+      <artifactId>jjwt-jackson</artifactId>
+      <version>${jjwt.version}</version>
+      <scope>runtime</scope>
+    </dependency>
+
+    <dependency>
+      <groupId>org.postgresql</groupId>
+      <artifactId>postgresql</artifactId>
+      <scope>runtime</scope>
+    </dependency>
+
+    <dependency>
+      <groupId>org.projectlombok</groupId>
+      <artifactId>lombok</artifactId>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.mapstruct</groupId>
+      <artifactId>mapstruct</artifactId>
+      <version>${mapstruct.version}</version>
+    </dependency>
+
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <!-- @WebMvcTest, @AutoConfigureMockMvc and MockMvcBuilderCustomizer all moved out of
+         spring-boot-test-autoconfigure into their own module in Boot 4, and spring-boot-starter-test
+         no longer carries them: 40 test classes reference one of the three. -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-webmvc-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <!-- Boot 4's own wrapper around spring-security-test rather than the bare artifact. The
+         migration guide is explicit that @WithMockUser misbehaves in hard-to-track ways without
+         it, and eight test classes use it. -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-security-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <!-- @AutoConfigureObservability was removed in Boot 4 and split into @AutoConfigureMetrics and
+         @AutoConfigureTracing. ActuatorExposureIT wants the metrics half, which lives here. -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-micrometer-metrics-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <!-- @SpringBootTest no longer supplies a TestRestTemplate, and it moved out of spring-boot-test
+         into its own module. ForwardedClientIpIT is its one user: it exists to observe a real
+         socket's peer address, which is why it is not on MockMvc like everything else. RestTestClient
+         is the suggested modern replacement; swapping to it is separate work, not part of this
+         upgrade. -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-resttestclient</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-testcontainers</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.testcontainers</groupId>
+      <artifactId>testcontainers-junit-jupiter</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.testcontainers</groupId>
+      <artifactId>testcontainers-postgresql</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <!-- contract/ holds the cases the PWA, the Android app and the api share; on the test
+         classpath it is /contract/, where the contract tests have always looked. -->
+    <testResources>
+      <testResource>
+        <directory>src/test/resources</directory>
+      </testResource>
+      <testResource>
+        <directory>../contract</directory>
+        <targetPath>contract</targetPath>
+        <includes>
+          <include>*.json</include>
+        </includes>
+      </testResource>
+    </testResources>
+    <plugins>
+      <plugin>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-maven-plugin</artifactId>
+      </plugin>
+
+      <!-- annotationProcessorPaths makes processor order explicit, but the ordering is
+           documentation: what actually makes Lombok and MapStruct cooperate is the binding
+           below, which holds MapStruct back until Lombok has finished the AST - in either
+           order. Remove it and MapStruct sees a class with no accessors, warns "Unmapped
+           target properties" and generates a mapper that copies only the hand-written
+           getters, so the build stays green and the mapper returns nulls. Both halves of
+           that were watched to fail; UserMapperTest is the standing guard. -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <configuration>
+          <annotationProcessorPaths>
+            <path>
+              <groupId>org.projectlombok</groupId>
+              <artifactId>lombok</artifactId>
+              <version>${lombok.version}</version>
+            </path>
+            <!-- Teaches Lombok and MapStruct to cooperate: without it MapStruct cannot see
+                 the accessors Lombok generates, and maps nothing. -->
+            <path>
+              <groupId>org.projectlombok</groupId>
+              <artifactId>lombok-mapstruct-binding</artifactId>
+              <version>${lombok-mapstruct-binding.version}</version>
+            </path>
+            <path>
+              <groupId>org.mapstruct</groupId>
+              <artifactId>mapstruct-processor</artifactId>
+              <version>${mapstruct.version}</version>
+            </path>
+          </annotationProcessorPaths>
+        </configuration>
+      </plugin>
+
+      <!-- Unit and slice tests. `*IT.java` is excluded so it can only ever run
+           under Failsafe. -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <configuration>
+          <skipTests>${skip.unit.tests}</skipTests>
+          <excludedGroups>${excluded.test.groups}</excludedGroups>
+          <includes>
+            <include>**/*Test.java</include>
+          </includes>
+          <excludes>
+            <exclude>**/*IT.java</exclude>
+          </excludes>
+        </configuration>
+      </plugin>
+
+      <!-- Testcontainers integration tests. The `*IT.java` suffix is load-bearing:
+           it is the only thing that makes Failsafe pick a class up. -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-failsafe-plugin</artifactId>
+        <configuration>
+          <skipTests>${skip.integration.tests}</skipTests>
+          <includes>
+            <include>**/*IT.java</include>
+          </includes>
+          <systemPropertyVariables>
+            <!-- Read by docker-java when Testcontainers builds its client; without it
+                 Testcontainers pins API 1.32, which Docker Engine 29+ refuses. See the
+                 `docker.api.version` property in the root POM. -->
+            <api.version>${docker.api.version}</api.version>
+          </systemPropertyVariables>
+        </configuration>
+        <executions>
+          <!-- `default` is the execution id spring-boot-starter-parent already uses for
+               Failsafe; reusing it merges with that binding instead of adding a second
+               one, which would run every integration test twice. -->
+          <execution>
+            <id>default</id>
+            <goals>
+              <goal>integration-test</goal>
+              <goal>verify</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
+
+      <plugin>
+        <groupId>org.jacoco</groupId>
+        <artifactId>jacoco-maven-plugin</artifactId>
+        <configuration>
+          <!-- Excluded per the testing strategy: configuration classes, DTO records,
+               generated mappers and the application entry point are not measured. -->
+          <excludes>
+            <exclude>com/reprise/RepriseApplication.class</exclude>
+            <exclude>com/reprise/config/**</exclude>
+            <exclude>com/reprise/**/dto/**</exclude>
+            <exclude>com/reprise/**/*Mapper*.class</exclude>
+          </excludes>
+        </configuration>
+        <executions>
+          <execution>
+            <id>prepare-agent</id>
+            <goals>
+              <goal>prepare-agent</goal>
+            </goals>
+          </execution>
+          <execution>
+            <id>report</id>
+            <phase>verify</phase>
+            <goals>
+              <goal>report</goal>
+            </goals>
+          </execution>
+          <execution>
+            <id>check</id>
+            <phase>verify</phase>
+            <goals>
+              <goal>check</goal>
+            </goals>
+            <configuration>
+              <!-- What is measured is BOTH suites merged, which is not what this comment
+                   used to say. There is one `prepare-agent`, it sets `argLine`, and Surefire
+                   and Failsafe both read `argLine` — so both append to one
+                   `target/jacoco.exec`. Measured rather than assumed: merged, every gated
+                   package reads 1.000; unit-only it is auth 0.9302, security 0.8904, user
+                   0.9565, bundle 0.9132, and `com.reprise.notification` is 0.000. The
+                   thresholds below are calibrated against the merged figure and the testing
+                   strategy is why — repository queries, the filter chain and the sync
+                   round-trip are covered by Testcontainers tests on purpose.
+
+                   So any run that drops a suite is skipped rather than judged: a focused
+                   integration run (`-Dskip.unit.tests=true -Dit.test=...`) would otherwise
+                   fail here at near-zero coverage, and a unit-only run would be held to a bar
+                   set for merged data. `${skip.coverage.check}` is flipped by the two
+                   profiles in the root POM; a plain `verify` sets neither and is gated. -->
+              <skip>${skip.coverage.check}</skip>
+              <rules>
+                <rule>
+                  <element>BUNDLE</element>
+                  <limits>
+                    <limit>
+                      <counter>LINE</counter>
+                      <value>COVEREDRATIO</value>
+                      <minimum>0.80</minimum>
+                    </limit>
+                  </limits>
+                </rule>
+                <rule>
+                  <element>PACKAGE</element>
+                  <includes>
+                    <!-- Delivered with sub-project 2b and gated from here on, at the higher 0.90
+                         bar its two still-unbuilt siblings in this rule share: `sync` and
+                         `analytics` will each own a change-feed or a progression calculation that
+                         is silently wrong rather than loud when it fails, and this package earns
+                         the same bar for the identical reason. `SessionExerciseReconciler` and
+                         `ExerciseSetReconciler` run the same four-way update/tombstone/insert/revive
+                         decision `RoutineExerciseReconciler` runs at 0.85, one level deeper — a
+                         session's exercises carry sets of their own, so a wrong branch plants a
+                         duplicate row under one client id at either level, and the sync feed then
+                         cannot say which one the client means. `SessionStateMachine.complete` and
+                         `.reopen` are the two transitions of the state diagram
+                         `docs/reprise-database-schema.md` draws, silently wrong rather than loud
+                         when they let an impossible state through; `SessionFieldWriter.requireVersion`
+                         is the one `If-Match` guard for the whole three-level aggregate, and
+                         `SessionLockOrderIT` proves the lock is taken before any child statement,
+                         read from the SQL Hibernate emits rather than assumed from call order.
+
+                         No sub-package needed: `com.reprise.session.dto` is already covered by the
+                         global `com/reprise/**/dto/**` exclude below, and this sub-project created
+                         no other sub-package — a `PACKAGE` include is an exact name match, never a
+                         prefix, the same lesson `com.reprise.exercise.catalog` records below. -->
+                    <include>com.reprise.session</include>
+                    <include>com.reprise.sync</include>
+                    <include>com.reprise.analytics</include>
+                  </includes>
+                  <limits>
+                    <limit>
+                      <counter>LINE</counter>
+                      <value>COVEREDRATIO</value>
+                      <minimum>0.90</minimum>
+                    </limit>
+                  </limits>
+                </rule>
+                <rule>
+                  <element>PACKAGE</element>
+                  <includes>
+                    <!-- Present in this rule since the gate itself was scaffolded, ahead of any
+                         routine code; earns the bar now that the aggregate exists behind it.
+                         `RoutineExerciseReconciler.reconcile` is a four-way decision — update,
+                         tombstone, insert, revive — that is silently wrong rather than loud when
+                         it picks the wrong one: mistaking a revival for an insert plants a second
+                         row under one client id, and the sync feed then cannot say which one the
+                         client means. `RoutineExerciseResolver.requireVisible` closes the same
+                         cross-user existence-oracle gap the catalogue's 403/404 split closes, and
+                         `RoutinePageReader` reuses `CursorCodec`'s name-ordered cursor, where a
+                         wrong sort key restarts a client's paging silently instead of failing
+                         loud. -->
+                    <include>com.reprise.routine</include>
+                    <include>com.reprise.symptom</include>
+                    <include>com.reprise.export</include>
+                    <include>com.reprise.account</include>
+                    <include>com.reprise.auth</include>
+                    <include>com.reprise.security</include>
+                    <include>com.reprise.security.crypto</include>
+                    <!-- Delivered with sub-project 1a and gated from here on: UserService
+                         owns the password-change sweep and the lock ordering it shares with
+                         the login path, and User carries `password_hash` and
+                         `credentials_changed_at`, whose concurrent-write behaviour is what
+                         stops a token minted before a password change from outliving it. -->
+                    <include>com.reprise.user</include>
+                    <!-- Delivered with sub-project 1b and gated from here on: the catalogue is
+                         the first feature whose reads are silently wrong rather than loud when
+                         they break. `ExerciseCatalogService` decides who may see and write a
+                         row (the 403/404 split), `ExerciseSearchCriteria` refuses a filter it
+                         does not understand rather than serving an unfiltered page as though it
+                         were filtered, and `NameNormalizer` produces the value both the search
+                         and every stored `name_normalized` are folded with — a gap in any of
+                         them returns rows, just not the right ones.
+
+                         Both packages, because a PACKAGE include is an exact name match and
+                         never a prefix: `com.reprise.exercise` alone would leave
+                         `com.reprise.exercise.catalog` — the weekly importer, the tombstone
+                         pass and the startup seed, all of which write the catalogue every
+                         other read depends on — ungated. -->
+                    <include>com.reprise.exercise</include>
+                    <include>com.reprise.exercise.catalog</include>
+                    <!-- Sub-project 12a. A wrong range, scale or owner predicate here is silent
+                         and looks like trustworthy health data, and the series and export read
+                         paths are exactly where the owner predicate was once missing. -->
+                    <include>com.reprise.measurement</include>
+                  </includes>
+                  <limits>
+                    <limit>
+                      <counter>LINE</counter>
+                      <value>COVEREDRATIO</value>
+                      <minimum>0.85</minimum>
+                    </limit>
+                  </limits>
+                </rule>
+              </rules>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>

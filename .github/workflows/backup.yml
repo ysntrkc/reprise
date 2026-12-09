@@ -1,0 +1,239 @@
+name: Backup
+
+# The scheduler is GitHub, not a cron on the host, and that is the whole design decision. A host
+# cron that stops -- a failed upgrade, a full disk, a container renamed -- stops silently. The same
+# goes for the dump itself: a job that runs `pg_dump` and writes a file nobody has restored is
+# indistinguishable, until the day it matters, from one that broke months ago, which is why every
+# dump is restored before it is accepted (docs/reprise-cicd.md#database-backup). A failed workflow
+# run mails its operator.
+on:
+  schedule:
+    # 02:17 UTC. Off the hour because the hour is when everyone else's cron runs and GitHub's
+    # scheduler queues behind it; nothing about this job needs a precise time.
+    - cron: '17 2 * * *'
+  workflow_dispatch:
+  # deploy.yml calls this before it restarts anything. A deploy can run a migration, and a
+  # migration cannot be taken back: without this, the newest dump on the day a release goes wrong
+  # is whatever 02:17 left, up to a day old. `pre_deploy` only says who reports the outcome.
+  workflow_call:
+    inputs:
+      pre_deploy:
+        description: Called by a deploy, which mails the outcome itself
+        type: boolean
+        default: false
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    # For SSH_*, MAIL_* and AGE_BACKUP_RECIPIENT, which live here beside the deploy credentials.
+    environment: reprise
+    permissions:
+      contents: read
+    outputs:
+      dump_name: ${{ steps.dump.outputs.name }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Load the deploy key
+        # The same key, the same pinned host key, for the same reason as deploy.yml: the
+        # operator's personal key opens more than this host, and the host key is pinned rather
+        # than discovered because a fallback that runs when the pin fails is the pin not existing.
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "${{ secrets.SSH_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Take the dump
+        id: dump
+        # The dump streams over the SSH pipe straight into the runner and never lands on the
+        # host's disk. Not for space -- the host has tens of gigabytes free -- but so that an
+        # unencrypted copy of every user's data never sits at rest on the internet-facing box.
+        #
+        # -Fc is the custom format: compressed, and pg_restore can read it selectively. pg_dump
+        # takes an MVCC snapshot, so this is consistent without stopping the application.
+        run: |
+          set -euo pipefail
+          # The suffix is for the day a release has to be rolled back: the object to restore is
+          # the one taken just before it, and the console lists a year of names.
+          name="reprise-$(date -u +%Y%m%d-%H%M%S)${{ inputs.pre_deploy && '-predeploy' || '' }}"
+          echo "name=${name}" >> "$GITHUB_OUTPUT"
+          ssh -i ~/.ssh/deploy_key -o BatchMode=yes "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}" \
+            'cd /opt/reprise && docker compose -f compose.prod.yml --env-file .env.prod exec -T postgres pg_dump -Fc -U reprise reprise' \
+            > "${name}.dump"
+          ls -l "${name}.dump"
+
+      - name: Prove it restores
+        # Not a formality, and not a separate scheduled job either: a restore drill that runs on
+        # its own cadence is one that can be green while today's backup is garbage. Restoring the
+        # dump that was just taken makes the backup and its restorability a single verdict.
+        run: ./deploy/verify-backup.sh "${{ steps.dump.outputs.name }}.dump"
+
+      - name: Encrypt it
+        # age with a recipient public key: the runner can encrypt and cannot decrypt. The private
+        # key is held offline by the operator and never becomes a secret here, so read access to
+        # this repository does not grant read access to the backups.
+        env:
+          AGE_RECIPIENT: ${{ secrets.AGE_BACKUP_RECIPIENT }}
+        run: |
+          set -euo pipefail
+          if [ -z "${AGE_RECIPIENT}" ]; then
+            echo "AGE_BACKUP_RECIPIENT is not set. Refusing to upload an unencrypted dump:"
+            echo "it carries every user's email address and password hash."
+            exit 1
+          fi
+          sudo apt-get update -qq && sudo apt-get install -y -qq age
+          age -r "${AGE_RECIPIENT}" \
+            -o "${{ steps.dump.outputs.name }}.dump.age" \
+            "${{ steps.dump.outputs.name }}.dump"
+          # The plaintext goes before anything can upload it. `shred` rather than `rm` is not
+          # theatre on a runner that is destroyed either way -- it costs nothing and removes the
+          # question.
+          shred -u "${{ steps.dump.outputs.name }}.dump"
+          ls -l "${{ steps.dump.outputs.name }}.dump.age"
+
+      - name: Upload it
+        # A pre-authenticated request, not an API key. An OCI API key belongs to a *user*, and the
+        # only user here is the tenancy administrator -- a key in CI would open the whole Oracle
+        # account to anyone who could read this repository's secrets. A PAR scoped to
+        # AnyObjectWrite on one bucket can do exactly one thing: write objects into it. It cannot
+        # read them back, cannot list them and cannot delete them, so a leak costs junk objects in
+        # one bucket rather than the account.
+        #
+        # The bucket has versioning on for the other half of that reasoning: write access includes
+        # overwriting, and versioning means an overwrite hides a backup rather than destroying it.
+        #
+        # There is deliberately no artifact upload beside this. It was built first and removed:
+        # artifact storage is an account-wide allowance shared with GHCR's images and was already
+        # full ("Artifact storage quota has been hit"), and this repository caps artifact retention
+        # at five days anyway -- so the step could not run, and would have been near-useless if it
+        # had.
+        env:
+          PAR_URL: ${{ secrets.OCI_BACKUP_PAR_URL }}
+          NAME: ${{ steps.dump.outputs.name }}
+        run: |
+          set -uo pipefail
+          if [ -z "${PAR_URL}" ]; then
+            echo "OCI_BACKUP_PAR_URL is not set, so this backup has nowhere to go."
+            echo "A dump that was taken, verified and then dropped is not a backup."
+            exit 1
+          fi
+          code=$(curl --silent --show-error --write-out '%{http_code}' --output /dev/null \
+                   -X PUT --upload-file "${NAME}.dump.age" "${PAR_URL}${NAME}.dump.age")
+          rc=$?
+          if [ "${rc}" -ne 0 ]; then
+            echo "curl exited ${rc} - the upload did not complete." >&2
+            exit 1
+          fi
+          case "${code}" in
+            2*) echo "Uploaded ${NAME}.dump.age (HTTP ${code})." ;;
+            401|403|404)
+              echo "Object Storage refused the upload with HTTP ${code}." >&2
+              echo "An expired pre-authenticated request looks like this: create a new one and" >&2
+              echo "reset OCI_BACKUP_PAR_URL." >&2
+              exit 1 ;;
+            *) echo "Object Storage answered HTTP ${code}." >&2; exit 1 ;;
+          esac
+
+      - name: Report the heartbeat
+        # The other half of "a failed run mails". A run that never starts mails nobody: the
+        # schedule is GitHub's, it stops without a word when the Actions budget is spent, and the
+        # weekly success mail only turns that into an absence somebody has to notice. An outside
+        # monitor that expects this ping once a day, and mails when it does not arrive, makes the
+        # silence itself the alarm.
+        #
+        # Last, and only after the upload: every earlier step failing skips it, so the ping means
+        # "a verified, encrypted dump is in the bucket" and nothing weaker.
+        #
+        # It can never fail the run. A backup that was taken, proven and uploaded is a good backup
+        # whether or not the monitor heard about it, and an unset secret or an unreachable monitor
+        # is a warning on this run, not a reason to report the backup as broken.
+        #
+        # Not before a deploy. The monitor listens for the nightly schedule, and a ping from every
+        # deploy would keep it green on a busy week while the schedule itself had stopped.
+        if: ${{ !inputs.pre_deploy }}
+        env:
+          HEARTBEAT_URL: ${{ secrets.BACKUP_HEARTBEAT_URL }}
+        run: |
+          if [ -z "${HEARTBEAT_URL}" ]; then
+            echo "::warning::BACKUP_HEARTBEAT_URL is not set, so nothing outside GitHub knows this backup ran."
+            exit 0
+          fi
+          if ! curl -fsS --retry 3 --max-time 10 -o /dev/null "${HEARTBEAT_URL}"; then
+            echo "::warning::The heartbeat ping did not go through. The backup itself succeeded."
+          fi
+
+  notify:
+    needs: backup
+    # Failure always. Success only on Mondays -- a daily success mail is noise that gets filtered,
+    # and a filtered mail is indistinguishable from no mail, which brings back the silence this
+    # whole design is built to avoid. One a week is enough to notice the schedule itself stopping:
+    # GitHub disables scheduled workflows on a repository with 60 days of no activity.
+    #
+    # Not before a deploy: deploy.yml's own notify reports a failed backup as the reason nothing
+    # was released, and a second mail here would say the same thing twice. `inputs` is empty on a
+    # scheduled run, so the test is false there and this job runs as it always did.
+    if: ${{ !cancelled() && !inputs.pre_deploy }}
+    runs-on: ubuntu-latest
+    environment: reprise
+    # It reads the repository for deploy/send-mail.sh and sends one mail. Nothing else.
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Report by mail
+        env:
+          RESULT: ${{ needs.backup.result }}
+          DUMP_NAME: ${{ needs.backup.outputs.dump_name }}
+          MAIL_HOST: ${{ secrets.MAIL_HOST }}
+          MAIL_PORT: ${{ secrets.MAIL_PORT }}
+          MAIL_USERNAME: ${{ secrets.MAIL_USERNAME }}
+          MAIL_PASSWORD: ${{ secrets.MAIL_PASSWORD }}
+          MAIL_FROM: ${{ secrets.MAIL_FROM }}
+          NOTIFY_TO: ${{ secrets.DEPLOY_NOTIFY_TO }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -uo pipefail
+          weekday="$(date -u +%u)"
+          if [ "${RESULT}" = "success" ] && [ "${weekday}" != "1" ]; then
+            echo "Backup succeeded and today is not Monday - no mail."
+            exit 0
+          fi
+
+          if [ "${RESULT}" = "success" ]; then
+            SUBJECT="Reprise backup is working - ${DUMP_NAME}"
+          else
+            SUBJECT="Reprise BACKUP FAILED - ${RESULT}"
+          fi
+
+          {
+            printf 'Result:  %s\n' "${RESULT}"
+            printf 'Dump:    %s\n' "${DUMP_NAME:-none taken}"
+            printf 'Run log: %s\n' "${RUN_URL}"
+            printf '\n'
+            if [ "${RESULT}" = "success" ]; then
+              printf '%s\n' "This week's confirmation that the backup still runs and still restores."
+              printf '\n'
+              printf '%s\n' "The dump above was taken, restored into a throwaway PostgreSQL, checked for"
+              printf '%s\n' "its migrations and its rows, encrypted, and uploaded. Nothing is needed from you."
+              printf '\n'
+              printf '%s\n' "You get this once a week so that the silence itself means something: if this"
+              printf '%s\n' "mail stops arriving, the schedule stopped, not just one run."
+            else
+              printf '%s\n' "Today's database backup did not complete. The last good backup is whatever the"
+              printf '%s\n' "previous run left, which is at most a day older - but if this repeats, the gap"
+              printf '%s\n' "grows by a day each time."
+              printf '\n'
+              printf '%s\n' "Open the run log above and look at which step failed. Taking the dump points at"
+              printf '%s\n' "the server or the SSH key; proving it restores points at the dump itself;"
+              printf '%s\n' "encrypting points at AGE_BACKUP_RECIPIENT; and uploading points at Object Storage,"
+              printf '%s\n' "most likely the pre-authenticated request having expired."
+            fi
+          } | ./deploy/send-mail.sh "${SUBJECT}"

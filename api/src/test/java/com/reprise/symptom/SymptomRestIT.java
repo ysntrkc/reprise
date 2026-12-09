@@ -1,0 +1,528 @@
+package com.reprise.symptom;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.nio.charset.StandardCharsets;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.UUID;
+
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
+
+import com.reprise.AbstractIntegrationTest;
+import com.reprise.common.util.UuidV7;
+import com.reprise.fixture.AccessTokens;
+import com.reprise.security.CurrentUser;
+import com.reprise.security.JwtService;
+import com.reprise.user.Role;
+
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+
+/** The symptom REST routes end to end, with two real users (spec 2026-10-04 §8). */
+@AutoConfigureMockMvc
+@TestPropertySource(properties = "app.features.mcp-write-tools=true")
+class SymptomRestIT extends AbstractIntegrationTest {
+
+  private static final String ENTRIES = "/api/v1/symptoms";
+  private static final String ISSUES = "/api/v1/symptom-issues";
+  private static final Instant CLIENT_AT = Instant.parse("2020-04-05T12:00:00Z");
+
+  @Autowired private MockMvc mvc;
+  @Autowired private JdbcTemplate jdbc;
+  @Autowired private ObjectMapper json;
+  @Autowired private SymptomService service;
+  @Autowired private JwtService jwtService;
+
+  private UUID userA;
+  private UUID userB;
+
+  @BeforeEach
+  void twoUsers() {
+    jdbc.execute("TRUNCATE TABLE users CASCADE");
+    userA = fixture.user().id();
+    userB = fixture.user().id();
+  }
+
+  @AfterEach
+  void clearUsers() {
+    jdbc.execute("TRUNCATE TABLE users CASCADE");
+  }
+
+  @Test
+  void should_listOnlyTheCallersLiveEntriesNewestFirst_when_paging() throws Exception {
+    // Given: three of A's entries, one tombstoned, and one of B's
+    UUID older = entry(userA, "2020-03-01", "A older", null);
+    UUID newer = entry(userA, "2020-03-03", "A newer", null);
+    UUID sameDay = entry(userA, "2020-03-03", "A same day", null);
+    UUID gone = entry(userA, "2020-03-02", "A gone", null);
+    jdbc.update("UPDATE symptom_entries SET deleted_at = now() WHERE id = ?", gone);
+    entry(userB, "2020-03-03", "B private", null);
+
+    // When: A reads the first page of two
+    String first =
+        mvc.perform(get(ENTRIES).param("limit", "2").with(as(userA)))
+            .andExpect(status().isOk())
+            .andExpect(header().string("Cache-Control", "no-store"))
+            .andExpect(content().string(not(containsString("B private"))))
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+    JsonNode page = json.readTree(first);
+
+    // Then: occurredOn desc, then id desc. Two UUIDv7s minted in the same millisecond differ only
+    // in
+    // random bits, so the shared day's order is the ids' byte order (Postgres compares uuid
+    // bytewise,
+    // which is the order of their lowercase hex strings), not the order they were created in.
+    boolean sameDayFirst = sameDay.toString().compareTo(newer.toString()) > 0;
+    UUID top = sameDayFirst ? sameDay : newer;
+    assertThat(page.get("items").get(0).get("id").asText()).isEqualTo(top.toString());
+    assertThat(page.get("items").get(1).get("id").asText())
+        .isEqualTo((sameDayFirst ? newer : sameDay).toString());
+    assertThat(page.get("items").get(0).get("description").asText())
+        .isEqualTo(sameDayFirst ? "A same day" : "A newer");
+    assertThat(page.get("hasMore").asBoolean()).isTrue();
+
+    // And: the cursor yields the rest, without the tombstone
+    mvc.perform(
+            get(ENTRIES)
+                .param("limit", "2")
+                .param("cursor", page.get("nextCursor").asText())
+                .with(as(userA)))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.items.length()").value(1))
+        .andExpect(jsonPath("$.items[0].id").value(older.toString()))
+        .andExpect(jsonPath("$.hasMore").value(false));
+  }
+
+  @Test
+  void should_applyAnInclusiveRange_when_fromAndToAreGiven() throws Exception {
+    // Given
+    entry(userA, "2020-03-01", "before", null);
+    UUID inside = entry(userA, "2020-03-02", "inside", null);
+    entry(userA, "2020-03-03", "after", null);
+
+    // When/Then
+    mvc.perform(get(ENTRIES).param("from", "2020-03-02").param("to", "2020-03-02").with(as(userA)))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.items.length()").value(1))
+        .andExpect(jsonPath("$.items[0].id").value(inside.toString()));
+  }
+
+  @Test
+  void should_filterBeforePagingAndKeepOwnerScope_when_regionAndSeverityAreSupplied()
+      throws Exception {
+    UUID low = filteredEntry(userA, "2020-03-01", "KNEE_LEFT", 2);
+    UUID five = filteredEntry(userA, "2020-03-02", "KNEE_LEFT", 5);
+    UUID seven = filteredEntry(userA, "2020-03-03", "KNEE_LEFT", 7);
+    UUID back = filteredEntry(userA, "2020-03-04", "LOWER_BACK", 8);
+    UUID outside = filteredEntry(userA, "2020-02-28", "KNEE_LEFT", 9);
+    filteredEntry(userB, "2020-03-03", "KNEE_LEFT", 9);
+    UUID gone = filteredEntry(userA, "2020-03-03", "KNEE_LEFT", 10);
+    jdbc.update("UPDATE symptom_entries SET deleted_at = now() WHERE id = ?", gone);
+
+    mvc.perform(get(ENTRIES).param("bodyRegion", "KNEE_LEFT").with(as(userA)))
+        .andExpect(status().isOk())
+        .andExpect(
+            jsonPath("$.items[*].id")
+                .value(
+                    org.hamcrest.Matchers.contains(
+                        seven.toString(), five.toString(), low.toString(), outside.toString())));
+    mvc.perform(get(ENTRIES).param("minSeverity", "5").with(as(userA)))
+        .andExpect(status().isOk())
+        .andExpect(
+            jsonPath("$.items[*].id")
+                .value(
+                    org.hamcrest.Matchers.contains(
+                        back.toString(), seven.toString(), five.toString(), outside.toString())));
+    mvc.perform(
+            get(ENTRIES)
+                .param("bodyRegion", "KNEE_LEFT")
+                .param("minSeverity", "5")
+                .param("from", "2020-03-01")
+                .param("to", "2020-03-03")
+                .with(as(userA)))
+        .andExpect(status().isOk())
+        .andExpect(
+            jsonPath("$.items[*].id")
+                .value(org.hamcrest.Matchers.contains(seven.toString(), five.toString())));
+
+    JsonNode first = filteredPage(null);
+    assertThat(first.get("items").size()).isOne();
+    assertThat(first.get("items").get(0).get("id").asText()).isEqualTo(seven.toString());
+    assertThat(first.get("hasMore").asBoolean()).isTrue();
+    JsonNode second = filteredPage(first.get("nextCursor").asText());
+    assertThat(second.get("items").size()).isOne();
+    assertThat(second.get("items").get(0).get("id").asText()).isEqualTo(five.toString());
+    assertThat(second.get("hasMore").asBoolean()).isFalse();
+  }
+
+  private JsonNode filteredPage(String cursor) throws Exception {
+    var request =
+        get(ENTRIES)
+            .param("bodyRegion", "KNEE_LEFT")
+            .param("minSeverity", "5")
+            .param("from", "2020-03-01")
+            .param("to", "2020-03-03")
+            .param("limit", "1")
+            .with(as(userA));
+    if (cursor != null) {
+      request.param("cursor", cursor);
+    }
+    return json.readTree(
+        mvc.perform(request)
+            .andExpect(status().isOk())
+            .andExpect(header().string("Cache-Control", "no-store"))
+            .andReturn()
+            .getResponse()
+            .getContentAsString());
+  }
+
+  private UUID filteredEntry(UUID user, String day, String region, int severity) {
+    UUID id = entry(user, day, "filter fixture", null);
+    jdbc.update(
+        "UPDATE symptom_entries SET body_region = ?, severity = ? WHERE id = ?",
+        region,
+        severity,
+        id);
+    return id;
+  }
+
+  @Test
+  void should_return404_when_theEntryIsAnotherUsersOrDeleted() throws Exception {
+    // Given
+    UUID mine = entry(userA, "2020-03-01", "mine", null);
+    UUID theirs = entry(userB, "2020-03-01", "theirs", null);
+    UUID gone = entry(userA, "2020-03-01", "gone", null);
+    jdbc.update("UPDATE symptom_entries SET deleted_at = now() WHERE id = ?", gone);
+
+    // When/Then
+    mvc.perform(get(ENTRIES + "/{id}", mine).with(as(userA)))
+        .andExpect(status().isOk())
+        .andExpect(header().string("Cache-Control", "no-store"))
+        .andExpect(jsonPath("$.description").value("mine"));
+    mvc.perform(get(ENTRIES + "/{id}", theirs).with(as(userA)))
+        .andExpect(status().isNotFound())
+        .andExpect(header().string("Cache-Control", "no-store"))
+        .andExpect(content().string(not(containsString("theirs"))));
+    mvc.perform(get(ENTRIES + "/{id}", gone).with(as(userA))).andExpect(status().isNotFound());
+  }
+
+  @Test
+  void should_listTheCallersIssuesNewestOpenedFirst_when_listingIssues() throws Exception {
+    // Given
+    UUID older = issue(userA, "Old shoulder", "2020-01-01", "2020-02-01");
+    UUID newer = issue(userA, "Left knee", "2020-03-01", null);
+    issue(userB, "B private issue", "2020-03-02", null);
+
+    // When/Then
+    mvc.perform(get(ISSUES).with(as(userA)))
+        .andExpect(status().isOk())
+        .andExpect(header().string("Cache-Control", "no-store"))
+        .andExpect(content().string(not(containsString("B private issue"))))
+        .andExpect(jsonPath("$.items.length()").value(2))
+        .andExpect(jsonPath("$.items[0].id").value(newer.toString()))
+        .andExpect(jsonPath("$.items[0].title").value("Left knee"))
+        .andExpect(jsonPath("$.items[0].resolvedOn").doesNotExist())
+        .andExpect(jsonPath("$.items[1].id").value(older.toString()))
+        .andExpect(jsonPath("$.items[1].resolvedOn").value("2020-02-01"));
+  }
+
+  @Test
+  void should_answerOnlyAProblem_when_oneEntryCannotBeDecrypted() throws Exception {
+    // Given: two entries, the later one's ciphertext corrupted
+    entry(userA, "2020-03-01", "A readable text", null);
+    UUID broken = entry(userA, "2020-03-02", "A broken text", null);
+    jdbc.update(
+        "UPDATE symptom_entries SET description_encrypted = ? WHERE id = ?",
+        new byte[] {0x01, 0x02},
+        broken);
+
+    // When/Then: no partial page
+    mvc.perform(get(ENTRIES).with(as(userA)))
+        .andExpect(status().isInternalServerError())
+        .andExpect(header().string("Cache-Control", "no-store"))
+        .andExpect(jsonPath("$.code").value("FIELD_DECRYPTION_FAILED"))
+        .andExpect(content().string(not(containsString("A readable text"))));
+  }
+
+  @Test
+  void should_pageTheIssuesAndHideTombstones_when_limitIsOne() throws Exception {
+    // Given: two issues opened the same day, an older one, and a tombstoned one
+    UUID older = issue(userA, "Older", "2020-01-01", null);
+    UUID gone = issue(userA, "Gone", "2020-03-01", null);
+    jdbc.update("UPDATE symptom_issues SET deleted_at = now() WHERE id = ?", gone);
+    UUID sameDayA = issue(userA, "Same day A", "2020-02-01", null);
+    UUID sameDayB = issue(userA, "Same day B", "2020-02-01", null);
+    // Same openedOn, so the higher id leads. Two UUIDv7s minted in one millisecond have no fixed
+    // order, so which one that is is read from the ids, not from the order they were created in.
+    boolean aLeads = sameDayA.toString().compareTo(sameDayB.toString()) > 0;
+    UUID sameDayFirst = aLeads ? sameDayA : sameDayB;
+    UUID sameDaySecond = aLeads ? sameDayB : sameDayA;
+
+    // When: A pages one at a time
+    JsonNode page1 = json.readTree(pageOfIssues(null));
+    JsonNode page2 = json.readTree(pageOfIssues(page1.get("nextCursor").asText()));
+    JsonNode page3 = json.readTree(pageOfIssues(page2.get("nextCursor").asText()));
+
+    // Then: openedOn desc, then id desc; the tombstone never appears
+    assertThat(page1.get("items").get(0).get("id").asText()).isEqualTo(sameDayFirst.toString());
+    assertThat(page1.get("hasMore").asBoolean()).isTrue();
+    assertThat(page2.get("items").get(0).get("id").asText()).isEqualTo(sameDaySecond.toString());
+    assertThat(page2.get("hasMore").asBoolean()).isTrue();
+    assertThat(page3.get("items").get(0).get("id").asText()).isEqualTo(older.toString());
+    assertThat(page3.get("hasMore").asBoolean()).isFalse();
+  }
+
+  @Test
+  void should_readOnlyItsOwnersDiary_when_aSymptomsReadTokenCalls() throws Exception {
+    // Given: a symptoms:read token of A's, and an entry each
+    UUID mine = entry(userA, "2020-03-01", "A via token", null);
+    entry(userB, "2020-03-01", "B via token", null);
+    String token = createToken(userA, "symptoms:read");
+
+    // When/Then
+    mvc.perform(get(ENTRIES).header("Authorization", "Bearer " + token))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.items.length()").value(1))
+        .andExpect(jsonPath("$.items[0].id").value(mine.toString()))
+        .andExpect(content().string(not(containsString("B via token"))));
+    mvc.perform(get(ISSUES).header("Authorization", "Bearer " + token)).andExpect(status().isOk());
+  }
+
+  @Test
+  void should_refuseTheDiary_when_theTokenLacksSymptomsRead() throws Exception {
+    // Given
+    String token = createToken(userA, "sessions:read");
+
+    // When/Then
+    mvc.perform(get(ENTRIES).header("Authorization", "Bearer " + token))
+        .andExpect(status().isForbidden())
+        .andExpect(jsonPath("$.code").value("INSUFFICIENT_SCOPE"));
+  }
+
+  private String pageOfIssues(String cursor) throws Exception {
+    var request = get(ISSUES).param("limit", "1").with(as(userA));
+    if (cursor != null) {
+      request = request.param("cursor", cursor);
+    }
+    return mvc.perform(request)
+        .andExpect(status().isOk())
+        .andReturn()
+        .getResponse()
+        .getContentAsString();
+  }
+
+  private String createToken(UUID userId, String scope) throws Exception {
+    String email =
+        jdbc.queryForObject("SELECT email FROM users WHERE id = ?", String.class, userId);
+    String jwt = AccessTokens.forStoredUser(jdbc, jwtService, userId, email, Role.USER);
+    var created =
+        mvc.perform(
+                post("/api/v1/api-tokens")
+                    .header("Authorization", "Bearer " + jwt)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"name\":\"Diary\",\"scopes\":[\"" + scope + "\"]}"))
+            .andExpect(status().isCreated())
+            .andReturn();
+    return json.readTree(created.getResponse().getContentAsString()).get("token").asText();
+  }
+
+  @Test
+  void should_storeTheEntryEncryptedAndAnswerItsLocation_when_creating() throws Exception {
+    // Given
+    UUID id = UuidV7.generate();
+
+    // When
+    String location =
+        mvc.perform(
+                post(ENTRIES)
+                    .with(as(userA))
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(body(id, "ache on the stairs", null)))
+            .andExpect(status().isCreated())
+            .andExpect(header().string("Cache-Control", "no-store"))
+            .andExpect(jsonPath("$.id").value(id.toString()))
+            .andExpect(jsonPath("$.description").value("ache on the stairs"))
+            .andExpect(jsonPath("$.version").exists())
+            .andReturn()
+            .getResponse()
+            .getHeader("Location");
+
+    // Then: the Location is a real route, and the column holds ciphertext, not the text
+    assertThat(location).isEqualTo("/api/v1/symptoms/" + id);
+    mvc.perform(get(location).with(as(userA))).andExpect(status().isOk());
+    byte[] stored =
+        jdbc.queryForObject(
+            "SELECT description_encrypted FROM symptom_entries WHERE id = ?", byte[].class, id);
+    assertThat(new String(stored, StandardCharsets.UTF_8)).doesNotContain("ache on the stairs");
+    assertThat(
+            jdbc.queryForObject(
+                "SELECT client_updated_at IS NOT NULL FROM symptom_entries WHERE id = ?",
+                Boolean.class,
+                id))
+        .isTrue();
+  }
+
+  @Test
+  void should_return409_when_theIdIsRepeated() throws Exception {
+    // Given
+    UUID id = UuidV7.generate();
+    mvc.perform(
+            post(ENTRIES)
+                .with(as(userA))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body(id, "first", null)))
+        .andExpect(status().isCreated());
+
+    // When/Then
+    mvc.perform(
+            post(ENTRIES)
+                .with(as(userA))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body(id, "second", null)))
+        .andExpect(status().isConflict())
+        .andExpect(jsonPath("$.code").value("DUPLICATE_RESOURCE"));
+    assertThat(
+            jdbc.queryForObject(
+                "SELECT count(*) FROM symptom_entries WHERE id = ?", Integer.class, id))
+        .isOne();
+  }
+
+  @Test
+  void should_return422WithoutWriting_when_theIssueIsAnotherUsers() throws Exception {
+    // Given
+    UUID theirIssue = issue(userB, "B knee", "2020-03-01", null);
+    UUID id = UuidV7.generate();
+
+    // When/Then
+    mvc.perform(
+            post(ENTRIES)
+                .with(as(userA))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body(id, "linked", theirIssue)))
+        .andExpect(status().isUnprocessableEntity())
+        .andExpect(jsonPath("$.code").value("BUSINESS_RULE_VIOLATION"))
+        .andExpect(
+            jsonPath("$.detail")
+                .value(
+                    "A referenced session, exercise or issue does not exist or is not visible to"
+                        + " this account"));
+    assertThat(
+            jdbc.queryForObject(
+                "SELECT count(*) FROM symptom_entries WHERE id = ?", Integer.class, id))
+        .isZero();
+  }
+
+  @Test
+  void should_forbidStorageOnRefusals_when_theHandlerNeverRuns() throws Exception {
+    // Given/When/Then: a bad severity is refused by SymptomValidation inside the handler
+    mvc.perform(
+            post(ENTRIES)
+                .with(as(userA))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    "{\"id\":\"%s\",\"occurredOn\":\"2020-03-01\",\"bodyRegion\":\"KNEE_LEFT\",\"severity\":11}"
+                        .formatted(UuidV7.generate())))
+        .andExpect(status().isBadRequest())
+        .andExpect(header().string("Cache-Control", "no-store"))
+        .andExpect(jsonPath("$.errors[0].field").value("severity"));
+    // And: unreadable JSON never reaches the handler, yet is still not storable
+    mvc.perform(post(ENTRIES).with(as(userA)).contentType(MediaType.APPLICATION_JSON).content("{"))
+        .andExpect(status().isBadRequest())
+        .andExpect(header().string("Cache-Control", containsString("no-store")));
+    mvc.perform(get(ENTRIES + "/not-a-uuid").with(as(userA)))
+        .andExpect(status().isBadRequest())
+        .andExpect(header().string("Cache-Control", containsString("no-store")));
+  }
+
+  @Test
+  void should_createThroughASymptomsWriteToken_when_theSwitchIsOn() throws Exception {
+    // Given
+    String token = createToken(userA, "symptoms:write");
+    UUID id = UuidV7.generate();
+
+    // When/Then
+    mvc.perform(
+            post(ENTRIES)
+                .header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body(id, "via token", null)))
+        .andExpect(status().isCreated());
+    assertThat(
+            jdbc.queryForObject("SELECT user_id FROM symptom_entries WHERE id = ?", UUID.class, id))
+        .isEqualTo(userA);
+  }
+
+  private static String body(UUID id, String description, UUID issueId) {
+    return ("{\"id\":\"%s\",\"occurredOn\":\"2020-03-01\",\"bodyRegion\":\"KNEE_LEFT\","
+            + "\"severity\":4,\"description\":\"%s\"%s}")
+        .formatted(id, description, issueId == null ? "" : ",\"issueId\":\"" + issueId + "\"");
+  }
+
+  private UUID entry(UUID user, String day, String description, UUID issueId) {
+    UUID id = UuidV7.generate();
+    service.createEntry(
+        user,
+        new SymptomEntryPayload(
+            id,
+            LocalDate.parse(day),
+            "KNEE_LEFT",
+            (short) 4,
+            description,
+            null,
+            null,
+            null,
+            issueId,
+            null,
+            null,
+            null,
+            null),
+        CLIENT_AT);
+    return id;
+  }
+
+  private UUID issue(UUID user, String title, String openedOn, String resolvedOn) {
+    UUID id = UuidV7.generate();
+    service.createIssue(
+        user,
+        new SymptomIssuePayload(
+            id,
+            title,
+            "KNEE_LEFT",
+            LocalDate.parse(openedOn),
+            resolvedOn == null ? null : LocalDate.parse(resolvedOn),
+            null,
+            null,
+            null,
+            null),
+        CLIENT_AT);
+    return id;
+  }
+
+  private static RequestPostProcessor as(UUID userId) {
+    CurrentUser principal = new CurrentUser(userId, userId + "@example.com", Role.USER);
+    return authentication(new UsernamePasswordAuthenticationToken(principal, null, List.of()));
+  }
+}

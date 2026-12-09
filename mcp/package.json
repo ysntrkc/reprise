@@ -1,0 +1,38 @@
+{
+  "name": "@reprise/mcp",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "start:http": "node dist/http.js",
+    "generate:types": "openapi-typescript ../docs/openapi.json -o src/api/types.ts",
+    "check:types-current": "git ls-files --error-unmatch src/api/types.ts && npm run generate:types && git diff --exit-code src/api/types.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.3.1",
+    "zod": "^4.6.6"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.17.0",
+    "@modelcontextprotocol/client": "^2.3.1",
+    "@types/node": "^24.13.3",
+    "@vitest/coverage-v8": "4.1.11",
+    "eslint": "^9.17.0",
+    "openapi-typescript": "^7.5.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "^8.19.0",
+    "vitest": "4.1.11"
+  },
+  "overrides": {
+    "openapi-typescript": {
+      "typescript": "$typescript"
+    }
+  }
+}

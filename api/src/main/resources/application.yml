@@ -1,0 +1,258 @@
+spring:
+  application:
+    name: reprise
+  config:
+    import: optional:file:/run/secrets/
+  datasource:
+    hikari:
+      data-source-properties:
+        # pgjdbc's default is true, and true means the driver copies PostgreSQL's `Detail:` line
+        # into the exception message and inlines every bound parameter of a failed batch. A
+        # duplicate registration therefore produced an exception whose text held the submitted
+        # email address *and* the bcrypt hash of the password — and Hibernate's SqlExceptionHelper
+        # prints that text at ERROR before any code in this project has seen the exception, so no
+        # amount of care in the exception handler could have stopped it. Requirements 4.4 puts no
+        # level on "email addresses are never logged" and constraint 17 puts none on the hash.
+        #
+        # Every profile, not just prod: a value that must never be logged must never be logged in
+        # development either, and the suite asserts it (AuthRegistrationIT stages a real unique
+        # violation and reads the log back). What is kept is the part that identifies the fault
+        # without quoting the request — the SQLSTATE, the statement text and the constraint name.
+        logServerErrorDetail: false
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+          batch_size: 50
+        order_inserts: true
+        order_updates: true
+  flyway:
+    enabled: true
+    baseline-on-migrate: false
+    validate-on-migrate: true
+  servlet:
+    multipart:
+      # Boot's own default is 1MB, which a year of training in FULL CSV passes: 38 columns times a
+      # few thousand set rows. 8MB is the other bound -- the api container runs with mem_limit 448m
+      # and the import reads the upload into memory to sniff its format, so the limit is what stops
+      # one request from deciding how much of that is left. A file over it is refused with 413
+      # rather than truncated.
+      max-file-size: 8MB
+      max-request-size: 10MB
+  jackson:
+    # Absent fields are omitted, not null: nextCursor with no next page simply is not there.
+    default-property-inclusion: non_null
+    datatype:
+      datetime:
+        # Not `serialization:` — Jackson 3 moved WRITE_DATES_AS_TIMESTAMPS off SerializationFeature
+        # and onto DateTimeFeature, which Boot binds under this prefix. Left where it was, the whole
+        # of `spring.jackson` fails to bind and every context in the application refuses to start.
+        # Kept explicit although Jackson 3 already defaults it off: every timestamp this API emits
+        # is an ISO-8601 Instant, and that is a contract with the client, not a default to inherit.
+        write-dates-as-timestamps: false
+  threads:
+    virtual:
+      enabled: true
+
+server:
+  compression:
+    enabled: true
+    mime-types: application/json
+  error:
+    include-message: never
+    include-stacktrace: never
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+  health:
+    mail:
+      # spring-boot-starter-mail brings a health indicator that opens an SMTP connection on
+      # every probe. /actuator/health is what the container is judged by, and a relay somebody
+      # else operates being unreachable does not make this application unhealthy — it would
+      # only get a perfectly serving instance restarted. A failed send is logged and lost;
+      # nothing retries it, and the user asks for another link. That is a mail problem, not a
+      # liveness signal.
+      enabled: false
+  metrics:
+    tags:
+      application: reprise
+
+logging:
+  level:
+    # Pinned above DEBUG, deliberately, and it is the only logger this file names. When a flush
+    # fails Hibernate prints every field of every entity in it — the bcrypt hash, the email
+    # address, and from the symptom feature onward the plaintext of columns that are encrypted at
+    # the application layer precisely so they never sit anywhere in the clear (Key Decision 5).
+    # Requirements 4.4 puts no level on "email addresses are never logged", so `org.hibernate:
+    # DEBUG` — an ordinary thing for an operator to reach for while diagnosing a failing write —
+    # must not be the thing that publishes them.
+    #
+    # A default, not a lock: naming this logger explicitly still turns it back on, which is the
+    # deliberate act it should be. AuthRegistrationIT raises org.hibernate to DEBUG around a real
+    # unique violation and reads the log back, so this line is asserted rather than trusted.
+    org.hibernate.internal.util.EntityPrinter: INFO
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: false
+
+app:
+  oauth:
+    issuer: http://localhost:8080
+    resource: http://localhost:8090/mcp
+    access-ttl: PT1H
+    refresh-ttl: P30D
+    clients:
+      - client-id: https://chatgpt.com/oauth/client.json
+        name: ChatGPT
+      - client-id: https://claude.ai/oauth/mcp-oauth-client-metadata
+        name: Claude
+      - client-id: https://claude.ai/oauth/claude-code-client-metadata
+        name: Claude Code
+  features:
+    mcp-write-tools: false
+  cors:
+    allowed-origins: ""
+  jwt:
+    access-ttl: PT15M
+    refresh-ttl: P30D
+    issuer: https://api.reprise.io
+    # No default on purpose: a deployment that forgets JWT_SECRET must fail to start rather
+    # than sign everyone's tokens with a value published in this repository. The dev and test
+    # profiles override this with a throwaway key of their own.
+    secret: ${JWT_SECRET}
+  encryption:
+    active-key-id: 1
+    keys:
+      1: ${FIELD_ENCRYPTION_KEY}
+  auth:
+    # Unset by default, and an unset code means "no bootstrap", never "any code works". It is
+    # accepted only while the users table is empty and it creates the first ADMIN, so a
+    # deployment that already has an administrator can leave it blank for good.
+    bootstrap-invite-code: ${BOOTSTRAP_INVITE_CODE:}
+    password-reset-ttl: PT30M
+    # Where the emailed link points: the PWA route that collects a new password and posts it
+    # back with the token. The default is the Vite dev server, so a local checkout works.
+    reset-url: ${APP_RESET_URL:http://localhost:5173/reset-password}
+    client-attempts: 5
+    client-window: PT15M
+    # The same fifteen minutes counted per submitted email address instead of per client
+    # address, so a botnet that never reuses an IP still runs out of guesses at one account.
+    # Four times the per-address budget on purpose: anybody who knows an address can spend
+    # this on the owner's behalf, so a number tight enough to be a second brute-force limit
+    # would be a lockout switch. Twenty attempts per quarter of an hour is far more than a
+    # person mistyping their own password reaches and far less than a password list needs.
+    #
+    # Raise this if somebody is being locked out rather than guessed at: one client address may
+    # spend five, so four addresses suffice to hold one account's budget at zero, and
+    # /auth/password/forgot needs no credential to do it with.
+    account-attempts: 20
+    account-window: PT15M
+    # PUT /users/me/password, counted per authenticated caller rather than per address. The
+    # exposure is not the guess — the caller already holds a token for the account — but the
+    # CPU: `currentPassword` is verified with bcrypt at strength 12, and calling that in
+    # parallel is a cheap way to saturate a single VPS. Nobody changes their password five
+    # times in a quarter of an hour by accident.
+    password-change-attempts: 5
+    password-change-window: PT15M
+    # How long a token row survives its own expiry. Not "how long until it is cleaned up" —
+    # a refresh generation is deleted only once it has been dead for this long, because the
+    # revoked row is what reuse detection recognises when a stolen generation is replayed.
+    # Chosen to equal today's app.jwt.refresh-ttl, which buys thirty days in which a *stolen*
+    # generation is still met by the row that ends the family: it can be exchanged for only as
+    # long as it is unexpired, and the evidence outlives that by this window.
+    #
+    # Not "any point in a chain's life", which is what this comment used to claim. A generation
+    # is deleted 60 days after it was created (30d TTL + 30d retention), so a family that has
+    # been rotating longer than that no longer holds its earliest generations. The consequence
+    # for a thief is nil — an expired generation buys nothing — but a legitimate client coming
+    # back after more than 60 days offline presents a token that gets a bare 401 rather than
+    # ending a family somebody else may still be rotating.
+    #
+    # It does NOT track that setting: nothing derives one from the other and nothing asserts
+    # they match, so changing refresh-ttl leaves this number where it is. That is deliberate —
+    # they answer different questions — but it means "one further refresh-ttl" is a statement
+    # about the two values today and not an invariant.
+    refresh-token-retention: P30D
+    # Shorter, because nothing detects anything by finding a spent reset token: an unknown
+    # link, an expired one and a redeemed one are answered identically, so the row buys only
+    # a short "this account was recovered, and when" trail. The token itself lives 30 minutes.
+    reset-token-retention: P7D
+    # 03:15 UTC daily, before the account purge at 03:30.
+    # The zone is pinned on the annotation, not here — see AuthTokenCleanupJob.sweep for what an
+    # unpinned expression actually falls back to, which is not the JVM default directly.
+    #
+    # No ${VAR:...} wrapper, deliberately. @Scheduled resolves this through the Environment, so
+    # APP_AUTH_TOKEN_CLEANUP_CRON already overrides it by Spring's own relaxed name mapping —
+    # naming a second variable here would create two knobs for one value and leave nobody sure
+    # which wins.
+    #
+    # An unset value fails startup ("Could not resolve placeholder") and a malformed one fails
+    # it too ("Cron expression must consist of 6 fields"), so neither can disable the sweep
+    # quietly. Exactly one value can: "-", which makes Spring skip the task entirely. Not
+    # "registered but never fires" — the task is never registered at all and never appears in
+    # ScheduledTaskHolder, so ScheduledJobsIT would fail rather than the sweep going silent.
+    token-cleanup-cron: 0 15 3 * * *
+  account:
+    purge-cron: 0 30 3 * * *
+  push:
+    # Blank keys switch reminders off; they are not an error. A key pair that does not match fails
+    # startup instead (VapidKeys), because every push service would refuse it silently. Both are
+    # base64url: the 65-byte public point and the 32-byte private scalar. subject is required once
+    # the keys are set.
+    public-key: ${VAPID_PUBLIC_KEY:}
+    private-key: ${VAPID_PRIVATE_KEY:}
+    subject: ${VAPID_SUBJECT:}
+  notifications:
+    # Every minute, UTC. Read by @Scheduled from an annotation attribute, so it is not a component
+    # of VapidProperties.
+    reminder-cron: 0 * * * * *
+  catalog:
+    # A default belongs here, unlike MAIL_HOST and APP_RESET_URL: the feed is public, identical
+    # for every deployment, and nobody has a value of their own to choose — so a missing variable
+    # must not stop a container over it. EXERCISE_CATALOGUE_URL still wins where a mirror is
+    # needed, and CatalogProperties binds this as a URI rather than a String so an unset
+    # ${EXERCISE_CATALOGUE_URL} — which this binder resolves leniently, into its own literal text —
+    # is rejected at bind time instead of being fetched.
+    url: ${EXERCISE_CATALOGUE_URL:https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/dist/exercises.json}
+    # The second feed (sub-project 15): wger's exerciseinfo, paged. Public and identical for every
+    # deployment, so it has a default exactly as url does; WGER_CATALOGUE_URL wins where needed.
+    wger-url: ${WGER_CATALOGUE_URL:https://wger.de/api/v2/exerciseinfo/?limit=100}
+    # Sunday 04:00 UTC. Read by @Scheduled from an annotation attribute, so it is deliberately not
+    # a component of CatalogProperties — see the class for why a bound record cannot feed one.
+    # The ${VAR:default} wrapper, unlike app.auth.token-cleanup-cron's bare value, is what makes
+    # EXERCISE_CATALOGUE_REFRESH_CRON real: that name is the documented contract in
+    # docs/reprise-environment-config.md, and relaxed binding alone would only answer to
+    # APP_CATALOG_REFRESH_CRON.
+    refresh-cron: ${EXERCISE_CATALOGUE_REFRESH_CRON:0 0 4 * * SUN}
+    # Import at startup when the catalogue is empty. A fresh database and a weekly cron means an
+    # empty catalogue for up to a week, and an application whose exercise list is blank looks
+    # broken rather than un-refreshed. Switching it off leaves the weekly job as the only importer.
+    #
+    # Declared here rather than left to a default inside the binder so the value is visible where
+    # every other catalogue setting is — and so BooleanPropertyGuard covers it in prod, which it
+    # only does for keys the profiles actually declare.
+    seed-on-startup: true
+    # Exercise images (sub-project 23): the free-exercise-db pictures, mirrored into the
+    # exercise_media volume that Caddy serves at /media/exercises/. Off by default so tests and dev
+    # never download; application-prod.yml turns it on. base-url must end with '/'.
+    images:
+      enabled: false
+      base-url: https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/
+      dir: /app/data/media/exercises
+      max-file-bytes: 2097152

@@ -1,0 +1,8 @@
+.git
+target
+api/target
+web
+mcp
+docs
+*.md
+.env

@@ -1,0 +1,17 @@
+<!-- @dsCard group="Stats" height=260 subtitle="Personal records for one exercise" -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>RecordList — preview</title>
+<style>body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-sans)} #root{max-width:430px;padding:16px}</style></head>
+<body>
+<div id="root"></div>
+<script>
+  var R = window.Reprise, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h(R.RecordList, { records: [
+    { label: 'Heaviest set', meta: '24 Sep · 90 × 3', value: '90', unit: 'kg' },
+    { label: 'Estimated 1RM', meta: '24 Sep · from 90 × 3', value: '98.2', unit: 'kg' },
+    { label: 'Most reps at 80 kg', meta: '12 Sep', value: '10', unit: 'reps' },
+    { label: 'Session volume', meta: '30 Sep · 5 sets', value: '3.9', unit: 't' }] }));
+</script>
+</body>
+</html>

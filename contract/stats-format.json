@@ -1,0 +1,133 @@
+{
+  "formatEstimate": [
+    {"name": "Round down to half a kilogram", "value": 116.67, "weightUnit": "kg", "expected": "116.5 kg"},
+    {"name": "Round up to a whole kilogram", "value": 116.8, "weightUnit": "kg", "expected": "117 kg"},
+    {"name": "Keep a whole kilogram", "value": 100, "weightUnit": "kg", "expected": "100 kg"},
+    {"name": "Round to a whole pound", "value": 116.67, "weightUnit": "lb", "expected": "257 lb"}
+  ],
+  "formatPercent": [
+    {"name": "Round a positive percentage to one decimal", "value": 13.89, "expected": "+13.9 %"},
+    {"name": "Write a true minus sign", "value": -3.2, "expected": "−3.2 %"},
+    {"name": "Write zero without a sign", "value": 0, "expected": "0 %"}
+  ],
+  "formatTrend": [
+    {
+      "name": "Describe a gain over the whole range",
+      "trend": {"direction": "UP", "totalChange": 12.5, "totalChangePercent": 13.89},
+      "unit": "kg",
+      "expected": "+12.5 kg (+13.9 %) over range"
+    },
+    {
+      "name": "Describe a loss over the whole range",
+      "trend": {"direction": "DOWN", "totalChange": -5, "totalChangePercent": -4.76},
+      "unit": "kg",
+      "expected": "−5 kg (−4.8 %) over range"
+    },
+    {"name": "Omit a missing percentage", "trend": {"direction": "UP", "totalChange": 12.5, "totalChangePercent": null}, "unit": "kg", "expected": "+12.5 kg over range"},
+    {
+      "name": "Label the estimate trend as over range",
+      "trend": {"direction": "UP", "totalChange": 10, "totalChangePercent": 10},
+      "unit": "kg",
+      "weightUnit": "kg",
+      "estimate": true,
+      "expected": "+10 kg (+10 %) over range"
+    },
+    {
+      "name": "Round an estimated trend change to a half kilogram",
+      "trend": {"direction": "UP", "totalChange": 116.67, "totalChangePercent": null},
+      "unit": "kg",
+      "weightUnit": "kg",
+      "estimate": true,
+      "expected": "+116.5 kg over range"
+    }
+  ],
+  "formatRecordValue": [
+    {"name": "Round an estimated record", "record": {"recordType": "EST_1RM", "unit": "kg", "value": 116.67}, "weightUnit": "kg", "expected": "116.5 kg"},
+    {"name": "Keep the measured weight", "record": {"recordType": "MAX_WEIGHT", "unit": "kg", "value": 116.67}, "weightUnit": "kg", "expected": "116.67 kg"},
+    {"name": "Group the digits in a volume record", "record": {"recordType": "MAX_VOLUME", "unit": "kg", "value": 5400}, "weightUnit": "kg", "expected": "5,400 kg"}
+  ],
+  "formatProducingSet": [
+    {"name": "Distance in time", "set": {"reps": null, "weightKg": null, "perSide": false, "durationSeconds": 3000, "distanceKm": 10}, "expected": "10 km in 50:00"},
+    {"name": "Distance only", "set": {"reps": null, "weightKg": null, "perSide": false, "durationSeconds": null, "distanceKm": 10}, "expected": "10 km"},
+    {"name": "Load per side with reps", "set": {"reps": 8, "weightKg": 40, "perSide": true, "durationSeconds": null, "distanceKm": null}, "expected": "40 kg per side × 8"},
+    {"name": "Load with reps", "set": {"reps": 3, "weightKg": 95, "perSide": false, "durationSeconds": null, "distanceKm": null}, "expected": "95 kg × 3"},
+    {"name": "Load only", "set": {"reps": null, "weightKg": 95, "perSide": false, "durationSeconds": null, "distanceKm": null}, "expected": "95 kg"},
+    {"name": "Reps only", "set": {"reps": 12, "weightKg": null, "perSide": false, "durationSeconds": null, "distanceKm": null}, "expected": "12 reps"},
+    {"name": "Duration only", "set": {"reps": null, "weightKg": null, "perSide": false, "durationSeconds": 90, "distanceKm": null}, "expected": "1:30"},
+    {"name": "No logged measures", "set": {"reps": null, "weightKg": null, "perSide": false, "durationSeconds": null, "distanceKm": null}, "expected": null}
+  ],
+  "chartSummary": [
+    {
+      "name": "Summarize several measurements",
+      "label": "Weight",
+      "points": [{"date": "2026-09-01", "value": 80}, {"date": "2026-09-22", "value": 78.5}],
+      "unit": "kg",
+      "itemNoun": "measurement",
+      "expected": "Weight over 2 measurements, from 80 kg to 78.5 kg"
+    },
+    {"name": "Summarize an empty measurement series", "label": "Weight", "points": [], "unit": "kg", "itemNoun": "measurement", "expected": "Weight, no measurements"},
+    {
+      "name": "Summarize several sessions",
+      "label": "e1RM",
+      "points": [{"date": "2026-07-18", "value": 90}, {"date": "2026-08-01", "value": 95}, {"date": "2026-08-09", "value": 102.5}],
+      "unit": "kg",
+      "expected": "e1RM over 3 sessions, from 90 kg to 102.5 kg"
+    },
+    {"name": "Summarize one timed session", "label": "Time", "points": [{"date": "2026-08-09", "value": 90}], "unit": "s", "expected": "Time, 1 session, 1:30"},
+    {"name": "Summarize an empty session series", "label": "Time", "points": [], "unit": "s", "expected": "Time, no sessions"},
+    {
+      "name": "Summarize multiple estimates in kilograms",
+      "label": "e1RM",
+      "points": [{"date": "2026-10-01", "value": 101.234}, {"date": "2026-10-02", "value": 103.376}],
+      "unit": "kg",
+      "itemNoun": "session",
+      "weightUnit": "kg",
+      "estimate": true,
+      "expected": "e1RM over 2 sessions, from 101 kg to 103.5 kg"
+    },
+    {
+      "name": "Summarize one estimate in kilograms",
+      "label": "e1RM",
+      "points": [{"date": "2026-10-01", "value": 101.234}],
+      "unit": "kg",
+      "itemNoun": "session",
+      "weightUnit": "kg",
+      "estimate": true,
+      "expected": "e1RM, 1 session, 101 kg"
+    },
+    {
+      "name": "Summarize multiple estimates in pounds",
+      "label": "e1RM",
+      "points": [{"date": "2026-10-01", "value": 101.234}, {"date": "2026-10-02", "value": 103.376}],
+      "unit": "kg",
+      "itemNoun": "session",
+      "weightUnit": "lb",
+      "estimate": true,
+      "expected": "e1RM over 2 sessions, from 223 lb to 228 lb"
+    },
+    {
+      "name": "Summarize one estimate in pounds",
+      "label": "e1RM",
+      "points": [{"date": "2026-10-01", "value": 101.234}],
+      "unit": "kg",
+      "itemNoun": "session",
+      "weightUnit": "lb",
+      "estimate": true,
+      "expected": "e1RM, 1 session, 223 lb"
+    }
+  ],
+  "unsyncedMessage": [
+    {"name": "One unsynced session", "count": 1, "expected": "1 session on this device isn't synced yet and isn't counted."},
+    {"name": "Several unsynced sessions", "count": 3, "expected": "3 sessions on this device aren't synced yet and aren't counted."}
+  ],
+  "formatCalendarDay": [
+    {"name": "Write the stored calendar day", "date": {"year": 2026, "month": 8, "day": 9}, "expected": "9 Aug 2026"}
+  ],
+  "formatIsoDay": [
+    {"name": "Write the ISO day as sent", "value": "2026-08-09", "expected": "9 Aug 2026"},
+    {"name": "Pass through an unreadable ISO day", "value": "garbage", "expected": "garbage"}
+  ],
+  "formatTime": [
+    {"name": "Write the fetched-at time in the device zone", "epochMs": 1789162320000, "zone": "America/Los_Angeles", "expected": "14:32"}
+  ]
+}

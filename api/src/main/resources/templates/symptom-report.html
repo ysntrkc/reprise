@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Symptom report</title>
+    <style>
+      @page { size: A4; margin: 16mm 14mm; }
+      body { color: #1f2937; font-family: 'DejaVu Sans', sans-serif; font-size: 9pt; line-height: 1.35; }
+      h1 { color: #111827; font-size: 19pt; margin: 0 0 5mm 0; }
+      h2 { color: #111827; font-size: 13pt; margin: 7mm 0 2.5mm 0; }
+      h3 { color: #111827; font-size: 11pt; margin: 5mm 0 2mm 0; }
+      table { border-collapse: collapse; margin-bottom: 4mm; width: 100%; }
+      th, td { border: 0.3pt solid #9ca3af; padding: 1.6mm 2mm; text-align: left; }
+      th { background: #eef2ff; color: #312e81; font-weight: bold; }
+      .number { text-align: right; }
+      .chart { border: 0.3pt solid #d1d5db; display: block; height: 40mm; margin-bottom: 3mm; width: 100%; }
+      .axis { stroke: #6b7280; stroke-width: 1; }
+      .gridline { stroke: #e5e7eb; stroke-width: 0.5; }
+      .chart-label { fill: #374151; font-family: 'DejaVu Sans', sans-serif; font-size: 8px; }
+      .chart-line { fill: none; stroke: #4f46e5; stroke-width: 1.5; }
+      .point { fill: #4f46e5; }
+      .issue { page-break-inside: avoid; margin-bottom: 4mm; }
+      .region-chart { page-break-inside: avoid; margin-bottom: 4mm; }
+      .meta { color: #4b5563; margin: 0 0 2mm 0; }
+    </style>
+  </head>
+  <body>
+    <h1>Symptom report</h1>
+    <table>
+      <tbody>
+        <tr>
+          <th scope="row">Date range</th>
+          <td th:text="${model.header.range}">2026-09-01 to 2026-09-30</td>
+        </tr>
+        <tr>
+          <th scope="row">Generated at</th>
+          <td th:text="${model.header.generatedAt}">2026-09-27T06:35:00Z</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>Severity by region</h2>
+    <div class="region-chart" th:each="chart : ${model.charts}">
+      <h3 th:text="${chart.region}">Region name</h3>
+      <svg class="chart" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 528 120" role="img" aria-label="Severity chart">
+        <line class="axis" th:attr="x1=${chart.geometry.plotLeft},y1=${chart.geometry.plotBottom},x2=${chart.geometry.plotRight},y2=${chart.geometry.plotBottom}" />
+        <line class="axis" th:attr="x1=${chart.geometry.plotLeft},y1=${chart.geometry.plotTop},x2=${chart.geometry.plotLeft},y2=${chart.geometry.plotBottom}" />
+        <g th:each="tick : ${chart.geometry.ticks}">
+          <line class="gridline" th:attr="x1=${chart.geometry.plotLeft},y1=${tick.y},x2=${chart.geometry.plotRight},y2=${tick.y}" />
+          <text class="chart-label" text-anchor="end" x="30" dy="3" th:attr="y=${tick.y}" th:text="${tick.value}">0</text>
+        </g>
+        <polyline class="chart-line" th:if="${!#strings.isEmpty(chart.geometry.polyline)}" th:attr="points=${chart.geometry.polyline}" />
+        <circle class="point" th:each="pt : ${chart.geometry.points}" th:attr="cx=${pt.x},cy=${pt.y}" r="3" />
+        <text class="chart-label" th:each="lbl : ${chart.geometry.xLabels}"
+              th:attr="x=${lbl.x},text-anchor=${lbl.anchor}"
+              y="118"
+              th:text="${lbl.text}">2026-09-01</text>
+      </svg>
+    </div>
+
+    <h2>Issues</h2>
+    <div class="issue" th:each="issue : ${model.issues}">
+      <h3 th:text="${issue.title}">Issue title</h3>
+      <p class="meta">
+        <span th:text="${issue.region}">Region</span>
+        <span th:if="${issue.openedOn != null}" th:text="| · Opened ${issue.openedOn}|"> · Opened 2026-09-01</span>
+        <span th:if="${issue.resolvedOn != null}" th:text="| · Resolved ${issue.resolvedOn}|"> · Resolved 2026-09-10</span>
+        <span th:unless="${issue.resolvedOn != null}"> · Active</span>
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th class="number">Severity</th>
+            <th>Region</th>
+            <th>Description</th>
+            <th>Training context</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="line : ${issue.entries}">
+            <td th:text="${line.occurredOn}">2026-09-01</td>
+            <td class="number" th:text="${line.severity}">0</td>
+            <td th:text="${line.region}">Region</td>
+            <td th:text="${line.description}">Description</td>
+            <td th:text="${line.trainingContext}">Training context</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Standalone symptoms</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th class="number">Severity</th>
+          <th>Region</th>
+          <th>Description</th>
+          <th>Training context</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="line : ${model.standalone}">
+          <td th:text="${line.occurredOn}">2026-09-01</td>
+          <td class="number" th:text="${line.severity}">0</td>
+          <td th:text="${line.region}">Region</td>
+          <td th:text="${line.description}">Description</td>
+          <td th:text="${line.trainingContext}">Training context</td>
+        </tr>
+      </tbody>
+    </table>
+  </body>
+</html>

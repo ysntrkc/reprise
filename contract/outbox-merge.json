@@ -1,0 +1,397 @@
+{
+  "mergeMutation": [
+    {
+      "name": "stores the incoming unchanged when nothing is pending",
+      "pending": null,
+      "incoming": {
+        "entityType": "ROUTINE",
+        "entityId": "r1",
+        "operation": "UPSERT",
+        "baseVersion": 2,
+        "clientUpdatedAt": "2026-08-26T10:00:00Z",
+        "queuedAt": "2026-08-26T10:00:00Z",
+        "payload": {
+          "name": "first"
+        }
+      },
+      "expected": {
+        "action": "store",
+        "mutation": {
+          "entityType": "ROUTINE",
+          "entityId": "r1",
+          "operation": "UPSERT",
+          "baseVersion": 2,
+          "clientUpdatedAt": "2026-08-26T10:00:00Z",
+          "queuedAt": "2026-08-26T10:00:00Z",
+          "payload": {
+            "name": "first"
+          },
+          "inFlightSince": null
+        }
+      }
+    },
+    {
+      "name": "clears the in-flight marker when a user write replaces a record on the wire",
+      "pending": {
+        "entityType": "ROUTINE",
+        "entityId": "r1",
+        "operation": "UPSERT",
+        "baseVersion": 2,
+        "clientUpdatedAt": "2026-08-26T10:00:00Z",
+        "queuedAt": "2026-08-26T10:00:00Z",
+        "payload": {
+          "name": "first"
+        },
+        "inFlightSince": "2026-08-26T10:30:00Z"
+      },
+      "incoming": {
+        "entityType": "ROUTINE",
+        "entityId": "r1",
+        "operation": "UPSERT",
+        "baseVersion": 2,
+        "clientUpdatedAt": "2026-08-26T10:00:00Z",
+        "queuedAt": "2026-08-26T10:00:00Z",
+        "payload": {
+          "name": "second"
+        }
+      },
+      "expected": {
+        "action": "store",
+        "mutation": {
+          "entityType": "ROUTINE",
+          "entityId": "r1",
+          "operation": "UPSERT",
+          "baseVersion": 2,
+          "clientUpdatedAt": "2026-08-26T10:00:00Z",
+          "queuedAt": "2026-08-26T10:00:00Z",
+          "payload": {
+            "name": "second"
+          },
+          "inFlightSince": null
+        }
+      }
+    },
+    {
+      "name": "clears the waiting state when an edit merges in",
+      "pending": {
+        "entityType": "ROUTINE",
+        "entityId": "r1",
+        "operation": "UPSERT",
+        "baseVersion": 2,
+        "clientUpdatedAt": "2026-08-26T10:00:00Z",
+        "queuedAt": "2026-08-26T10:00:00Z",
+        "payload": {
+          "name": "first"
+        },
+        "waitingOn": "UNRESOLVED_REFERENCE",
+        "waitingSince": "2026-09-23T10:05:00Z",
+        "inFlightSince": "2026-09-23T10:30:00Z"
+      },
+      "incoming": {
+        "entityType": "ROUTINE",
+        "entityId": "r1",
+        "operation": "UPSERT",
+        "baseVersion": 2,
+        "clientUpdatedAt": "2026-08-26T10:00:00Z",
+        "queuedAt": "2026-08-26T10:00:00Z",
+        "payload": {
+          "issueId": null
+        }
+      },
+      "expected": {
+        "action": "store",
+        "mutation": {
+          "entityType": "ROUTINE",
+          "entityId": "r1",
+          "operation": "UPSERT",
+          "baseVersion": 2,
+          "clientUpdatedAt": "2026-08-26T10:00:00Z",
+          "queuedAt": "2026-08-26T10:00:00Z",
+          "payload": {
+            "issueId": null
+          },
+          "inFlightSince": null
+        }
+      }
+    },
+    {
+      "name": "stores the delete when the create it would drop is already in flight",
+      "pending": {
+        "entityType": "ROUTINE",
+        "entityId": "r1",
+        "operation": "UPSERT",
+        "baseVersion": null,
+        "clientUpdatedAt": "2026-08-26T10:00:00Z",
+        "queuedAt": "2026-08-26T10:00:00Z",
+        "payload": {
+          "name": "first"
+        },
+        "inFlightSince": "2026-08-26T10:30:00Z"
+      },
+      "incoming": {
+        "entityType": "ROUTINE",
+        "entityId": "r1",
+        "operation": "DELETE",
+        "baseVersion": null,
+        "clientUpdatedAt": "2026-08-26T10:00:00Z",
+        "queuedAt": "2026-08-26T10:00:00Z"
+      },
+      "expected": {
+        "action": "store",
+        "mutation": {
+          "entityType": "ROUTINE",
+          "entityId": "r1",
+          "operation": "DELETE",
+          "baseVersion": null,
+          "clientUpdatedAt": "2026-08-26T10:00:00Z",
+          "queuedAt": "2026-08-26T10:00:00Z",
+          "inFlightSince": null
+        }
+      }
+    },
+    {
+      "name": "keeps the original base version when two upserts merge",
+      "pending": {
+        "entityType": "ROUTINE",
+        "entityId": "r1",
+        "operation": "UPSERT",
+        "baseVersion": 2,
+        "clientUpdatedAt": "2026-08-26T10:00:00Z",
+        "queuedAt": "2026-08-26T10:00:00Z",
+        "payload": {
+          "name": "first"
+        }
+      },
+      "incoming": {
+        "entityType": "ROUTINE",
+        "entityId": "r1",
+        "operation": "UPSERT",
+        "baseVersion": 7,
+        "clientUpdatedAt": "2026-08-26T11:00:00Z",
+        "queuedAt": "2026-08-26T10:00:00Z",
+        "payload": {
+          "name": "second"
+        }
+      },
+      "expected": {
+        "action": "store",
+        "mutation": {
+          "entityType": "ROUTINE",
+          "entityId": "r1",
+          "operation": "UPSERT",
+          "baseVersion": 2,
+          "clientUpdatedAt": "2026-08-26T11:00:00Z",
+          "queuedAt": "2026-08-26T10:00:00Z",
+          "payload": {
+            "name": "second"
+          },
+          "inFlightSince": null
+        }
+      }
+    },
+    {
+      "name": "keeps the original queued-at when two upserts merge",
+      "pending": {
+        "entityType": "ROUTINE",
+        "entityId": "r1",
+        "operation": "UPSERT",
+        "baseVersion": 2,
+        "clientUpdatedAt": "2026-08-26T10:00:00Z",
+        "queuedAt": "2026-08-26T10:00:00Z",
+        "payload": {
+          "name": "first"
+        }
+      },
+      "incoming": {
+        "entityType": "ROUTINE",
+        "entityId": "r1",
+        "operation": "UPSERT",
+        "baseVersion": 2,
+        "clientUpdatedAt": "2026-08-26T10:00:00Z",
+        "queuedAt": "2026-08-26T10:05:00Z",
+        "payload": {
+          "name": "second"
+        }
+      },
+      "expected": {
+        "action": "store",
+        "mutation": {
+          "entityType": "ROUTINE",
+          "entityId": "r1",
+          "operation": "UPSERT",
+          "baseVersion": 2,
+          "clientUpdatedAt": "2026-08-26T10:00:00Z",
+          "queuedAt": "2026-08-26T10:00:00Z",
+          "payload": {
+            "name": "second"
+          },
+          "inFlightSince": null
+        }
+      }
+    },
+    {
+      "name": "drops both when a row created offline is deleted before it synced",
+      "pending": {
+        "entityType": "ROUTINE",
+        "entityId": "r1",
+        "operation": "UPSERT",
+        "baseVersion": null,
+        "clientUpdatedAt": "2026-08-26T10:00:00Z",
+        "queuedAt": "2026-08-26T10:00:00Z",
+        "payload": {
+          "name": "first"
+        }
+      },
+      "incoming": {
+        "entityType": "ROUTINE",
+        "entityId": "r1",
+        "operation": "DELETE",
+        "baseVersion": null,
+        "clientUpdatedAt": "2026-08-26T10:00:00Z",
+        "queuedAt": "2026-08-26T10:00:00Z"
+      },
+      "expected": {
+        "action": "drop"
+      }
+    },
+    {
+      "name": "deletes at the original base version when an existing row is edited then deleted",
+      "pending": {
+        "entityType": "ROUTINE",
+        "entityId": "r1",
+        "operation": "UPSERT",
+        "baseVersion": 4,
+        "clientUpdatedAt": "2026-08-26T10:00:00Z",
+        "queuedAt": "2026-08-26T10:00:00Z",
+        "payload": {
+          "name": "edited"
+        }
+      },
+      "incoming": {
+        "entityType": "ROUTINE",
+        "entityId": "r1",
+        "operation": "DELETE",
+        "baseVersion": 99,
+        "clientUpdatedAt": "2026-08-26T10:00:00Z",
+        "queuedAt": "2026-08-26T10:00:00Z"
+      },
+      "expected": {
+        "action": "store",
+        "mutation": {
+          "entityType": "ROUTINE",
+          "entityId": "r1",
+          "operation": "DELETE",
+          "baseVersion": 4,
+          "clientUpdatedAt": "2026-08-26T10:00:00Z",
+          "queuedAt": "2026-08-26T10:00:00Z",
+          "inFlightSince": null
+        }
+      }
+    },
+    {
+      "name": "drops both when the pending create is new even if the delete carries a version",
+      "pending": {
+        "entityType": "ROUTINE",
+        "entityId": "r1",
+        "operation": "UPSERT",
+        "baseVersion": null,
+        "clientUpdatedAt": "2026-08-26T10:00:00Z",
+        "queuedAt": "2026-08-26T10:00:00Z",
+        "payload": {
+          "name": "first"
+        }
+      },
+      "incoming": {
+        "entityType": "ROUTINE",
+        "entityId": "r1",
+        "operation": "DELETE",
+        "baseVersion": 5,
+        "clientUpdatedAt": "2026-08-26T10:00:00Z",
+        "queuedAt": "2026-08-26T10:00:00Z"
+      },
+      "expected": {
+        "action": "drop"
+      }
+    },
+    {
+      "name": "stores the delete when the pending edit has a version though the delete does not",
+      "pending": {
+        "entityType": "ROUTINE",
+        "entityId": "r1",
+        "operation": "UPSERT",
+        "baseVersion": 3,
+        "clientUpdatedAt": "2026-08-26T10:00:00Z",
+        "queuedAt": "2026-08-26T10:00:00Z",
+        "payload": {
+          "name": "edited"
+        }
+      },
+      "incoming": {
+        "entityType": "ROUTINE",
+        "entityId": "r1",
+        "operation": "DELETE",
+        "baseVersion": null,
+        "clientUpdatedAt": "2026-08-26T10:00:00Z",
+        "queuedAt": "2026-08-26T10:00:00Z"
+      },
+      "expected": {
+        "action": "store",
+        "mutation": {
+          "entityType": "ROUTINE",
+          "entityId": "r1",
+          "operation": "DELETE",
+          "baseVersion": 3,
+          "clientUpdatedAt": "2026-08-26T10:00:00Z",
+          "queuedAt": "2026-08-26T10:00:00Z",
+          "inFlightSince": null
+        }
+      }
+    },
+    {
+      "name": "keeps the stamps earlier pushes carried when an edit merges in",
+      "pending": {
+        "entityType": "ROUTINE",
+        "entityId": "r1",
+        "operation": "UPSERT",
+        "baseVersion": 2,
+        "clientUpdatedAt": "2026-08-26T10:00:00Z",
+        "queuedAt": "2026-08-26T10:00:00Z",
+        "payload": {
+          "name": "first"
+        },
+        "sentStamps": [
+          "2026-08-26T09:00:00Z"
+        ]
+      },
+      "incoming": {
+        "entityType": "ROUTINE",
+        "entityId": "r1",
+        "operation": "UPSERT",
+        "baseVersion": 2,
+        "clientUpdatedAt": "2026-08-26T10:00:00Z",
+        "queuedAt": "2026-08-26T10:00:00Z",
+        "payload": {
+          "name": "third"
+        }
+      },
+      "expected": {
+        "action": "store",
+        "mutation": {
+          "entityType": "ROUTINE",
+          "entityId": "r1",
+          "operation": "UPSERT",
+          "baseVersion": 2,
+          "clientUpdatedAt": "2026-08-26T10:00:00Z",
+          "queuedAt": "2026-08-26T10:00:00Z",
+          "payload": {
+            "name": "third"
+          },
+          "inFlightSince": null,
+          "sentStamps": [
+            "2026-08-26T09:00:00Z"
+          ]
+        }
+      }
+    }
+  ]
+}

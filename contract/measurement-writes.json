@@ -1,0 +1,676 @@
+{
+  "measurementFields": [
+    {
+      "name": "kg form controls",
+      "unit": "kg",
+      "expected": [
+        {
+          "key": "weightKg",
+          "label": "Weight",
+          "unit": "kg",
+          "step": 0.01,
+          "min": 20,
+          "max": 500
+        },
+        {
+          "key": "bodyFatPercent",
+          "label": "Body fat",
+          "unit": "%",
+          "step": 0.1,
+          "min": 1,
+          "max": 75
+        },
+        {
+          "key": "waistCm",
+          "label": "Waist",
+          "unit": "cm",
+          "step": 0.1,
+          "min": 10,
+          "max": 300
+        },
+        {
+          "key": "chestCm",
+          "label": "Chest",
+          "unit": "cm",
+          "step": 0.1,
+          "min": 10,
+          "max": 300
+        },
+        {
+          "key": "hipCm",
+          "label": "Hip",
+          "unit": "cm",
+          "step": 0.1,
+          "min": 10,
+          "max": 300
+        },
+        {
+          "key": "armCm",
+          "label": "Arm",
+          "unit": "cm",
+          "step": 0.1,
+          "min": 10,
+          "max": 300
+        },
+        {
+          "key": "thighCm",
+          "label": "Thigh",
+          "unit": "cm",
+          "step": 0.1,
+          "min": 10,
+          "max": 300
+        },
+        {
+          "key": "neckCm",
+          "label": "Neck",
+          "unit": "cm",
+          "step": 0.1,
+          "min": 10,
+          "max": 300
+        }
+      ]
+    },
+    {
+      "name": "lb form controls",
+      "unit": "lb",
+      "expected": [
+        {
+          "key": "weightKg",
+          "label": "Weight",
+          "unit": "lb",
+          "step": 0.1,
+          "min": 44.1,
+          "max": 1102.3
+        },
+        {
+          "key": "bodyFatPercent",
+          "label": "Body fat",
+          "unit": "%",
+          "step": 0.1,
+          "min": 1,
+          "max": 75
+        },
+        {
+          "key": "waistCm",
+          "label": "Waist",
+          "unit": "cm",
+          "step": 0.1,
+          "min": 10,
+          "max": 300
+        },
+        {
+          "key": "chestCm",
+          "label": "Chest",
+          "unit": "cm",
+          "step": 0.1,
+          "min": 10,
+          "max": 300
+        },
+        {
+          "key": "hipCm",
+          "label": "Hip",
+          "unit": "cm",
+          "step": 0.1,
+          "min": 10,
+          "max": 300
+        },
+        {
+          "key": "armCm",
+          "label": "Arm",
+          "unit": "cm",
+          "step": 0.1,
+          "min": 10,
+          "max": 300
+        },
+        {
+          "key": "thighCm",
+          "label": "Thigh",
+          "unit": "cm",
+          "step": 0.1,
+          "min": 10,
+          "max": 300
+        },
+        {
+          "key": "neckCm",
+          "label": "Neck",
+          "unit": "cm",
+          "step": 0.1,
+          "min": 10,
+          "max": 300
+        }
+      ]
+    }
+  ],
+  "measurementDraftSchema": [
+    {
+      "name": "weightKg below minimum",
+      "today": "2026-09-22",
+      "unit": "kg",
+      "draft": {
+        "measuredOn": "2026-09-22",
+        "weightKg": 19.99
+      },
+      "expected": {
+        "errors": {
+          "weightKg": "Weight must be at least 20 kg"
+        }
+      }
+    },
+    {
+      "name": "weightKg above maximum",
+      "today": "2026-09-22",
+      "unit": "kg",
+      "draft": {
+        "measuredOn": "2026-09-22",
+        "weightKg": 500.01
+      },
+      "expected": {
+        "errors": {
+          "weightKg": "Weight must be at most 500 kg"
+        }
+      }
+    },
+    {
+      "name": "bodyFatPercent below minimum",
+      "today": "2026-09-22",
+      "unit": "kg",
+      "draft": {
+        "measuredOn": "2026-09-22",
+        "bodyFatPercent": 0.9
+      },
+      "expected": {
+        "errors": {
+          "bodyFatPercent": "Body fat must be at least 1 %"
+        }
+      }
+    },
+    {
+      "name": "bodyFatPercent above maximum",
+      "today": "2026-09-22",
+      "unit": "kg",
+      "draft": {
+        "measuredOn": "2026-09-22",
+        "bodyFatPercent": 75.1
+      },
+      "expected": {
+        "errors": {
+          "bodyFatPercent": "Body fat must be at most 75 %"
+        }
+      }
+    },
+    {
+      "name": "waistCm below minimum",
+      "today": "2026-09-22",
+      "unit": "kg",
+      "draft": {
+        "measuredOn": "2026-09-22",
+        "waistCm": 9.9
+      },
+      "expected": {
+        "errors": {
+          "waistCm": "Waist must be at least 10 cm"
+        }
+      }
+    },
+    {
+      "name": "waistCm above maximum",
+      "today": "2026-09-22",
+      "unit": "kg",
+      "draft": {
+        "measuredOn": "2026-09-22",
+        "waistCm": 300.1
+      },
+      "expected": {
+        "errors": {
+          "waistCm": "Waist must be at most 300 cm"
+        }
+      }
+    },
+    {
+      "name": "chestCm below minimum",
+      "today": "2026-09-22",
+      "unit": "kg",
+      "draft": {
+        "measuredOn": "2026-09-22",
+        "chestCm": 9.9
+      },
+      "expected": {
+        "errors": {
+          "chestCm": "Chest must be at least 10 cm"
+        }
+      }
+    },
+    {
+      "name": "chestCm above maximum",
+      "today": "2026-09-22",
+      "unit": "kg",
+      "draft": {
+        "measuredOn": "2026-09-22",
+        "chestCm": 300.1
+      },
+      "expected": {
+        "errors": {
+          "chestCm": "Chest must be at most 300 cm"
+        }
+      }
+    },
+    {
+      "name": "hipCm below minimum",
+      "today": "2026-09-22",
+      "unit": "kg",
+      "draft": {
+        "measuredOn": "2026-09-22",
+        "hipCm": 9.9
+      },
+      "expected": {
+        "errors": {
+          "hipCm": "Hip must be at least 10 cm"
+        }
+      }
+    },
+    {
+      "name": "hipCm above maximum",
+      "today": "2026-09-22",
+      "unit": "kg",
+      "draft": {
+        "measuredOn": "2026-09-22",
+        "hipCm": 300.1
+      },
+      "expected": {
+        "errors": {
+          "hipCm": "Hip must be at most 300 cm"
+        }
+      }
+    },
+    {
+      "name": "armCm below minimum",
+      "today": "2026-09-22",
+      "unit": "kg",
+      "draft": {
+        "measuredOn": "2026-09-22",
+        "armCm": 9.9
+      },
+      "expected": {
+        "errors": {
+          "armCm": "Arm must be at least 10 cm"
+        }
+      }
+    },
+    {
+      "name": "armCm above maximum",
+      "today": "2026-09-22",
+      "unit": "kg",
+      "draft": {
+        "measuredOn": "2026-09-22",
+        "armCm": 300.1
+      },
+      "expected": {
+        "errors": {
+          "armCm": "Arm must be at most 300 cm"
+        }
+      }
+    },
+    {
+      "name": "thighCm below minimum",
+      "today": "2026-09-22",
+      "unit": "kg",
+      "draft": {
+        "measuredOn": "2026-09-22",
+        "thighCm": 9.9
+      },
+      "expected": {
+        "errors": {
+          "thighCm": "Thigh must be at least 10 cm"
+        }
+      }
+    },
+    {
+      "name": "thighCm above maximum",
+      "today": "2026-09-22",
+      "unit": "kg",
+      "draft": {
+        "measuredOn": "2026-09-22",
+        "thighCm": 300.1
+      },
+      "expected": {
+        "errors": {
+          "thighCm": "Thigh must be at most 300 cm"
+        }
+      }
+    },
+    {
+      "name": "neckCm below minimum",
+      "today": "2026-09-22",
+      "unit": "kg",
+      "draft": {
+        "measuredOn": "2026-09-22",
+        "neckCm": 9.9
+      },
+      "expected": {
+        "errors": {
+          "neckCm": "Neck must be at least 10 cm"
+        }
+      }
+    },
+    {
+      "name": "neckCm above maximum",
+      "today": "2026-09-22",
+      "unit": "kg",
+      "draft": {
+        "measuredOn": "2026-09-22",
+        "neckCm": 300.1
+      },
+      "expected": {
+        "errors": {
+          "neckCm": "Neck must be at most 300 cm"
+        }
+      }
+    },
+    {
+      "name": "form weight range error",
+      "today": "2026-09-22",
+      "unit": "kg",
+      "draft": {
+        "measuredOn": "2026-09-22",
+        "weightKg": 19,
+        "waistCm": 90
+      },
+      "expected": {
+        "errors": {
+          "weightKg": "Weight must be at least 20 kg"
+        }
+      }
+    },
+    {
+      "name": "form weight range error rendered in pounds",
+      "today": "2026-09-22",
+      "unit": "lb",
+      "draft": {
+        "measuredOn": "2026-09-22",
+        "weightKg": 0.45
+      },
+      "expected": {
+        "errors": {
+          "weightKg": "Weight must be at least 44.1 lb"
+        }
+      }
+    },
+    {
+      "name": "maximum weight error rendered in pounds",
+      "today": "2026-09-22",
+      "unit": "lb",
+      "draft": {
+        "measuredOn": "2026-09-22",
+        "weightKg": 500.01
+      },
+      "expected": {
+        "errors": {
+          "weightKg": "Weight must be at most 1102.3 lb"
+        }
+      }
+    },
+    {
+      "name": "length and percentage bounds stay in their own units",
+      "today": "2026-09-22",
+      "unit": "lb",
+      "draft": {
+        "measuredOn": "2026-09-22",
+        "bodyFatPercent": 0.9,
+        "waistCm": 300.1,
+        "chestCm": 9.9,
+        "hipCm": 300.1,
+        "armCm": 9.9,
+        "thighCm": 300.1,
+        "neckCm": 9.9
+      },
+      "expected": {
+        "errors": {
+          "bodyFatPercent": "Body fat must be at least 1 %",
+          "waistCm": "Waist must be at most 300 cm",
+          "chestCm": "Chest must be at least 10 cm",
+          "hipCm": "Hip must be at most 300 cm",
+          "armCm": "Arm must be at least 10 cm",
+          "thighCm": "Thigh must be at most 300 cm",
+          "neckCm": "Neck must be at least 10 cm"
+        }
+      }
+    },
+    {
+      "name": "future date",
+      "today": "2026-09-22",
+      "unit": "kg",
+      "draft": {
+        "measuredOn": "2026-09-23",
+        "weightKg": 80
+      },
+      "expected": {
+        "errors": {
+          "measuredOn": "Date must not be in the future"
+        }
+      }
+    },
+    {
+      "name": "date must have the calendar date shape",
+      "today": "2026-09-22",
+      "unit": "kg",
+      "draft": {
+        "measuredOn": "",
+        "weightKg": 80
+      },
+      "expected": {
+        "errors": {
+          "measuredOn": "Enter a calendar date"
+        }
+      }
+    },
+    {
+      "name": "note exceeds 1000 characters",
+      "today": "2026-09-22",
+      "unit": "kg",
+      "draft": {
+        "measuredOn": "2026-09-22",
+        "weightKg": 80,
+        "note": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      "expected": {
+        "errors": {
+          "note": "Note must be 1000 characters or fewer"
+        }
+      }
+    },
+    {
+      "name": "note alone does not count as a measurement",
+      "today": "2026-09-22",
+      "unit": "kg",
+      "draft": {
+        "measuredOn": "2026-09-22",
+        "note": "Only a note"
+      },
+      "expected": {
+        "errors": {
+          "root": "Enter at least one measured value"
+        }
+      }
+    },
+    {
+      "name": "the complete draft on today retains its note",
+      "today": "2026-09-22",
+      "unit": "kg",
+      "draft": {
+        "measuredOn": "2026-09-22",
+        "weightKg": 80,
+        "bodyFatPercent": 20,
+        "waistCm": 90,
+        "chestCm": 100,
+        "hipCm": 95,
+        "armCm": 35,
+        "thighCm": 58,
+        "neckCm": 39,
+        "note": "Morning"
+      },
+      "expected": {
+        "draft": {
+          "measuredOn": "2026-09-22",
+          "weightKg": 80,
+          "bodyFatPercent": 20,
+          "waistCm": 90,
+          "chestCm": 100,
+          "hipCm": 95,
+          "armCm": 35,
+          "thighCm": 58,
+          "neckCm": 39,
+          "note": "Morning"
+        }
+      }
+    },
+    {
+      "name": "converted weight and omitted fields in a pound draft",
+      "today": "2026-10-09",
+      "unit": "lb",
+      "draft": {
+        "measuredOn": "2026-10-09",
+        "weightKg": 61.23,
+        "waistCm": 90
+      },
+      "expected": {
+        "draft": {
+          "measuredOn": "2026-10-09",
+          "weightKg": 61.23,
+          "waistCm": 90
+        }
+      }
+    }
+  ],
+  "measurementDraftFromControls": [
+    {
+      "name": "blank length and note are omitted from the write",
+      "unit": "kg",
+      "today": "2026-09-22",
+      "controls": {
+        "measuredOn": "2026-09-22",
+        "values": {
+          "weightKg": "80",
+          "waistCm": ""
+        },
+        "note": "  "
+      },
+      "expected": {
+        "measuredOn": "2026-09-22",
+        "weightKg": 80
+      }
+    }
+  ],
+  "typedOverExisting": [
+    {
+      "name": "duplicate date keeps the colliding waist and typed weight",
+      "existing": {
+        "id": "0199a1b2-c3d4-7000-8000-000000000002",
+        "version": 2,
+        "updatedAt": "2026-09-22T08:00:00Z",
+        "measuredOn": "2026-09-22",
+        "weightKg": 79,
+        "waistCm": 88
+      },
+      "typed": {
+        "measuredOn": "2026-09-22",
+        "weightKg": 81,
+        "waistCm": 90
+      },
+      "dirty": {
+        "weightKg": true
+      },
+      "expected": {
+        "measuredOn": "2026-09-22",
+        "weightKg": 81,
+        "waistCm": 88
+      }
+    },
+    {
+      "name": "dirty date and note replace existing values; a cleared field is removed",
+      "existing": {
+        "id": "0199a1b2-c3d4-7000-8000-000000000002",
+        "version": 2,
+        "updatedAt": "2026-09-22T08:00:00Z",
+        "measuredOn": "2026-09-22",
+        "weightKg": 79,
+        "waistCm": 88,
+        "note": "Morning"
+      },
+      "typed": {
+        "measuredOn": "2026-09-21",
+        "waistCm": 90,
+        "note": "Evening"
+      },
+      "dirty": {
+        "measuredOn": true,
+        "note": true,
+        "weightKg": true,
+        "waistCm": false
+      },
+      "expected": {
+        "measuredOn": "2026-09-21",
+        "waistCm": 88,
+        "note": "Evening"
+      }
+    },
+    {
+      "name": "clean date is kept and a dirty blank note is removed",
+      "existing": {
+        "id": "0199a1b2-c3d4-7000-8000-000000000002",
+        "version": 2,
+        "updatedAt": "2026-09-22T08:00:00Z",
+        "measuredOn": "2026-09-22",
+        "weightKg": 79,
+        "waistCm": 88,
+        "note": "Morning"
+      },
+      "typed": {
+        "measuredOn": "2026-09-21",
+        "weightKg": 81
+      },
+      "dirty": {
+        "note": true
+      },
+      "expected": {
+        "measuredOn": "2026-09-22",
+        "weightKg": 79,
+        "waistCm": 88
+      }
+    }
+  ],
+  "keptWeightKg": [
+    {
+      "name": "the untouched 132.3 lb readout retains 60 kg",
+      "unit": "lb",
+      "keptKg": 60,
+      "expected": 60
+    },
+    {
+      "name": "typing 135 lb stores 61.23 kg",
+      "unit": "lb",
+      "keptKg": 60,
+      "typed": "135",
+      "expected": 61.23
+    },
+    {
+      "name": "checking a changed unit keeps the typed kilograms",
+      "unit": "kg",
+      "keptKg": 61.23,
+      "expected": 61.23
+    },
+    {
+      "name": "clearing a previously stored pound weight removes it",
+      "unit": "lb",
+      "keptKg": 60,
+      "typed": "",
+      "expected": null
+    },
+    {
+      "name": "typing a kilogram value stores it unchanged",
+      "unit": "kg",
+      "keptKg": 80,
+      "typed": "81",
+      "expected": 81
+    }
+  ]
+}

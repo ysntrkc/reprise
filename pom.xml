@@ -1,0 +1,262 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>4.1.1</version>
+    <relativePath/>
+  </parent>
+
+  <groupId>com.reprise</groupId>
+  <artifactId>reprise</artifactId>
+  <version>0.1.0-SNAPSHOT</version>
+  <packaging>pom</packaging>
+  <name>reprise</name>
+  <description>Offline-first workout logging</description>
+
+  <modules>
+    <module>api</module>
+  </modules>
+
+  <properties>
+    <java.version>25</java.version>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+
+    <!-- Tool versions. Spring Boot's parent manages everything not listed. -->
+    <spotless-maven-plugin.version>3.10.0</spotless-maven-plugin.version>
+    <google-java-format.version>1.36.1</google-java-format.version>
+    <maven-checkstyle-plugin.version>3.6.0</maven-checkstyle-plugin.version>
+    <checkstyle.version>14.0.0</checkstyle.version>
+    <jacoco-maven-plugin.version>0.8.15</jacoco-maven-plugin.version>
+    <maven-enforcer-plugin.version>3.6.3</maven-enforcer-plugin.version>
+    <springdoc.version>3.1.0</springdoc.version>
+    <mapstruct.version>1.6.3</mapstruct.version>
+    <lombok-mapstruct-binding.version>0.2.0</lombok-mapstruct-binding.version>
+    <jjwt.version>0.13.0</jjwt.version>
+
+    <!-- Jackson patch overrides over Boot 4.1.1's 2.21.5 / 3.1.5, for CVE-2026-68497,
+         CVE-2026-91776 and CVE-2026-91777 (the CI Trivy scan fails on them). Drop both lines once
+         the Boot parent manages these versions or later. -->
+    <jackson-2-bom.version>2.21.7</jackson-2-bom.version>
+    <jackson-bom.version>3.1.7</jackson-bom.version>
+
+    <!-- The PDF report's renderer (sub-project 11, F-13). Not managed by the Boot parent, so the
+         version is pinned here; it carries its own PDFBox generation, which is why api/pom.xml's
+         dependency tree is checked for a second one whenever this moves. -->
+    <openhtmltopdf.version>1.1.86</openhtmltopdf.version>
+
+    <!-- Ahead of the Boot parent, which manages 11.0.24. Trivy's database gained three
+         CRITICAL Tomcat advisories on 2026-09-03 (CVE-2026-65182 security-constraint
+         bypass, CVE-2026-65905 DIGEST replay, CVE-2026-68525 FORM authentication bypass),
+         all fixed in 11.0.25, and the `scan` job fails the build on CRITICAL. Only the
+         first is reachable here (this API authenticates with a JWT filter and uses
+         neither DIGEST nor FORM), but a constraint bypass sits directly under Spring
+         Security, so the floor is raised rather than the finding suppressed.
+         Remove this once the Boot parent manages 11.0.25 or later. -->
+    <tomcat.version>11.0.25</tomcat.version>
+
+    <!-- Docker Engine API version used by Testcontainers' client.
+         Testcontainers (DockerClientProviderStrategy.getClientForConfig) falls back to a
+         hardcoded RemoteApiVersion.VERSION_1_32 whenever no explicit `api.version` is
+         configured, and Docker Engine 29 rejects every API version below 1.44
+         ("client version 1.32 is too old"), so the fallback cannot reach the daemon at all.
+         Setting `api.version` makes docker-java report a known version, which skips the
+         fallback. 1.44 is the oldest version Docker 29 accepts and is understood by every
+         daemon from Docker 25 onward, so it is the widest-compatible choice.
+         Lower this only for a daemon older than Docker 25. -->
+    <docker.api.version>1.44</docker.api.version>
+
+    <!-- Test selection. `-DskipTests` still skips both suites; the two finer
+         properties let one suite run without the other. -->
+    <skipTests>false</skipTests>
+    <skip.unit.tests>${skipTests}</skip.unit.tests>
+    <skip.integration.tests>${skipTests}</skip.integration.tests>
+
+    <!-- Whether the JaCoCo gate in api/pom.xml runs. False here and flipped by the two
+         profiles below, because the gate measures ONE exec file that both Surefire and
+         Failsafe append to: its thresholds are calibrated against the merged figure, so a
+         run of only one suite would hold the code to a bar nobody set. `-DskipTests` needs
+         no profile — with no exec file at all, jacoco:check skips itself. -->
+    <skip.coverage.check>false</skip.coverage.check>
+
+    <!-- JUnit tags Surefire skips by default. `spike` marks a measurement, not a test: it exists
+         to produce a number a decision was made from, and it is slow and heap-hungry by design.
+         Run one with `-Dexcluded.test.groups= -Dtest=<TheSpike>`. -->
+    <excluded.test.groups>spike</excluded.test.groups>
+  </properties>
+
+  <!-- A partial run measures partial coverage, so it does not get to judge it. Two profiles
+       rather than one condition because Maven has no OR, and property activation reads only
+       `-D` arguments — which is exactly right here: these fire when a human narrows the run,
+       and never for CI's unqualified `./mvnw -B verify`. -->
+  <profiles>
+    <profile>
+      <id>no-unit-suite</id>
+      <activation>
+        <property>
+          <name>skip.unit.tests</name>
+          <value>true</value>
+        </property>
+      </activation>
+      <properties>
+        <skip.coverage.check>true</skip.coverage.check>
+      </properties>
+    </profile>
+    <profile>
+      <id>no-integration-suite</id>
+      <activation>
+        <property>
+          <name>skip.integration.tests</name>
+          <value>true</value>
+        </property>
+      </activation>
+      <properties>
+        <skip.coverage.check>true</skip.coverage.check>
+      </properties>
+    </profile>
+  </profiles>
+
+  <build>
+    <pluginManagement>
+      <plugins>
+        <plugin>
+          <groupId>org.jacoco</groupId>
+          <artifactId>jacoco-maven-plugin</artifactId>
+          <version>${jacoco-maven-plugin.version}</version>
+        </plugin>
+      </plugins>
+    </pluginManagement>
+
+    <!-- Project-wide quality gates. Declared here, not in `api`, so they are
+         inherited by every module and so `./mvnw spotless:check checkstyle:check`
+         from the root uses these versions and this ruleset everywhere. -->
+    <plugins>
+      <plugin>
+        <groupId>com.diffplug.spotless</groupId>
+        <artifactId>spotless-maven-plugin</artifactId>
+        <version>${spotless-maven-plugin.version}</version>
+        <configuration>
+          <java>
+            <googleJavaFormat>
+              <version>${google-java-format.version}</version>
+            </googleJavaFormat>
+            <importOrder>
+              <order>java,javax,jakarta,org,com,</order>
+            </importOrder>
+            <removeUnusedImports/>
+            <trimTrailingWhitespace/>
+            <endWithNewline/>
+          </java>
+        </configuration>
+        <executions>
+          <execution>
+            <id>spotless-check</id>
+            <!-- The plugin's own default phase, `verify`: Spotless also covers test
+                 sources, so binding it earlier would interrupt a deliberately red test. -->
+            <goals>
+              <goal>check</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
+
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-checkstyle-plugin</artifactId>
+        <version>${maven-checkstyle-plugin.version}</version>
+        <configuration>
+          <!-- Resolved against the reactor root (the directory holding `.mvn`), not
+               against the module, so one ruleset serves the whole build. -->
+          <configLocation>${maven.multiModuleProjectDirectory}/config/checkstyle/checkstyle.xml</configLocation>
+          <!-- Read by the SuppressionFilter in checkstyle.xml through the
+               `checkstyle.suppressions.file` expression. The file holds one entry; see the
+               comment in it for why that entry exists. -->
+          <suppressionsLocation>${maven.multiModuleProjectDirectory}/config/checkstyle/suppressions.xml</suppressionsLocation>
+          <includeTestSourceDirectory>false</includeTestSourceDirectory>
+          <consoleOutput>true</consoleOutput>
+          <failOnViolation>true</failOnViolation>
+          <!-- A Checkstyle warning fails the build, not only an error. -->
+          <violationSeverity>warning</violationSeverity>
+        </configuration>
+        <dependencies>
+          <dependency>
+            <groupId>com.puppycrawl.tools</groupId>
+            <artifactId>checkstyle</artifactId>
+            <version>${checkstyle.version}</version>
+          </dependency>
+        </dependencies>
+        <executions>
+          <execution>
+            <id>checkstyle-check</id>
+            <!-- Main sources only, so the structural rules cannot interfere with a red
+                 test; bound early for fast failure. -->
+            <phase>validate</phase>
+            <goals>
+              <goal>check</goal>
+            </goals>
+          </execution>
+          <execution>
+            <id>checkstyle-check-tests</id>
+            <!-- Test sources get only the banned-import rule (see checkstyle-tests.xml).
+                 sourceDirectories is pointed at the test tree because the plugin has no
+                 test-only switch: includeTestSourceDirectory merely appends. -->
+            <phase>validate</phase>
+            <goals>
+              <goal>check</goal>
+            </goals>
+            <configuration>
+              <configLocation>${maven.multiModuleProjectDirectory}/config/checkstyle/checkstyle-tests.xml</configLocation>
+              <sourceDirectories>
+                <sourceDirectory>${project.build.testSourceDirectory}</sourceDirectory>
+              </sourceDirectories>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+
+      <!-- H2 must never reach the classpath: the schema depends on citext, text[],
+           jsonb and GIN indexes H2 cannot emulate, so it would give false confidence.
+           Maven has no global dependency exclude, so the ban is enforced instead. -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-enforcer-plugin</artifactId>
+        <version>${maven-enforcer-plugin.version}</version>
+        <executions>
+          <execution>
+            <id>ban-h2</id>
+            <phase>validate</phase>
+            <goals>
+              <goal>enforce</goal>
+            </goals>
+            <configuration>
+              <rules>
+                <bannedDependencies>
+                  <excludes>
+                    <exclude>com.h2database:h2</exclude>
+                  </excludes>
+                  <searchTransitive>true</searchTransitive>
+                  <message>H2 must never reach the classpath. Use Testcontainers PostgreSQL.</message>
+                </bannedDependencies>
+                <!-- Without this, a newer JDK fails somewhere deep inside a plugin with a
+                     message that names the plugin, not the cause. -->
+                <requireJavaVersion>
+                  <version>[25,26)</version>
+                  <message>Reprise builds with JDK 25 (LTS). Other majors are untested: Spotless,
+                    google-java-format, Checkstyle and JaCoCo are pinned above to versions that
+                    read this major's class files and parse its syntax, and each of those breaks
+                    on a JDK the pin does not know about. Move the range and the pins together.</message>
+                </requireJavaVersion>
+              </rules>
+              <fail>true</fail>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>

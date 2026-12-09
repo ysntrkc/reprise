@@ -1,0 +1,33 @@
+{
+  "count": 3,
+  "next": null,
+  "results": [
+    {
+      "id": 2525,
+      "uuid": "26168c76-5e2a-4321-8755-5ca42bd341ad",
+      "muscles": [],
+      "muscles_secondary": [],
+      "equipment": [
+        {
+          "name": "Bench"
+        }
+      ],
+      "license": {
+        "id": 2,
+        "full_name": "Creative Commons Attribution Share Alike 4",
+        "short_name": "CC-BY-SA 4",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/deed.en"
+      },
+      "license_author": "Croak6728",
+      "translations": [
+        {
+          "name": "Couch Stretch",
+          "description_source": "1. Stand facing away from a bench, couch or similar-height object.\n2. Extend one leg backwards, resting your foot \"laces-down\" on the edge of the bench.\n3. Lower yourself until your rear knee is on the floor and you are in a lunge position, with your torso hanging forwards slightly.\n4. Brace your core, tense your rear glute, and straighten up your torso to vertical, under control. Relax and repeat.\n\nRepeat for the other leg, too.",
+          "language": 2,
+          "license": 2,
+          "license_author": "Croak6728"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+<!-- @dsCard height=288 -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reprise</title>
+<style>
+  html, body { margin:0; height:100%; }
+  body { background:var(--bg); color:var(--text); font-family:var(--font-sans); overflow:hidden; }
+  .cover { position:relative; width:960px; height:288px; overflow:hidden; }
+  .art { position:absolute; top:0; left:480px; width:480px; height:288px; overflow:hidden; }
+  .art svg { display:block; width:480px; height:288px; }
+  .sig { fill:var(--signal); }
+  .chalk { fill:var(--text); }
+  .steel { fill:var(--line-strong); }
+  .num { fill:var(--signal-ink); font-family:var(--font-display); font-weight:700; font-size:360px; }
+  .p25 { fill:var(--plate-25); } .p20 { fill:var(--plate-20); } .p15 { fill:var(--plate-15); }
+  .p10 { fill:var(--plate-10); } .p5 { fill:var(--plate-5); stroke:var(--line-strong); stroke-width:1; } .p125 { fill:var(--plate-1\.25); }
+  .plate { rx:var(--radius-plate); }
+  .words { position:absolute; left:var(--space-6); bottom:var(--space-6); max-width:440px; }
+  .name { margin:0; font-family:var(--font-display); font-size:100px; line-height:.92; font-weight:700; letter-spacing:-.01em; color:var(--text); }
+  .tag { margin:var(--space-2) 0 0 4px; font-size:14px; line-height:20px; color:var(--text-muted); }
+</style>
+</head>
+<body>
+<div class="cover">
+<div class="art" aria-hidden="true">
+<svg viewBox="0 0 480 288" width="480" height="288">
+<!--
+  blocks      signal 208×232 bled off the top (the identity, largest) · text (chalk) 256×136 bled off the right · line-strong (steel) 256×72 bled off the top-right · plate-25/20/15/10/5/1.25 strip 24 tall — ≈38% of 960×288
+  arrangement one tall signal slab with satellites, square corners (radius-0); a row of plates under it like a loaded bar, largest first, space-1 apart
+  pattern     one oversized numeral from "Figures are the hero": an "8" in display 700, signal-ink, clipped by the signal slab — the scoreboard digit
+  scales      sides in space-2 multiples; gutters space-4; plate gaps space-1; plate corners radius-plate; slabs radius-0
+-->
+<defs><clipPath id="slab"><rect x="0" y="-8" width="208" height="240"/></clipPath></defs>
+<rect class="sig" x="0" y="-8" width="208" height="240"/>
+<text class="num" x="36" y="262" clip-path="url(#slab)">8</text>
+<rect class="steel" x="224" y="-8" width="256" height="80"/>
+<rect class="chalk" x="224" y="88" width="256" height="144"/>
+<rect class="p25 plate" x="0" y="248" width="96" height="24" rx="3"/>
+<rect class="p20 plate" x="100" y="248" width="72" height="24" rx="3"/>
+<rect class="p15 plate" x="176" y="248" width="56" height="24" rx="3"/>
+<rect class="p10 plate" x="236" y="248" width="40" height="24" rx="3"/>
+<rect class="p5 plate" x="280" y="248" width="24" height="24" rx="3"/>
+<rect class="p125 plate" x="308" y="248" width="16" height="24" rx="3"/>
+</svg>
+</div>
+<div class="words">
+<h1 class="name">Reprise</h1>
+<p class="tag">The next number is the loudest thing on the screen.</p>
+</div>
+</div>
+</body>
+</html>

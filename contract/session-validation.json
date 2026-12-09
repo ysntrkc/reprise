@@ -1,0 +1,3502 @@
+{
+  "base": {
+    "performedOn": "2026-08-27",
+    "placeId": "018f0000-0000-7000-8000-0000000000f1",
+    "status": "DRAFT",
+    "startedAt": null,
+    "completedAt": null,
+    "durationSeconds": null,
+    "perceivedEffort": null,
+    "note": null,
+    "routineId": null,
+    "exercises": [
+      {
+        "id": "018f0000-0000-7000-8000-00000000e8e5",
+        "exerciseId": "018f0000-0000-7000-8000-00000000bea1",
+        "customName": null,
+        "orderIndex": 0,
+        "kind": "STRENGTH",
+        "bodyweight": false,
+        "supersetGroup": null,
+        "targetSets": null,
+        "targetReps": null,
+        "targetSetReps": null,
+        "targetWeightKg": null,
+        "targetDurationSeconds": null,
+        "targetRestSeconds": null,
+        "note": null,
+        "sets": [
+          {
+            "id": "018f0000-0000-7000-8000-0000000005e7",
+            "setIndex": 0,
+            "setType": "WORKING",
+            "reps": 8,
+            "repsLabel": null,
+            "weightKg": 60,
+            "perSide": false,
+            "durationSeconds": null,
+            "distanceKm": null,
+            "rpm": null,
+            "rir": null,
+            "rpe": null,
+            "restSeconds": 90,
+            "completed": true,
+            "note": null
+          }
+        ]
+      }
+    ]
+  },
+  "validate": [
+    {
+      "name": "well formed",
+      "changes": [],
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "placeId not a uuid",
+      "changes": [
+        {
+          "path": "placeId",
+          "value": "gym"
+        }
+      ],
+      "expected": {
+        "valid": false,
+        "path": "placeId"
+      }
+    },
+    {
+      "name": "routineId not a uuid",
+      "changes": [
+        {
+          "path": "routineId",
+          "value": "abc"
+        }
+      ],
+      "expected": {
+        "valid": false,
+        "path": "routineId"
+      }
+    },
+    {
+      "name": "set id not a uuid",
+      "changes": [
+        {
+          "path": "exercises.0.sets.0.id",
+          "value": "set-1"
+        }
+      ],
+      "expected": {
+        "valid": false,
+        "path": "exercises.0.sets.0.id"
+      }
+    },
+    {
+      "name": "performedOn not ISO",
+      "changes": [
+        {
+          "path": "performedOn",
+          "value": "27/08/2026"
+        }
+      ],
+      "expected": {
+        "valid": false,
+        "path": "performedOn"
+      }
+    },
+    {
+      "name": "negative setIndex",
+      "changes": [
+        {
+          "path": "exercises.0.sets.0.setIndex",
+          "value": -1
+        }
+      ],
+      "expected": {
+        "valid": false,
+        "path": "exercises.0.sets.0.setIndex"
+      }
+    },
+    {
+      "name": "negative reps",
+      "changes": [
+        {
+          "path": "exercises.0.sets.0.reps",
+          "value": -1
+        }
+      ],
+      "expected": {
+        "valid": false,
+        "path": "exercises.0.sets.0.reps"
+      }
+    },
+    {
+      "name": "rir and rpe both",
+      "changes": [
+        {
+          "path": "exercises.0.sets.0.rir",
+          "value": 2
+        },
+        {
+          "path": "exercises.0.sets.0.rpe",
+          "value": 8
+        }
+      ],
+      "expected": {
+        "valid": false,
+        "path": "exercises.0.sets.0"
+      }
+    },
+    {
+      "name": "rir zero is failure",
+      "changes": [
+        {
+          "path": "exercises.0.sets.0.rir",
+          "value": 0
+        }
+      ],
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "rpe zero refused",
+      "changes": [
+        {
+          "path": "exercises.0.sets.0.rpe",
+          "value": 0
+        }
+      ],
+      "expected": {
+        "valid": false,
+        "path": "exercises.0.sets.0.rpe"
+      }
+    },
+    {
+      "name": "rpe below six",
+      "changes": [
+        {
+          "path": "exercises.0.sets.0.rpe",
+          "value": 5.5
+        }
+      ],
+      "expected": {
+        "valid": false,
+        "path": "exercises.0.sets.0.rpe"
+      }
+    },
+    {
+      "name": "rpe half point",
+      "changes": [
+        {
+          "path": "exercises.0.sets.0.rpe",
+          "value": 8.5
+        }
+      ],
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "rpe two decimals",
+      "changes": [
+        {
+          "path": "exercises.0.sets.0.rpe",
+          "value": 7.55
+        }
+      ],
+      "expected": {
+        "valid": false,
+        "path": "exercises.0.sets.0.rpe"
+      }
+    },
+    {
+      "name": "rir over ten",
+      "changes": [
+        {
+          "path": "exercises.0.sets.0.rir",
+          "value": 10.5
+        }
+      ],
+      "expected": {
+        "valid": false,
+        "path": "exercises.0.sets.0.rir"
+      }
+    },
+    {
+      "name": "rir in scientific notation",
+      "changes": [
+        {
+          "path": "exercises.0.sets.0.rir",
+          "value": 1e-7
+        }
+      ],
+      "expected": {
+        "valid": false,
+        "path": "exercises.0.sets.0.rir"
+      }
+    },
+    {
+      "name": "weight -9999.99 accepted",
+      "changes": [
+        {
+          "path": "exercises.0.sets.0.weightKg",
+          "value": -9999.99
+        }
+      ],
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "weight -20.25 accepted",
+      "changes": [
+        {
+          "path": "exercises.0.sets.0.weightKg",
+          "value": -20.25
+        }
+      ],
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "weight 0 accepted",
+      "changes": [
+        {
+          "path": "exercises.0.sets.0.weightKg",
+          "value": 0
+        }
+      ],
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "weight 0.01 accepted",
+      "changes": [
+        {
+          "path": "exercises.0.sets.0.weightKg",
+          "value": 0.01
+        }
+      ],
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "weight 9999.99 accepted",
+      "changes": [
+        {
+          "path": "exercises.0.sets.0.weightKg",
+          "value": 9999.99
+        }
+      ],
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "weight 80.3 accepted",
+      "changes": [
+        {
+          "path": "exercises.0.sets.0.weightKg",
+          "value": 80.3
+        }
+      ],
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "weight -10000 refused",
+      "changes": [
+        {
+          "path": "exercises.0.sets.0.weightKg",
+          "value": -10000
+        }
+      ],
+      "expected": {
+        "valid": false,
+        "path": "exercises.0.sets.0.weightKg"
+      }
+    },
+    {
+      "name": "weight 10000 refused",
+      "changes": [
+        {
+          "path": "exercises.0.sets.0.weightKg",
+          "value": 10000
+        }
+      ],
+      "expected": {
+        "valid": false,
+        "path": "exercises.0.sets.0.weightKg"
+      }
+    },
+    {
+      "name": "weight -20.251 refused",
+      "changes": [
+        {
+          "path": "exercises.0.sets.0.weightKg",
+          "value": -20.251
+        }
+      ],
+      "expected": {
+        "valid": false,
+        "path": "exercises.0.sets.0.weightKg"
+      }
+    },
+    {
+      "name": "weight 20.251 refused",
+      "changes": [
+        {
+          "path": "exercises.0.sets.0.weightKg",
+          "value": 20.251
+        }
+      ],
+      "expected": {
+        "valid": false,
+        "path": "exercises.0.sets.0.weightKg"
+      }
+    },
+    {
+      "name": "weight 1e-7 refused",
+      "changes": [
+        {
+          "path": "exercises.0.sets.0.weightKg",
+          "value": 1e-7
+        }
+      ],
+      "expected": {
+        "valid": false,
+        "path": "exercises.0.sets.0.weightKg"
+      }
+    },
+    {
+      "name": "weight 0.30000000000000004 refused",
+      "changes": [
+        {
+          "path": "exercises.0.sets.0.weightKg",
+          "value": 0.30000000000000004
+        }
+      ],
+      "expected": {
+        "valid": false,
+        "path": "exercises.0.sets.0.weightKg"
+      }
+    },
+    {
+      "name": "distance 0 accepted",
+      "changes": [
+        {
+          "path": "exercises.0.sets.0.distanceKm",
+          "value": 0
+        }
+      ],
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "distance 0.001 accepted",
+      "changes": [
+        {
+          "path": "exercises.0.sets.0.distanceKm",
+          "value": 0.001
+        }
+      ],
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "distance 999.999 accepted",
+      "changes": [
+        {
+          "path": "exercises.0.sets.0.distanceKm",
+          "value": 999.999
+        }
+      ],
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "distance -0.001 refused",
+      "changes": [
+        {
+          "path": "exercises.0.sets.0.distanceKm",
+          "value": -0.001
+        }
+      ],
+      "expected": {
+        "valid": false,
+        "path": "exercises.0.sets.0.distanceKm"
+      }
+    },
+    {
+      "name": "distance 1000 refused",
+      "changes": [
+        {
+          "path": "exercises.0.sets.0.distanceKm",
+          "value": 1000
+        }
+      ],
+      "expected": {
+        "valid": false,
+        "path": "exercises.0.sets.0.distanceKm"
+      }
+    },
+    {
+      "name": "distance 0.0001 refused",
+      "changes": [
+        {
+          "path": "exercises.0.sets.0.distanceKm",
+          "value": 0.0001
+        }
+      ],
+      "expected": {
+        "valid": false,
+        "path": "exercises.0.sets.0.distanceKm"
+      }
+    },
+    {
+      "name": "distance 1e-7 refused",
+      "changes": [
+        {
+          "path": "exercises.0.sets.0.distanceKm",
+          "value": 1e-7
+        }
+      ],
+      "expected": {
+        "valid": false,
+        "path": "exercises.0.sets.0.distanceKm"
+      }
+    },
+    {
+      "name": "distance 0.30000000000000004 refused",
+      "changes": [
+        {
+          "path": "exercises.0.sets.0.distanceKm",
+          "value": 0.30000000000000004
+        }
+      ],
+      "expected": {
+        "valid": false,
+        "path": "exercises.0.sets.0.distanceKm"
+      }
+    },
+    {
+      "name": "target weight -9999.99 accepted",
+      "changes": [
+        {
+          "path": "exercises.0.targetWeightKg",
+          "value": -9999.99
+        }
+      ],
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "target weight -20.25 accepted",
+      "changes": [
+        {
+          "path": "exercises.0.targetWeightKg",
+          "value": -20.25
+        }
+      ],
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "target weight 9999.99 accepted",
+      "changes": [
+        {
+          "path": "exercises.0.targetWeightKg",
+          "value": 9999.99
+        }
+      ],
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "target weight -10000 refused",
+      "changes": [
+        {
+          "path": "exercises.0.targetWeightKg",
+          "value": -10000
+        }
+      ],
+      "expected": {
+        "valid": false,
+        "path": "exercises.0.targetWeightKg"
+      }
+    },
+    {
+      "name": "target weight 10000 refused",
+      "changes": [
+        {
+          "path": "exercises.0.targetWeightKg",
+          "value": 10000
+        }
+      ],
+      "expected": {
+        "valid": false,
+        "path": "exercises.0.targetWeightKg"
+      }
+    },
+    {
+      "name": "target weight -20.251 refused",
+      "changes": [
+        {
+          "path": "exercises.0.targetWeightKg",
+          "value": -20.251
+        }
+      ],
+      "expected": {
+        "valid": false,
+        "path": "exercises.0.targetWeightKg"
+      }
+    },
+    {
+      "name": "target weight 1e-7 refused",
+      "changes": [
+        {
+          "path": "exercises.0.targetWeightKg",
+          "value": 1e-7
+        }
+      ],
+      "expected": {
+        "valid": false,
+        "path": "exercises.0.targetWeightKg"
+      }
+    },
+    {
+      "name": "repsLabel of twenty",
+      "changes": [
+        {
+          "path": "exercises.0.sets.0.reps",
+          "value": null
+        },
+        {
+          "path": "exercises.0.sets.0.repsLabel",
+          "value": "xxxxxxxxxxxxxxxxxxxx"
+        }
+      ],
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "repsLabel over twenty",
+      "changes": [
+        {
+          "path": "exercises.0.sets.0.reps",
+          "value": null
+        },
+        {
+          "path": "exercises.0.sets.0.repsLabel",
+          "value": "xxxxxxxxxxxxxxxxxxxxx"
+        }
+      ],
+      "expected": {
+        "valid": false,
+        "path": "exercises.0.sets.0.repsLabel"
+      }
+    },
+    {
+      "name": "set note of 255",
+      "changes": [
+        {
+          "path": "exercises.0.sets.0.note",
+          "value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      ],
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "set note over 255",
+      "changes": [
+        {
+          "path": "exercises.0.sets.0.note",
+          "value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      ],
+      "expected": {
+        "valid": false,
+        "path": "exercises.0.sets.0.note"
+      }
+    },
+    {
+      "name": "negative rest",
+      "changes": [
+        {
+          "path": "exercises.0.sets.0.restSeconds",
+          "value": -1
+        }
+      ],
+      "expected": {
+        "valid": false,
+        "path": "exercises.0.sets.0.restSeconds"
+      }
+    },
+    {
+      "name": "negative duration",
+      "changes": [
+        {
+          "path": "exercises.0.sets.0.durationSeconds",
+          "value": -1
+        }
+      ],
+      "expected": {
+        "valid": false,
+        "path": "exercises.0.sets.0.durationSeconds"
+      }
+    },
+    {
+      "name": "negative rpm",
+      "changes": [
+        {
+          "path": "exercises.0.sets.0.rpm",
+          "value": -1
+        }
+      ],
+      "expected": {
+        "valid": false,
+        "path": "exercises.0.sets.0.rpm"
+      }
+    },
+    {
+      "name": "over a hundred sets",
+      "changes": [
+        {
+          "path": "exercises.0.sets",
+          "value": [
+            {
+              "id": "018f0000-0000-7000-8000-000000000000",
+              "setIndex": 0,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-000000000001",
+              "setIndex": 1,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-000000000002",
+              "setIndex": 2,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-000000000003",
+              "setIndex": 3,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-000000000004",
+              "setIndex": 4,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-000000000005",
+              "setIndex": 5,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-000000000006",
+              "setIndex": 6,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-000000000007",
+              "setIndex": 7,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-000000000008",
+              "setIndex": 8,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-000000000009",
+              "setIndex": 9,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-00000000000a",
+              "setIndex": 10,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-00000000000b",
+              "setIndex": 11,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-00000000000c",
+              "setIndex": 12,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-00000000000d",
+              "setIndex": 13,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-00000000000e",
+              "setIndex": 14,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-00000000000f",
+              "setIndex": 15,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-000000000010",
+              "setIndex": 16,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-000000000011",
+              "setIndex": 17,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-000000000012",
+              "setIndex": 18,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-000000000013",
+              "setIndex": 19,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-000000000014",
+              "setIndex": 20,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-000000000015",
+              "setIndex": 21,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-000000000016",
+              "setIndex": 22,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-000000000017",
+              "setIndex": 23,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-000000000018",
+              "setIndex": 24,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-000000000019",
+              "setIndex": 25,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-00000000001a",
+              "setIndex": 26,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-00000000001b",
+              "setIndex": 27,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-00000000001c",
+              "setIndex": 28,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-00000000001d",
+              "setIndex": 29,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-00000000001e",
+              "setIndex": 30,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-00000000001f",
+              "setIndex": 31,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-000000000020",
+              "setIndex": 32,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-000000000021",
+              "setIndex": 33,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-000000000022",
+              "setIndex": 34,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-000000000023",
+              "setIndex": 35,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-000000000024",
+              "setIndex": 36,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-000000000025",
+              "setIndex": 37,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-000000000026",
+              "setIndex": 38,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-000000000027",
+              "setIndex": 39,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-000000000028",
+              "setIndex": 40,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-000000000029",
+              "setIndex": 41,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-00000000002a",
+              "setIndex": 42,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-00000000002b",
+              "setIndex": 43,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-00000000002c",
+              "setIndex": 44,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-00000000002d",
+              "setIndex": 45,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-00000000002e",
+              "setIndex": 46,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-00000000002f",
+              "setIndex": 47,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-000000000030",
+              "setIndex": 48,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-000000000031",
+              "setIndex": 49,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-000000000032",
+              "setIndex": 50,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-000000000033",
+              "setIndex": 51,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-000000000034",
+              "setIndex": 52,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-000000000035",
+              "setIndex": 53,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-000000000036",
+              "setIndex": 54,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-000000000037",
+              "setIndex": 55,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-000000000038",
+              "setIndex": 56,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-000000000039",
+              "setIndex": 57,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-00000000003a",
+              "setIndex": 58,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-00000000003b",
+              "setIndex": 59,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-00000000003c",
+              "setIndex": 60,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-00000000003d",
+              "setIndex": 61,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-00000000003e",
+              "setIndex": 62,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-00000000003f",
+              "setIndex": 63,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-000000000040",
+              "setIndex": 64,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-000000000041",
+              "setIndex": 65,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-000000000042",
+              "setIndex": 66,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-000000000043",
+              "setIndex": 67,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-000000000044",
+              "setIndex": 68,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-000000000045",
+              "setIndex": 69,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-000000000046",
+              "setIndex": 70,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-000000000047",
+              "setIndex": 71,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-000000000048",
+              "setIndex": 72,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-000000000049",
+              "setIndex": 73,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-00000000004a",
+              "setIndex": 74,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-00000000004b",
+              "setIndex": 75,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-00000000004c",
+              "setIndex": 76,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-00000000004d",
+              "setIndex": 77,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-00000000004e",
+              "setIndex": 78,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-00000000004f",
+              "setIndex": 79,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-000000000050",
+              "setIndex": 80,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-000000000051",
+              "setIndex": 81,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-000000000052",
+              "setIndex": 82,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-000000000053",
+              "setIndex": 83,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-000000000054",
+              "setIndex": 84,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-000000000055",
+              "setIndex": 85,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-000000000056",
+              "setIndex": 86,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-000000000057",
+              "setIndex": 87,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-000000000058",
+              "setIndex": 88,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-000000000059",
+              "setIndex": 89,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-00000000005a",
+              "setIndex": 90,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-00000000005b",
+              "setIndex": 91,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-00000000005c",
+              "setIndex": 92,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-00000000005d",
+              "setIndex": 93,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-00000000005e",
+              "setIndex": 94,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-00000000005f",
+              "setIndex": 95,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-000000000060",
+              "setIndex": 96,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-000000000061",
+              "setIndex": 97,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-000000000062",
+              "setIndex": 98,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-000000000063",
+              "setIndex": 99,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            },
+            {
+              "id": "018f0000-0000-7000-8000-000000000064",
+              "setIndex": 100,
+              "setType": "WORKING",
+              "reps": 8,
+              "repsLabel": null,
+              "weightKg": 60,
+              "perSide": false,
+              "durationSeconds": null,
+              "distanceKm": null,
+              "rpm": null,
+              "rir": null,
+              "rpe": null,
+              "restSeconds": 90,
+              "completed": true,
+              "note": null
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "valid": false,
+        "path": "exercises.0.sets"
+      }
+    },
+    {
+      "name": "perceived effort eleven",
+      "changes": [
+        {
+          "path": "perceivedEffort",
+          "value": 11
+        }
+      ],
+      "expected": {
+        "valid": false,
+        "path": "perceivedEffort"
+      }
+    },
+    {
+      "name": "perceived effort zero",
+      "changes": [
+        {
+          "path": "perceivedEffort",
+          "value": 0
+        }
+      ],
+      "expected": {
+        "valid": false,
+        "path": "perceivedEffort"
+      }
+    },
+    {
+      "name": "negative session duration",
+      "changes": [
+        {
+          "path": "durationSeconds",
+          "value": -1
+        }
+      ],
+      "expected": {
+        "valid": false,
+        "path": "durationSeconds"
+      }
+    },
+    {
+      "name": "completed without completedAt",
+      "changes": [
+        {
+          "path": "status",
+          "value": "COMPLETED"
+        }
+      ],
+      "expected": {
+        "valid": false,
+        "path": ""
+      }
+    },
+    {
+      "name": "completed with completedAt",
+      "changes": [
+        {
+          "path": "status",
+          "value": "COMPLETED"
+        },
+        {
+          "path": "completedAt",
+          "value": "2026-08-27T19:10:00Z"
+        }
+      ],
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "entry with neither id nor name",
+      "changes": [
+        {
+          "path": "exercises.0.exerciseId",
+          "value": null
+        }
+      ],
+      "expected": {
+        "valid": false,
+        "path": "exercises.0"
+      }
+    },
+    {
+      "name": "entry by name only",
+      "changes": [
+        {
+          "path": "exercises.0.exerciseId",
+          "value": null
+        },
+        {
+          "path": "exercises.0.customName",
+          "value": "Pull-up"
+        }
+      ],
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "custom name over 160",
+      "changes": [
+        {
+          "path": "exercises.0.customName",
+          "value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      ],
+      "expected": {
+        "valid": false,
+        "path": "exercises.0.customName"
+      }
+    },
+    {
+      "name": "superset group not a uuid",
+      "changes": [
+        {
+          "path": "exercises.0.supersetGroup",
+          "value": "A"
+        }
+      ],
+      "expected": {
+        "valid": false,
+        "path": "exercises.0.supersetGroup"
+      }
+    },
+    {
+      "name": "negative orderIndex",
+      "changes": [
+        {
+          "path": "exercises.0.orderIndex",
+          "value": -1
+        }
+      ],
+      "expected": {
+        "valid": false,
+        "path": "exercises.0.orderIndex"
+      }
+    },
+    {
+      "name": "negative target sets",
+      "changes": [
+        {
+          "path": "exercises.0.targetSets",
+          "value": -1
+        }
+      ],
+      "expected": {
+        "valid": false,
+        "path": "exercises.0.targetSets"
+      }
+    },
+    {
+      "name": "targetSetReps on strength",
+      "changes": [
+        {
+          "path": "exercises.0.targetSetReps",
+          "value": [
+            "12",
+            "10",
+            "8"
+          ]
+        }
+      ],
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "targetSetReps on hold",
+      "changes": [
+        {
+          "path": "exercises.0.kind",
+          "value": "HOLD"
+        },
+        {
+          "path": "exercises.0.targetSetReps",
+          "value": [
+            "12"
+          ]
+        }
+      ],
+      "expected": {
+        "valid": false,
+        "path": "exercises.0"
+      }
+    },
+    {
+      "name": "targetSetReps empty",
+      "changes": [
+        {
+          "path": "exercises.0.targetSetReps",
+          "value": []
+        }
+      ],
+      "expected": {
+        "valid": false,
+        "path": "exercises.0.targetSetReps"
+      }
+    },
+    {
+      "name": "targetSetReps over a hundred",
+      "changes": [
+        {
+          "path": "exercises.0.targetSetReps",
+          "value": [
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8"
+          ]
+        }
+      ],
+      "expected": {
+        "valid": false,
+        "path": "exercises.0.targetSetReps"
+      }
+    },
+    {
+      "name": "targetSetReps blank element",
+      "changes": [
+        {
+          "path": "exercises.0.targetSetReps",
+          "value": [
+            "8",
+            "  "
+          ]
+        }
+      ],
+      "expected": {
+        "valid": false,
+        "path": "exercises.0.targetSetReps.1"
+      }
+    },
+    {
+      "name": "targetSetReps element over twenty",
+      "changes": [
+        {
+          "path": "exercises.0.targetSetReps",
+          "value": [
+            "xxxxxxxxxxxxxxxxxxxxx"
+          ]
+        }
+      ],
+      "expected": {
+        "valid": false,
+        "path": "exercises.0.targetSetReps.0"
+      }
+    },
+    {
+      "name": "reopenedAt present",
+      "changes": [
+        {
+          "path": "reopenedAt",
+          "value": "2026-08-28T08:00:00Z"
+        }
+      ],
+      "expected": {
+        "valid": true
+      }
+    }
+  ],
+  "mirror": [
+    {
+      "name": "pulled row with omitted nulls",
+      "row": {
+        "id": "018f0000-0000-7000-8000-000000000001",
+        "version": 3,
+        "updatedAt": "2026-08-31T09:00:00Z",
+        "performedOn": "2026-08-31",
+        "status": "DRAFT",
+        "exercises": [
+          {
+            "id": "018f0000-0000-7000-8000-000000000002",
+            "customName": "Pull-up",
+            "orderIndex": 0,
+            "kind": "STRENGTH",
+            "bodyweight": false,
+            "sets": [
+              {
+                "id": "018f0000-0000-7000-8000-000000000003",
+                "setIndex": 0,
+                "setType": "WORKING",
+                "perSide": false,
+                "completed": false
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "performedOn": "2026-08-31",
+        "placeId": null,
+        "status": "DRAFT",
+        "startedAt": null,
+        "completedAt": null,
+        "durationSeconds": null,
+        "perceivedEffort": null,
+        "note": null,
+        "routineId": null,
+        "exercises": [
+          {
+            "id": "018f0000-0000-7000-8000-000000000002",
+            "exerciseId": null,
+            "customName": "Pull-up",
+            "orderIndex": 0,
+            "kind": "STRENGTH",
+            "bodyweight": false,
+            "supersetGroup": null,
+            "targetSets": null,
+            "targetReps": null,
+            "targetSetReps": null,
+            "targetWeightKg": null,
+            "targetDurationSeconds": null,
+            "targetRestSeconds": null,
+            "note": null,
+            "sets": [
+              {
+                "id": "018f0000-0000-7000-8000-000000000003",
+                "setIndex": 0,
+                "setType": "WORKING",
+                "reps": null,
+                "repsLabel": null,
+                "weightKg": null,
+                "perSide": false,
+                "durationSeconds": null,
+                "distanceKm": null,
+                "rpm": null,
+                "rir": null,
+                "rpe": null,
+                "restSeconds": null,
+                "completed": false,
+                "note": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "place id kept",
+      "row": {
+        "id": "018f0000-0000-7000-8000-000000000001",
+        "version": 3,
+        "updatedAt": "2026-08-31T09:00:00Z",
+        "performedOn": "2026-08-31",
+        "status": "DRAFT",
+        "exercises": [
+          {
+            "id": "018f0000-0000-7000-8000-000000000002",
+            "customName": "Pull-up",
+            "orderIndex": 0,
+            "kind": "STRENGTH",
+            "bodyweight": false,
+            "sets": [
+              {
+                "id": "018f0000-0000-7000-8000-000000000003",
+                "setIndex": 0,
+                "setType": "WORKING",
+                "perSide": false,
+                "completed": false
+              }
+            ]
+          }
+        ],
+        "placeId": "018f0000-0000-7000-8000-0000000000aa"
+      },
+      "expected": {
+        "performedOn": "2026-08-31",
+        "placeId": "018f0000-0000-7000-8000-0000000000aa",
+        "status": "DRAFT",
+        "startedAt": null,
+        "completedAt": null,
+        "durationSeconds": null,
+        "perceivedEffort": null,
+        "note": null,
+        "routineId": null,
+        "exercises": [
+          {
+            "id": "018f0000-0000-7000-8000-000000000002",
+            "exerciseId": null,
+            "customName": "Pull-up",
+            "orderIndex": 0,
+            "kind": "STRENGTH",
+            "bodyweight": false,
+            "supersetGroup": null,
+            "targetSets": null,
+            "targetReps": null,
+            "targetSetReps": null,
+            "targetWeightKg": null,
+            "targetDurationSeconds": null,
+            "targetRestSeconds": null,
+            "note": null,
+            "sets": [
+              {
+                "id": "018f0000-0000-7000-8000-000000000003",
+                "setIndex": 0,
+                "setType": "WORKING",
+                "reps": null,
+                "repsLabel": null,
+                "weightKg": null,
+                "perSide": false,
+                "durationSeconds": null,
+                "distanceKm": null,
+                "rpm": null,
+                "rir": null,
+                "rpe": null,
+                "restSeconds": null,
+                "completed": false,
+                "note": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "pending reopen stamp kept",
+      "row": {
+        "id": "018f0000-0000-7000-8000-000000000001",
+        "version": 3,
+        "updatedAt": "2026-08-31T09:00:00Z",
+        "performedOn": "2026-08-31",
+        "status": "COMPLETED",
+        "exercises": [
+          {
+            "id": "018f0000-0000-7000-8000-000000000002",
+            "customName": "Pull-up",
+            "orderIndex": 0,
+            "kind": "STRENGTH",
+            "bodyweight": false,
+            "sets": [
+              {
+                "id": "018f0000-0000-7000-8000-000000000003",
+                "setIndex": 0,
+                "setType": "WORKING",
+                "perSide": false,
+                "completed": false
+              }
+            ]
+          }
+        ],
+        "completedAt": "2026-08-31T10:00:00Z",
+        "reopenedAt": "2026-09-01T08:00:00Z"
+      },
+      "expected": {
+        "performedOn": "2026-08-31",
+        "placeId": null,
+        "status": "COMPLETED",
+        "startedAt": null,
+        "completedAt": "2026-08-31T10:00:00Z",
+        "reopenedAt": "2026-09-01T08:00:00Z",
+        "durationSeconds": null,
+        "perceivedEffort": null,
+        "note": null,
+        "routineId": null,
+        "exercises": [
+          {
+            "id": "018f0000-0000-7000-8000-000000000002",
+            "exerciseId": null,
+            "customName": "Pull-up",
+            "orderIndex": 0,
+            "kind": "STRENGTH",
+            "bodyweight": false,
+            "supersetGroup": null,
+            "targetSets": null,
+            "targetReps": null,
+            "targetSetReps": null,
+            "targetWeightKg": null,
+            "targetDurationSeconds": null,
+            "targetRestSeconds": null,
+            "note": null,
+            "sets": [
+              {
+                "id": "018f0000-0000-7000-8000-000000000003",
+                "setIndex": 0,
+                "setType": "WORKING",
+                "reps": null,
+                "repsLabel": null,
+                "weightKg": null,
+                "perSide": false,
+                "durationSeconds": null,
+                "distanceKm": null,
+                "rpm": null,
+                "rir": null,
+                "rpe": null,
+                "restSeconds": null,
+                "completed": false,
+                "note": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "per-set reps kept",
+      "row": {
+        "id": "018f0000-0000-7000-8000-000000000001",
+        "version": 3,
+        "updatedAt": "2026-08-31T09:00:00Z",
+        "performedOn": "2026-08-31",
+        "status": "DRAFT",
+        "exercises": [
+          {
+            "id": "018f0000-0000-7000-8000-000000000002",
+            "customName": "Pull-up",
+            "orderIndex": 0,
+            "kind": "STRENGTH",
+            "bodyweight": false,
+            "sets": [
+              {
+                "id": "018f0000-0000-7000-8000-000000000003",
+                "setIndex": 0,
+                "setType": "WORKING",
+                "perSide": false,
+                "completed": false
+              }
+            ],
+            "targetSets": 3,
+            "targetSetReps": [
+              "12",
+              "10",
+              "8"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "performedOn": "2026-08-31",
+        "placeId": null,
+        "status": "DRAFT",
+        "startedAt": null,
+        "completedAt": null,
+        "durationSeconds": null,
+        "perceivedEffort": null,
+        "note": null,
+        "routineId": null,
+        "exercises": [
+          {
+            "id": "018f0000-0000-7000-8000-000000000002",
+            "exerciseId": null,
+            "customName": "Pull-up",
+            "orderIndex": 0,
+            "kind": "STRENGTH",
+            "bodyweight": false,
+            "supersetGroup": null,
+            "targetSets": 3,
+            "targetReps": null,
+            "targetSetReps": [
+              "12",
+              "10",
+              "8"
+            ],
+            "targetWeightKg": null,
+            "targetDurationSeconds": null,
+            "targetRestSeconds": null,
+            "note": null,
+            "sets": [
+              {
+                "id": "018f0000-0000-7000-8000-000000000003",
+                "setIndex": 0,
+                "setType": "WORKING",
+                "reps": null,
+                "repsLabel": null,
+                "weightKg": null,
+                "perSide": false,
+                "durationSeconds": null,
+                "distanceKm": null,
+                "rpm": null,
+                "rir": null,
+                "rpe": null,
+                "restSeconds": null,
+                "completed": false,
+                "note": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "unknown field dropped",
+      "row": {
+        "id": "018f0000-0000-7000-8000-000000000001",
+        "version": 3,
+        "updatedAt": "2026-08-31T09:00:00Z",
+        "performedOn": "2026-08-31",
+        "status": "DRAFT",
+        "exercises": [
+          {
+            "id": "018f0000-0000-7000-8000-000000000002",
+            "customName": "Pull-up",
+            "orderIndex": 0,
+            "kind": "STRENGTH",
+            "bodyweight": false,
+            "sets": [
+              {
+                "id": "018f0000-0000-7000-8000-000000000003",
+                "setIndex": 0,
+                "setType": "WORKING",
+                "perSide": false,
+                "completed": false
+              }
+            ],
+            "alsoNew": true
+          }
+        ],
+        "somethingNew": 1
+      },
+      "expected": {
+        "performedOn": "2026-08-31",
+        "placeId": null,
+        "status": "DRAFT",
+        "startedAt": null,
+        "completedAt": null,
+        "durationSeconds": null,
+        "perceivedEffort": null,
+        "note": null,
+        "routineId": null,
+        "exercises": [
+          {
+            "id": "018f0000-0000-7000-8000-000000000002",
+            "exerciseId": null,
+            "customName": "Pull-up",
+            "orderIndex": 0,
+            "kind": "STRENGTH",
+            "bodyweight": false,
+            "supersetGroup": null,
+            "targetSets": null,
+            "targetReps": null,
+            "targetSetReps": null,
+            "targetWeightKg": null,
+            "targetDurationSeconds": null,
+            "targetRestSeconds": null,
+            "note": null,
+            "sets": [
+              {
+                "id": "018f0000-0000-7000-8000-000000000003",
+                "setIndex": 0,
+                "setType": "WORKING",
+                "reps": null,
+                "repsLabel": null,
+                "weightKg": null,
+                "perSide": false,
+                "durationSeconds": null,
+                "distanceKm": null,
+                "rpm": null,
+                "rir": null,
+                "rpe": null,
+                "restSeconds": null,
+                "completed": false,
+                "note": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "missing exercises reads as none",
+      "row": {
+        "performedOn": "2026-08-31",
+        "status": "DRAFT"
+      },
+      "expected": {
+        "performedOn": "2026-08-31",
+        "placeId": null,
+        "status": "DRAFT",
+        "startedAt": null,
+        "completedAt": null,
+        "durationSeconds": null,
+        "perceivedEffort": null,
+        "note": null,
+        "routineId": null,
+        "exercises": []
+      }
+    },
+    {
+      "name": "missing sets reads as none",
+      "row": {
+        "id": "018f0000-0000-7000-8000-000000000001",
+        "version": 3,
+        "updatedAt": "2026-08-31T09:00:00Z",
+        "performedOn": "2026-08-31",
+        "status": "DRAFT",
+        "exercises": [
+          {
+            "id": "018f0000-0000-7000-8000-000000000002",
+            "customName": "Pull-up",
+            "orderIndex": 0,
+            "kind": "STRENGTH",
+            "bodyweight": false
+          }
+        ]
+      },
+      "expected": {
+        "performedOn": "2026-08-31",
+        "placeId": null,
+        "status": "DRAFT",
+        "startedAt": null,
+        "completedAt": null,
+        "durationSeconds": null,
+        "perceivedEffort": null,
+        "note": null,
+        "routineId": null,
+        "exercises": [
+          {
+            "id": "018f0000-0000-7000-8000-000000000002",
+            "exerciseId": null,
+            "customName": "Pull-up",
+            "orderIndex": 0,
+            "kind": "STRENGTH",
+            "bodyweight": false,
+            "supersetGroup": null,
+            "targetSets": null,
+            "targetReps": null,
+            "targetSetReps": null,
+            "targetWeightKg": null,
+            "targetDurationSeconds": null,
+            "targetRestSeconds": null,
+            "note": null,
+            "sets": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "explicit nulls read the same",
+      "row": {
+        "id": "018f0000-0000-7000-8000-000000000001",
+        "version": 3,
+        "updatedAt": "2026-08-31T09:00:00Z",
+        "performedOn": "2026-08-31",
+        "status": "DRAFT",
+        "exercises": [
+          {
+            "id": "018f0000-0000-7000-8000-000000000002",
+            "customName": "Pull-up",
+            "orderIndex": 0,
+            "kind": "STRENGTH",
+            "bodyweight": false,
+            "sets": [
+              {
+                "id": "018f0000-0000-7000-8000-000000000003",
+                "setIndex": 0,
+                "setType": "WORKING",
+                "perSide": false,
+                "completed": false
+              }
+            ]
+          }
+        ],
+        "placeId": null,
+        "note": null,
+        "routineId": null
+      },
+      "expected": {
+        "performedOn": "2026-08-31",
+        "placeId": null,
+        "status": "DRAFT",
+        "startedAt": null,
+        "completedAt": null,
+        "durationSeconds": null,
+        "perceivedEffort": null,
+        "note": null,
+        "routineId": null,
+        "exercises": [
+          {
+            "id": "018f0000-0000-7000-8000-000000000002",
+            "exerciseId": null,
+            "customName": "Pull-up",
+            "orderIndex": 0,
+            "kind": "STRENGTH",
+            "bodyweight": false,
+            "supersetGroup": null,
+            "targetSets": null,
+            "targetReps": null,
+            "targetSetReps": null,
+            "targetWeightKg": null,
+            "targetDurationSeconds": null,
+            "targetRestSeconds": null,
+            "note": null,
+            "sets": [
+              {
+                "id": "018f0000-0000-7000-8000-000000000003",
+                "setIndex": 0,
+                "setType": "WORKING",
+                "reps": null,
+                "repsLabel": null,
+                "weightKg": null,
+                "perSide": false,
+                "durationSeconds": null,
+                "distanceKm": null,
+                "rpm": null,
+                "rir": null,
+                "rpe": null,
+                "restSeconds": null,
+                "completed": false,
+                "note": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a full local draft unchanged",
+      "row": {
+        "performedOn": "2026-08-27",
+        "placeId": "018f0000-0000-7000-8000-0000000000f1",
+        "status": "DRAFT",
+        "startedAt": null,
+        "completedAt": null,
+        "durationSeconds": null,
+        "perceivedEffort": null,
+        "note": null,
+        "routineId": null,
+        "exercises": [
+          {
+            "id": "018f0000-0000-7000-8000-00000000e8e5",
+            "exerciseId": "018f0000-0000-7000-8000-00000000bea1",
+            "customName": null,
+            "orderIndex": 0,
+            "kind": "STRENGTH",
+            "bodyweight": false,
+            "supersetGroup": null,
+            "targetSets": null,
+            "targetReps": null,
+            "targetSetReps": null,
+            "targetWeightKg": null,
+            "targetDurationSeconds": null,
+            "targetRestSeconds": null,
+            "note": null,
+            "sets": [
+              {
+                "id": "018f0000-0000-7000-8000-0000000005e7",
+                "setIndex": 0,
+                "setType": "WORKING",
+                "reps": 8,
+                "repsLabel": null,
+                "weightKg": 60,
+                "perSide": false,
+                "durationSeconds": null,
+                "distanceKm": null,
+                "rpm": null,
+                "rir": null,
+                "rpe": null,
+                "restSeconds": 90,
+                "completed": true,
+                "note": null
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "performedOn": "2026-08-27",
+        "placeId": "018f0000-0000-7000-8000-0000000000f1",
+        "status": "DRAFT",
+        "startedAt": null,
+        "completedAt": null,
+        "durationSeconds": null,
+        "perceivedEffort": null,
+        "note": null,
+        "routineId": null,
+        "exercises": [
+          {
+            "id": "018f0000-0000-7000-8000-00000000e8e5",
+            "exerciseId": "018f0000-0000-7000-8000-00000000bea1",
+            "customName": null,
+            "orderIndex": 0,
+            "kind": "STRENGTH",
+            "bodyweight": false,
+            "supersetGroup": null,
+            "targetSets": null,
+            "targetReps": null,
+            "targetSetReps": null,
+            "targetWeightKg": null,
+            "targetDurationSeconds": null,
+            "targetRestSeconds": null,
+            "note": null,
+            "sets": [
+              {
+                "id": "018f0000-0000-7000-8000-0000000005e7",
+                "setIndex": 0,
+                "setType": "WORKING",
+                "reps": 8,
+                "repsLabel": null,
+                "weightKg": 60,
+                "perSide": false,
+                "durationSeconds": null,
+                "distanceKm": null,
+                "rpm": null,
+                "rir": null,
+                "rpe": null,
+                "restSeconds": 90,
+                "completed": true,
+                "note": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "unknown status unreadable",
+      "row": {
+        "id": "018f0000-0000-7000-8000-000000000001",
+        "version": 3,
+        "updatedAt": "2026-08-31T09:00:00Z",
+        "performedOn": "2026-08-31",
+        "status": "PAUSED",
+        "exercises": [
+          {
+            "id": "018f0000-0000-7000-8000-000000000002",
+            "customName": "Pull-up",
+            "orderIndex": 0,
+            "kind": "STRENGTH",
+            "bodyweight": false,
+            "sets": [
+              {
+                "id": "018f0000-0000-7000-8000-000000000003",
+                "setIndex": 0,
+                "setType": "WORKING",
+                "perSide": false,
+                "completed": false
+              }
+            ]
+          }
+        ]
+      },
+      "expected": null
+    },
+    {
+      "name": "unknown kind unreadable",
+      "row": {
+        "id": "018f0000-0000-7000-8000-000000000001",
+        "version": 3,
+        "updatedAt": "2026-08-31T09:00:00Z",
+        "performedOn": "2026-08-31",
+        "status": "DRAFT",
+        "exercises": [
+          {
+            "id": "018f0000-0000-7000-8000-000000000002",
+            "customName": "Pull-up",
+            "orderIndex": 0,
+            "kind": "YOGA",
+            "bodyweight": false,
+            "sets": [
+              {
+                "id": "018f0000-0000-7000-8000-000000000003",
+                "setIndex": 0,
+                "setType": "WORKING",
+                "perSide": false,
+                "completed": false
+              }
+            ]
+          }
+        ]
+      },
+      "expected": null
+    },
+    {
+      "name": "set without id unreadable",
+      "row": {
+        "id": "018f0000-0000-7000-8000-000000000001",
+        "version": 3,
+        "updatedAt": "2026-08-31T09:00:00Z",
+        "performedOn": "2026-08-31",
+        "status": "DRAFT",
+        "exercises": [
+          {
+            "id": "018f0000-0000-7000-8000-000000000002",
+            "customName": "Pull-up",
+            "orderIndex": 0,
+            "kind": "STRENGTH",
+            "bodyweight": false,
+            "sets": [
+              {
+                "setIndex": 0,
+                "setType": "WORKING",
+                "perSide": false,
+                "completed": false
+              }
+            ]
+          }
+        ]
+      },
+      "expected": null
+    },
+    {
+      "name": "no performedOn unreadable",
+      "row": {
+        "status": "DRAFT"
+      },
+      "expected": null
+    }
+  ]
+}

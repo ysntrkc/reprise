@@ -1,0 +1,223 @@
+@import 'tailwindcss';
+
+@font-face {
+  font-family: 'Saira';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./assets/fonts/saira-latin-400-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Saira';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('./assets/fonts/saira-latin-500-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Saira';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('./assets/fonts/saira-latin-600-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Saira Condensed';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('./assets/fonts/saira-condensed-latin-600-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Saira Condensed';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('./assets/fonts/saira-condensed-latin-700-normal.woff2') format('woff2');
+}
+
+/*
+ * The token layer. Values are mirrored from `src/theme/presets.ts`, which is the single source of
+ * truth and the table the contrast suite checks; `src/theme/index.css.test.ts` asserts this mirror
+ * has not drifted. Edit presets.ts first, then this file, then run that test.
+ *
+ * Chrome is themeable; plates are not (spec §1.2) and therefore live only in TypeScript — nothing
+ * paints a plate from a CSS custom property.
+ */
+
+:root,
+[data-theme='night'] {
+  --reprise-ground: #0b0b0c;
+  --reprise-surface: #151517;
+  --reprise-raise: #1f2023;
+  --reprise-line: #2e2f33;
+  --reprise-line-strong: #6f7178;
+  --reprise-ink: #f4f4f1;
+  --reprise-ink-dim: #a5a6aa;
+  --reprise-ink-mute: #7b7c81;
+  --reprise-warn: #ffcc4d;
+  --reprise-accent: #ff5b1a;
+  --reprise-accent-bg: #ff5b1a;
+  --reprise-accent-ink: #0b0b0c;
+  --reprise-accent-text: #ff7a45;
+  --reprise-accent-tint: #2b1409;
+}
+
+[data-theme='day'] {
+  --reprise-ground: #ebeae6;
+  --reprise-surface: #f7f6f3;
+  --reprise-raise: #ffffff;
+  --reprise-line: #d3d1cb;
+  --reprise-line-strong: #85837c;
+  --reprise-ink: #0b0b0c;
+  --reprise-ink-dim: #55565b;
+  --reprise-ink-mute: #808186;
+  --reprise-warn: #855600;
+  --reprise-accent: #e8490f;
+  --reprise-accent-bg: #e8490f;
+  --reprise-accent-ink: #0b0b0c;
+  --reprise-accent-text: #ab3307;
+  --reprise-accent-tint: #fbe2d5;
+}
+
+[data-theme='contrast'] {
+  --reprise-ground: #000000;
+  --reprise-surface: #0a0a0a;
+  --reprise-raise: #171717;
+  --reprise-line: #5a5a5a;
+  --reprise-line-strong: #a3a3a3;
+  --reprise-ink: #ffffff;
+  --reprise-ink-dim: #d9d9d9;
+  --reprise-ink-mute: #adadad;
+  --reprise-warn: #ffd966;
+  --reprise-accent: #ff7a33;
+  --reprise-accent-bg: #ff7a33;
+  --reprise-accent-ink: #000000;
+  --reprise-accent-text: #ff8c4d;
+  --reprise-accent-tint: #361502;
+}
+
+[data-theme='late'] {
+  --reprise-ground: #070708;
+  --reprise-surface: #0e0f10;
+  --reprise-raise: #17181b;
+  --reprise-line: #25262a;
+  --reprise-line-strong: #5f6167;
+  --reprise-ink: #bdb9b1;
+  --reprise-ink-dim: #8a8882;
+  --reprise-ink-mute: #66655f;
+  --reprise-warn: #bf9a40;
+  --reprise-accent: #c9561f;
+  --reprise-accent-bg: #c9561f;
+  --reprise-accent-ink: #070708;
+  --reprise-accent-text: #d4703f;
+  --reprise-accent-tint: #1d1008;
+}
+
+[data-theme='okabe'] {
+  --reprise-ground: #0b0b0c;
+  --reprise-surface: #151517;
+  --reprise-raise: #1f2023;
+  --reprise-line: #2e2f33;
+  --reprise-line-strong: #6f7178;
+  --reprise-ink: #f4f4f1;
+  --reprise-ink-dim: #a5a6aa;
+  --reprise-ink-mute: #7b7c81;
+  --reprise-warn: #ffcc4d;
+  --reprise-accent: #f4f4f1;
+  --reprise-accent-bg: #f4f4f1;
+  --reprise-accent-ink: #0b0b0c;
+  --reprise-accent-text: #f4f4f1;
+  --reprise-accent-tint: #26272b;
+}
+
+:root {
+  --reprise-touch-min: 44px;
+
+  /*
+   * The bottom tab bar's total height: `min-h-touch` (NavBar.tsx) plus its 1px `border-t`. Derived
+   * from `--reprise-touch-min` rather than restated, so the two cannot silently drift apart again —
+   * the failure that shipped when the bar grew from ~45px to `min-h-touch` + border and `App.tsx`
+   * kept a hardcoded `pb-16`, leaving ~15px of every scrolled list under the bar on an iPhone.
+   */
+  --reprise-navbar-height: calc(var(--reprise-touch-min) + 1px);
+}
+
+/*
+ * `inline` is load-bearing. Without it Tailwind emits each token's VALUE into :root and the
+ * utilities reference a variable that resolves once, at the root, so a [data-theme] further down
+ * the tree never applies. With it, `.bg-ground` compiles to
+ * `background-color: var(--reprise-ground)` and resolves in the element's own scope.
+ */
+@theme inline {
+  --color-ground: var(--reprise-ground);
+  --color-surface: var(--reprise-surface);
+  --color-raise: var(--reprise-raise);
+  --color-line: var(--reprise-line);
+  --color-line-strong: var(--reprise-line-strong);
+  --color-ink: var(--reprise-ink);
+  --color-ink-dim: var(--reprise-ink-dim);
+  --color-ink-mute: var(--reprise-ink-mute);
+  --color-warn: var(--reprise-warn);
+  --color-accent: var(--reprise-accent);
+  --color-accent-bg: var(--reprise-accent-bg);
+  --color-accent-ink: var(--reprise-accent-ink);
+  --color-accent-text: var(--reprise-accent-text);
+  --color-accent-tint: var(--reprise-accent-tint);
+
+  /* The full-screen pictures and their expand badge keep this contrast in every theme. */
+  --color-picture-backdrop: #000;
+  --color-picture-foreground: #fff;
+
+  --spacing-touch: var(--reprise-touch-min);
+
+  --radius-control: 2px;
+  --radius-strip: 0;
+  --radius-plate: 3px;
+  --radius-pill: 999px;
+
+  --font-sans: 'Saira', ui-sans-serif, system-ui, sans-serif;
+  --font-condensed: 'Saira Condensed', 'Saira', ui-sans-serif, system-ui, sans-serif;
+
+  /* Major third from 16px (spec §2.5). */
+  --text-xs: 13px;
+  --text-base: 16px;
+  --text-lg: 20px;
+  --text-xl: 25px;
+  --text-2xl: 31px;
+  --text-3xl: 39px;
+}
+
+html {
+  background-color: var(--reprise-ground);
+}
+
+body {
+  margin: 0;
+  background-color: var(--reprise-ground);
+  color: var(--reprise-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* There is no visible focus state anywhere today (spec §5 rule 3). */
+:focus-visible {
+  outline: 2px solid var(--reprise-accent);
+  outline-offset: 2px;
+}
+
+/* Motion only ever answers a user action, and never for those who asked it not to. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

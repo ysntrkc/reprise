@@ -1,0 +1,119 @@
+{
+  "count": 3,
+  "next": "https://wger.test/api/v2/exerciseinfo/?limit=2&offset=2",
+  "results": [
+    {
+      "id": 9,
+      "uuid": "1b020b3a-3732-4c7e-92fd-a0cec90ed69b",
+      "muscles": [
+        {
+          "id": 11
+        },
+        {
+          "id": 8
+        }
+      ],
+      "muscles_secondary": [
+        {
+          "id": 10
+        },
+        {
+          "id": 6
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Kettlebell"
+        }
+      ],
+      "license": {
+        "id": 2,
+        "full_name": "Creative Commons Attribution Share Alike 4",
+        "short_name": "CC-BY-SA 4",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/deed.en"
+      },
+      "license_author": "deusinvictus",
+      "translations": [
+        {
+          "name": "2 Handed Kettlebell Swing",
+          "description_source": "Two Handed Russian Style Kettlebell swing",
+          "language": 2,
+          "license": 2,
+          "license_author": "deusinvictus"
+        }
+      ]
+    },
+    {
+      "id": 1244,
+      "uuid": "8ca01d32-2e86-49a1-a130-b99219432e42",
+      "muscles": [
+        {
+          "id": 2
+        },
+        {
+          "id": 12
+        },
+        {
+          "id": 9
+        }
+      ],
+      "muscles_secondary": [
+        {
+          "id": 14
+        },
+        {
+          "id": 6
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Gym mat"
+        }
+      ],
+      "license": {
+        "id": 2,
+        "full_name": "Creative Commons Attribution Share Alike 4",
+        "short_name": "CC-BY-SA 4",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/deed.en"
+      },
+      "license_author": "damnlost",
+      "translations": [
+        {
+          "name": "Esercizio di yoga: Mucca-gatto",
+          "description_source": "Iniziare assumendo la posizione a quattro piedi. Le mani sono sotto le spalle. Le dita sono aperte a ventaglio e assicurano una posizione stabile. \u00c8 meglio appoggiare il peso anteriore del corpo sui pollici e sugli indici. Ora posizionate le gambe alla larghezza dei fianchi sul tappetino da yoga. Le cosce devono trovarsi verticalmente sotto i fianchi. Assicuratevi che il peso sia distribuito uniformemente tra le mani e le ginocchia. La testa \u00e8 un prolungamento della colonna vertebrale e lo sguardo \u00e8 rivolto verso il tappetino. La schiena \u00e8 in posizione neutra. Inspirate profondamente e iniziate con il gatto. Con l'espirazione successiva, arrotondate la schiena vertebra per vertebra. Cercate di tirarvi il pi\u00f9 possibile verso il soffitto. Tirate la testa verso il petto e inclinate il bacino. Ora inspirate profondamente e passate alla posizione opposta, quella della mucca. Piegate la schiena verso il basso, tirate leggermente indietro le spalle e sollevate la testa quanto pi\u00f9 vi \u00e8 comodo. Lo sguardo \u00e8 rivolto verso l'alto. Espirate consapevolmente e tornate alla posizione del gatto. Con l'espirazione successiva, tornate alla mucca. Ripetete l'esercizio alcune volte e assicuratevi di essere nel flusso",
+          "language": 13,
+          "license": 2,
+          "license_author": "FEFFO"
+        },
+        {
+          "name": "Exercice de yoga : la vache et le chat",
+          "description_source": "Mettez-vous d'abord \u00e0 quatre pattes. Les mains sont plac\u00e9es sous les \u00e9paules. Les doigts sont largement \u00e9cart\u00e9s et garantissent une position stable. L'id\u00e9al est de r\u00e9partir le poids de la partie avant de votre corps sur vos pouces et vos index. Placez maintenant vos jambes \u00e9cart\u00e9es de la largeur des hanches sur le tapis de yoga. Vos cuisses doivent \u00eatre \u00e0 la verticale, sous vos hanches. Veillez \u00e0 ce que votre poids soit r\u00e9parti de mani\u00e8re \u00e9gale entre vos mains et vos genoux. Votre t\u00eate est dans le prolongement de votre colonne vert\u00e9brale et votre regard est dirig\u00e9 vers le tapis. Votre dos est en position neutre. Inspirez profond\u00e9ment et commencez par la posture du chat. Lors de l'expiration suivante, arrondissez votre dos vert\u00e8bre par vert\u00e8bre. Essayez de vous \u00e9tirer le plus possible vers le plafond. Ramenez votre t\u00eate vers votre poitrine et basculez votre bassin. Inspirez maintenant profond\u00e9ment et passez \u00e0 la position oppos\u00e9e, la posture de la vache. Creusez votre dos vers le bas, tirez l\u00e9g\u00e8rement vos \u00e9paules vers l'arri\u00e8re et levez votre t\u00eate aussi haut que cela vous est confortable. Votre regard est dirig\u00e9 vers le haut. Expirez consciemment et revenez \u00e0 la posture du chat. Lors de l'expiration suivante, repassez \u00e0 la posture de la vache. R\u00e9p\u00e9tez l'exercice plusieurs fois en veillant \u00e0 rester dans le flux du mouvement.",
+          "language": 12,
+          "license": 2,
+          "license_author": "wger.de"
+        },
+        {
+          "name": "Gato-Vaca (movilidad espinal)",
+          "description_source": "Ejercicio de movilidad y estiramiento para la columna vertebral. Ideal como parte del calentamiento o enfriamiento.",
+          "language": 4,
+          "license": 2,
+          "license_author": "admin"
+        },
+        {
+          "name": "Yoga exercise: Cow-cat",
+          "description_source": "First get into the four-footed stance. The hands are underneath the shoulders. The fingers are fanned out wide and ensure a stable stance. It is best to rest your front body weight on your thumbs and index fingers. Now place your legs hip-width apart on the yoga mat. Your thighs should be vertically below your hips. Make sure that your weight is evenly distributed between your hands and knees. Your head is an extension of your spine and you are looking down at your mat. Your back is in a neutral position. Breathe in deeply and start with the cat. With the next exhalation, round your back vertebra by vertebra. Try to pull yourself as far as possible towards the ceiling. Pull your head towards your chest and tilt your pelvis. Now inhale deeply and move into the opposite position, cow pose. Bend your back down, pull your shoulders back slightly and lift your head as far as is comfortable for you. Your gaze is directed upwards. Breathe out consciously and switch back to the cat. With the next exhalation, switch back to cow. Repeat the exercise a few times and make sure that you are in the flow.",
+          "language": 2,
+          "license": 2,
+          "license_author": "damnlost"
+        },
+        {
+          "name": "Yoga-\u00dcbung: Katze-Kuh",
+          "description_source": "Gehe zuerst in den Vierf\u00fc\u00dflerstand. Die H\u00e4nde sind unter den Schultern. Die Finger sind weit gespreizt und sorgen f\u00fcr einen stabilen Stand. Am besten verlagerst du dein vorderes K\u00f6rpergewicht auf deine Daumen und Zeigefinger. Setze nun deine Beine h\u00fcftbreit auf der Yogamatte ab. Deine Oberschenkel sollten senkrecht unter deinen H\u00fcften sein. Achte darauf, dass dein Gewicht gleichm\u00e4\u00dfig zwischen deinen H\u00e4nden und Knien verteilt ist. Dein Kopf ist eine Verl\u00e4ngerung deiner Wirbels\u00e4ule und du blickst nach unten auf deine Matte. Dein R\u00fccken ist in einer neutralen Position. Atme tief ein und beginne mit der Katze. Mit der n\u00e4chsten Ausatmung rundest du deinen R\u00fccken Wirbel f\u00fcr Wirbel. Versuche, dich so weit wie m\u00f6glich zur Decke zu ziehen. Ziehe deinen Kopf zur Brust und kippe dein Becken. Atme nun tief ein und gehe in die Gegenposition, die Kuh-Haltung. Beuge deinen R\u00fccken nach unten, ziehe deine Schultern leicht zur\u00fcck und hebe deinen Kopf so weit an, wie es f\u00fcr dich angenehm ist. Dein Blick ist nach oben gerichtet. Atme bewusst aus und wechsle zur\u00fcck zur Katze. Mit der n\u00e4chsten Ausatmung wechselst du zur\u00fcck zur Kuh. Wiederhole die \u00dcbung einige Male und achte darauf, dass du im Fluss bist.",
+          "language": 1,
+          "license": 2,
+          "license_author": "wger.de"
+        }
+      ]
+    }
+  ]
+}

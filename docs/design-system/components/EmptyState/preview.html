@@ -1,0 +1,14 @@
+<!-- @dsCard group="Feedback" height=160 subtitle="With an action" -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>EmptyState — preview</title>
+<style>body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-sans)} #root{padding:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}</style></head>
+<body>
+<div id="root"></div>
+<script>
+  var R = window.Reprise, h = React.createElement;
+  document.getElementById('root').style.display = 'block';
+  ReactDOM.createRoot(document.getElementById('root')).render(h(R.EmptyState, { title: 'No routines yet', action: h(R.Button, null, 'New routine') }));
+</script>
+</body>
+</html>

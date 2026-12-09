@@ -1,0 +1,24 @@
+{
+  "changes": [
+    {
+      "entityType": "PLACE",
+      "id": "018f5b10-7c3a-7d11-8a52-3f0f5b1c9e01",
+      "name": "Gym",
+      "archived": false,
+      "version": 0,
+      "updatedAt": "2026-08-10T06:41:58Z",
+      "clientUpdatedAt": "2026-08-10T06:41:55Z"
+    }
+  ],
+  "deletions": [
+    {
+      "entityType": "ROUTINE",
+      "entityId": "018f5b10-7c3a-7d11-8a52-3f0f5b1c9e02",
+      "deletedAt": "2026-08-09T18:02:11Z"
+    }
+  ],
+  "nextCursor": "M3wyMDI2LTA4LTEwVDA2",
+  "hasMore": true,
+  "serverTime": "2026-08-10T06:42:05Z",
+  "omittedTypes": ["SYMPTOM_ENTRY"]
+}

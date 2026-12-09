@@ -1,0 +1,52 @@
+name: Bug report
+description: Something in Reprise does not work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Please do not paste real workouts, measurements, symptoms, tokens or passwords; made-up values are enough.
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Where did it happen?
+      options:
+        - Android app
+        - Web app (PWA) on a phone
+        - Web app (PWA) on a computer
+        - MCP / AI assistant
+        - Self-hosted server
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Android app version (Settings), or the browser and its version.
+      placeholder: "Android 0.6.0 / Safari 26 on iOS"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open …
+        2. Tap …
+        3. See …
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected, and what happened instead
+    validations:
+      required: true
+  - type: dropdown
+    id: offline
+    attributes:
+      label: Were you offline at the time?
+      options:
+        - "No"
+        - "Yes"
+        - Not sure

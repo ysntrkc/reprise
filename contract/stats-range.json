@@ -1,0 +1,105 @@
+{
+  "validateCustomRange": [
+    {"name": "Accept a valid range", "from": "2026-01-01", "to": "2026-03-31", "expected": null},
+    {"name": "Accept a one-day range", "from": "2026-01-01", "to": "2026-01-01", "expected": null},
+    {"name": "Report a missing date", "from": "", "to": "2026-01-01", "expected": "missing"},
+    {"name": "Report a date that does not exist", "from": "2026-02-30", "to": "2026-03-01", "expected": "invalid"},
+    {"name": "Report an inverted range", "from": "2026-03-01", "to": "2026-01-01", "expected": "inverted"}
+  ],
+  "CUSTOM_RANGE_MESSAGES": [
+    {
+      "name": "Copy for each validation error",
+      "expected": {"missing": "Choose both dates.", "invalid": "Enter valid dates.", "inverted": "The start date must be on or before the end date."}
+    }
+  ],
+  "rangeFromParams": [
+    {"name": "Default to all history", "params": {}, "expected": {"kind": "preset", "preset": "all"}},
+    {"name": "Read the three-month preset", "params": {"range": "3m"}, "expected": {"kind": "preset", "preset": "3m"}},
+    {"name": "Read the one-year preset", "params": {"range": "1y"}, "expected": {"kind": "preset", "preset": "1y"}},
+    {
+      "name": "Read valid custom dates",
+      "params": {"range": "custom", "from": "2026-01-01", "to": "2026-03-31"},
+      "expected": {"kind": "custom", "from": "2026-01-01", "to": "2026-03-31"}
+    },
+    {"name": "Default for an unknown preset", "params": {"range": "5y"}, "expected": {"kind": "preset", "preset": "all"}},
+    {"name": "Default for inverted dates", "params": {"range": "custom", "from": "2026-03-01", "to": "2026-01-01"}, "expected": {"kind": "preset", "preset": "all"}},
+    {"name": "Default for a missing date", "params": {"range": "custom", "from": "2026-01-01"}, "expected": {"kind": "preset", "preset": "all"}},
+    {"name": "Default for an invalid date", "params": {"range": "custom", "from": "2026-02-30", "to": "2026-03-01"}, "expected": {"kind": "preset", "preset": "all"}}
+  ],
+  "writeRange": [
+    {
+      "name": "Keep unrelated params and drop stale dates",
+      "params": {"metric": "TOTAL_VOLUME", "range": "custom", "from": "2026-01-01", "to": "2026-03-31"},
+      "range": {"kind": "preset", "preset": "1y"},
+      "expected": {"metric": "TOTAL_VOLUME", "range": "1y"}
+    },
+    {"name": "Omit the default range", "params": {"range": "3m"}, "range": {"kind": "preset", "preset": "all"}, "expected": {}},
+    {
+      "name": "Write both custom dates",
+      "params": {},
+      "range": {"kind": "custom", "from": "2026-01-01", "to": "2026-03-31"},
+      "expected": {"range": "custom", "from": "2026-01-01", "to": "2026-03-31"}
+    }
+  ],
+  "queryBounds": [
+    {
+      "name": "Omit bounds for all history",
+      "range": {"kind": "preset", "preset": "all"},
+      "today": {"year": 2026, "month": 8, "day": 11},
+      "expected": {"from": null, "to": null}
+    },
+    {
+      "name": "Subtract three calendar months",
+      "range": {"kind": "preset", "preset": "3m"},
+      "today": {"year": 2026, "month": 8, "day": 11},
+      "expected": {"from": "2026-05-11", "to": "2026-08-11"}
+    },
+    {
+      "name": "Subtract one calendar year",
+      "range": {"kind": "preset", "preset": "1y"},
+      "today": {"year": 2026, "month": 8, "day": 11},
+      "expected": {"from": "2025-08-11", "to": "2026-08-11"}
+    },
+    {
+      "name": "Clamp the start at month end",
+      "range": {"kind": "preset", "preset": "3m"},
+      "today": {"year": 2026, "month": 5, "day": 31},
+      "expected": {"from": "2026-02-28", "to": "2026-05-31"}
+    },
+    {
+      "name": "Use the custom dates",
+      "range": {"kind": "custom", "from": "2026-01-01", "to": "2026-03-31"},
+      "today": {"year": 2026, "month": 8, "day": 11},
+      "expected": {"from": "2026-01-01", "to": "2026-03-31"}
+    }
+  ],
+  "minusMonths": [
+    {"name": "Keep the day when the target month has it", "date": {"year": 2026, "month": 8, "day": 11}, "months": 3, "expected": {"year": 2026, "month": 5, "day": 11}},
+    {"name": "Clamp to 28 February", "date": {"year": 2026, "month": 5, "day": 31}, "months": 3, "expected": {"year": 2026, "month": 2, "day": 28}},
+    {"name": "Clamp to 29 February in a leap year", "date": {"year": 2028, "month": 5, "day": 31}, "months": 3, "expected": {"year": 2028, "month": 2, "day": 29}},
+    {"name": "Keep 28 February across a year boundary", "date": {"year": 2026, "month": 2, "day": 28}, "months": 12, "expected": {"year": 2025, "month": 2, "day": 28}},
+    {"name": "Clamp a leap day across a year boundary", "date": {"year": 2028, "month": 2, "day": 29}, "months": 12, "expected": {"year": 2027, "month": 2, "day": 28}},
+    {"name": "Cross into the previous year by three months", "date": {"year": 2026, "month": 1, "day": 15}, "months": 3, "expected": {"year": 2025, "month": 10, "day": 15}}
+  ],
+  "parseIsoDate": [
+    {"name": "Read a real calendar date", "value": "2026-08-09", "expected": {"year": 2026, "month": 8, "day": 9}},
+    {"name": "Reject 30 February", "value": "2026-02-30", "expected": null},
+    {"name": "Reject a human-readable date", "value": "9 Aug 2026", "expected": null},
+    {"name": "Require padded month and day", "value": "2026-8-9", "expected": null},
+    {"name": "Reject an empty date", "value": "", "expected": null}
+  ],
+  "toIsoDate": [
+    {"name": "Pad month and day", "date": {"year": 2026, "month": 2, "day": 3}, "expected": "2026-02-03"}
+  ],
+  "dayNumber": [
+    {"name": "Count whole days between calendar dates", "date": {"year": 2026, "month": 8, "day": 9}, "since": {"year": 2026, "month": 7, "day": 18}, "expected": 22}
+  ],
+  "todayIn": [
+    {
+      "name": "Read the device calendar date from an instant",
+      "instant": "2026-08-10T06:30:00.000Z",
+      "zone": "America/Los_Angeles",
+      "expected": {"year": 2026, "month": 8, "day": 9}
+    }
+  ]
+}

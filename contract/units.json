@@ -1,0 +1,2618 @@
+{
+  "toDisplay": [
+    {
+      "name": "0 kg in kg",
+      "kg": 0,
+      "unit": "kg",
+      "expected": 0
+    },
+    {
+      "name": "0.01 kg in kg",
+      "kg": 0.01,
+      "unit": "kg",
+      "expected": 0.01
+    },
+    {
+      "name": "1.25 kg in kg",
+      "kg": 1.25,
+      "unit": "kg",
+      "expected": 1.25
+    },
+    {
+      "name": "2.5 kg in kg",
+      "kg": 2.5,
+      "unit": "kg",
+      "expected": 2.5
+    },
+    {
+      "name": "20 kg in kg",
+      "kg": 20,
+      "unit": "kg",
+      "expected": 20
+    },
+    {
+      "name": "20.41 kg in kg",
+      "kg": 20.41,
+      "unit": "kg",
+      "expected": 20.41
+    },
+    {
+      "name": "22.68 kg in kg",
+      "kg": 22.68,
+      "unit": "kg",
+      "expected": 22.68
+    },
+    {
+      "name": "45.36 kg in kg",
+      "kg": 45.36,
+      "unit": "kg",
+      "expected": 45.36
+    },
+    {
+      "name": "61.23 kg in kg",
+      "kg": 61.23,
+      "unit": "kg",
+      "expected": 61.23
+    },
+    {
+      "name": "82.5 kg in kg",
+      "kg": 82.5,
+      "unit": "kg",
+      "expected": 82.5
+    },
+    {
+      "name": "100 kg in kg",
+      "kg": 100,
+      "unit": "kg",
+      "expected": 100
+    },
+    {
+      "name": "142.88 kg in kg",
+      "kg": 142.88,
+      "unit": "kg",
+      "expected": 142.88
+    },
+    {
+      "name": "-12.5 kg in kg",
+      "kg": -12.5,
+      "unit": "kg",
+      "expected": -12.5
+    },
+    {
+      "name": "-9999.99 kg in kg",
+      "kg": -9999.99,
+      "unit": "kg",
+      "expected": -9999.99
+    },
+    {
+      "name": "9999.99 kg in kg",
+      "kg": 9999.99,
+      "unit": "kg",
+      "expected": 9999.99
+    },
+    {
+      "name": "0.005 kg in kg",
+      "kg": 0.005,
+      "unit": "kg",
+      "expected": 0.005
+    },
+    {
+      "name": "33.33 kg in kg",
+      "kg": 33.33,
+      "unit": "kg",
+      "expected": 33.33
+    },
+    {
+      "name": "0 kg in lb",
+      "kg": 0,
+      "unit": "lb",
+      "expected": 0
+    },
+    {
+      "name": "0.01 kg in lb",
+      "kg": 0.01,
+      "unit": "lb",
+      "expected": 0
+    },
+    {
+      "name": "1.25 kg in lb",
+      "kg": 1.25,
+      "unit": "lb",
+      "expected": 2.8
+    },
+    {
+      "name": "2.5 kg in lb",
+      "kg": 2.5,
+      "unit": "lb",
+      "expected": 5.5
+    },
+    {
+      "name": "20 kg in lb",
+      "kg": 20,
+      "unit": "lb",
+      "expected": 44.1
+    },
+    {
+      "name": "20.41 kg in lb",
+      "kg": 20.41,
+      "unit": "lb",
+      "expected": 45
+    },
+    {
+      "name": "22.68 kg in lb",
+      "kg": 22.68,
+      "unit": "lb",
+      "expected": 50
+    },
+    {
+      "name": "45.36 kg in lb",
+      "kg": 45.36,
+      "unit": "lb",
+      "expected": 100
+    },
+    {
+      "name": "61.23 kg in lb",
+      "kg": 61.23,
+      "unit": "lb",
+      "expected": 135
+    },
+    {
+      "name": "82.5 kg in lb",
+      "kg": 82.5,
+      "unit": "lb",
+      "expected": 181.9
+    },
+    {
+      "name": "100 kg in lb",
+      "kg": 100,
+      "unit": "lb",
+      "expected": 220.5
+    },
+    {
+      "name": "142.88 kg in lb",
+      "kg": 142.88,
+      "unit": "lb",
+      "expected": 315
+    },
+    {
+      "name": "-12.5 kg in lb",
+      "kg": -12.5,
+      "unit": "lb",
+      "expected": -27.6
+    },
+    {
+      "name": "-9999.99 kg in lb",
+      "kg": -9999.99,
+      "unit": "lb",
+      "expected": -22046.2
+    },
+    {
+      "name": "9999.99 kg in lb",
+      "kg": 9999.99,
+      "unit": "lb",
+      "expected": 22046.2
+    },
+    {
+      "name": "0.005 kg in lb",
+      "kg": 0.005,
+      "unit": "lb",
+      "expected": 0
+    },
+    {
+      "name": "33.33 kg in lb",
+      "kg": 33.33,
+      "unit": "lb",
+      "expected": 73.5
+    }
+  ],
+  "fromDisplay": [
+    {
+      "name": "0 lb",
+      "value": 0,
+      "unit": "lb",
+      "expected": 0
+    },
+    {
+      "name": "0.1 lb",
+      "value": 0.1,
+      "unit": "lb",
+      "expected": 0.05
+    },
+    {
+      "name": "2.5 lb",
+      "value": 2.5,
+      "unit": "lb",
+      "expected": 1.13
+    },
+    {
+      "name": "5 lb",
+      "value": 5,
+      "unit": "lb",
+      "expected": 2.27
+    },
+    {
+      "name": "45 lb",
+      "value": 45,
+      "unit": "lb",
+      "expected": 20.41
+    },
+    {
+      "name": "47.5 lb",
+      "value": 47.5,
+      "unit": "lb",
+      "expected": 21.55
+    },
+    {
+      "name": "100.1 lb",
+      "value": 100.1,
+      "unit": "lb",
+      "expected": 45.4
+    },
+    {
+      "name": "135 lb",
+      "value": 135,
+      "unit": "lb",
+      "expected": 61.23
+    },
+    {
+      "name": "225 lb",
+      "value": 225,
+      "unit": "lb",
+      "expected": 102.06
+    },
+    {
+      "name": "315.4 lb",
+      "value": 315.4,
+      "unit": "lb",
+      "expected": 143.06
+    },
+    {
+      "name": "404.9 lb",
+      "value": 404.9,
+      "unit": "lb",
+      "expected": 183.66
+    },
+    {
+      "name": "-27.5 lb",
+      "value": -27.5,
+      "unit": "lb",
+      "expected": -12.47
+    },
+    {
+      "name": "22046.2 lb",
+      "value": 22046.2,
+      "unit": "lb",
+      "expected": 9999.99
+    },
+    {
+      "name": "-22046.2 lb",
+      "value": -22046.2,
+      "unit": "lb",
+      "expected": -9999.99
+    },
+    {
+      "name": "0.05 lb",
+      "value": 0.05,
+      "unit": "lb",
+      "expected": 0.02
+    },
+    {
+      "name": "1.15 lb",
+      "value": 1.15,
+      "unit": "lb",
+      "expected": 0.52
+    },
+    {
+      "name": "82.5 kg",
+      "value": 82.5,
+      "unit": "kg",
+      "expected": 82.5
+    },
+    {
+      "name": "20.25 kg",
+      "value": 20.25,
+      "unit": "kg",
+      "expected": 20.25
+    },
+    {
+      "name": "0 kg",
+      "value": 0,
+      "unit": "kg",
+      "expected": 0
+    },
+    {
+      "name": "-5 kg",
+      "value": -5,
+      "unit": "kg",
+      "expected": -5
+    }
+  ],
+  "roundTrip": [
+    {
+      "name": "-22046.2 lb back to lb",
+      "lb": -22046.2,
+      "expected": -22046.2
+    },
+    {
+      "name": "-21936 lb back to lb",
+      "lb": -21936,
+      "expected": -21936
+    },
+    {
+      "name": "-21825.7 lb back to lb",
+      "lb": -21825.7,
+      "expected": -21825.7
+    },
+    {
+      "name": "-21715.5 lb back to lb",
+      "lb": -21715.5,
+      "expected": -21715.5
+    },
+    {
+      "name": "-21605.3 lb back to lb",
+      "lb": -21605.3,
+      "expected": -21605.3
+    },
+    {
+      "name": "-21495 lb back to lb",
+      "lb": -21495,
+      "expected": -21495
+    },
+    {
+      "name": "-21384.8 lb back to lb",
+      "lb": -21384.8,
+      "expected": -21384.8
+    },
+    {
+      "name": "-21274.6 lb back to lb",
+      "lb": -21274.6,
+      "expected": -21274.6
+    },
+    {
+      "name": "-21164.4 lb back to lb",
+      "lb": -21164.4,
+      "expected": -21164.4
+    },
+    {
+      "name": "-21054.1 lb back to lb",
+      "lb": -21054.1,
+      "expected": -21054.1
+    },
+    {
+      "name": "-20943.9 lb back to lb",
+      "lb": -20943.9,
+      "expected": -20943.9
+    },
+    {
+      "name": "-20833.7 lb back to lb",
+      "lb": -20833.7,
+      "expected": -20833.7
+    },
+    {
+      "name": "-20723.4 lb back to lb",
+      "lb": -20723.4,
+      "expected": -20723.4
+    },
+    {
+      "name": "-20613.2 lb back to lb",
+      "lb": -20613.2,
+      "expected": -20613.2
+    },
+    {
+      "name": "-20503 lb back to lb",
+      "lb": -20503,
+      "expected": -20503
+    },
+    {
+      "name": "-20392.7 lb back to lb",
+      "lb": -20392.7,
+      "expected": -20392.7
+    },
+    {
+      "name": "-20282.5 lb back to lb",
+      "lb": -20282.5,
+      "expected": -20282.5
+    },
+    {
+      "name": "-20172.3 lb back to lb",
+      "lb": -20172.3,
+      "expected": -20172.3
+    },
+    {
+      "name": "-20062 lb back to lb",
+      "lb": -20062,
+      "expected": -20062
+    },
+    {
+      "name": "-19951.8 lb back to lb",
+      "lb": -19951.8,
+      "expected": -19951.8
+    },
+    {
+      "name": "-19841.6 lb back to lb",
+      "lb": -19841.6,
+      "expected": -19841.6
+    },
+    {
+      "name": "-19731.3 lb back to lb",
+      "lb": -19731.3,
+      "expected": -19731.3
+    },
+    {
+      "name": "-19621.1 lb back to lb",
+      "lb": -19621.1,
+      "expected": -19621.1
+    },
+    {
+      "name": "-19510.9 lb back to lb",
+      "lb": -19510.9,
+      "expected": -19510.9
+    },
+    {
+      "name": "-19400.7 lb back to lb",
+      "lb": -19400.7,
+      "expected": -19400.7
+    },
+    {
+      "name": "-19290.4 lb back to lb",
+      "lb": -19290.4,
+      "expected": -19290.4
+    },
+    {
+      "name": "-19180.2 lb back to lb",
+      "lb": -19180.2,
+      "expected": -19180.2
+    },
+    {
+      "name": "-19070 lb back to lb",
+      "lb": -19070,
+      "expected": -19070
+    },
+    {
+      "name": "-18959.7 lb back to lb",
+      "lb": -18959.7,
+      "expected": -18959.7
+    },
+    {
+      "name": "-18849.5 lb back to lb",
+      "lb": -18849.5,
+      "expected": -18849.5
+    },
+    {
+      "name": "-18739.3 lb back to lb",
+      "lb": -18739.3,
+      "expected": -18739.3
+    },
+    {
+      "name": "-18629 lb back to lb",
+      "lb": -18629,
+      "expected": -18629
+    },
+    {
+      "name": "-18518.8 lb back to lb",
+      "lb": -18518.8,
+      "expected": -18518.8
+    },
+    {
+      "name": "-18408.6 lb back to lb",
+      "lb": -18408.6,
+      "expected": -18408.6
+    },
+    {
+      "name": "-18298.3 lb back to lb",
+      "lb": -18298.3,
+      "expected": -18298.3
+    },
+    {
+      "name": "-18188.1 lb back to lb",
+      "lb": -18188.1,
+      "expected": -18188.1
+    },
+    {
+      "name": "-18077.9 lb back to lb",
+      "lb": -18077.9,
+      "expected": -18077.9
+    },
+    {
+      "name": "-17967.7 lb back to lb",
+      "lb": -17967.7,
+      "expected": -17967.7
+    },
+    {
+      "name": "-17857.4 lb back to lb",
+      "lb": -17857.4,
+      "expected": -17857.4
+    },
+    {
+      "name": "-17747.2 lb back to lb",
+      "lb": -17747.2,
+      "expected": -17747.2
+    },
+    {
+      "name": "-17637 lb back to lb",
+      "lb": -17637,
+      "expected": -17637
+    },
+    {
+      "name": "-17526.7 lb back to lb",
+      "lb": -17526.7,
+      "expected": -17526.7
+    },
+    {
+      "name": "-17416.5 lb back to lb",
+      "lb": -17416.5,
+      "expected": -17416.5
+    },
+    {
+      "name": "-17306.3 lb back to lb",
+      "lb": -17306.3,
+      "expected": -17306.3
+    },
+    {
+      "name": "-17196 lb back to lb",
+      "lb": -17196,
+      "expected": -17196
+    },
+    {
+      "name": "-17085.8 lb back to lb",
+      "lb": -17085.8,
+      "expected": -17085.8
+    },
+    {
+      "name": "-16975.6 lb back to lb",
+      "lb": -16975.6,
+      "expected": -16975.6
+    },
+    {
+      "name": "-16865.3 lb back to lb",
+      "lb": -16865.3,
+      "expected": -16865.3
+    },
+    {
+      "name": "-16755.1 lb back to lb",
+      "lb": -16755.1,
+      "expected": -16755.1
+    },
+    {
+      "name": "-16644.9 lb back to lb",
+      "lb": -16644.9,
+      "expected": -16644.9
+    },
+    {
+      "name": "-16534.6 lb back to lb",
+      "lb": -16534.6,
+      "expected": -16534.6
+    },
+    {
+      "name": "-16424.4 lb back to lb",
+      "lb": -16424.4,
+      "expected": -16424.4
+    },
+    {
+      "name": "-16314.2 lb back to lb",
+      "lb": -16314.2,
+      "expected": -16314.2
+    },
+    {
+      "name": "-16204 lb back to lb",
+      "lb": -16204,
+      "expected": -16204
+    },
+    {
+      "name": "-16093.7 lb back to lb",
+      "lb": -16093.7,
+      "expected": -16093.7
+    },
+    {
+      "name": "-15983.5 lb back to lb",
+      "lb": -15983.5,
+      "expected": -15983.5
+    },
+    {
+      "name": "-15873.3 lb back to lb",
+      "lb": -15873.3,
+      "expected": -15873.3
+    },
+    {
+      "name": "-15763 lb back to lb",
+      "lb": -15763,
+      "expected": -15763
+    },
+    {
+      "name": "-15652.8 lb back to lb",
+      "lb": -15652.8,
+      "expected": -15652.8
+    },
+    {
+      "name": "-15542.6 lb back to lb",
+      "lb": -15542.6,
+      "expected": -15542.6
+    },
+    {
+      "name": "-15432.3 lb back to lb",
+      "lb": -15432.3,
+      "expected": -15432.3
+    },
+    {
+      "name": "-15322.1 lb back to lb",
+      "lb": -15322.1,
+      "expected": -15322.1
+    },
+    {
+      "name": "-15211.9 lb back to lb",
+      "lb": -15211.9,
+      "expected": -15211.9
+    },
+    {
+      "name": "-15101.6 lb back to lb",
+      "lb": -15101.6,
+      "expected": -15101.6
+    },
+    {
+      "name": "-14991.4 lb back to lb",
+      "lb": -14991.4,
+      "expected": -14991.4
+    },
+    {
+      "name": "-14881.2 lb back to lb",
+      "lb": -14881.2,
+      "expected": -14881.2
+    },
+    {
+      "name": "-14771 lb back to lb",
+      "lb": -14771,
+      "expected": -14771
+    },
+    {
+      "name": "-14660.7 lb back to lb",
+      "lb": -14660.7,
+      "expected": -14660.7
+    },
+    {
+      "name": "-14550.5 lb back to lb",
+      "lb": -14550.5,
+      "expected": -14550.5
+    },
+    {
+      "name": "-14440.3 lb back to lb",
+      "lb": -14440.3,
+      "expected": -14440.3
+    },
+    {
+      "name": "-14330 lb back to lb",
+      "lb": -14330,
+      "expected": -14330
+    },
+    {
+      "name": "-14219.8 lb back to lb",
+      "lb": -14219.8,
+      "expected": -14219.8
+    },
+    {
+      "name": "-14109.6 lb back to lb",
+      "lb": -14109.6,
+      "expected": -14109.6
+    },
+    {
+      "name": "-13999.3 lb back to lb",
+      "lb": -13999.3,
+      "expected": -13999.3
+    },
+    {
+      "name": "-13889.1 lb back to lb",
+      "lb": -13889.1,
+      "expected": -13889.1
+    },
+    {
+      "name": "-13778.9 lb back to lb",
+      "lb": -13778.9,
+      "expected": -13778.9
+    },
+    {
+      "name": "-13668.6 lb back to lb",
+      "lb": -13668.6,
+      "expected": -13668.6
+    },
+    {
+      "name": "-13558.4 lb back to lb",
+      "lb": -13558.4,
+      "expected": -13558.4
+    },
+    {
+      "name": "-13448.2 lb back to lb",
+      "lb": -13448.2,
+      "expected": -13448.2
+    },
+    {
+      "name": "-13338 lb back to lb",
+      "lb": -13338,
+      "expected": -13338
+    },
+    {
+      "name": "-13227.7 lb back to lb",
+      "lb": -13227.7,
+      "expected": -13227.7
+    },
+    {
+      "name": "-13117.5 lb back to lb",
+      "lb": -13117.5,
+      "expected": -13117.5
+    },
+    {
+      "name": "-13007.3 lb back to lb",
+      "lb": -13007.3,
+      "expected": -13007.3
+    },
+    {
+      "name": "-12897 lb back to lb",
+      "lb": -12897,
+      "expected": -12897
+    },
+    {
+      "name": "-12786.8 lb back to lb",
+      "lb": -12786.8,
+      "expected": -12786.8
+    },
+    {
+      "name": "-12676.6 lb back to lb",
+      "lb": -12676.6,
+      "expected": -12676.6
+    },
+    {
+      "name": "-12566.3 lb back to lb",
+      "lb": -12566.3,
+      "expected": -12566.3
+    },
+    {
+      "name": "-12456.1 lb back to lb",
+      "lb": -12456.1,
+      "expected": -12456.1
+    },
+    {
+      "name": "-12345.9 lb back to lb",
+      "lb": -12345.9,
+      "expected": -12345.9
+    },
+    {
+      "name": "-12235.6 lb back to lb",
+      "lb": -12235.6,
+      "expected": -12235.6
+    },
+    {
+      "name": "-12125.4 lb back to lb",
+      "lb": -12125.4,
+      "expected": -12125.4
+    },
+    {
+      "name": "-12015.2 lb back to lb",
+      "lb": -12015.2,
+      "expected": -12015.2
+    },
+    {
+      "name": "-11904.9 lb back to lb",
+      "lb": -11904.9,
+      "expected": -11904.9
+    },
+    {
+      "name": "-11794.7 lb back to lb",
+      "lb": -11794.7,
+      "expected": -11794.7
+    },
+    {
+      "name": "-11684.5 lb back to lb",
+      "lb": -11684.5,
+      "expected": -11684.5
+    },
+    {
+      "name": "-11574.3 lb back to lb",
+      "lb": -11574.3,
+      "expected": -11574.3
+    },
+    {
+      "name": "-11464 lb back to lb",
+      "lb": -11464,
+      "expected": -11464
+    },
+    {
+      "name": "-11353.8 lb back to lb",
+      "lb": -11353.8,
+      "expected": -11353.8
+    },
+    {
+      "name": "-11243.6 lb back to lb",
+      "lb": -11243.6,
+      "expected": -11243.6
+    },
+    {
+      "name": "-11133.3 lb back to lb",
+      "lb": -11133.3,
+      "expected": -11133.3
+    },
+    {
+      "name": "-11023.1 lb back to lb",
+      "lb": -11023.1,
+      "expected": -11023.1
+    },
+    {
+      "name": "-10912.9 lb back to lb",
+      "lb": -10912.9,
+      "expected": -10912.9
+    },
+    {
+      "name": "-10802.6 lb back to lb",
+      "lb": -10802.6,
+      "expected": -10802.6
+    },
+    {
+      "name": "-10692.4 lb back to lb",
+      "lb": -10692.4,
+      "expected": -10692.4
+    },
+    {
+      "name": "-10582.2 lb back to lb",
+      "lb": -10582.2,
+      "expected": -10582.2
+    },
+    {
+      "name": "-10471.9 lb back to lb",
+      "lb": -10471.9,
+      "expected": -10471.9
+    },
+    {
+      "name": "-10361.7 lb back to lb",
+      "lb": -10361.7,
+      "expected": -10361.7
+    },
+    {
+      "name": "-10251.5 lb back to lb",
+      "lb": -10251.5,
+      "expected": -10251.5
+    },
+    {
+      "name": "-10141.3 lb back to lb",
+      "lb": -10141.3,
+      "expected": -10141.3
+    },
+    {
+      "name": "-10031 lb back to lb",
+      "lb": -10031,
+      "expected": -10031
+    },
+    {
+      "name": "-9920.8 lb back to lb",
+      "lb": -9920.8,
+      "expected": -9920.8
+    },
+    {
+      "name": "-9810.6 lb back to lb",
+      "lb": -9810.6,
+      "expected": -9810.6
+    },
+    {
+      "name": "-9700.3 lb back to lb",
+      "lb": -9700.3,
+      "expected": -9700.3
+    },
+    {
+      "name": "-9590.1 lb back to lb",
+      "lb": -9590.1,
+      "expected": -9590.1
+    },
+    {
+      "name": "-9479.9 lb back to lb",
+      "lb": -9479.9,
+      "expected": -9479.9
+    },
+    {
+      "name": "-9369.6 lb back to lb",
+      "lb": -9369.6,
+      "expected": -9369.6
+    },
+    {
+      "name": "-9259.4 lb back to lb",
+      "lb": -9259.4,
+      "expected": -9259.4
+    },
+    {
+      "name": "-9149.2 lb back to lb",
+      "lb": -9149.2,
+      "expected": -9149.2
+    },
+    {
+      "name": "-9038.9 lb back to lb",
+      "lb": -9038.9,
+      "expected": -9038.9
+    },
+    {
+      "name": "-8928.7 lb back to lb",
+      "lb": -8928.7,
+      "expected": -8928.7
+    },
+    {
+      "name": "-8818.5 lb back to lb",
+      "lb": -8818.5,
+      "expected": -8818.5
+    },
+    {
+      "name": "-8708.2 lb back to lb",
+      "lb": -8708.2,
+      "expected": -8708.2
+    },
+    {
+      "name": "-8598 lb back to lb",
+      "lb": -8598,
+      "expected": -8598
+    },
+    {
+      "name": "-8487.8 lb back to lb",
+      "lb": -8487.8,
+      "expected": -8487.8
+    },
+    {
+      "name": "-8377.6 lb back to lb",
+      "lb": -8377.6,
+      "expected": -8377.6
+    },
+    {
+      "name": "-8267.3 lb back to lb",
+      "lb": -8267.3,
+      "expected": -8267.3
+    },
+    {
+      "name": "-8157.1 lb back to lb",
+      "lb": -8157.1,
+      "expected": -8157.1
+    },
+    {
+      "name": "-8046.9 lb back to lb",
+      "lb": -8046.9,
+      "expected": -8046.9
+    },
+    {
+      "name": "-7936.6 lb back to lb",
+      "lb": -7936.6,
+      "expected": -7936.6
+    },
+    {
+      "name": "-7826.4 lb back to lb",
+      "lb": -7826.4,
+      "expected": -7826.4
+    },
+    {
+      "name": "-7716.2 lb back to lb",
+      "lb": -7716.2,
+      "expected": -7716.2
+    },
+    {
+      "name": "-7605.9 lb back to lb",
+      "lb": -7605.9,
+      "expected": -7605.9
+    },
+    {
+      "name": "-7495.7 lb back to lb",
+      "lb": -7495.7,
+      "expected": -7495.7
+    },
+    {
+      "name": "-7385.5 lb back to lb",
+      "lb": -7385.5,
+      "expected": -7385.5
+    },
+    {
+      "name": "-7275.2 lb back to lb",
+      "lb": -7275.2,
+      "expected": -7275.2
+    },
+    {
+      "name": "-7165 lb back to lb",
+      "lb": -7165,
+      "expected": -7165
+    },
+    {
+      "name": "-7054.8 lb back to lb",
+      "lb": -7054.8,
+      "expected": -7054.8
+    },
+    {
+      "name": "-6944.6 lb back to lb",
+      "lb": -6944.6,
+      "expected": -6944.6
+    },
+    {
+      "name": "-6834.3 lb back to lb",
+      "lb": -6834.3,
+      "expected": -6834.3
+    },
+    {
+      "name": "-6724.1 lb back to lb",
+      "lb": -6724.1,
+      "expected": -6724.1
+    },
+    {
+      "name": "-6613.9 lb back to lb",
+      "lb": -6613.9,
+      "expected": -6613.9
+    },
+    {
+      "name": "-6503.6 lb back to lb",
+      "lb": -6503.6,
+      "expected": -6503.6
+    },
+    {
+      "name": "-6393.4 lb back to lb",
+      "lb": -6393.4,
+      "expected": -6393.4
+    },
+    {
+      "name": "-6283.2 lb back to lb",
+      "lb": -6283.2,
+      "expected": -6283.2
+    },
+    {
+      "name": "-6172.9 lb back to lb",
+      "lb": -6172.9,
+      "expected": -6172.9
+    },
+    {
+      "name": "-6062.7 lb back to lb",
+      "lb": -6062.7,
+      "expected": -6062.7
+    },
+    {
+      "name": "-5952.5 lb back to lb",
+      "lb": -5952.5,
+      "expected": -5952.5
+    },
+    {
+      "name": "-5842.2 lb back to lb",
+      "lb": -5842.2,
+      "expected": -5842.2
+    },
+    {
+      "name": "-5732 lb back to lb",
+      "lb": -5732,
+      "expected": -5732
+    },
+    {
+      "name": "-5621.8 lb back to lb",
+      "lb": -5621.8,
+      "expected": -5621.8
+    },
+    {
+      "name": "-5511.5 lb back to lb",
+      "lb": -5511.5,
+      "expected": -5511.5
+    },
+    {
+      "name": "-5401.3 lb back to lb",
+      "lb": -5401.3,
+      "expected": -5401.3
+    },
+    {
+      "name": "-5291.1 lb back to lb",
+      "lb": -5291.1,
+      "expected": -5291.1
+    },
+    {
+      "name": "-5180.9 lb back to lb",
+      "lb": -5180.9,
+      "expected": -5180.9
+    },
+    {
+      "name": "-5070.6 lb back to lb",
+      "lb": -5070.6,
+      "expected": -5070.6
+    },
+    {
+      "name": "-4960.4 lb back to lb",
+      "lb": -4960.4,
+      "expected": -4960.4
+    },
+    {
+      "name": "-4850.2 lb back to lb",
+      "lb": -4850.2,
+      "expected": -4850.2
+    },
+    {
+      "name": "-4739.9 lb back to lb",
+      "lb": -4739.9,
+      "expected": -4739.9
+    },
+    {
+      "name": "-4629.7 lb back to lb",
+      "lb": -4629.7,
+      "expected": -4629.7
+    },
+    {
+      "name": "-4519.5 lb back to lb",
+      "lb": -4519.5,
+      "expected": -4519.5
+    },
+    {
+      "name": "-4409.2 lb back to lb",
+      "lb": -4409.2,
+      "expected": -4409.2
+    },
+    {
+      "name": "-4299 lb back to lb",
+      "lb": -4299,
+      "expected": -4299
+    },
+    {
+      "name": "-4188.8 lb back to lb",
+      "lb": -4188.8,
+      "expected": -4188.8
+    },
+    {
+      "name": "-4078.5 lb back to lb",
+      "lb": -4078.5,
+      "expected": -4078.5
+    },
+    {
+      "name": "-3968.3 lb back to lb",
+      "lb": -3968.3,
+      "expected": -3968.3
+    },
+    {
+      "name": "-3858.1 lb back to lb",
+      "lb": -3858.1,
+      "expected": -3858.1
+    },
+    {
+      "name": "-3747.9 lb back to lb",
+      "lb": -3747.9,
+      "expected": -3747.9
+    },
+    {
+      "name": "-3637.6 lb back to lb",
+      "lb": -3637.6,
+      "expected": -3637.6
+    },
+    {
+      "name": "-3527.4 lb back to lb",
+      "lb": -3527.4,
+      "expected": -3527.4
+    },
+    {
+      "name": "-3417.2 lb back to lb",
+      "lb": -3417.2,
+      "expected": -3417.2
+    },
+    {
+      "name": "-3306.9 lb back to lb",
+      "lb": -3306.9,
+      "expected": -3306.9
+    },
+    {
+      "name": "-3196.7 lb back to lb",
+      "lb": -3196.7,
+      "expected": -3196.7
+    },
+    {
+      "name": "-3086.5 lb back to lb",
+      "lb": -3086.5,
+      "expected": -3086.5
+    },
+    {
+      "name": "-2976.2 lb back to lb",
+      "lb": -2976.2,
+      "expected": -2976.2
+    },
+    {
+      "name": "-2866 lb back to lb",
+      "lb": -2866,
+      "expected": -2866
+    },
+    {
+      "name": "-2755.8 lb back to lb",
+      "lb": -2755.8,
+      "expected": -2755.8
+    },
+    {
+      "name": "-2645.5 lb back to lb",
+      "lb": -2645.5,
+      "expected": -2645.5
+    },
+    {
+      "name": "-2535.3 lb back to lb",
+      "lb": -2535.3,
+      "expected": -2535.3
+    },
+    {
+      "name": "-2425.1 lb back to lb",
+      "lb": -2425.1,
+      "expected": -2425.1
+    },
+    {
+      "name": "-2314.9 lb back to lb",
+      "lb": -2314.9,
+      "expected": -2314.9
+    },
+    {
+      "name": "-2204.6 lb back to lb",
+      "lb": -2204.6,
+      "expected": -2204.6
+    },
+    {
+      "name": "-2094.4 lb back to lb",
+      "lb": -2094.4,
+      "expected": -2094.4
+    },
+    {
+      "name": "-1984.2 lb back to lb",
+      "lb": -1984.2,
+      "expected": -1984.2
+    },
+    {
+      "name": "-1873.9 lb back to lb",
+      "lb": -1873.9,
+      "expected": -1873.9
+    },
+    {
+      "name": "-1763.7 lb back to lb",
+      "lb": -1763.7,
+      "expected": -1763.7
+    },
+    {
+      "name": "-1653.5 lb back to lb",
+      "lb": -1653.5,
+      "expected": -1653.5
+    },
+    {
+      "name": "-1543.2 lb back to lb",
+      "lb": -1543.2,
+      "expected": -1543.2
+    },
+    {
+      "name": "-1433 lb back to lb",
+      "lb": -1433,
+      "expected": -1433
+    },
+    {
+      "name": "-1322.8 lb back to lb",
+      "lb": -1322.8,
+      "expected": -1322.8
+    },
+    {
+      "name": "-1212.5 lb back to lb",
+      "lb": -1212.5,
+      "expected": -1212.5
+    },
+    {
+      "name": "-1102.3 lb back to lb",
+      "lb": -1102.3,
+      "expected": -1102.3
+    },
+    {
+      "name": "-992.1 lb back to lb",
+      "lb": -992.1,
+      "expected": -992.1
+    },
+    {
+      "name": "-881.8 lb back to lb",
+      "lb": -881.8,
+      "expected": -881.8
+    },
+    {
+      "name": "-771.6 lb back to lb",
+      "lb": -771.6,
+      "expected": -771.6
+    },
+    {
+      "name": "-661.4 lb back to lb",
+      "lb": -661.4,
+      "expected": -661.4
+    },
+    {
+      "name": "-551.2 lb back to lb",
+      "lb": -551.2,
+      "expected": -551.2
+    },
+    {
+      "name": "-440.9 lb back to lb",
+      "lb": -440.9,
+      "expected": -440.9
+    },
+    {
+      "name": "-330.7 lb back to lb",
+      "lb": -330.7,
+      "expected": -330.7
+    },
+    {
+      "name": "-220.5 lb back to lb",
+      "lb": -220.5,
+      "expected": -220.5
+    },
+    {
+      "name": "-110.2 lb back to lb",
+      "lb": -110.2,
+      "expected": -110.2
+    },
+    {
+      "name": "0 lb back to lb",
+      "lb": 0,
+      "expected": 0
+    },
+    {
+      "name": "110.2 lb back to lb",
+      "lb": 110.2,
+      "expected": 110.2
+    },
+    {
+      "name": "220.5 lb back to lb",
+      "lb": 220.5,
+      "expected": 220.5
+    },
+    {
+      "name": "330.7 lb back to lb",
+      "lb": 330.7,
+      "expected": 330.7
+    },
+    {
+      "name": "440.9 lb back to lb",
+      "lb": 440.9,
+      "expected": 440.9
+    },
+    {
+      "name": "551.2 lb back to lb",
+      "lb": 551.2,
+      "expected": 551.2
+    },
+    {
+      "name": "661.4 lb back to lb",
+      "lb": 661.4,
+      "expected": 661.4
+    },
+    {
+      "name": "771.6 lb back to lb",
+      "lb": 771.6,
+      "expected": 771.6
+    },
+    {
+      "name": "881.8 lb back to lb",
+      "lb": 881.8,
+      "expected": 881.8
+    },
+    {
+      "name": "992.1 lb back to lb",
+      "lb": 992.1,
+      "expected": 992.1
+    },
+    {
+      "name": "1102.3 lb back to lb",
+      "lb": 1102.3,
+      "expected": 1102.3
+    },
+    {
+      "name": "1212.5 lb back to lb",
+      "lb": 1212.5,
+      "expected": 1212.5
+    },
+    {
+      "name": "1322.8 lb back to lb",
+      "lb": 1322.8,
+      "expected": 1322.8
+    },
+    {
+      "name": "1433 lb back to lb",
+      "lb": 1433,
+      "expected": 1433
+    },
+    {
+      "name": "1543.2 lb back to lb",
+      "lb": 1543.2,
+      "expected": 1543.2
+    },
+    {
+      "name": "1653.5 lb back to lb",
+      "lb": 1653.5,
+      "expected": 1653.5
+    },
+    {
+      "name": "1763.7 lb back to lb",
+      "lb": 1763.7,
+      "expected": 1763.7
+    },
+    {
+      "name": "1873.9 lb back to lb",
+      "lb": 1873.9,
+      "expected": 1873.9
+    },
+    {
+      "name": "1984.2 lb back to lb",
+      "lb": 1984.2,
+      "expected": 1984.2
+    },
+    {
+      "name": "2094.4 lb back to lb",
+      "lb": 2094.4,
+      "expected": 2094.4
+    },
+    {
+      "name": "2204.6 lb back to lb",
+      "lb": 2204.6,
+      "expected": 2204.6
+    },
+    {
+      "name": "2314.9 lb back to lb",
+      "lb": 2314.9,
+      "expected": 2314.9
+    },
+    {
+      "name": "2425.1 lb back to lb",
+      "lb": 2425.1,
+      "expected": 2425.1
+    },
+    {
+      "name": "2535.3 lb back to lb",
+      "lb": 2535.3,
+      "expected": 2535.3
+    },
+    {
+      "name": "2645.5 lb back to lb",
+      "lb": 2645.5,
+      "expected": 2645.5
+    },
+    {
+      "name": "2755.8 lb back to lb",
+      "lb": 2755.8,
+      "expected": 2755.8
+    },
+    {
+      "name": "2866 lb back to lb",
+      "lb": 2866,
+      "expected": 2866
+    },
+    {
+      "name": "2976.2 lb back to lb",
+      "lb": 2976.2,
+      "expected": 2976.2
+    },
+    {
+      "name": "3086.5 lb back to lb",
+      "lb": 3086.5,
+      "expected": 3086.5
+    },
+    {
+      "name": "3196.7 lb back to lb",
+      "lb": 3196.7,
+      "expected": 3196.7
+    },
+    {
+      "name": "3306.9 lb back to lb",
+      "lb": 3306.9,
+      "expected": 3306.9
+    },
+    {
+      "name": "3417.2 lb back to lb",
+      "lb": 3417.2,
+      "expected": 3417.2
+    },
+    {
+      "name": "3527.4 lb back to lb",
+      "lb": 3527.4,
+      "expected": 3527.4
+    },
+    {
+      "name": "3637.6 lb back to lb",
+      "lb": 3637.6,
+      "expected": 3637.6
+    },
+    {
+      "name": "3747.9 lb back to lb",
+      "lb": 3747.9,
+      "expected": 3747.9
+    },
+    {
+      "name": "3858.1 lb back to lb",
+      "lb": 3858.1,
+      "expected": 3858.1
+    },
+    {
+      "name": "3968.3 lb back to lb",
+      "lb": 3968.3,
+      "expected": 3968.3
+    },
+    {
+      "name": "4078.5 lb back to lb",
+      "lb": 4078.5,
+      "expected": 4078.5
+    },
+    {
+      "name": "4188.8 lb back to lb",
+      "lb": 4188.8,
+      "expected": 4188.8
+    },
+    {
+      "name": "4299 lb back to lb",
+      "lb": 4299,
+      "expected": 4299
+    },
+    {
+      "name": "4409.2 lb back to lb",
+      "lb": 4409.2,
+      "expected": 4409.2
+    },
+    {
+      "name": "4519.5 lb back to lb",
+      "lb": 4519.5,
+      "expected": 4519.5
+    },
+    {
+      "name": "4629.7 lb back to lb",
+      "lb": 4629.7,
+      "expected": 4629.7
+    },
+    {
+      "name": "4739.9 lb back to lb",
+      "lb": 4739.9,
+      "expected": 4739.9
+    },
+    {
+      "name": "4850.2 lb back to lb",
+      "lb": 4850.2,
+      "expected": 4850.2
+    },
+    {
+      "name": "4960.4 lb back to lb",
+      "lb": 4960.4,
+      "expected": 4960.4
+    },
+    {
+      "name": "5070.6 lb back to lb",
+      "lb": 5070.6,
+      "expected": 5070.6
+    },
+    {
+      "name": "5180.9 lb back to lb",
+      "lb": 5180.9,
+      "expected": 5180.9
+    },
+    {
+      "name": "5291.1 lb back to lb",
+      "lb": 5291.1,
+      "expected": 5291.1
+    },
+    {
+      "name": "5401.3 lb back to lb",
+      "lb": 5401.3,
+      "expected": 5401.3
+    },
+    {
+      "name": "5511.6 lb back to lb",
+      "lb": 5511.6,
+      "expected": 5511.6
+    },
+    {
+      "name": "5621.8 lb back to lb",
+      "lb": 5621.8,
+      "expected": 5621.8
+    },
+    {
+      "name": "5732 lb back to lb",
+      "lb": 5732,
+      "expected": 5732
+    },
+    {
+      "name": "5842.2 lb back to lb",
+      "lb": 5842.2,
+      "expected": 5842.2
+    },
+    {
+      "name": "5952.5 lb back to lb",
+      "lb": 5952.5,
+      "expected": 5952.5
+    },
+    {
+      "name": "6062.7 lb back to lb",
+      "lb": 6062.7,
+      "expected": 6062.7
+    },
+    {
+      "name": "6172.9 lb back to lb",
+      "lb": 6172.9,
+      "expected": 6172.9
+    },
+    {
+      "name": "6283.2 lb back to lb",
+      "lb": 6283.2,
+      "expected": 6283.2
+    },
+    {
+      "name": "6393.4 lb back to lb",
+      "lb": 6393.4,
+      "expected": 6393.4
+    },
+    {
+      "name": "6503.6 lb back to lb",
+      "lb": 6503.6,
+      "expected": 6503.6
+    },
+    {
+      "name": "6613.9 lb back to lb",
+      "lb": 6613.9,
+      "expected": 6613.9
+    },
+    {
+      "name": "6724.1 lb back to lb",
+      "lb": 6724.1,
+      "expected": 6724.1
+    },
+    {
+      "name": "6834.3 lb back to lb",
+      "lb": 6834.3,
+      "expected": 6834.3
+    },
+    {
+      "name": "6944.6 lb back to lb",
+      "lb": 6944.6,
+      "expected": 6944.6
+    },
+    {
+      "name": "7054.8 lb back to lb",
+      "lb": 7054.8,
+      "expected": 7054.8
+    },
+    {
+      "name": "7165 lb back to lb",
+      "lb": 7165,
+      "expected": 7165
+    },
+    {
+      "name": "7275.2 lb back to lb",
+      "lb": 7275.2,
+      "expected": 7275.2
+    },
+    {
+      "name": "7385.5 lb back to lb",
+      "lb": 7385.5,
+      "expected": 7385.5
+    },
+    {
+      "name": "7495.7 lb back to lb",
+      "lb": 7495.7,
+      "expected": 7495.7
+    },
+    {
+      "name": "7605.9 lb back to lb",
+      "lb": 7605.9,
+      "expected": 7605.9
+    },
+    {
+      "name": "7716.2 lb back to lb",
+      "lb": 7716.2,
+      "expected": 7716.2
+    },
+    {
+      "name": "7826.4 lb back to lb",
+      "lb": 7826.4,
+      "expected": 7826.4
+    },
+    {
+      "name": "7936.6 lb back to lb",
+      "lb": 7936.6,
+      "expected": 7936.6
+    },
+    {
+      "name": "8046.9 lb back to lb",
+      "lb": 8046.9,
+      "expected": 8046.9
+    },
+    {
+      "name": "8157.1 lb back to lb",
+      "lb": 8157.1,
+      "expected": 8157.1
+    },
+    {
+      "name": "8267.3 lb back to lb",
+      "lb": 8267.3,
+      "expected": 8267.3
+    },
+    {
+      "name": "8377.6 lb back to lb",
+      "lb": 8377.6,
+      "expected": 8377.6
+    },
+    {
+      "name": "8487.8 lb back to lb",
+      "lb": 8487.8,
+      "expected": 8487.8
+    },
+    {
+      "name": "8598 lb back to lb",
+      "lb": 8598,
+      "expected": 8598
+    },
+    {
+      "name": "8708.2 lb back to lb",
+      "lb": 8708.2,
+      "expected": 8708.2
+    },
+    {
+      "name": "8818.5 lb back to lb",
+      "lb": 8818.5,
+      "expected": 8818.5
+    },
+    {
+      "name": "8928.7 lb back to lb",
+      "lb": 8928.7,
+      "expected": 8928.7
+    },
+    {
+      "name": "9038.9 lb back to lb",
+      "lb": 9038.9,
+      "expected": 9038.9
+    },
+    {
+      "name": "9149.2 lb back to lb",
+      "lb": 9149.2,
+      "expected": 9149.2
+    },
+    {
+      "name": "9259.4 lb back to lb",
+      "lb": 9259.4,
+      "expected": 9259.4
+    },
+    {
+      "name": "9369.6 lb back to lb",
+      "lb": 9369.6,
+      "expected": 9369.6
+    },
+    {
+      "name": "9479.9 lb back to lb",
+      "lb": 9479.9,
+      "expected": 9479.9
+    },
+    {
+      "name": "9590.1 lb back to lb",
+      "lb": 9590.1,
+      "expected": 9590.1
+    },
+    {
+      "name": "9700.3 lb back to lb",
+      "lb": 9700.3,
+      "expected": 9700.3
+    },
+    {
+      "name": "9810.6 lb back to lb",
+      "lb": 9810.6,
+      "expected": 9810.6
+    },
+    {
+      "name": "9920.8 lb back to lb",
+      "lb": 9920.8,
+      "expected": 9920.8
+    },
+    {
+      "name": "10031 lb back to lb",
+      "lb": 10031,
+      "expected": 10031
+    },
+    {
+      "name": "10141.3 lb back to lb",
+      "lb": 10141.3,
+      "expected": 10141.3
+    },
+    {
+      "name": "10251.5 lb back to lb",
+      "lb": 10251.5,
+      "expected": 10251.5
+    },
+    {
+      "name": "10361.7 lb back to lb",
+      "lb": 10361.7,
+      "expected": 10361.7
+    },
+    {
+      "name": "10471.9 lb back to lb",
+      "lb": 10471.9,
+      "expected": 10471.9
+    },
+    {
+      "name": "10582.2 lb back to lb",
+      "lb": 10582.2,
+      "expected": 10582.2
+    },
+    {
+      "name": "10692.4 lb back to lb",
+      "lb": 10692.4,
+      "expected": 10692.4
+    },
+    {
+      "name": "10802.6 lb back to lb",
+      "lb": 10802.6,
+      "expected": 10802.6
+    },
+    {
+      "name": "10912.9 lb back to lb",
+      "lb": 10912.9,
+      "expected": 10912.9
+    },
+    {
+      "name": "11023.1 lb back to lb",
+      "lb": 11023.1,
+      "expected": 11023.1
+    },
+    {
+      "name": "11133.3 lb back to lb",
+      "lb": 11133.3,
+      "expected": 11133.3
+    },
+    {
+      "name": "11243.6 lb back to lb",
+      "lb": 11243.6,
+      "expected": 11243.6
+    },
+    {
+      "name": "11353.8 lb back to lb",
+      "lb": 11353.8,
+      "expected": 11353.8
+    },
+    {
+      "name": "11464 lb back to lb",
+      "lb": 11464,
+      "expected": 11464
+    },
+    {
+      "name": "11574.3 lb back to lb",
+      "lb": 11574.3,
+      "expected": 11574.3
+    },
+    {
+      "name": "11684.5 lb back to lb",
+      "lb": 11684.5,
+      "expected": 11684.5
+    },
+    {
+      "name": "11794.7 lb back to lb",
+      "lb": 11794.7,
+      "expected": 11794.7
+    },
+    {
+      "name": "11904.9 lb back to lb",
+      "lb": 11904.9,
+      "expected": 11904.9
+    },
+    {
+      "name": "12015.2 lb back to lb",
+      "lb": 12015.2,
+      "expected": 12015.2
+    },
+    {
+      "name": "12125.4 lb back to lb",
+      "lb": 12125.4,
+      "expected": 12125.4
+    },
+    {
+      "name": "12235.6 lb back to lb",
+      "lb": 12235.6,
+      "expected": 12235.6
+    },
+    {
+      "name": "12345.9 lb back to lb",
+      "lb": 12345.9,
+      "expected": 12345.9
+    },
+    {
+      "name": "12456.1 lb back to lb",
+      "lb": 12456.1,
+      "expected": 12456.1
+    },
+    {
+      "name": "12566.3 lb back to lb",
+      "lb": 12566.3,
+      "expected": 12566.3
+    },
+    {
+      "name": "12676.6 lb back to lb",
+      "lb": 12676.6,
+      "expected": 12676.6
+    },
+    {
+      "name": "12786.8 lb back to lb",
+      "lb": 12786.8,
+      "expected": 12786.8
+    },
+    {
+      "name": "12897 lb back to lb",
+      "lb": 12897,
+      "expected": 12897
+    },
+    {
+      "name": "13007.3 lb back to lb",
+      "lb": 13007.3,
+      "expected": 13007.3
+    },
+    {
+      "name": "13117.5 lb back to lb",
+      "lb": 13117.5,
+      "expected": 13117.5
+    },
+    {
+      "name": "13227.7 lb back to lb",
+      "lb": 13227.7,
+      "expected": 13227.7
+    },
+    {
+      "name": "13338 lb back to lb",
+      "lb": 13338,
+      "expected": 13338
+    },
+    {
+      "name": "13448.2 lb back to lb",
+      "lb": 13448.2,
+      "expected": 13448.2
+    },
+    {
+      "name": "13558.4 lb back to lb",
+      "lb": 13558.4,
+      "expected": 13558.4
+    },
+    {
+      "name": "13668.6 lb back to lb",
+      "lb": 13668.6,
+      "expected": 13668.6
+    },
+    {
+      "name": "13778.9 lb back to lb",
+      "lb": 13778.9,
+      "expected": 13778.9
+    },
+    {
+      "name": "13889.1 lb back to lb",
+      "lb": 13889.1,
+      "expected": 13889.1
+    },
+    {
+      "name": "13999.3 lb back to lb",
+      "lb": 13999.3,
+      "expected": 13999.3
+    },
+    {
+      "name": "14109.6 lb back to lb",
+      "lb": 14109.6,
+      "expected": 14109.6
+    },
+    {
+      "name": "14219.8 lb back to lb",
+      "lb": 14219.8,
+      "expected": 14219.8
+    },
+    {
+      "name": "14330 lb back to lb",
+      "lb": 14330,
+      "expected": 14330
+    },
+    {
+      "name": "14440.3 lb back to lb",
+      "lb": 14440.3,
+      "expected": 14440.3
+    },
+    {
+      "name": "14550.5 lb back to lb",
+      "lb": 14550.5,
+      "expected": 14550.5
+    },
+    {
+      "name": "14660.7 lb back to lb",
+      "lb": 14660.7,
+      "expected": 14660.7
+    },
+    {
+      "name": "14771 lb back to lb",
+      "lb": 14771,
+      "expected": 14771
+    },
+    {
+      "name": "14881.2 lb back to lb",
+      "lb": 14881.2,
+      "expected": 14881.2
+    },
+    {
+      "name": "14991.4 lb back to lb",
+      "lb": 14991.4,
+      "expected": 14991.4
+    },
+    {
+      "name": "15101.6 lb back to lb",
+      "lb": 15101.6,
+      "expected": 15101.6
+    },
+    {
+      "name": "15211.9 lb back to lb",
+      "lb": 15211.9,
+      "expected": 15211.9
+    },
+    {
+      "name": "15322.1 lb back to lb",
+      "lb": 15322.1,
+      "expected": 15322.1
+    },
+    {
+      "name": "15432.3 lb back to lb",
+      "lb": 15432.3,
+      "expected": 15432.3
+    },
+    {
+      "name": "15542.6 lb back to lb",
+      "lb": 15542.6,
+      "expected": 15542.6
+    },
+    {
+      "name": "15652.8 lb back to lb",
+      "lb": 15652.8,
+      "expected": 15652.8
+    },
+    {
+      "name": "15763 lb back to lb",
+      "lb": 15763,
+      "expected": 15763
+    },
+    {
+      "name": "15873.3 lb back to lb",
+      "lb": 15873.3,
+      "expected": 15873.3
+    },
+    {
+      "name": "15983.5 lb back to lb",
+      "lb": 15983.5,
+      "expected": 15983.5
+    },
+    {
+      "name": "16093.7 lb back to lb",
+      "lb": 16093.7,
+      "expected": 16093.7
+    },
+    {
+      "name": "16204 lb back to lb",
+      "lb": 16204,
+      "expected": 16204
+    },
+    {
+      "name": "16314.2 lb back to lb",
+      "lb": 16314.2,
+      "expected": 16314.2
+    },
+    {
+      "name": "16424.4 lb back to lb",
+      "lb": 16424.4,
+      "expected": 16424.4
+    },
+    {
+      "name": "16534.7 lb back to lb",
+      "lb": 16534.7,
+      "expected": 16534.7
+    },
+    {
+      "name": "16644.9 lb back to lb",
+      "lb": 16644.9,
+      "expected": 16644.9
+    },
+    {
+      "name": "16755.1 lb back to lb",
+      "lb": 16755.1,
+      "expected": 16755.1
+    },
+    {
+      "name": "16865.3 lb back to lb",
+      "lb": 16865.3,
+      "expected": 16865.3
+    },
+    {
+      "name": "16975.6 lb back to lb",
+      "lb": 16975.6,
+      "expected": 16975.6
+    },
+    {
+      "name": "17085.8 lb back to lb",
+      "lb": 17085.8,
+      "expected": 17085.8
+    },
+    {
+      "name": "17196 lb back to lb",
+      "lb": 17196,
+      "expected": 17196
+    },
+    {
+      "name": "17306.3 lb back to lb",
+      "lb": 17306.3,
+      "expected": 17306.3
+    },
+    {
+      "name": "17416.5 lb back to lb",
+      "lb": 17416.5,
+      "expected": 17416.5
+    },
+    {
+      "name": "17526.7 lb back to lb",
+      "lb": 17526.7,
+      "expected": 17526.7
+    },
+    {
+      "name": "17637 lb back to lb",
+      "lb": 17637,
+      "expected": 17637
+    },
+    {
+      "name": "17747.2 lb back to lb",
+      "lb": 17747.2,
+      "expected": 17747.2
+    },
+    {
+      "name": "17857.4 lb back to lb",
+      "lb": 17857.4,
+      "expected": 17857.4
+    },
+    {
+      "name": "17967.7 lb back to lb",
+      "lb": 17967.7,
+      "expected": 17967.7
+    },
+    {
+      "name": "18077.9 lb back to lb",
+      "lb": 18077.9,
+      "expected": 18077.9
+    },
+    {
+      "name": "18188.1 lb back to lb",
+      "lb": 18188.1,
+      "expected": 18188.1
+    },
+    {
+      "name": "18298.3 lb back to lb",
+      "lb": 18298.3,
+      "expected": 18298.3
+    },
+    {
+      "name": "18408.6 lb back to lb",
+      "lb": 18408.6,
+      "expected": 18408.6
+    },
+    {
+      "name": "18518.8 lb back to lb",
+      "lb": 18518.8,
+      "expected": 18518.8
+    },
+    {
+      "name": "18629 lb back to lb",
+      "lb": 18629,
+      "expected": 18629
+    },
+    {
+      "name": "18739.3 lb back to lb",
+      "lb": 18739.3,
+      "expected": 18739.3
+    },
+    {
+      "name": "18849.5 lb back to lb",
+      "lb": 18849.5,
+      "expected": 18849.5
+    },
+    {
+      "name": "18959.7 lb back to lb",
+      "lb": 18959.7,
+      "expected": 18959.7
+    },
+    {
+      "name": "19070 lb back to lb",
+      "lb": 19070,
+      "expected": 19070
+    },
+    {
+      "name": "19180.2 lb back to lb",
+      "lb": 19180.2,
+      "expected": 19180.2
+    },
+    {
+      "name": "19290.4 lb back to lb",
+      "lb": 19290.4,
+      "expected": 19290.4
+    },
+    {
+      "name": "19400.7 lb back to lb",
+      "lb": 19400.7,
+      "expected": 19400.7
+    },
+    {
+      "name": "19510.9 lb back to lb",
+      "lb": 19510.9,
+      "expected": 19510.9
+    },
+    {
+      "name": "19621.1 lb back to lb",
+      "lb": 19621.1,
+      "expected": 19621.1
+    },
+    {
+      "name": "19731.3 lb back to lb",
+      "lb": 19731.3,
+      "expected": 19731.3
+    },
+    {
+      "name": "19841.6 lb back to lb",
+      "lb": 19841.6,
+      "expected": 19841.6
+    },
+    {
+      "name": "19951.8 lb back to lb",
+      "lb": 19951.8,
+      "expected": 19951.8
+    },
+    {
+      "name": "20062 lb back to lb",
+      "lb": 20062,
+      "expected": 20062
+    },
+    {
+      "name": "20172.3 lb back to lb",
+      "lb": 20172.3,
+      "expected": 20172.3
+    },
+    {
+      "name": "20282.5 lb back to lb",
+      "lb": 20282.5,
+      "expected": 20282.5
+    },
+    {
+      "name": "20392.7 lb back to lb",
+      "lb": 20392.7,
+      "expected": 20392.7
+    },
+    {
+      "name": "20503 lb back to lb",
+      "lb": 20503,
+      "expected": 20503
+    },
+    {
+      "name": "20613.2 lb back to lb",
+      "lb": 20613.2,
+      "expected": 20613.2
+    },
+    {
+      "name": "20723.4 lb back to lb",
+      "lb": 20723.4,
+      "expected": 20723.4
+    },
+    {
+      "name": "20833.7 lb back to lb",
+      "lb": 20833.7,
+      "expected": 20833.7
+    },
+    {
+      "name": "20943.9 lb back to lb",
+      "lb": 20943.9,
+      "expected": 20943.9
+    },
+    {
+      "name": "21054.1 lb back to lb",
+      "lb": 21054.1,
+      "expected": 21054.1
+    },
+    {
+      "name": "21164.4 lb back to lb",
+      "lb": 21164.4,
+      "expected": 21164.4
+    },
+    {
+      "name": "21274.6 lb back to lb",
+      "lb": 21274.6,
+      "expected": 21274.6
+    },
+    {
+      "name": "21384.8 lb back to lb",
+      "lb": 21384.8,
+      "expected": 21384.8
+    },
+    {
+      "name": "21495 lb back to lb",
+      "lb": 21495,
+      "expected": 21495
+    },
+    {
+      "name": "21605.3 lb back to lb",
+      "lb": 21605.3,
+      "expected": 21605.3
+    },
+    {
+      "name": "21715.5 lb back to lb",
+      "lb": 21715.5,
+      "expected": 21715.5
+    },
+    {
+      "name": "21825.7 lb back to lb",
+      "lb": 21825.7,
+      "expected": 21825.7
+    },
+    {
+      "name": "21936 lb back to lb",
+      "lb": 21936,
+      "expected": 21936
+    },
+    {
+      "name": "22046.2 lb back to lb",
+      "lb": 22046.2,
+      "expected": 22046.2
+    }
+  ],
+  "fromLbHundredths": [
+    {
+      "name": "13500/100 lb",
+      "hundredths": 13500,
+      "expected": 61.23
+    },
+    {
+      "name": "4500/100 lb",
+      "hundredths": 4500,
+      "expected": 20.41
+    },
+    {
+      "name": "4750/100 lb",
+      "hundredths": 4750,
+      "expected": 21.55
+    },
+    {
+      "name": "10010/100 lb",
+      "hundredths": 10010,
+      "expected": 45.4
+    },
+    {
+      "name": "31540/100 lb",
+      "hundredths": 31540,
+      "expected": 143.06
+    },
+    {
+      "name": "1/100 lb",
+      "hundredths": 1,
+      "expected": 0
+    },
+    {
+      "name": "5/100 lb",
+      "hundredths": 5,
+      "expected": 0.02
+    },
+    {
+      "name": "0/100 lb",
+      "hundredths": 0,
+      "expected": 0
+    },
+    {
+      "name": "-2750/100 lb",
+      "hundredths": -2750,
+      "expected": -12.47
+    }
+  ],
+  "formatWeight": [
+    {
+      "name": "82.5 kg",
+      "kg": 82.5,
+      "unit": "kg",
+      "signed": false,
+      "expected": "82.5 kg"
+    },
+    {
+      "name": "61.23 lb",
+      "kg": 61.23,
+      "unit": "lb",
+      "signed": false,
+      "expected": "135 lb"
+    },
+    {
+      "name": "12.5 kg signed",
+      "kg": 12.5,
+      "unit": "kg",
+      "signed": true,
+      "expected": "+12.5 kg"
+    },
+    {
+      "name": "-12.5 kg signed",
+      "kg": -12.5,
+      "unit": "kg",
+      "signed": true,
+      "expected": "-12.5 kg"
+    },
+    {
+      "name": "0 kg signed",
+      "kg": 0,
+      "unit": "kg",
+      "signed": true,
+      "expected": "0 kg"
+    },
+    {
+      "name": "20 kg",
+      "kg": 20,
+      "unit": "kg",
+      "signed": false,
+      "expected": "20 kg"
+    },
+    {
+      "name": "20.41 lb signed",
+      "kg": 20.41,
+      "unit": "lb",
+      "signed": true,
+      "expected": "+45 lb"
+    },
+    {
+      "name": "0.3 kg",
+      "kg": 0.3,
+      "unit": "kg",
+      "signed": false,
+      "expected": "0.3 kg"
+    }
+  ],
+  "formatTonnage": [
+    {
+      "name": "37700 kg as kg",
+      "kg": 37700,
+      "unit": "kg",
+      "expected": "37.7 t"
+    },
+    {
+      "name": "37700 kg as lb",
+      "kg": 37700,
+      "unit": "lb",
+      "expected": "83.1k lb"
+    },
+    {
+      "name": "0 kg as kg",
+      "kg": 0,
+      "unit": "kg",
+      "expected": "0.0 t"
+    },
+    {
+      "name": "0 kg as lb",
+      "kg": 0,
+      "unit": "lb",
+      "expected": "0.0k lb"
+    },
+    {
+      "name": "4980 kg as kg",
+      "kg": 4980,
+      "unit": "kg",
+      "expected": "5.0 t"
+    },
+    {
+      "name": "50 kg as kg",
+      "kg": 50,
+      "unit": "kg",
+      "expected": "0.1 t"
+    },
+    {
+      "name": "149.99 kg as kg",
+      "kg": 149.99,
+      "unit": "kg",
+      "expected": "0.1 t"
+    },
+    {
+      "name": "1250.5 kg as lb",
+      "kg": 1250.5,
+      "unit": "lb",
+      "expected": "2.8k lb"
+    },
+    {
+      "name": "999999 kg as kg",
+      "kg": 999999,
+      "unit": "kg",
+      "expected": "1000.0 t"
+    }
+  ],
+  "formatWeightError": [
+    {
+      "name": "weight must be at least -9999.99 kg in lb",
+      "message": "weight must be at least -9999.99 kg",
+      "unit": "lb",
+      "expected": "weight must be at least -22046.2 lb"
+    },
+    {
+      "name": "target weight must be at most 9999.99 kg in lb",
+      "message": "target weight must be at most 9999.99 kg",
+      "unit": "lb",
+      "expected": "target weight must be at most 22046.2 lb"
+    },
+    {
+      "name": "weight must be at most 9999.99 kg in kg",
+      "message": "weight must be at most 9999.99 kg",
+      "unit": "kg",
+      "expected": "weight must be at most 9999.99 kg"
+    },
+    {
+      "name": "weight takes at most two decimal places in lb",
+      "message": "weight takes at most two decimal places",
+      "unit": "lb",
+      "expected": "weight takes at most two decimal places"
+    }
+  ],
+  "storableKg": [
+    {
+      "name": "0",
+      "kg": 0,
+      "expected": 0
+    },
+    {
+      "name": "82.5",
+      "kg": 82.5,
+      "expected": 82.5
+    },
+    {
+      "name": "61.2349",
+      "kg": 61.2349,
+      "expected": 61.24
+    },
+    {
+      "name": "61.235",
+      "kg": 61.235,
+      "expected": 61.24
+    },
+    {
+      "name": "20.4116",
+      "kg": 20.4116,
+      "expected": 20.41
+    },
+    {
+      "name": "0.004",
+      "kg": 0.004,
+      "expected": 0
+    },
+    {
+      "name": "0.005",
+      "kg": 0.005,
+      "expected": 0.01
+    },
+    {
+      "name": "-0.005",
+      "kg": -0.005,
+      "expected": 0
+    },
+    {
+      "name": "-12.345",
+      "kg": -12.345,
+      "expected": -12.34
+    },
+    {
+      "name": "9999.994",
+      "kg": 9999.994,
+      "expected": 9999.99
+    },
+    {
+      "name": "9999.995",
+      "kg": 9999.995,
+      "expected": 10000
+    },
+    {
+      "name": "0.3333333333333333",
+      "kg": 0.3333333333333333,
+      "expected": 0.33
+    }
+  ],
+  "inSessionDomain": [
+    {
+      "name": "9999.99",
+      "kg": 9999.99,
+      "expected": true
+    },
+    {
+      "name": "9999.994",
+      "kg": 9999.994,
+      "expected": true
+    },
+    {
+      "name": "9999.995",
+      "kg": 9999.995,
+      "expected": false
+    },
+    {
+      "name": "-9999.995",
+      "kg": -9999.995,
+      "expected": true
+    },
+    {
+      "name": "0",
+      "kg": 0,
+      "expected": true
+    },
+    {
+      "name": "-10000",
+      "kg": -10000,
+      "expected": false
+    }
+  ]
+}

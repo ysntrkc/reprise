@@ -1,0 +1,1465 @@
+{
+  "selectEntries": [
+    {
+      "name": "newest day first, then the later edit within a day",
+      "rows": [
+        {
+          "id": "old",
+          "version": 1,
+          "updatedAt": "2026-09-23T10:00:00Z",
+          "data": {
+            "occurredOn": "2026-09-20",
+            "bodyRegion": "KNEE_LEFT",
+            "severity": 2,
+            "issueId": "i1"
+          }
+        },
+        {
+          "id": "new-early",
+          "version": 1,
+          "updatedAt": "2026-09-23T10:00:00Z",
+          "data": {
+            "occurredOn": "2026-09-23",
+            "bodyRegion": "KNEE_LEFT",
+            "severity": 3,
+            "issueId": "i1"
+          }
+        },
+        {
+          "id": "new-late",
+          "version": 1,
+          "updatedAt": "2026-09-23T12:00:00Z",
+          "data": {
+            "occurredOn": "2026-09-23",
+            "bodyRegion": "HEAD",
+            "severity": 5,
+            "issueId": "i2"
+          }
+        },
+        {
+          "id": "gone",
+          "version": 1,
+          "updatedAt": "2026-09-23T10:00:00Z",
+          "data": {
+            "occurredOn": "2026-09-25",
+            "bodyRegion": "KNEE_LEFT",
+            "severity": 1,
+            "issueId": "i1"
+          },
+          "deletedAt": "2026-09-26T00:00:00Z"
+        },
+        {
+          "id": "tie-a",
+          "version": 1,
+          "updatedAt": "2026-09-23T10:00:00Z",
+          "data": {
+            "occurredOn": "2026-09-18",
+            "bodyRegion": "NEW_REGION",
+            "severity": 4
+          }
+        },
+        {
+          "id": "tie-b",
+          "version": 1,
+          "updatedAt": "2026-09-23T10:00:00Z",
+          "data": {
+            "occurredOn": "2026-09-18",
+            "bodyRegion": "NEW_REGION",
+            "severity": 6
+          }
+        }
+      ],
+      "expected": [
+        "new-late",
+        "new-early",
+        "old",
+        "tie-a",
+        "tie-b"
+      ]
+    },
+    {
+      "name": "a tombstoned row is dropped",
+      "rows": [
+        {
+          "id": "old",
+          "version": 1,
+          "updatedAt": "2026-09-23T10:00:00Z",
+          "data": {
+            "occurredOn": "2026-09-20",
+            "bodyRegion": "KNEE_LEFT",
+            "severity": 2,
+            "issueId": "i1"
+          }
+        },
+        {
+          "id": "gone",
+          "version": 1,
+          "updatedAt": "2026-09-23T10:00:00Z",
+          "data": {
+            "occurredOn": "2026-09-25",
+            "bodyRegion": "KNEE_LEFT",
+            "severity": 1,
+            "issueId": "i1"
+          },
+          "deletedAt": "2026-09-26T00:00:00Z"
+        }
+      ],
+      "expected": [
+        "old"
+      ]
+    },
+    {
+      "name": "region filter",
+      "rows": [
+        {
+          "id": "old",
+          "version": 1,
+          "updatedAt": "2026-09-23T10:00:00Z",
+          "data": {
+            "occurredOn": "2026-09-20",
+            "bodyRegion": "KNEE_LEFT",
+            "severity": 2,
+            "issueId": "i1"
+          }
+        },
+        {
+          "id": "new-early",
+          "version": 1,
+          "updatedAt": "2026-09-23T10:00:00Z",
+          "data": {
+            "occurredOn": "2026-09-23",
+            "bodyRegion": "KNEE_LEFT",
+            "severity": 3,
+            "issueId": "i1"
+          }
+        },
+        {
+          "id": "new-late",
+          "version": 1,
+          "updatedAt": "2026-09-23T12:00:00Z",
+          "data": {
+            "occurredOn": "2026-09-23",
+            "bodyRegion": "HEAD",
+            "severity": 5,
+            "issueId": "i2"
+          }
+        },
+        {
+          "id": "gone",
+          "version": 1,
+          "updatedAt": "2026-09-23T10:00:00Z",
+          "data": {
+            "occurredOn": "2026-09-25",
+            "bodyRegion": "KNEE_LEFT",
+            "severity": 1,
+            "issueId": "i1"
+          },
+          "deletedAt": "2026-09-26T00:00:00Z"
+        },
+        {
+          "id": "tie-a",
+          "version": 1,
+          "updatedAt": "2026-09-23T10:00:00Z",
+          "data": {
+            "occurredOn": "2026-09-18",
+            "bodyRegion": "NEW_REGION",
+            "severity": 4
+          }
+        },
+        {
+          "id": "tie-b",
+          "version": 1,
+          "updatedAt": "2026-09-23T10:00:00Z",
+          "data": {
+            "occurredOn": "2026-09-18",
+            "bodyRegion": "NEW_REGION",
+            "severity": 6
+          }
+        }
+      ],
+      "region": "KNEE_LEFT",
+      "expected": [
+        "new-early",
+        "old"
+      ]
+    },
+    {
+      "name": "issue filter",
+      "rows": [
+        {
+          "id": "old",
+          "version": 1,
+          "updatedAt": "2026-09-23T10:00:00Z",
+          "data": {
+            "occurredOn": "2026-09-20",
+            "bodyRegion": "KNEE_LEFT",
+            "severity": 2,
+            "issueId": "i1"
+          }
+        },
+        {
+          "id": "new-early",
+          "version": 1,
+          "updatedAt": "2026-09-23T10:00:00Z",
+          "data": {
+            "occurredOn": "2026-09-23",
+            "bodyRegion": "KNEE_LEFT",
+            "severity": 3,
+            "issueId": "i1"
+          }
+        },
+        {
+          "id": "new-late",
+          "version": 1,
+          "updatedAt": "2026-09-23T12:00:00Z",
+          "data": {
+            "occurredOn": "2026-09-23",
+            "bodyRegion": "HEAD",
+            "severity": 5,
+            "issueId": "i2"
+          }
+        },
+        {
+          "id": "gone",
+          "version": 1,
+          "updatedAt": "2026-09-23T10:00:00Z",
+          "data": {
+            "occurredOn": "2026-09-25",
+            "bodyRegion": "KNEE_LEFT",
+            "severity": 1,
+            "issueId": "i1"
+          },
+          "deletedAt": "2026-09-26T00:00:00Z"
+        },
+        {
+          "id": "tie-a",
+          "version": 1,
+          "updatedAt": "2026-09-23T10:00:00Z",
+          "data": {
+            "occurredOn": "2026-09-18",
+            "bodyRegion": "NEW_REGION",
+            "severity": 4
+          }
+        },
+        {
+          "id": "tie-b",
+          "version": 1,
+          "updatedAt": "2026-09-23T10:00:00Z",
+          "data": {
+            "occurredOn": "2026-09-18",
+            "bodyRegion": "NEW_REGION",
+            "severity": 6
+          }
+        }
+      ],
+      "issueId": "i1",
+      "expected": [
+        "new-early",
+        "old"
+      ]
+    },
+    {
+      "name": "region and issue together",
+      "rows": [
+        {
+          "id": "old",
+          "version": 1,
+          "updatedAt": "2026-09-23T10:00:00Z",
+          "data": {
+            "occurredOn": "2026-09-20",
+            "bodyRegion": "KNEE_LEFT",
+            "severity": 2,
+            "issueId": "i1"
+          }
+        },
+        {
+          "id": "new-early",
+          "version": 1,
+          "updatedAt": "2026-09-23T10:00:00Z",
+          "data": {
+            "occurredOn": "2026-09-23",
+            "bodyRegion": "KNEE_LEFT",
+            "severity": 3,
+            "issueId": "i1"
+          }
+        },
+        {
+          "id": "new-late",
+          "version": 1,
+          "updatedAt": "2026-09-23T12:00:00Z",
+          "data": {
+            "occurredOn": "2026-09-23",
+            "bodyRegion": "HEAD",
+            "severity": 5,
+            "issueId": "i2"
+          }
+        },
+        {
+          "id": "gone",
+          "version": 1,
+          "updatedAt": "2026-09-23T10:00:00Z",
+          "data": {
+            "occurredOn": "2026-09-25",
+            "bodyRegion": "KNEE_LEFT",
+            "severity": 1,
+            "issueId": "i1"
+          },
+          "deletedAt": "2026-09-26T00:00:00Z"
+        },
+        {
+          "id": "tie-a",
+          "version": 1,
+          "updatedAt": "2026-09-23T10:00:00Z",
+          "data": {
+            "occurredOn": "2026-09-18",
+            "bodyRegion": "NEW_REGION",
+            "severity": 4
+          }
+        },
+        {
+          "id": "tie-b",
+          "version": 1,
+          "updatedAt": "2026-09-23T10:00:00Z",
+          "data": {
+            "occurredOn": "2026-09-18",
+            "bodyRegion": "NEW_REGION",
+            "severity": 6
+          }
+        }
+      ],
+      "region": "KNEE_LEFT",
+      "issueId": "i2",
+      "expected": []
+    },
+    {
+      "name": "region and issue that both match",
+      "rows": [
+        {
+          "id": "old",
+          "version": 1,
+          "updatedAt": "2026-09-23T10:00:00Z",
+          "data": {
+            "occurredOn": "2026-09-20",
+            "bodyRegion": "KNEE_LEFT",
+            "severity": 2,
+            "issueId": "i1"
+          }
+        },
+        {
+          "id": "new-early",
+          "version": 1,
+          "updatedAt": "2026-09-23T10:00:00Z",
+          "data": {
+            "occurredOn": "2026-09-23",
+            "bodyRegion": "KNEE_LEFT",
+            "severity": 3,
+            "issueId": "i1"
+          }
+        },
+        {
+          "id": "new-late",
+          "version": 1,
+          "updatedAt": "2026-09-23T12:00:00Z",
+          "data": {
+            "occurredOn": "2026-09-23",
+            "bodyRegion": "HEAD",
+            "severity": 5,
+            "issueId": "i2"
+          }
+        },
+        {
+          "id": "gone",
+          "version": 1,
+          "updatedAt": "2026-09-23T10:00:00Z",
+          "data": {
+            "occurredOn": "2026-09-25",
+            "bodyRegion": "KNEE_LEFT",
+            "severity": 1,
+            "issueId": "i1"
+          },
+          "deletedAt": "2026-09-26T00:00:00Z"
+        },
+        {
+          "id": "tie-a",
+          "version": 1,
+          "updatedAt": "2026-09-23T10:00:00Z",
+          "data": {
+            "occurredOn": "2026-09-18",
+            "bodyRegion": "NEW_REGION",
+            "severity": 4
+          }
+        },
+        {
+          "id": "tie-b",
+          "version": 1,
+          "updatedAt": "2026-09-23T10:00:00Z",
+          "data": {
+            "occurredOn": "2026-09-18",
+            "bodyRegion": "NEW_REGION",
+            "severity": 6
+          }
+        }
+      ],
+      "region": "HEAD",
+      "issueId": "i2",
+      "expected": [
+        "new-late"
+      ]
+    },
+    {
+      "name": "an unknown region filters like any other",
+      "rows": [
+        {
+          "id": "old",
+          "version": 1,
+          "updatedAt": "2026-09-23T10:00:00Z",
+          "data": {
+            "occurredOn": "2026-09-20",
+            "bodyRegion": "KNEE_LEFT",
+            "severity": 2,
+            "issueId": "i1"
+          }
+        },
+        {
+          "id": "new-early",
+          "version": 1,
+          "updatedAt": "2026-09-23T10:00:00Z",
+          "data": {
+            "occurredOn": "2026-09-23",
+            "bodyRegion": "KNEE_LEFT",
+            "severity": 3,
+            "issueId": "i1"
+          }
+        },
+        {
+          "id": "new-late",
+          "version": 1,
+          "updatedAt": "2026-09-23T12:00:00Z",
+          "data": {
+            "occurredOn": "2026-09-23",
+            "bodyRegion": "HEAD",
+            "severity": 5,
+            "issueId": "i2"
+          }
+        },
+        {
+          "id": "gone",
+          "version": 1,
+          "updatedAt": "2026-09-23T10:00:00Z",
+          "data": {
+            "occurredOn": "2026-09-25",
+            "bodyRegion": "KNEE_LEFT",
+            "severity": 1,
+            "issueId": "i1"
+          },
+          "deletedAt": "2026-09-26T00:00:00Z"
+        },
+        {
+          "id": "tie-a",
+          "version": 1,
+          "updatedAt": "2026-09-23T10:00:00Z",
+          "data": {
+            "occurredOn": "2026-09-18",
+            "bodyRegion": "NEW_REGION",
+            "severity": 4
+          }
+        },
+        {
+          "id": "tie-b",
+          "version": 1,
+          "updatedAt": "2026-09-23T10:00:00Z",
+          "data": {
+            "occurredOn": "2026-09-18",
+            "bodyRegion": "NEW_REGION",
+            "severity": 6
+          }
+        }
+      ],
+      "region": "NEW_REGION",
+      "expected": [
+        "tie-a",
+        "tie-b"
+      ]
+    },
+    {
+      "name": "equal day and edit time keep their input order",
+      "rows": [
+        {
+          "id": "tie-a",
+          "version": 1,
+          "updatedAt": "2026-09-23T10:00:00Z",
+          "data": {
+            "occurredOn": "2026-09-18",
+            "bodyRegion": "NEW_REGION",
+            "severity": 4
+          }
+        },
+        {
+          "id": "tie-b",
+          "version": 1,
+          "updatedAt": "2026-09-23T10:00:00Z",
+          "data": {
+            "occurredOn": "2026-09-18",
+            "bodyRegion": "NEW_REGION",
+            "severity": 6
+          }
+        }
+      ],
+      "expected": [
+        "tie-a",
+        "tie-b"
+      ]
+    },
+    {
+      "name": "no rows",
+      "rows": [],
+      "expected": []
+    }
+  ],
+  "selectIssues": [
+    {
+      "name": "open before resolved, newest opened first",
+      "rows": [
+        {
+          "id": "resolved-new",
+          "version": 1,
+          "updatedAt": "2026-09-23T10:00:00Z",
+          "data": {
+            "title": "resolved-new",
+            "openedOn": "2026-09-22",
+            "resolvedOn": "2026-09-25"
+          }
+        },
+        {
+          "id": "open-old",
+          "version": 1,
+          "updatedAt": "2026-09-23T10:00:00Z",
+          "data": {
+            "title": "open-old",
+            "openedOn": "2026-09-01"
+          }
+        },
+        {
+          "id": "open-new",
+          "version": 1,
+          "updatedAt": "2026-09-23T10:00:00Z",
+          "data": {
+            "title": "open-new",
+            "openedOn": "2026-09-10"
+          }
+        },
+        {
+          "id": "resolved-old",
+          "version": 1,
+          "updatedAt": "2026-09-23T10:00:00Z",
+          "data": {
+            "title": "resolved-old",
+            "openedOn": "2026-08-01",
+            "resolvedOn": "2026-08-05"
+          }
+        },
+        {
+          "id": "null-resolved",
+          "version": 1,
+          "updatedAt": "2026-09-23T10:00:00Z",
+          "data": {
+            "title": "null-resolved",
+            "openedOn": "2026-09-05",
+            "resolvedOn": null
+          }
+        },
+        {
+          "id": "deleted",
+          "version": 1,
+          "updatedAt": "2026-09-23T10:00:00Z",
+          "data": {
+            "title": "deleted",
+            "openedOn": "2026-09-30"
+          },
+          "deletedAt": "2026-10-01T00:00:00Z"
+        }
+      ],
+      "expected": [
+        "open-new",
+        "null-resolved",
+        "open-old",
+        "resolved-new",
+        "resolved-old"
+      ]
+    },
+    {
+      "name": "a null resolvedOn is open",
+      "rows": [
+        {
+          "id": "resolved-old",
+          "version": 1,
+          "updatedAt": "2026-09-23T10:00:00Z",
+          "data": {
+            "title": "resolved-old",
+            "openedOn": "2026-08-01",
+            "resolvedOn": "2026-08-05"
+          }
+        },
+        {
+          "id": "null-resolved",
+          "version": 1,
+          "updatedAt": "2026-09-23T10:00:00Z",
+          "data": {
+            "title": "null-resolved",
+            "openedOn": "2026-09-05",
+            "resolvedOn": null
+          }
+        }
+      ],
+      "expected": [
+        "null-resolved",
+        "resolved-old"
+      ]
+    },
+    {
+      "name": "a deleted issue is dropped",
+      "rows": [
+        {
+          "id": "open-old",
+          "version": 1,
+          "updatedAt": "2026-09-23T10:00:00Z",
+          "data": {
+            "title": "open-old",
+            "openedOn": "2026-09-01"
+          }
+        },
+        {
+          "id": "deleted",
+          "version": 1,
+          "updatedAt": "2026-09-23T10:00:00Z",
+          "data": {
+            "title": "deleted",
+            "openedOn": "2026-09-30"
+          },
+          "deletedAt": "2026-10-01T00:00:00Z"
+        }
+      ],
+      "expected": [
+        "open-old"
+      ]
+    },
+    {
+      "name": "equal keys keep their input order",
+      "rows": [
+        {
+          "id": "x",
+          "version": 1,
+          "updatedAt": "2026-09-23T10:00:00Z",
+          "data": {
+            "title": "x",
+            "openedOn": "2026-09-01"
+          }
+        },
+        {
+          "id": "y",
+          "version": 1,
+          "updatedAt": "2026-09-23T10:00:00Z",
+          "data": {
+            "title": "y",
+            "openedOn": "2026-09-01"
+          }
+        }
+      ],
+      "expected": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "name": "no rows",
+      "rows": [],
+      "expected": []
+    }
+  ],
+  "entriesInRange": [
+    {
+      "name": "no bounds keeps everything",
+      "entries": [
+        {
+          "id": "a",
+          "occurredOn": "2026-09-25",
+          "bodyRegion": "KNEE_LEFT",
+          "severity": 1
+        },
+        {
+          "id": "b",
+          "occurredOn": "2026-09-23",
+          "bodyRegion": "KNEE_LEFT",
+          "severity": 1
+        },
+        {
+          "id": "c",
+          "occurredOn": "2026-09-23",
+          "bodyRegion": "KNEE_LEFT",
+          "severity": 1
+        },
+        {
+          "id": "d",
+          "occurredOn": "2026-09-20",
+          "bodyRegion": "KNEE_LEFT",
+          "severity": 1
+        },
+        {
+          "id": "e",
+          "occurredOn": "2026-08-30",
+          "bodyRegion": "KNEE_LEFT",
+          "severity": 1
+        }
+      ],
+      "expected": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ]
+    },
+    {
+      "name": "both bounds are inclusive",
+      "entries": [
+        {
+          "id": "a",
+          "occurredOn": "2026-09-25",
+          "bodyRegion": "KNEE_LEFT",
+          "severity": 1
+        },
+        {
+          "id": "b",
+          "occurredOn": "2026-09-23",
+          "bodyRegion": "KNEE_LEFT",
+          "severity": 1
+        },
+        {
+          "id": "c",
+          "occurredOn": "2026-09-23",
+          "bodyRegion": "KNEE_LEFT",
+          "severity": 1
+        },
+        {
+          "id": "d",
+          "occurredOn": "2026-09-20",
+          "bodyRegion": "KNEE_LEFT",
+          "severity": 1
+        },
+        {
+          "id": "e",
+          "occurredOn": "2026-08-30",
+          "bodyRegion": "KNEE_LEFT",
+          "severity": 1
+        }
+      ],
+      "from": "2026-09-20",
+      "to": "2026-09-23",
+      "expected": [
+        "b",
+        "c",
+        "d"
+      ]
+    },
+    {
+      "name": "from only",
+      "entries": [
+        {
+          "id": "a",
+          "occurredOn": "2026-09-25",
+          "bodyRegion": "KNEE_LEFT",
+          "severity": 1
+        },
+        {
+          "id": "b",
+          "occurredOn": "2026-09-23",
+          "bodyRegion": "KNEE_LEFT",
+          "severity": 1
+        },
+        {
+          "id": "c",
+          "occurredOn": "2026-09-23",
+          "bodyRegion": "KNEE_LEFT",
+          "severity": 1
+        },
+        {
+          "id": "d",
+          "occurredOn": "2026-09-20",
+          "bodyRegion": "KNEE_LEFT",
+          "severity": 1
+        },
+        {
+          "id": "e",
+          "occurredOn": "2026-08-30",
+          "bodyRegion": "KNEE_LEFT",
+          "severity": 1
+        }
+      ],
+      "from": "2026-09-23",
+      "expected": [
+        "a",
+        "b",
+        "c"
+      ]
+    },
+    {
+      "name": "to only",
+      "entries": [
+        {
+          "id": "a",
+          "occurredOn": "2026-09-25",
+          "bodyRegion": "KNEE_LEFT",
+          "severity": 1
+        },
+        {
+          "id": "b",
+          "occurredOn": "2026-09-23",
+          "bodyRegion": "KNEE_LEFT",
+          "severity": 1
+        },
+        {
+          "id": "c",
+          "occurredOn": "2026-09-23",
+          "bodyRegion": "KNEE_LEFT",
+          "severity": 1
+        },
+        {
+          "id": "d",
+          "occurredOn": "2026-09-20",
+          "bodyRegion": "KNEE_LEFT",
+          "severity": 1
+        },
+        {
+          "id": "e",
+          "occurredOn": "2026-08-30",
+          "bodyRegion": "KNEE_LEFT",
+          "severity": 1
+        }
+      ],
+      "to": "2026-09-20",
+      "expected": [
+        "d",
+        "e"
+      ]
+    },
+    {
+      "name": "nothing in range",
+      "entries": [
+        {
+          "id": "a",
+          "occurredOn": "2026-09-25",
+          "bodyRegion": "KNEE_LEFT",
+          "severity": 1
+        },
+        {
+          "id": "b",
+          "occurredOn": "2026-09-23",
+          "bodyRegion": "KNEE_LEFT",
+          "severity": 1
+        },
+        {
+          "id": "c",
+          "occurredOn": "2026-09-23",
+          "bodyRegion": "KNEE_LEFT",
+          "severity": 1
+        },
+        {
+          "id": "d",
+          "occurredOn": "2026-09-20",
+          "bodyRegion": "KNEE_LEFT",
+          "severity": 1
+        },
+        {
+          "id": "e",
+          "occurredOn": "2026-08-30",
+          "bodyRegion": "KNEE_LEFT",
+          "severity": 1
+        }
+      ],
+      "from": "2026-10-01",
+      "to": "2026-10-31",
+      "expected": []
+    }
+  ],
+  "groupsOf": [
+    {
+      "name": "one heading per day, newest first as given",
+      "entries": [
+        {
+          "id": "a",
+          "occurredOn": "2026-09-25",
+          "bodyRegion": "KNEE_LEFT",
+          "severity": 1
+        },
+        {
+          "id": "b",
+          "occurredOn": "2026-09-23",
+          "bodyRegion": "KNEE_LEFT",
+          "severity": 1
+        },
+        {
+          "id": "c",
+          "occurredOn": "2026-09-23",
+          "bodyRegion": "KNEE_LEFT",
+          "severity": 1
+        },
+        {
+          "id": "d",
+          "occurredOn": "2026-09-20",
+          "bodyRegion": "KNEE_LEFT",
+          "severity": 1
+        },
+        {
+          "id": "e",
+          "occurredOn": "2026-08-30",
+          "bodyRegion": "KNEE_LEFT",
+          "severity": 1
+        }
+      ],
+      "expected": [
+        {
+          "date": "2026-09-25",
+          "ids": [
+            "a"
+          ]
+        },
+        {
+          "date": "2026-09-23",
+          "ids": [
+            "b",
+            "c"
+          ]
+        },
+        {
+          "date": "2026-09-20",
+          "ids": [
+            "d"
+          ]
+        },
+        {
+          "date": "2026-08-30",
+          "ids": [
+            "e"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a day met again later joins its first heading",
+      "entries": [
+        {
+          "id": "a",
+          "occurredOn": "2026-09-25",
+          "bodyRegion": "KNEE_LEFT",
+          "severity": 1
+        },
+        {
+          "id": "b",
+          "occurredOn": "2026-09-23",
+          "bodyRegion": "KNEE_LEFT",
+          "severity": 1
+        },
+        {
+          "id": "c",
+          "occurredOn": "2026-09-25",
+          "bodyRegion": "KNEE_LEFT",
+          "severity": 1
+        }
+      ],
+      "expected": [
+        {
+          "date": "2026-09-25",
+          "ids": [
+            "a",
+            "c"
+          ]
+        },
+        {
+          "date": "2026-09-23",
+          "ids": [
+            "b"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "no entries",
+      "entries": [],
+      "expected": []
+    }
+  ],
+  "severityPoints": [
+    {
+      "name": "highest severity per day, oldest first",
+      "entries": [
+        {
+          "id": "a",
+          "occurredOn": "2026-09-25",
+          "bodyRegion": "KNEE_LEFT",
+          "severity": 3
+        },
+        {
+          "id": "b",
+          "occurredOn": "2026-09-23",
+          "bodyRegion": "KNEE_LEFT",
+          "severity": 7
+        },
+        {
+          "id": "c",
+          "occurredOn": "2026-09-23",
+          "bodyRegion": "KNEE_LEFT",
+          "severity": 4
+        },
+        {
+          "id": "d",
+          "occurredOn": "2026-09-23",
+          "bodyRegion": "KNEE_LEFT",
+          "severity": 9
+        },
+        {
+          "id": "e",
+          "occurredOn": "2026-09-20",
+          "bodyRegion": "KNEE_LEFT",
+          "severity": 0
+        }
+      ],
+      "expected": [
+        {
+          "date": "2026-09-20",
+          "value": 0
+        },
+        {
+          "date": "2026-09-23",
+          "value": 9
+        },
+        {
+          "date": "2026-09-25",
+          "value": 3
+        }
+      ]
+    },
+    {
+      "name": "a deleted entry is ignored",
+      "entries": [
+        {
+          "id": "a",
+          "occurredOn": "2026-09-23",
+          "bodyRegion": "KNEE_LEFT",
+          "severity": 9,
+          "deletedAt": "2026-09-24T00:00:00Z"
+        },
+        {
+          "id": "b",
+          "occurredOn": "2026-09-23",
+          "bodyRegion": "KNEE_LEFT",
+          "severity": 2
+        }
+      ],
+      "expected": [
+        {
+          "date": "2026-09-23",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "name": "only deleted entries leave nothing",
+      "entries": [
+        {
+          "id": "a",
+          "occurredOn": "2026-09-23",
+          "bodyRegion": "KNEE_LEFT",
+          "severity": 9,
+          "deletedAt": "2026-09-24T00:00:00Z"
+        }
+      ],
+      "expected": []
+    },
+    {
+      "name": "no entries",
+      "entries": [],
+      "expected": []
+    }
+  ],
+  "regionLabel": [
+    {
+      "name": "HEAD",
+      "value": "HEAD",
+      "expected": "Head"
+    },
+    {
+      "name": "NECK",
+      "value": "NECK",
+      "expected": "Neck"
+    },
+    {
+      "name": "SHOULDER_LEFT",
+      "value": "SHOULDER_LEFT",
+      "expected": "Left shoulder"
+    },
+    {
+      "name": "SHOULDER_RIGHT",
+      "value": "SHOULDER_RIGHT",
+      "expected": "Right shoulder"
+    },
+    {
+      "name": "UPPER_ARM_LEFT",
+      "value": "UPPER_ARM_LEFT",
+      "expected": "Left upper arm"
+    },
+    {
+      "name": "UPPER_ARM_RIGHT",
+      "value": "UPPER_ARM_RIGHT",
+      "expected": "Right upper arm"
+    },
+    {
+      "name": "ELBOW_LEFT",
+      "value": "ELBOW_LEFT",
+      "expected": "Left elbow"
+    },
+    {
+      "name": "ELBOW_RIGHT",
+      "value": "ELBOW_RIGHT",
+      "expected": "Right elbow"
+    },
+    {
+      "name": "FOREARM_LEFT",
+      "value": "FOREARM_LEFT",
+      "expected": "Left forearm"
+    },
+    {
+      "name": "FOREARM_RIGHT",
+      "value": "FOREARM_RIGHT",
+      "expected": "Right forearm"
+    },
+    {
+      "name": "WRIST_HAND_LEFT",
+      "value": "WRIST_HAND_LEFT",
+      "expected": "Left wrist hand"
+    },
+    {
+      "name": "WRIST_HAND_RIGHT",
+      "value": "WRIST_HAND_RIGHT",
+      "expected": "Right wrist hand"
+    },
+    {
+      "name": "CHEST",
+      "value": "CHEST",
+      "expected": "Chest"
+    },
+    {
+      "name": "ABDOMEN",
+      "value": "ABDOMEN",
+      "expected": "Abdomen"
+    },
+    {
+      "name": "UPPER_BACK",
+      "value": "UPPER_BACK",
+      "expected": "Upper back"
+    },
+    {
+      "name": "LOWER_BACK",
+      "value": "LOWER_BACK",
+      "expected": "Lower back"
+    },
+    {
+      "name": "HIP_LEFT",
+      "value": "HIP_LEFT",
+      "expected": "Left hip"
+    },
+    {
+      "name": "HIP_RIGHT",
+      "value": "HIP_RIGHT",
+      "expected": "Right hip"
+    },
+    {
+      "name": "GLUTE_LEFT",
+      "value": "GLUTE_LEFT",
+      "expected": "Left glute"
+    },
+    {
+      "name": "GLUTE_RIGHT",
+      "value": "GLUTE_RIGHT",
+      "expected": "Right glute"
+    },
+    {
+      "name": "THIGH_LEFT",
+      "value": "THIGH_LEFT",
+      "expected": "Left thigh"
+    },
+    {
+      "name": "THIGH_RIGHT",
+      "value": "THIGH_RIGHT",
+      "expected": "Right thigh"
+    },
+    {
+      "name": "KNEE_LEFT",
+      "value": "KNEE_LEFT",
+      "expected": "Left knee"
+    },
+    {
+      "name": "KNEE_RIGHT",
+      "value": "KNEE_RIGHT",
+      "expected": "Right knee"
+    },
+    {
+      "name": "CALF_LEFT",
+      "value": "CALF_LEFT",
+      "expected": "Left calf"
+    },
+    {
+      "name": "CALF_RIGHT",
+      "value": "CALF_RIGHT",
+      "expected": "Right calf"
+    },
+    {
+      "name": "ANKLE_FOOT_LEFT",
+      "value": "ANKLE_FOOT_LEFT",
+      "expected": "Left ankle foot"
+    },
+    {
+      "name": "ANKLE_FOOT_RIGHT",
+      "value": "ANKLE_FOOT_RIGHT",
+      "expected": "Right ankle foot"
+    },
+    {
+      "name": "OTHER",
+      "value": "OTHER",
+      "expected": "Other"
+    },
+    {
+      "name": "NEW_REGION",
+      "value": "NEW_REGION",
+      "expected": "NEW_REGION"
+    },
+    {
+      "name": "knee_left",
+      "value": "knee_left",
+      "expected": "knee_left"
+    },
+    {
+      "name": "Knee",
+      "value": "Knee",
+      "expected": "Knee"
+    },
+    {
+      "name": "(empty)",
+      "value": "",
+      "expected": ""
+    }
+  ],
+  "summariseSymptom": [
+    {
+      "name": "every field, first description line only",
+      "payload": {
+        "occurredOn": "2026-09-23",
+        "bodyRegion": "SHOULDER_LEFT",
+        "severity": 4,
+        "description": "Sharp on pressing\nPrivate second line"
+      },
+      "expected": "23 Sept 2026 · Left shoulder · 4/10 · Sharp on pressing"
+    },
+    {
+      "name": "an unknown region is shown as sent",
+      "payload": {
+        "occurredOn": "2026-09-23",
+        "bodyRegion": "NEW_REGION",
+        "severity": 4,
+        "description": "Sharp on pressing\nPrivate second line"
+      },
+      "expected": "23 Sept 2026 · NEW_REGION · 4/10 · Sharp on pressing"
+    },
+    {
+      "name": "empty object",
+      "payload": {},
+      "expected": "Symptom details unavailable"
+    },
+    {
+      "name": "null payload",
+      "payload": null,
+      "expected": "Symptom details unavailable"
+    },
+    {
+      "name": "string payload",
+      "payload": "oops",
+      "expected": "Symptom details unavailable"
+    },
+    {
+      "name": "array payload",
+      "payload": [
+        1,
+        2
+      ],
+      "expected": "Symptom details unavailable"
+    },
+    {
+      "name": "region only",
+      "payload": {
+        "bodyRegion": "HEAD"
+      },
+      "expected": "Head"
+    },
+    {
+      "name": "date only",
+      "payload": {
+        "occurredOn": "2026-01-05"
+      },
+      "expected": "5 Jan 2026"
+    },
+    {
+      "name": "an unreadable date is shown as sent",
+      "payload": {
+        "occurredOn": "yesterday",
+        "severity": 2
+      },
+      "expected": "yesterday · 2/10"
+    },
+    {
+      "name": "severity zero",
+      "payload": {
+        "occurredOn": "2026-09-23",
+        "bodyRegion": "SHOULDER_LEFT",
+        "severity": 0
+      },
+      "expected": "23 Sept 2026 · Left shoulder · 0/10"
+    },
+    {
+      "name": "fractional severity",
+      "payload": {
+        "severity": 4.5
+      },
+      "expected": "4.5/10"
+    },
+    {
+      "name": "a severity sent as text is left out",
+      "payload": {
+        "occurredOn": "2026-09-23",
+        "bodyRegion": "SHOULDER_LEFT",
+        "severity": "4",
+        "description": "Sharp on pressing\nPrivate second line"
+      },
+      "expected": "23 Sept 2026 · Left shoulder · Sharp on pressing"
+    },
+    {
+      "name": "a description of 100 characters keeps 80",
+      "payload": {
+        "description": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxzzzzzzzzzzzzzzzzzzzz"
+      },
+      "expected": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    {
+      "name": "a blank description is left out",
+      "payload": {
+        "occurredOn": "2026-09-23",
+        "bodyRegion": "SHOULDER_LEFT",
+        "severity": 4,
+        "description": "   \n "
+      },
+      "expected": "23 Sept 2026 · Left shoulder · 4/10"
+    },
+    {
+      "name": "the description is trimmed before its first line",
+      "payload": {
+        "occurredOn": "2026-09-23",
+        "description": "\n  hello\r\nworld  "
+      },
+      "expected": "23 Sept 2026 · hello"
+    },
+    {
+      "name": "a bare carriage return does not end the line",
+      "payload": {
+        "description": "a\rb"
+      },
+      "expected": "a\rb"
+    },
+    {
+      "name": "non-string fields are left out",
+      "payload": {
+        "occurredOn": 20260923,
+        "bodyRegion": 5,
+        "description": {}
+      },
+      "expected": "Symptom details unavailable"
+    }
+  ],
+  "summariseIssue": [
+    {
+      "name": "open issue with a region",
+      "payload": {
+        "title": "Shoulder recovery",
+        "bodyRegion": "SHOULDER_LEFT"
+      },
+      "expected": "Shoulder recovery · Left shoulder · Open"
+    },
+    {
+      "name": "resolved issue",
+      "payload": {
+        "title": "Shoulder recovery",
+        "bodyRegion": "SHOULDER_LEFT",
+        "resolvedOn": "2026-09-24"
+      },
+      "expected": "Shoulder recovery · Left shoulder · Resolved"
+    },
+    {
+      "name": "a null resolvedOn is open",
+      "payload": {
+        "title": "Shoulder recovery",
+        "bodyRegion": "SHOULDER_LEFT",
+        "resolvedOn": null
+      },
+      "expected": "Shoulder recovery · Left shoulder · Open"
+    },
+    {
+      "name": "no region",
+      "payload": {
+        "title": "Sore back"
+      },
+      "expected": "Sore back · Open"
+    },
+    {
+      "name": "an unknown region is shown as sent",
+      "payload": {
+        "title": "Shoulder recovery",
+        "bodyRegion": "NEW_REGION"
+      },
+      "expected": "Shoulder recovery · NEW_REGION · Open"
+    },
+    {
+      "name": "empty object",
+      "payload": {},
+      "expected": "Issue details unavailable · Open"
+    },
+    {
+      "name": "null payload",
+      "payload": null,
+      "expected": "Issue details unavailable · Open"
+    },
+    {
+      "name": "array payload",
+      "payload": [],
+      "expected": "Issue details unavailable · Open"
+    },
+    {
+      "name": "a blank title falls back",
+      "payload": {
+        "title": "   ",
+        "bodyRegion": "HEAD"
+      },
+      "expected": "Issue details unavailable · Head · Open"
+    },
+    {
+      "name": "a title of 100 characters keeps 80",
+      "payload": {
+        "title": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxzzzzzzzzzzzzzzzzzzzz"
+      },
+      "expected": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx · Open"
+    },
+    {
+      "name": "the title is trimmed",
+      "payload": {
+        "title": "  Padded  "
+      },
+      "expected": "Padded · Open"
+    }
+  ]
+}

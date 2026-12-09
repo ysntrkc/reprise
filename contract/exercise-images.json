@@ -1,0 +1,132 @@
+{
+  "imageUrl": [
+    {
+      "name": "should_buildTheMediaPath_when_nameIsAllowed",
+      "path": "Barbell_Squat/0.jpg",
+      "expected": "/media/exercises/Barbell_Squat/0.jpg",
+      "sources": [
+        "imageUrl > should_buildTheMediaPath_when_nameIsAllowed"
+      ]
+    },
+    {
+      "name": "should_buildTheMediaPath_when_nameIsAllowed",
+      "path": "3_4_Sit-Up/1.jpg",
+      "expected": "/media/exercises/3_4_Sit-Up/1.jpg",
+      "sources": [
+        "imageUrl > should_buildTheMediaPath_when_nameIsAllowed"
+      ]
+    },
+    {
+      "name": "should_returnNull_when_nameIsOutsideThePattern",
+      "path": "../x/0.jpg",
+      "expected": null,
+      "sources": [
+        "imageUrl > should_returnNull_when_nameIsOutsideThePattern"
+      ]
+    },
+    {
+      "name": "should_returnNull_when_nameIsOutsideThePattern",
+      "path": "a/b/0.jpg",
+      "expected": null,
+      "sources": [
+        "imageUrl > should_returnNull_when_nameIsOutsideThePattern"
+      ]
+    },
+    {
+      "name": "should_returnNull_when_nameIsOutsideThePattern",
+      "path": "x/0.svg",
+      "expected": null,
+      "sources": [
+        "imageUrl > should_returnNull_when_nameIsOutsideThePattern"
+      ]
+    },
+    {
+      "name": "should_returnNull_when_nameIsOutsideThePattern",
+      "path": "/x/0.jpg",
+      "expected": null,
+      "sources": [
+        "imageUrl > should_returnNull_when_nameIsOutsideThePattern"
+      ]
+    },
+    {
+      "name": "should_returnNull_when_nameIsOutsideThePattern",
+      "path": "x/a.jpg",
+      "expected": null,
+      "sources": [
+        "imageUrl > should_returnNull_when_nameIsOutsideThePattern"
+      ]
+    },
+    {
+      "name": "should_returnNull_when_nameIsOutsideThePattern",
+      "path": "",
+      "expected": null,
+      "sources": [
+        "imageUrl > should_returnNull_when_nameIsOutsideThePattern"
+      ]
+    },
+    {
+      "name": "should_returnNull_when_nameIsOutsideThePattern",
+      "path": "x/0.jpg?y",
+      "expected": null,
+      "sources": [
+        "imageUrl > should_returnNull_when_nameIsOutsideThePattern"
+      ]
+    },
+    {
+      "name": "should_acceptEachSupportedExtension_when_theSegmentsAreAllowed",
+      "path": "A_-12/007.jpeg",
+      "expected": "/media/exercises/A_-12/007.jpeg",
+      "sources": [
+        "imageUrl > should_acceptEachSupportedExtension_when_theSegmentsAreAllowed"
+      ]
+    },
+    {
+      "name": "should_acceptEachSupportedExtension_when_theSegmentsAreAllowed",
+      "path": "A_-12/007.png",
+      "expected": "/media/exercises/A_-12/007.png",
+      "sources": [
+        "imageUrl > should_acceptEachSupportedExtension_when_theSegmentsAreAllowed"
+      ]
+    },
+    {
+      "name": "should_acceptEachSupportedExtension_when_theSegmentsAreAllowed",
+      "path": "A_-12/007.gif",
+      "expected": "/media/exercises/A_-12/007.gif",
+      "sources": [
+        "imageUrl > should_acceptEachSupportedExtension_when_theSegmentsAreAllowed"
+      ]
+    },
+    {
+      "name": "should_refuseEncodedOrUnsafeSegments_when_theyWouldChangeTheName",
+      "path": "A B/0.jpg",
+      "expected": null,
+      "sources": [
+        "imageUrl > should_refuseEncodedOrUnsafeSegments_when_theyWouldChangeTheName"
+      ]
+    },
+    {
+      "name": "should_refuseEncodedOrUnsafeSegments_when_theyWouldChangeTheName",
+      "path": "A%20B/0.jpg",
+      "expected": null,
+      "sources": [
+        "imageUrl > should_refuseEncodedOrUnsafeSegments_when_theyWouldChangeTheName"
+      ]
+    },
+    {
+      "name": "should_refuseEncodedOrUnsafeSegments_when_theyWouldChangeTheName",
+      "path": "A/0.jpg\n",
+      "expected": null,
+      "sources": [
+        "imageUrl > should_refuseEncodedOrUnsafeSegments_when_theyWouldChangeTheName"
+      ]
+    },
+    {
+      "name": "should_refuseEncodedOrUnsafeSegments_when_theyWouldChangeTheName",
+      "path": "A/0.JPG",
+      "expected": null,
+      "sources": [
+        "imageUrl > should_refuseEncodedOrUnsafeSegments_when_theyWouldChangeTheName"
+      ]
+    }
+  ]
+}

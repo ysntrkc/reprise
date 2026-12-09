@@ -1,0 +1,530 @@
+{
+  "inviteStatus": [
+    {
+      "name": "pending when it expires after now and is unused",
+      "now": "2026-10-22T12:00:00Z",
+      "invite": {
+        "expiresAt": "2026-10-22T12:00:01Z"
+      },
+      "sources": [
+        "status.test.ts"
+      ],
+      "expected": "PENDING"
+    },
+    {
+      "name": "expired exactly at now",
+      "now": "2026-10-22T12:00:00Z",
+      "invite": {
+        "expiresAt": "2026-10-22T12:00:00Z"
+      },
+      "sources": [
+        "status.test.ts"
+      ],
+      "expected": "EXPIRED"
+    },
+    {
+      "name": "expired when the expiry is past",
+      "now": "2026-10-22T12:00:00Z",
+      "invite": {
+        "expiresAt": "2026-10-01T00:00:00Z"
+      },
+      "sources": [
+        "status.test.ts"
+      ],
+      "expected": "EXPIRED"
+    },
+    {
+      "name": "accepted even if it has since expired",
+      "now": "2026-10-22T12:00:00Z",
+      "invite": {
+        "expiresAt": "2026-10-01T00:00:00Z",
+        "acceptedAt": "2026-09-30T00:00:00Z"
+      },
+      "sources": [
+        "status.test.ts"
+      ],
+      "expected": "ACCEPTED"
+    },
+    {
+      "name": "accepted while still unexpired",
+      "now": "2026-10-22T12:00:00Z",
+      "invite": {
+        "expiresAt": "2026-11-01T00:00:00Z",
+        "acceptedAt": "2026-10-20T00:00:00Z"
+      },
+      "sources": [
+        "status.test.ts"
+      ],
+      "expected": "ACCEPTED"
+    },
+    {
+      "name": "pending when the server omits the expiry",
+      "now": "2026-10-22T12:00:00Z",
+      "invite": {},
+      "sources": [
+        "status.test.ts"
+      ],
+      "expected": "PENDING"
+    },
+    {
+      "name": "pending one millisecond before expiry",
+      "now": "2026-10-22T12:00:00Z",
+      "invite": {
+        "expiresAt": "2026-10-22T12:00:00.001Z"
+      },
+      "sources": [
+        "status.test.ts"
+      ],
+      "expected": "PENDING"
+    },
+    {
+      "name": "expired one millisecond after expiry",
+      "now": "2026-10-22T12:00:00Z",
+      "invite": {
+        "expiresAt": "2026-10-22T11:59:59.999Z"
+      },
+      "sources": [
+        "status.test.ts"
+      ],
+      "expected": "EXPIRED"
+    }
+  ],
+  "inviteLink": [
+    {
+      "name": "link for https://app.reprise.fyi",
+      "origin": "https://app.reprise.fyi",
+      "code": "rpi_abc",
+      "sources": [
+        "status.test.ts"
+      ],
+      "expected": "https://app.reprise.fyi/register#code=rpi_abc"
+    },
+    {
+      "name": "link for http://localhost:5173",
+      "origin": "http://localhost:5173",
+      "code": "rpi_x9",
+      "sources": [
+        "status.test.ts"
+      ],
+      "expected": "http://localhost:5173/register#code=rpi_x9"
+    }
+  ],
+  "tokenScopeRows": [
+    {
+      "name": "the form lists every resource row in order",
+      "sources": [
+        "ApiTokensSection.test.tsx"
+      ],
+      "expected": [
+        {
+          "label": "Exercises",
+          "read": "exercises:read",
+          "write": "exercises:write",
+          "writeName": "Write"
+        },
+        {
+          "label": "Sessions",
+          "read": "sessions:read",
+          "write": "sessions:write",
+          "writeName": "Write"
+        },
+        {
+          "label": "Routines",
+          "read": "routines:read",
+          "write": "routines:write",
+          "writeName": "Write"
+        },
+        {
+          "label": "Measurements",
+          "read": "measurements:read",
+          "write": "measurements:write",
+          "writeName": "Write"
+        },
+        {
+          "label": "Analytics",
+          "read": "analytics:read",
+          "write": null,
+          "writeName": "Write"
+        },
+        {
+          "label": "Places",
+          "read": "places:read",
+          "write": null,
+          "writeName": "Write"
+        },
+        {
+          "label": "Symptom diary",
+          "read": "symptoms:read",
+          "write": "symptoms:write",
+          "writeName": "Log"
+        }
+      ]
+    }
+  ],
+  "symptomScopeWarning": [
+    {
+      "name": "no scopes",
+      "scopes": [],
+      "sources": [
+        "ApiTokensSection.test.tsx"
+      ],
+      "expected": null
+    },
+    {
+      "name": "scopes sessions:read",
+      "scopes": [
+        "sessions:read"
+      ],
+      "sources": [
+        "ApiTokensSection.test.tsx"
+      ],
+      "expected": null
+    },
+    {
+      "name": "scopes symptoms:read",
+      "scopes": [
+        "symptoms:read"
+      ],
+      "sources": [
+        "ApiTokensSection.test.tsx"
+      ],
+      "expected": "These send your health records to whatever assistant this token is given to."
+    },
+    {
+      "name": "scopes symptoms:write",
+      "scopes": [
+        "symptoms:write"
+      ],
+      "sources": [
+        "ApiTokensSection.test.tsx"
+      ],
+      "expected": "These send your health records to whatever assistant this token is given to."
+    },
+    {
+      "name": "scopes symptoms:read, symptoms:write",
+      "scopes": [
+        "symptoms:read",
+        "symptoms:write"
+      ],
+      "sources": [
+        "ApiTokensSection.test.tsx"
+      ],
+      "expected": "These send your health records to whatever assistant this token is given to."
+    },
+    {
+      "name": "scopes sessions:write, places:read",
+      "scopes": [
+        "sessions:write",
+        "places:read"
+      ],
+      "sources": [
+        "ApiTokensSection.test.tsx"
+      ],
+      "expected": null
+    }
+  ],
+  "scopeLabel": [
+    {
+      "name": "label for \"sessions:read\"",
+      "scope": "sessions:read",
+      "sources": [
+        "scopes.ts"
+      ],
+      "expected": "Sessions: read"
+    },
+    {
+      "name": "label for \"routines:write\"",
+      "scope": "routines:write",
+      "sources": [
+        "scopes.ts"
+      ],
+      "expected": "Routines: write"
+    },
+    {
+      "name": "label for \"symptoms:write\"",
+      "scope": "symptoms:write",
+      "sources": [
+        "scopes.ts"
+      ],
+      "expected": "Symptoms: write"
+    },
+    {
+      "name": "label for \"analytics:read\"",
+      "scope": "analytics:read",
+      "sources": [
+        "scopes.ts"
+      ],
+      "expected": "Analytics: read"
+    },
+    {
+      "name": "label for \"sessions\"",
+      "scope": "sessions",
+      "sources": [
+        "scopes.ts"
+      ],
+      "expected": "Sessions"
+    },
+    {
+      "name": "label for \"\"",
+      "scope": "",
+      "sources": [
+        "scopes.ts"
+      ],
+      "expected": ""
+    }
+  ],
+  "isWriteScope": [
+    {
+      "name": "\"sessions:write\"",
+      "scope": "sessions:write",
+      "sources": [
+        "scopes.ts"
+      ],
+      "expected": true
+    },
+    {
+      "name": "\"sessions:read\"",
+      "scope": "sessions:read",
+      "sources": [
+        "scopes.ts"
+      ],
+      "expected": false
+    },
+    {
+      "name": "\"symptoms:write\"",
+      "scope": "symptoms:write",
+      "sources": [
+        "scopes.ts"
+      ],
+      "expected": true
+    },
+    {
+      "name": "\"write\"",
+      "scope": "write",
+      "sources": [
+        "scopes.ts"
+      ],
+      "expected": false
+    },
+    {
+      "name": "\"\"",
+      "scope": "",
+      "sources": [
+        "scopes.ts"
+      ],
+      "expected": false
+    }
+  ],
+  "buildExportPath": [
+    {
+      "name": "sessions CSV SUMMARY -..-",
+      "options": {
+        "resource": "sessions",
+        "format": "CSV",
+        "profile": "SUMMARY",
+        "from": "",
+        "to": ""
+      },
+      "sources": [
+        "download.test.ts"
+      ],
+      "expected": "/export/sessions?format=CSV&profile=SUMMARY"
+    },
+    {
+      "name": "sessions JSON FULL 2026-01-01..2026-02-01",
+      "options": {
+        "resource": "sessions",
+        "format": "JSON",
+        "profile": "FULL",
+        "from": "2026-01-01",
+        "to": "2026-02-01"
+      },
+      "sources": [
+        "download.test.ts"
+      ],
+      "expected": "/export/sessions?format=JSON&profile=FULL&from=2026-01-01&to=2026-02-01"
+    },
+    {
+      "name": "sessions PDF FULL -..-",
+      "options": {
+        "resource": "sessions",
+        "format": "PDF",
+        "profile": "FULL",
+        "from": "",
+        "to": ""
+      },
+      "sources": [
+        "download.test.ts"
+      ],
+      "expected": "/export/sessions?format=PDF"
+    },
+    {
+      "name": "sessions CSV FULL 2026-03-01..-",
+      "options": {
+        "resource": "sessions",
+        "format": "CSV",
+        "profile": "FULL",
+        "from": "2026-03-01",
+        "to": ""
+      },
+      "sources": [
+        "download.test.ts"
+      ],
+      "expected": "/export/sessions?format=CSV&profile=FULL&from=2026-03-01"
+    },
+    {
+      "name": "sessions CSV FULL -..2026-03-31",
+      "options": {
+        "resource": "sessions",
+        "format": "CSV",
+        "profile": "FULL",
+        "from": "",
+        "to": "2026-03-31"
+      },
+      "sources": [
+        "download.test.ts"
+      ],
+      "expected": "/export/sessions?format=CSV&profile=FULL&to=2026-03-31"
+    },
+    {
+      "name": "measurements CSV FULL -..-",
+      "options": {
+        "resource": "measurements",
+        "format": "CSV",
+        "profile": "FULL",
+        "from": "",
+        "to": ""
+      },
+      "sources": [
+        "download.test.ts"
+      ],
+      "expected": "/export/measurements?format=CSV"
+    },
+    {
+      "name": "measurements JSON SUMMARY 2026-01-01..2026-06-30",
+      "options": {
+        "resource": "measurements",
+        "format": "JSON",
+        "profile": "SUMMARY",
+        "from": "2026-01-01",
+        "to": "2026-06-30"
+      },
+      "sources": [
+        "download.test.ts"
+      ],
+      "expected": "/export/measurements?format=JSON&from=2026-01-01&to=2026-06-30"
+    },
+    {
+      "name": "symptoms PDF FULL -..-",
+      "options": {
+        "resource": "symptoms",
+        "format": "PDF",
+        "profile": "FULL",
+        "from": "",
+        "to": ""
+      },
+      "sources": [
+        "download.test.ts"
+      ],
+      "expected": "/export/symptoms?format=PDF"
+    },
+    {
+      "name": "symptoms JSON SUMMARY 2026-05-01..2026-05-31",
+      "options": {
+        "resource": "symptoms",
+        "format": "JSON",
+        "profile": "SUMMARY",
+        "from": "2026-05-01",
+        "to": "2026-05-31"
+      },
+      "sources": [
+        "download.test.ts"
+      ],
+      "expected": "/export/symptoms?format=JSON&from=2026-05-01&to=2026-05-31"
+    }
+  ],
+  "availableExportFormats": [
+    {
+      "name": "sessions",
+      "resource": "sessions",
+      "sources": [
+        "download.test.ts"
+      ],
+      "expected": [
+        "CSV",
+        "JSON",
+        "PDF"
+      ]
+    },
+    {
+      "name": "measurements",
+      "resource": "measurements",
+      "sources": [
+        "download.test.ts"
+      ],
+      "expected": [
+        "CSV",
+        "JSON"
+      ]
+    },
+    {
+      "name": "symptoms",
+      "resource": "symptoms",
+      "sources": [
+        "download.test.ts"
+      ],
+      "expected": [
+        "CSV",
+        "JSON",
+        "PDF"
+      ]
+    }
+  ],
+  "fallbackFilename": [
+    {
+      "name": "sessions CSV",
+      "resource": "sessions",
+      "format": "CSV",
+      "sources": [
+        "download.test.ts"
+      ],
+      "expected": "reprise-sessions.csv"
+    },
+    {
+      "name": "sessions PDF",
+      "resource": "sessions",
+      "format": "PDF",
+      "sources": [
+        "download.test.ts"
+      ],
+      "expected": "reprise-sessions.pdf"
+    },
+    {
+      "name": "measurements JSON",
+      "resource": "measurements",
+      "format": "JSON",
+      "sources": [
+        "download.test.ts"
+      ],
+      "expected": "reprise-measurements.json"
+    },
+    {
+      "name": "symptoms CSV",
+      "resource": "symptoms",
+      "format": "CSV",
+      "sources": [
+        "download.test.ts"
+      ],
+      "expected": "reprise-symptoms.csv"
+    },
+    {
+      "name": "symptoms PDF",
+      "resource": "symptoms",
+      "format": "PDF",
+      "sources": [
+        "download.test.ts"
+      ],
+      "expected": "reprise-symptoms.pdf"
+    }
+  ]
+}

@@ -1,0 +1,393 @@
+{
+  "cases": [
+    {
+      "name": "no history uses per-set starting weights",
+      "entry": {
+        "id": "01a00000-0000-7000-8000-000000000001",
+        "exerciseId": "01a00000-0000-7000-8000-000000000002",
+        "orderIndex": 0,
+        "kind": "STRENGTH",
+        "bodyweight": false,
+        "targetSets": 3,
+        "targetSetReps": [
+          "12",
+          "10",
+          "8"
+        ],
+        "targetSetWeightsKg": [
+          60,
+          null,
+          80
+        ]
+      },
+      "history": null,
+      "expected": {
+        "note": null,
+        "reps": [
+          12,
+          10,
+          8
+        ],
+        "repsLabel": [
+          null,
+          null,
+          null
+        ],
+        "weightKg": [
+          60,
+          null,
+          80
+        ],
+        "targetReps": null,
+        "targetWeightKg": null,
+        "targetSetReps": [
+          "12",
+          "10",
+          "8"
+        ]
+      }
+    },
+    {
+      "name": "history with null weights never uses starting weights",
+      "entry": {
+        "id": "01a00000-0000-7000-8000-000000000001",
+        "exerciseId": "01a00000-0000-7000-8000-000000000002",
+        "orderIndex": 0,
+        "kind": "STRENGTH",
+        "bodyweight": false,
+        "targetSets": 3,
+        "targetSetReps": [
+          "12",
+          "10",
+          "8"
+        ],
+        "targetSetWeightsKg": [
+          60,
+          null,
+          80
+        ]
+      },
+      "history": [
+        {
+          "reps": 5,
+          "weightKg": null
+        },
+        {
+          "reps": 6,
+          "weightKg": 72.5
+        },
+        {
+          "reps": 7,
+          "weightKg": 82.5
+        }
+      ],
+      "expected": {
+        "reps": [
+          12,
+          10,
+          8
+        ],
+        "repsLabel": [
+          null,
+          null,
+          null
+        ],
+        "weightKg": [
+          null,
+          72.5,
+          82.5
+        ],
+        "targetReps": null,
+        "targetWeightKg": null,
+        "targetSetReps": [
+          "12",
+          "10",
+          "8"
+        ]
+      }
+    },
+    {
+      "name": "short history repeats its last eligible set",
+      "entry": {
+        "id": "01a00000-0000-7000-8000-000000000001",
+        "exerciseId": "01a00000-0000-7000-8000-000000000002",
+        "orderIndex": 0,
+        "kind": "STRENGTH",
+        "bodyweight": false,
+        "targetSets": 3,
+        "targetSetReps": [
+          "12",
+          "10",
+          "8"
+        ],
+        "targetSetWeightsKg": [
+          60,
+          null,
+          80
+        ]
+      },
+      "history": [
+        {
+          "reps": 5,
+          "weightKg": 62.5
+        },
+        {
+          "reps": 6,
+          "weightKg": 72.5
+        }
+      ],
+      "expected": {
+        "reps": [
+          12,
+          10,
+          8
+        ],
+        "repsLabel": [
+          null,
+          null,
+          null
+        ],
+        "weightKg": [
+          62.5,
+          72.5,
+          72.5
+        ],
+        "targetReps": null,
+        "targetWeightKg": null,
+        "targetSetReps": [
+          "12",
+          "10",
+          "8"
+        ]
+      }
+    },
+    {
+      "name": "labels and ranges are per-set",
+      "entry": {
+        "id": "01a00000-0000-7000-8000-000000000001",
+        "exerciseId": "01a00000-0000-7000-8000-000000000002",
+        "orderIndex": 0,
+        "kind": "STRENGTH",
+        "bodyweight": false,
+        "targetSets": 3,
+        "targetSetReps": [
+          "AMRAP",
+          "8-12",
+          "6"
+        ],
+        "targetSetWeightsKg": [
+          60,
+          null,
+          80
+        ]
+      },
+      "history": null,
+      "expected": {
+        "reps": [
+          null,
+          null,
+          6
+        ],
+        "repsLabel": [
+          "AMRAP",
+          "8-12",
+          null
+        ],
+        "weightKg": [
+          60,
+          null,
+          80
+        ],
+        "targetReps": null,
+        "targetWeightKg": null,
+        "targetSetReps": [
+          "AMRAP",
+          "8-12",
+          "6"
+        ]
+      }
+    },
+    {
+      "name": "varied reps and uniform starting weight",
+      "entry": {
+        "id": "01a00000-0000-7000-8000-000000000001",
+        "exerciseId": "01a00000-0000-7000-8000-000000000002",
+        "orderIndex": 0,
+        "kind": "STRENGTH",
+        "bodyweight": false,
+        "targetSets": 3,
+        "targetSetReps": [
+          "12",
+          "10",
+          "8"
+        ],
+        "targetSetWeightsKg": null,
+        "targetWeightKg": 50
+      },
+      "history": null,
+      "expected": {
+        "reps": [
+          12,
+          10,
+          8
+        ],
+        "repsLabel": [
+          null,
+          null,
+          null
+        ],
+        "weightKg": [
+          50,
+          50,
+          50
+        ],
+        "targetReps": null,
+        "targetWeightKg": 50,
+        "targetSetReps": [
+          "12",
+          "10",
+          "8"
+        ]
+      }
+    },
+    {
+      "name": "uniform reps and varied starting weights",
+      "entry": {
+        "id": "01a00000-0000-7000-8000-000000000001",
+        "exerciseId": "01a00000-0000-7000-8000-000000000002",
+        "orderIndex": 0,
+        "kind": "STRENGTH",
+        "bodyweight": false,
+        "targetSets": 3,
+        "targetSetReps": null,
+        "targetSetWeightsKg": [
+          60,
+          null,
+          80
+        ],
+        "targetReps": "8"
+      },
+      "history": null,
+      "expected": {
+        "reps": [
+          8,
+          8,
+          8
+        ],
+        "repsLabel": [
+          null,
+          null,
+          null
+        ],
+        "weightKg": [
+          60,
+          null,
+          80
+        ],
+        "targetReps": 8,
+        "targetWeightKg": null,
+        "targetSetReps": null
+      }
+    },
+    {
+      "name": "the routine note becomes the session exercise note",
+      "entry": {
+        "id": "01a00000-0000-7000-8000-000000000001",
+        "exerciseId": "01a00000-0000-7000-8000-000000000002",
+        "orderIndex": 0,
+        "kind": "STRENGTH",
+        "bodyweight": false,
+        "targetSets": 3,
+        "targetSetReps": [
+          "12",
+          "10",
+          "8"
+        ],
+        "targetSetWeightsKg": [
+          60,
+          null,
+          80
+        ],
+        "note": "Pause on the chest"
+      },
+      "history": null,
+      "expected": {
+        "reps": [
+          12,
+          10,
+          8
+        ],
+        "repsLabel": [
+          null,
+          null,
+          null
+        ],
+        "weightKg": [
+          60,
+          null,
+          80
+        ],
+        "targetReps": null,
+        "targetWeightKg": null,
+        "targetSetReps": [
+          "12",
+          "10",
+          "8"
+        ],
+        "note": "Pause on the chest"
+      }
+    },
+    {
+      "name": "warmups alone are not eligible history",
+      "entry": {
+        "id": "01a00000-0000-7000-8000-000000000001",
+        "exerciseId": "01a00000-0000-7000-8000-000000000002",
+        "orderIndex": 0,
+        "kind": "STRENGTH",
+        "bodyweight": false,
+        "targetSets": 3,
+        "targetSetReps": [
+          "12",
+          "10",
+          "8"
+        ],
+        "targetSetWeightsKg": [
+          60,
+          null,
+          80
+        ]
+      },
+      "history": [
+        {
+          "setType": "WARMUP",
+          "reps": 15,
+          "weightKg": 20
+        }
+      ],
+      "expected": {
+        "reps": [
+          12,
+          10,
+          8
+        ],
+        "repsLabel": [
+          null,
+          null,
+          null
+        ],
+        "weightKg": [
+          60,
+          null,
+          80
+        ],
+        "targetReps": null,
+        "targetWeightKg": null,
+        "targetSetReps": [
+          "12",
+          "10",
+          "8"
+        ]
+      }
+    }
+  ]
+}

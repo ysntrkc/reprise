@@ -1,0 +1,508 @@
+{
+  "routeConflict": [
+    {
+      "name": "VERSION_MISMATCH meets UPSERT",
+      "reason": "VERSION_MISMATCH",
+      "operation": "UPSERT",
+      "expected": "ask-user"
+    },
+    {
+      "name": "VERSION_MISMATCH meets DELETE",
+      "reason": "VERSION_MISMATCH",
+      "operation": "DELETE",
+      "expected": "ask-user"
+    },
+    {
+      "name": "DELETED meets UPSERT",
+      "reason": "DELETED",
+      "operation": "UPSERT",
+      "expected": "ask-user"
+    },
+    {
+      "name": "DELETED meets DELETE",
+      "reason": "DELETED",
+      "operation": "DELETE",
+      "expected": "drop"
+    },
+    {
+      "name": "NOT_FOUND meets DELETE",
+      "reason": "NOT_FOUND",
+      "operation": "DELETE",
+      "expected": "drop"
+    },
+    {
+      "name": "NOT_FOUND meets UPSERT",
+      "reason": "NOT_FOUND",
+      "operation": "UPSERT",
+      "expected": "dead-letter"
+    },
+    {
+      "name": "FORBIDDEN meets UPSERT",
+      "reason": "FORBIDDEN",
+      "operation": "UPSERT",
+      "expected": "dead-letter"
+    },
+    {
+      "name": "FORBIDDEN meets DELETE",
+      "reason": "FORBIDDEN",
+      "operation": "DELETE",
+      "expected": "dead-letter"
+    },
+    {
+      "name": "MALFORMED meets UPSERT",
+      "reason": "MALFORMED",
+      "operation": "UPSERT",
+      "expected": "dead-letter"
+    },
+    {
+      "name": "APPLY_FAILED meets UPSERT",
+      "reason": "APPLY_FAILED",
+      "operation": "UPSERT",
+      "expected": "retry"
+    },
+    {
+      "name": "APPLY_FAILED meets DELETE",
+      "reason": "APPLY_FAILED",
+      "operation": "DELETE",
+      "expected": "retry"
+    },
+    {
+      "name": "UNRESOLVED_REFERENCE meets UPSERT",
+      "reason": "UNRESOLVED_REFERENCE",
+      "operation": "UPSERT",
+      "expected": "retry"
+    },
+    {
+      "name": "REOPEN_WINDOW_CLOSED meets UPSERT",
+      "reason": "REOPEN_WINDOW_CLOSED",
+      "operation": "UPSERT",
+      "expected": "ask-user"
+    },
+    {
+      "name": "a reason newer than the app is dead-lettered, never dropped",
+      "reason": "SOMETHING_NEWER",
+      "operation": "UPSERT",
+      "expected": "dead-letter"
+    }
+  ],
+  "ownEarlierPush": [
+    {
+      "name": "rebases when the server holds a stamp this entry sent, one write past the base",
+      "conflict": {
+        "reason": "VERSION_MISMATCH",
+        "serverVersion": 3,
+        "serverPayload": {
+          "name": "mine",
+          "clientUpdatedAt": "2026-08-26T10:00:00Z"
+        }
+      },
+      "queued": {
+        "baseVersion": 2,
+        "clientUpdatedAt": "2026-08-26T10:02:00.000Z",
+        "sentStamps": [
+          "2026-08-26T10:00:00.000Z",
+          "2026-08-26T10:02:00.000Z"
+        ]
+      },
+      "expected": {
+        "serverVersion": 3,
+        "isThisRecord": false
+      }
+    },
+    {
+      "name": "recognises the very record when nothing was edited since",
+      "conflict": {
+        "reason": "VERSION_MISMATCH",
+        "serverVersion": 3,
+        "serverPayload": {
+          "name": "mine",
+          "clientUpdatedAt": "2026-08-26T10:00:00Z"
+        }
+      },
+      "queued": {
+        "baseVersion": 2,
+        "clientUpdatedAt": "2026-08-26T10:00:00.000Z",
+        "sentStamps": [
+          "2026-08-26T10:00:00.000Z"
+        ]
+      },
+      "expected": {
+        "serverVersion": 3,
+        "isThisRecord": true
+      }
+    },
+    {
+      "name": "treats a create as applied when the server row is at its first version",
+      "conflict": {
+        "reason": "VERSION_MISMATCH",
+        "serverVersion": 0,
+        "serverPayload": {
+          "name": "mine",
+          "clientUpdatedAt": "2026-08-26T10:00:00Z"
+        }
+      },
+      "queued": {
+        "baseVersion": null,
+        "clientUpdatedAt": "2026-08-26T10:00:00.000Z",
+        "sentStamps": [
+          "2026-08-26T10:00:00.000Z"
+        ]
+      },
+      "expected": {
+        "serverVersion": 0,
+        "isThisRecord": true
+      }
+    },
+    {
+      "name": "still asks when an update is more than one write behind",
+      "conflict": {
+        "reason": "VERSION_MISMATCH",
+        "serverVersion": 4,
+        "serverPayload": {
+          "name": "mine",
+          "clientUpdatedAt": "2026-08-26T10:00:00Z"
+        }
+      },
+      "queued": {
+        "baseVersion": 2,
+        "clientUpdatedAt": "2026-08-26T10:02:00.000Z",
+        "sentStamps": [
+          "2026-08-26T10:00:00.000Z",
+          "2026-08-26T10:02:00.000Z"
+        ]
+      },
+      "expected": null
+    },
+    {
+      "name": "still asks when a create is already past its first version",
+      "conflict": {
+        "reason": "VERSION_MISMATCH",
+        "serverVersion": 1,
+        "serverPayload": {
+          "name": "mine",
+          "clientUpdatedAt": "2026-08-26T10:00:00Z"
+        }
+      },
+      "queued": {
+        "baseVersion": null,
+        "clientUpdatedAt": "2026-08-26T10:02:00.000Z",
+        "sentStamps": [
+          "2026-08-26T10:00:00.000Z",
+          "2026-08-26T10:02:00.000Z"
+        ]
+      },
+      "expected": null
+    },
+    {
+      "name": "still asks when the stamp was never sent by this entry",
+      "conflict": {
+        "reason": "VERSION_MISMATCH",
+        "serverVersion": 3,
+        "serverPayload": {
+          "name": "theirs",
+          "clientUpdatedAt": "2026-08-26T09:00:00Z"
+        }
+      },
+      "queued": {
+        "baseVersion": 2,
+        "clientUpdatedAt": "2026-08-26T10:02:00.000Z",
+        "sentStamps": [
+          "2026-08-26T10:00:00.000Z",
+          "2026-08-26T10:02:00.000Z"
+        ]
+      },
+      "expected": null
+    },
+    {
+      "name": "still asks when the server names no version",
+      "conflict": {
+        "reason": "VERSION_MISMATCH",
+        "serverPayload": {
+          "name": "mine",
+          "clientUpdatedAt": "2026-08-26T10:00:00Z"
+        }
+      },
+      "queued": {
+        "baseVersion": 2,
+        "clientUpdatedAt": "2026-08-26T10:02:00.000Z",
+        "sentStamps": [
+          "2026-08-26T10:00:00.000Z",
+          "2026-08-26T10:02:00.000Z"
+        ]
+      },
+      "expected": null
+    },
+    {
+      "name": "still asks when the server copy carries no stamp",
+      "conflict": {
+        "reason": "VERSION_MISMATCH",
+        "serverVersion": 3,
+        "serverPayload": {
+          "name": "mine"
+        }
+      },
+      "queued": {
+        "baseVersion": 2,
+        "clientUpdatedAt": "2026-08-26T10:02:00.000Z",
+        "sentStamps": [
+          "2026-08-26T10:00:00.000Z",
+          "2026-08-26T10:02:00.000Z"
+        ]
+      },
+      "expected": null
+    },
+    {
+      "name": "still asks when the server copy is absent",
+      "conflict": {
+        "reason": "VERSION_MISMATCH",
+        "serverVersion": 3
+      },
+      "queued": {
+        "baseVersion": 2,
+        "clientUpdatedAt": "2026-08-26T10:02:00.000Z",
+        "sentStamps": [
+          "2026-08-26T10:00:00.000Z",
+          "2026-08-26T10:02:00.000Z"
+        ]
+      },
+      "expected": null
+    },
+    {
+      "name": "still asks when the server copy is not an object",
+      "conflict": {
+        "reason": "VERSION_MISMATCH",
+        "serverVersion": 3,
+        "serverPayload": "mine"
+      },
+      "queued": {
+        "baseVersion": 2,
+        "clientUpdatedAt": "2026-08-26T10:02:00.000Z",
+        "sentStamps": [
+          "2026-08-26T10:00:00.000Z",
+          "2026-08-26T10:02:00.000Z"
+        ]
+      },
+      "expected": null
+    },
+    {
+      "name": "still asks when the stamp does not parse",
+      "conflict": {
+        "reason": "VERSION_MISMATCH",
+        "serverVersion": 3,
+        "serverPayload": {
+          "clientUpdatedAt": "not a time"
+        }
+      },
+      "queued": {
+        "baseVersion": 2,
+        "clientUpdatedAt": "2026-08-26T10:02:00.000Z",
+        "sentStamps": [
+          "2026-08-26T10:00:00.000Z",
+          "2026-08-26T10:02:00.000Z"
+        ]
+      },
+      "expected": null
+    },
+    {
+      "name": "still asks when the entry never sent anything",
+      "conflict": {
+        "reason": "VERSION_MISMATCH",
+        "serverVersion": 3,
+        "serverPayload": {
+          "name": "mine",
+          "clientUpdatedAt": "2026-08-26T10:00:00Z"
+        }
+      },
+      "queued": {
+        "baseVersion": 2,
+        "clientUpdatedAt": "2026-08-26T10:02:00.000Z"
+      },
+      "expected": null
+    },
+    {
+      "name": "never recognises a tombstone, even with our stamp",
+      "conflict": {
+        "reason": "DELETED",
+        "serverVersion": 3,
+        "serverPayload": {
+          "name": "mine",
+          "clientUpdatedAt": "2026-08-26T10:00:00Z"
+        }
+      },
+      "queued": {
+        "baseVersion": 2,
+        "clientUpdatedAt": "2026-08-26T10:02:00.000Z",
+        "sentStamps": [
+          "2026-08-26T10:00:00.000Z",
+          "2026-08-26T10:02:00.000Z"
+        ]
+      },
+      "expected": null
+    },
+    {
+      "name": "never recognises the reopen window",
+      "conflict": {
+        "reason": "REOPEN_WINDOW_CLOSED",
+        "serverVersion": 3,
+        "serverPayload": {
+          "name": "mine",
+          "clientUpdatedAt": "2026-08-26T10:00:00Z"
+        }
+      },
+      "queued": {
+        "baseVersion": 2,
+        "clientUpdatedAt": "2026-08-26T10:02:00.000Z",
+        "sentStamps": [
+          "2026-08-26T10:00:00.000Z",
+          "2026-08-26T10:02:00.000Z"
+        ]
+      },
+      "expected": null
+    },
+    {
+      "name": "a lost replace is two versions ahead at our current stamp",
+      "conflict": {
+        "reason": "VERSION_MISMATCH",
+        "serverVersion": 4,
+        "stampVersion": 4,
+        "serverPayload": {
+          "clientUpdatedAt": "2026-08-26T10:00:00Z"
+        }
+      },
+      "queued": {
+        "baseVersion": 2,
+        "clientUpdatedAt": "2026-08-26T10:00:00.000Z",
+        "sentStamps": [
+          "2026-08-26T10:00:00.000Z"
+        ]
+      },
+      "expected": {
+        "serverVersion": 4,
+        "isThisRecord": true
+      }
+    },
+    {
+      "name": "a lost replace is two versions ahead at our earlier sent stamp",
+      "conflict": {
+        "reason": "VERSION_MISMATCH",
+        "serverVersion": 4,
+        "stampVersion": 4,
+        "serverPayload": {
+          "clientUpdatedAt": "2026-08-26T10:00:00Z"
+        }
+      },
+      "queued": {
+        "baseVersion": 2,
+        "clientUpdatedAt": "2026-08-26T10:02:00.000Z",
+        "sentStamps": [
+          "2026-08-26T10:00:00.000Z",
+          "2026-08-26T10:02:00.000Z"
+        ]
+      },
+      "expected": {
+        "serverVersion": 4,
+        "isThisRecord": false
+      }
+    },
+    {
+      "name": "an assistant patched after the stamp even though the version is only one ahead",
+      "conflict": {
+        "reason": "VERSION_MISMATCH",
+        "serverVersion": 3,
+        "stampVersion": 2,
+        "serverPayload": {
+          "clientUpdatedAt": "2026-08-26T10:00:00Z"
+        }
+      },
+      "queued": {
+        "baseVersion": 2,
+        "clientUpdatedAt": "2026-08-26T10:00:00.000Z",
+        "sentStamps": [
+          "2026-08-26T10:00:00.000Z"
+        ]
+      },
+      "expected": null
+    },
+    {
+      "name": "the stamp version is absent and the server is one version ahead",
+      "conflict": {
+        "reason": "VERSION_MISMATCH",
+        "serverVersion": 3,
+        "serverPayload": {
+          "clientUpdatedAt": "2026-08-26T10:00:00Z"
+        }
+      },
+      "queued": {
+        "baseVersion": 2,
+        "clientUpdatedAt": "2026-08-26T10:00:00.000Z",
+        "sentStamps": [
+          "2026-08-26T10:00:00.000Z"
+        ]
+      },
+      "expected": {
+        "serverVersion": 3,
+        "isThisRecord": true
+      }
+    },
+    {
+      "name": "the stamp version matches but the server is still at the base",
+      "conflict": {
+        "reason": "VERSION_MISMATCH",
+        "serverVersion": 2,
+        "stampVersion": 2,
+        "serverPayload": {
+          "clientUpdatedAt": "2026-08-26T10:00:00Z"
+        }
+      },
+      "queued": {
+        "baseVersion": 2,
+        "clientUpdatedAt": "2026-08-26T10:00:00.000Z",
+        "sentStamps": [
+          "2026-08-26T10:00:00.000Z"
+        ]
+      },
+      "expected": null
+    },
+    {
+      "name": "the stamp version matches but this entry never sent that stamp",
+      "conflict": {
+        "reason": "VERSION_MISMATCH",
+        "serverVersion": 4,
+        "stampVersion": 4,
+        "serverPayload": {
+          "clientUpdatedAt": "2026-08-26T10:00:00Z"
+        }
+      },
+      "queued": {
+        "baseVersion": 2,
+        "clientUpdatedAt": "2026-08-26T10:02:00.000Z",
+        "sentStamps": [
+          "2026-08-26T10:02:00.000Z"
+        ]
+      },
+      "expected": null
+    },
+    {
+      "name": "a stamp sent at nanoseconds comes back cut to PostgreSQL's microseconds",
+      "conflict": {
+        "reason": "VERSION_MISMATCH",
+        "serverVersion": 2,
+        "stampVersion": 2,
+        "serverPayload": {
+          "clientUpdatedAt": "2026-08-26T10:02:00.123456Z"
+        }
+      },
+      "queued": {
+        "baseVersion": 0,
+        "clientUpdatedAt": "2026-08-26T10:02:00.123456789Z",
+        "sentStamps": [
+          "2026-08-26T10:02:00.123456789Z"
+        ]
+      },
+      "expected": {
+        "serverVersion": 2,
+        "isThisRecord": true
+      }
+    }
+  ]
+}

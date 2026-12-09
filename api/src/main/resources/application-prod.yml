@@ -1,0 +1,149 @@
+server:
+  # Caddy terminates TLS and forwards, so the peer address every request arrives with is the
+  # proxy's. Without this the rate limiter sees one address for the whole internet and a single
+  # attacker locks every user out; redirects and Location headers would name the container too.
+  #
+  # `native`, not `framework`. Both read X-Forwarded-For, but they disagree about which entry is
+  # the caller, and only one of them is safe under a proxy that appends:
+  #
+  #   framework -> Spring's ForwardedHeaderFilter takes the FIRST entry. Correct only while the
+  #                proxy REPLACES the header. Under a proxy that appends, the first entry is
+  #                whatever the client sent, so `X-Forwarded-For: <anything>` buys a fresh
+  #                rate-limit budget per request and the limit is worth nothing. Watched to do
+  #                exactly that: ForwardedClientIpIT admitted all six attempts.
+  #   native    -> Tomcat's RemoteIpValve walks the header RIGHT-TO-LEFT, discarding entries
+  #                that match server.tomcat.remoteip.internal-proxies and stopping at the first
+  #                that does not. Lands on the caller whether the proxy replaced or appended.
+  #
+  # Caddy does replace today, but only with `trusted_proxies` unset, only since 2.5, and the
+  # deployment pins the floating `caddy:2-alpine` tag — so `framework` would make a security
+  # property depend on a default in someone else's project. `native` does not.
+  #
+  # It also fails safe: the valve only consults the header when the peer is itself an internal
+  # proxy. Boot's default internal-proxies covers 10/8, 172.16/12 (Docker's networks, so Caddy
+  # qualifies), 192.168/16, 127/8 and the IPv6 equivalents. A request that reaches this port
+  # from outside that set keeps its own peer address and cannot forge anything.
+  #
+  # Prod only: in dev and test nothing forwards, and honouring the header there would hand any
+  # local caller the same bypass for free.
+  forward-headers-strategy: native
+
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    hikari:
+      # maximum-pool-size comes from deploy/compose.prod.yml
+      # (SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE), sized to that server's max_connections.
+      minimum-idle: 2
+      connection-timeout: 20000
+      leak-detection-threshold: 60000
+  mail:
+    # No default, like DB_URL and JWT_SECRET: a deployment with no relay configured must fail
+    # to start rather than accept password-reset requests it can never deliver — the caller is
+    # told nothing either way, so a silent 204 would be the only trace.
+    host: ${MAIL_HOST}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        # SmtpEmailSender builds a SimpleMailMessage with only to, subject and text, so
+        # nothing in this application ever calls setFrom. JavaMail fills the header itself in
+        # MimeMessage.saveChanges, from this property -- and with it absent it falls back to a
+        # locally-derived address like ubuntu@<container-id>, a domain the relay is not
+        # authoritative for and will refuse to relay.
+        #
+        # That refusal is invisible. send() is @Async on purpose, so that an SMTP failure
+        # cannot become an HTTP response and turn /auth/password/forgot into a membership
+        # oracle; the same property means a rejected message surfaces only as a user who never
+        # receives a reset mail, with a clean 204 and a clean startup either side of it.
+        #
+        # MAIL_FROM falls back to MAIL_USERNAME rather than being required, because the
+        # authenticated account is the one address any relay accepts by definition: a
+        # deployment that sets a username and never thinks about MAIL_FROM is configured
+        # correctly. The explicit variable exists for the case that is not true -- a verified
+        # alias, or a no-reply address on a relay that permits one.
+        #
+        # The inner default matters as much as the outer one. spring.mail.properties.* is a
+        # Map<String, String> that Spring neither converts nor validates, so a bare
+        # ${MAIL_FROM} with nothing set would reach JavaMail as its own literal text and be
+        # rejected by the relay as a malformed address -- the same silent failure, one step
+        # further along. Resolving to empty leaves JavaMail on its own fallback instead, which
+        # is no worse than not declaring this at all.
+        from: ${MAIL_FROM:${MAIL_USERNAME:}}
+        smtp:
+          starttls:
+            # The message body carries a single-use credential, so the hop to the relay is
+            # encrypted — and `required`, not just `enable`. `enable` alone is opportunistic:
+            # STARTTLS is used when the relay advertises it, and an attacker on the path who
+            # strips that advertisement from the EHLO response gets the reset link in
+            # cleartext, with nothing on either side noticing. `required` makes the session
+            # fail instead, which is the right way for this to break.
+            #
+            # Both values carry an explicit `true` default rather than a bare ${VAR}, and that
+            # is what makes an UNSET variable fail closed. spring.mail.* is bound through
+            # @ConfigurationProperties, whose placeholder resolver is lenient, so an unset
+            # variable would arrive as the literal text "${MAIL_STARTTLS_REQUIRED}" — perfectly
+            # present, perfectly non-blank, and read by JavaMail as
+            # PropUtil.getBooleanProperty(props, key, false), i.e. as false. A "the property is
+            # set" check would have passed on it. ProdProfileDefaultsTest asserts the resolved
+            # value through that very method.
+            #
+            # A MISTYPED variable is a different question and the default does nothing about it.
+            # spring.mail.properties.* is a Map<String, String>: Spring converts nothing and
+            # validates nothing, so MAIL_STARTTLS_REQUIRED=yes reaches JavaMail as text and is
+            # read there as false — the hop drops to opportunistic silently. BooleanPropertyGuard
+            # is what refuses that, at startup, for every boolean in this configuration rather
+            # than for these two keys alone. Write true or false; nothing else is accepted, on
+            # purpose, because Spring, JavaMail, Hibernate and pgjdbc disagree about every other
+            # spelling.
+            #
+            # MAIL_STARTTLS_REQUIRED=false is the escape hatch for a relay on localhost that
+            # offers no TLS at all; leaving `enable` on then keeps the upgrade opportunistic,
+            # which is what this profile used to do unconditionally.
+            enable: ${MAIL_STARTTLS_ENABLE:true}
+            required: ${MAIL_STARTTLS_REQUIRED:true}
+
+logging:
+  level:
+    root: INFO
+    com.reprise: INFO
+  # Spring Boot's structured logging escapes quotes and newlines and keeps stack traces inside the
+  # JSON object; the old hand-written pattern broke on either. MDC (traceId) is included by default.
+  structured:
+    format:
+      console: ecs
+
+springdoc:
+  swagger-ui:
+    enabled: false
+
+app:
+  oauth:
+    # No default, like APP_RESET_URL: an unresolved placeholder arrives as literal text and is
+    # rejected by OAuthProperties' validation, so a deployment that forgets these does not start.
+    issuer: ${APP_OAUTH_ISSUER}
+    resource: ${APP_OAUTH_RESOURCE}
+  catalog:
+    # Turns on the exercise image mirror (sub-project 23); it is off in every other profile.
+    images:
+      enabled: true
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS}
+  auth:
+    # Re-declared without the base profile's localhost default, which inherited into production
+    # would mail every user a link to their own machine. Mail that cannot be acted on is worse
+    # than mail that was never sent: the endpoint tells the caller nothing either way by design,
+    # so nobody finds out until somebody cannot get back into their account.
+    #
+    # Unlike MAIL_HOST above, this line is NOT what makes a missing variable fail closed, and
+    # nothing about a bare ${VAR} guarantees that on its own. This value is bound through
+    # @ConfigurationProperties, whose placeholder resolver is lenient by construction, so an
+    # unset APP_RESET_URL arrives as the literal text "${APP_RESET_URL}" and is perfectly
+    # non-blank. What rejects it is the @Pattern on AuthProperties.resetUrl; without that, this
+    # declaration only changes which broken link gets posted to everybody. MAIL_HOST is caught
+    # by a different mechanism — @ConditionalOnProperty reads it through Environment.getProperty,
+    # which resolves strictly and throws. ProdProfileDefaultsTest drives both.
+    reset-url: ${APP_RESET_URL}

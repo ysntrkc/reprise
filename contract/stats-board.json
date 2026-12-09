@@ -1,0 +1,82 @@
+{
+  "boardRows": [
+    {
+      "name": "Sort by newest record, then exercise name",
+      "records": [
+        {"exerciseId": "018f2c00-0000-7000-8000-0000000000d1", "exerciseName": "Seated Cable Row", "recordType": "EST_1RM", "achievedOn": "2026-07-01"},
+        {"exerciseId": "018f2c00-0000-7000-8000-0000000000b1", "exerciseName": "Bench Press", "recordType": "MAX_WEIGHT", "achievedOn": "2026-06-01"},
+        {"exerciseId": "018f2c00-0000-7000-8000-0000000000b1", "exerciseName": "Bench Press", "recordType": "EST_1RM", "achievedOn": "2026-08-09"},
+        {"exerciseId": "018f2c00-0000-7000-8000-0000000000c1", "exerciseName": "Plank", "recordType": "MAX_DURATION", "achievedOn": "2026-07-01"}
+      ],
+      "expected": [
+        {"exerciseId": "018f2c00-0000-7000-8000-0000000000b1", "exerciseName": "Bench Press", "latestAchievedOn": "2026-08-09", "headline": ["EST_1RM", "MAX_WEIGHT"]},
+        {"exerciseId": "018f2c00-0000-7000-8000-0000000000c1", "exerciseName": "Plank", "latestAchievedOn": "2026-07-01", "headline": ["MAX_DURATION"]},
+        {"exerciseId": "018f2c00-0000-7000-8000-0000000000d1", "exerciseName": "Seated Cable Row", "latestAchievedOn": "2026-07-01", "headline": ["EST_1RM"]}
+      ]
+    },
+    {
+      "name": "Keep only the two highest-priority records",
+      "records": [
+        {"exerciseId": "018f2c00-0000-7000-8000-0000000000b1", "exerciseName": "Bench Press", "recordType": "MAX_REPS", "achievedOn": "2026-08-01"},
+        {"exerciseId": "018f2c00-0000-7000-8000-0000000000b1", "exerciseName": "Bench Press", "recordType": "MAX_VOLUME", "achievedOn": "2026-08-01"},
+        {"exerciseId": "018f2c00-0000-7000-8000-0000000000b1", "exerciseName": "Bench Press", "recordType": "MAX_WEIGHT", "achievedOn": "2026-08-01"}
+      ],
+      "expected": [
+        {"exerciseId": "018f2c00-0000-7000-8000-0000000000b1", "exerciseName": "Bench Press", "latestAchievedOn": "2026-08-01", "headline": ["MAX_WEIGHT", "MAX_VOLUME"]}
+      ]
+    }
+  ],
+  "offeredMetrics": [
+    {
+      "name": "Offer distance when a distance record exists",
+      "records": [
+        {"exerciseId": "018f2c00-0000-7000-8000-0000000000d1", "exerciseName": "Run", "recordType": "MAX_DISTANCE", "achievedOn": "2026-08-01"}
+      ],
+      "expected": ["DISTANCE"]
+    },
+    {
+      "name": "Offer only proven weight metrics in order",
+      "records": [
+        {"exerciseId": "018f2c00-0000-7000-8000-0000000000b1", "exerciseName": "Bench Press", "recordType": "MAX_REPS", "achievedOn": "2026-08-01"},
+        {"exerciseId": "018f2c00-0000-7000-8000-0000000000b1", "exerciseName": "Bench Press", "recordType": "MAX_VOLUME", "achievedOn": "2026-08-01"},
+        {"exerciseId": "018f2c00-0000-7000-8000-0000000000b1", "exerciseName": "Bench Press", "recordType": "MAX_WEIGHT", "achievedOn": "2026-08-01"},
+        {"exerciseId": "018f2c00-0000-7000-8000-0000000000b1", "exerciseName": "Bench Press", "recordType": "EST_1RM", "achievedOn": "2026-08-01"}
+      ],
+      "expected": ["EST_ONE_REP_MAX", "TOP_SET_WEIGHT", "TOTAL_VOLUME"]
+    },
+    {
+      "name": "Offer time for a hold",
+      "records": [
+        {"exerciseId": "018f2c00-0000-7000-8000-0000000000c1", "exerciseName": "Plank", "recordType": "MAX_DURATION", "achievedOn": "2026-08-01"}
+      ],
+      "expected": ["DURATION"]
+    },
+    {"name": "Offer no metric when there are no records", "records": [], "expected": []}
+  ],
+  "resolveMetric": [
+    {"name": "Keep an offered metric", "requested": "TOTAL_VOLUME", "offered": ["EST_ONE_REP_MAX", "TOTAL_VOLUME"], "expected": "TOTAL_VOLUME"},
+    {"name": "Use the first metric when the requested one is absent", "requested": "DURATION", "offered": ["EST_ONE_REP_MAX", "TOTAL_VOLUME"], "expected": "EST_ONE_REP_MAX"},
+    {"name": "Use the first metric when none was requested", "requested": null, "offered": ["TOP_SET_WEIGHT"], "expected": "TOP_SET_WEIGHT"},
+    {"name": "Return null when none is offered", "requested": "garbage", "offered": [], "expected": null}
+  ],
+  "inRecordOrder": [
+    {
+      "name": "Use fixed record priority",
+      "records": [
+        {"exerciseId": "018f2c00-0000-7000-8000-0000000000b1", "exerciseName": "Bench Press", "recordType": "MAX_REPS", "achievedOn": "2026-08-01"},
+        {"exerciseId": "018f2c00-0000-7000-8000-0000000000b1", "exerciseName": "Bench Press", "recordType": "EST_1RM", "achievedOn": "2026-08-01"},
+        {"exerciseId": "018f2c00-0000-7000-8000-0000000000b1", "exerciseName": "Bench Press", "recordType": "MAX_DURATION", "achievedOn": "2026-08-01"}
+      ],
+      "expected": ["EST_1RM", "MAX_DURATION", "MAX_REPS"]
+    }
+  ],
+  "RECORD_LABELS": [
+    {
+      "name": "Record labels",
+      "expected": {"EST_1RM": "e1RM", "MAX_WEIGHT": "Top weight", "MAX_VOLUME": "Volume", "MAX_DURATION": "Longest", "MAX_DISTANCE": "Farthest", "MAX_REPS": "Reps"}
+    }
+  ],
+  "METRIC_LABELS": [
+    {"name": "Metric labels", "expected": {"EST_ONE_REP_MAX": "e1RM", "TOP_SET_WEIGHT": "Top set", "TOTAL_VOLUME": "Volume", "DURATION": "Time", "DISTANCE": "Distance"}}
+  ]
+}
