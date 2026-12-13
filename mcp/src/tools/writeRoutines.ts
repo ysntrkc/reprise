@@ -14,6 +14,7 @@ import {
   type RoutineCreateArgs,
   type RoutineFromSessionArgs,
 } from './routineSchemas.js'
+import { CREATE_TOOL } from './annotations.js'
 
 type Schemas = components['schemas']
 
@@ -52,7 +53,7 @@ function entryPayload(e: NewRoutineEntryArgs, exerciseId: string, index: number,
 export function registerCreateRoutine(server: McpServer, client: RepriseClient, scopes: ReadonlySet<string>, now: () => number = Date.now): void {
   server.registerTool(
     'create_routine',
-    { title: 'Create routine', description: CREATE_DESCRIPTION, inputSchema: routineCreateSchema(scopes.has('exercises:read'), scopes.has(PLACES_SCOPE)) },
+    { title: 'Create routine', annotations: CREATE_TOOL, description: CREATE_DESCRIPTION, inputSchema: routineCreateSchema(scopes.has('exercises:read'), scopes.has(PLACES_SCOPE)) },
     async (args: RoutineCreateArgs) => {
       try {
         const exercises = await resolveExerciseEntries(client, args.exercises)
@@ -89,7 +90,7 @@ export function registerCreateRoutine(server: McpServer, client: RepriseClient, 
 export function registerCreateRoutineFromSession(server: McpServer, client: RepriseClient, now: () => number = Date.now): void {
   server.registerTool(
     'create_routine_from_session',
-    { title: 'Create routine from session', description: FROM_SESSION_DESCRIPTION, inputSchema: routineFromSessionSchema },
+    { title: 'Create routine from session', annotations: CREATE_TOOL, description: FROM_SESSION_DESCRIPTION, inputSchema: routineFromSessionSchema },
     async (args: RoutineFromSessionArgs) => {
       try {
         const id = args.id ?? uuidv7(now)

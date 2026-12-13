@@ -8,6 +8,7 @@ import { uuidv7 } from '../uuidv7.js'
 import { lookup, ResolveFailure, resolveExerciseName } from './resolve.js'
 import { textResult } from './results.js'
 import { symptomLogSchema, type SymptomLogArgs } from './symptomSchemas.js'
+import { CREATE_TOOL } from './annotations.js'
 
 type Schemas = components['schemas']
 type Payload = Schemas['CreateSymptomEntryRequest']
@@ -59,7 +60,7 @@ function preview(payload: Payload, exerciseName: string | undefined): string {
 export function registerLogSymptom(server: McpServer, client: RepriseClient, hasExercisesRead: boolean, now: () => number = Date.now): void {
   server.registerTool(
     'log_symptom',
-    { title: 'Log symptom', description: DESCRIPTION, inputSchema: symptomLogSchema(hasExercisesRead) },
+    { title: 'Log symptom', annotations: CREATE_TOOL, description: DESCRIPTION, inputSchema: symptomLogSchema(hasExercisesRead) },
     async (args: SymptomLogArgs) => {
       try {
         let exerciseId = args.exerciseId

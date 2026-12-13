@@ -6,6 +6,7 @@ import { toolError } from '../client/errors.js'
 import { formatRoutine, formatRoutinePage } from '../format/routines.js'
 import { id, pagingFields } from './schemas.js'
 import { textResult } from './results.js'
+import { READ_TOOL } from './annotations.js'
 
 type Schemas = components['schemas']
 
@@ -16,6 +17,7 @@ export function registerRoutineTools(server: McpServer, client: RepriseClient): 
     'list_routines',
     {
       title: 'List routines',
+      annotations: READ_TOOL,
       description:
         'Lists the user\'s workout routines (templates); archived ones are hidden unless includeArchived is true. Returns one page; pass nextCursor as cursor to continue.',
       inputSchema: z.object({ includeArchived: z.boolean().optional(), ...pagingFields }),
@@ -34,6 +36,7 @@ export function registerRoutineTools(server: McpServer, client: RepriseClient): 
     'get_routine',
     {
       title: 'Get routine',
+      annotations: READ_TOOL,
       description: 'Returns one routine with its ordered exercises and targets, by routine id.',
       inputSchema: z.object({ id }),
     },

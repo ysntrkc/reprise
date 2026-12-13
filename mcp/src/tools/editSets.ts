@@ -10,6 +10,7 @@ import { confirmCall, isVersionConflict, missingVersion, NO_VERSION_TEXT, sessio
 import { errorResult, textResult } from './results.js'
 import { composeSetEdit, setEditProblems } from './setEdit.js'
 import { setEditSchema, type SetEditArgs } from './setEditSchemas.js'
+import { CHANGE_TOOL } from './annotations.js'
 
 type Session = components['schemas']['WorkoutSessionResponse']
 
@@ -28,7 +29,7 @@ const DESCRIPTION =
 export function registerEditSessionSets(server: McpServer, client: RepriseClient, now: () => number = Date.now): void {
   server.registerTool(
     'edit_session_sets',
-    { title: 'Edit session sets', description: DESCRIPTION, inputSchema: setEditSchema },
+    { title: 'Edit session sets', annotations: CHANGE_TOOL, description: DESCRIPTION, inputSchema: setEditSchema },
     async (args: SetEditArgs) => {
       const refused = missingVersion(args)
       if (refused != null) return refused

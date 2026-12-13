@@ -12,6 +12,7 @@ import {
   type ExerciseUpdateArgs,
 } from './exerciseSchemas.js'
 import { errorResult, textResult } from './results.js'
+import { CHANGE_TOOL } from './annotations.js'
 
 type Schemas = components['schemas']
 type ExerciseDetailResponse = Schemas['ExerciseDetailResponse']
@@ -128,7 +129,7 @@ function previewUpdate(row: ExerciseDetailResponse, args: ExerciseUpdateArgs): C
 export function registerUpdateCustomExercise(server: McpServer, client: RepriseClient): void {
   server.registerTool(
     'update_custom_exercise',
-    { title: 'Update custom exercise', description: UPDATE_DESCRIPTION, inputSchema: exerciseUpdateSchema },
+    { title: 'Update custom exercise', annotations: CHANGE_TOOL, description: UPDATE_DESCRIPTION, inputSchema: exerciseUpdateSchema },
     async (args: ExerciseUpdateArgs) => {
       const refused = missingVersion(args)
       if (refused != null) return refused

@@ -186,6 +186,13 @@ copies clear starting weights.
 
 ## Tool Inventory
 
+Every tool declares all four MCP behaviour hints (`mcp/src/tools/annotations.ts`), so a host can tell
+reads from writes before it calls one. The `get_`, `list_` and `search_` tools are read-only and idempotent.
+The `create_` and `log_` tools add records and are not idempotent: a repeat without the preview's `id` adds
+another. The `update_`, `complete_`, `edit_` and `delete_` tools are destructive but idempotent, since
+a repeat sends a stale `expectedVersion` and changes nothing. No tool is open-world: each one calls only
+the Reprise API. `server.test.ts` holds each tool's hints to its verb.
+
 ### Read
 
 **Built.** Twelve read tools, each registered only when the token holds its scope: `search_exercises`

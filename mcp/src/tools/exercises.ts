@@ -6,6 +6,7 @@ import { toolError } from '../client/errors.js'
 import { formatExercise, formatExercisePage } from '../format/exercises.js'
 import { id, pagingFields } from './schemas.js'
 import { textResult } from './results.js'
+import { READ_TOOL } from './annotations.js'
 
 type Schemas = components['schemas']
 
@@ -18,6 +19,7 @@ export function registerExerciseTools(server: McpServer, client: RepriseClient):
     'search_exercises',
     {
       title: 'Search exercises',
+      annotations: READ_TOOL,
       description:
         'Searches the exercise catalogue and the user\'s own exercises by name, equipment, muscle, category or level. Returns one page; pass nextCursor as cursor to continue.',
       inputSchema: z.object({
@@ -44,6 +46,7 @@ export function registerExerciseTools(server: McpServer, client: RepriseClient):
     'get_exercise',
     {
       title: 'Get exercise',
+      annotations: READ_TOOL,
       description: 'Returns the full detail of one exercise (instructions, muscles, equipment, licence) by its id.',
       inputSchema: z.object({ id }),
     },

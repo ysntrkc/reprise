@@ -77,6 +77,26 @@ describe('buildServer', () => {
   })
 
 
+  it('should_declareAllFourHintsMatchingEachToolsVerb_when_everyScopeHeld', async () => {
+    // Given: every scope, and analytics without exercises:read for get_progression's other registration
+    const WRITE = ['exercises:write', 'sessions:write', 'routines:write', 'measurements:write', 'symptoms:write']
+    const full = await connectWith([...ALL, ...WRITE, 'places:read', 'symptoms:read'])
+    const idOnly = await connectWith(['analytics:read'])
+    const read = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false }
+    const create = { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false }
+    const change = { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false }
+    const expected = (name: string) =>
+      /^(get|list|search)_/.test(name) ? read : /^(create|log)_/.test(name) ? create : /^(update|delete|complete|edit)_/.test(name) ? change : undefined
+    // When
+    const fullTools = (await full.client.listTools()).tools
+    const idOnlyTools = (await idOnly.client.listTools()).tools
+    const tools = [...fullTools, ...idOnlyTools]
+    // Then
+    expect(fullTools).toHaveLength(27)
+    expect(idOnlyTools.map((t) => t.name)).toContain('get_progression')
+    for (const tool of tools) expect({ name: tool.name, hints: tool.annotations }).toEqual({ name: tool.name, hints: expected(tool.name) })
+  })
+
   it('should_registerNoWriteTools_when_onlyReadScopesHeld', async () => {
     // Given
     const { names } = await connectWith([...ALL, 'places:read'])

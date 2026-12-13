@@ -8,6 +8,7 @@ import { confirmCall, isVersionConflict, missingVersion, NO_VERSION_TEXT, regist
 import { resolvePlaceName } from './resolve.js'
 import { textResult } from './results.js'
 import { sessionDeleteSchema, sessionUpdateSchema, type ClearableField, type SessionDeleteArgs, type SessionUpdateArgs } from './writeSchemas.js'
+import { CHANGE_TOOL } from './annotations.js'
 
 type Schemas = components['schemas']
 type Session = Schemas['WorkoutSessionResponse']
@@ -65,7 +66,7 @@ function changesFor(session: Session, args: SessionUpdateArgs, place: Place | un
 export function registerUpdateWorkoutSession(server: McpServer, client: RepriseClient, hasPlacesRead: boolean): void {
   server.registerTool(
     'update_workout_session',
-    { title: 'Update workout session', description: UPDATE_DESCRIPTION, inputSchema: sessionUpdateSchema(hasPlacesRead) },
+    { title: 'Update workout session', annotations: CHANGE_TOOL, description: UPDATE_DESCRIPTION, inputSchema: sessionUpdateSchema(hasPlacesRead) },
     async (args: SessionUpdateArgs) => {
       const refused = missingVersion(args)
       if (refused != null) return refused
