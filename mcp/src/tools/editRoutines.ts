@@ -18,6 +18,7 @@ import {
   type RoutineDeleteArgs,
   type RoutineUpdateArgs,
 } from './routineSchemas.js'
+import { CHANGE_TOOL } from './annotations.js'
 
 type Routine = components['schemas']['RoutineDetailResponse']
 
@@ -36,7 +37,7 @@ const UPDATE_DESCRIPTION =
 export function registerUpdateRoutine(server: McpServer, client: RepriseClient, scopes: ReadonlySet<string>, now: () => number = Date.now): void {
   server.registerTool(
     'update_routine',
-    { title: 'Update routine', description: UPDATE_DESCRIPTION, inputSchema: routineUpdateSchema(scopes.has('exercises:read'), scopes.has('places:read')) },
+    { title: 'Update routine', annotations: CHANGE_TOOL, description: UPDATE_DESCRIPTION, inputSchema: routineUpdateSchema(scopes.has('exercises:read'), scopes.has('places:read')) },
     async (args: RoutineUpdateArgs) => {
       const refused = missingVersion(args)
       if (refused != null) return refused

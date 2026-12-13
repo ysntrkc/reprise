@@ -6,6 +6,7 @@ import { formatMeasurementPreview, formatMeasurementWrite, type SaveBodyMeasurem
 import { uuidv7 } from '../uuidv7.js'
 import { textResult } from './results.js'
 import { measurementCreateSchema, type MeasurementCreateArgs } from './writeSchemas.js'
+import { CREATE_TOOL } from './annotations.js'
 
 type Schemas = components['schemas']
 
@@ -40,7 +41,7 @@ function composePayload(args: MeasurementCreateArgs, id: string): SaveBodyMeasur
 export function registerLogBodyMeasurement(server: McpServer, client: RepriseClient, now: () => number = Date.now): void {
   server.registerTool(
     'log_body_measurement',
-    { title: 'Log body measurement', description: DESCRIPTION, inputSchema: measurementCreateSchema() },
+    { title: 'Log body measurement', annotations: CREATE_TOOL, description: DESCRIPTION, inputSchema: measurementCreateSchema() },
     async (args: MeasurementCreateArgs) => {
       const payload = composePayload(args, args.id ?? uuidv7(now))
       if (args.dryRun) return textResult(formatMeasurementPreview(payload))

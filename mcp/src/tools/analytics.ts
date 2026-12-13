@@ -7,6 +7,7 @@ import { formatPersonalRecords, formatProgression, formatTrainingSummary } from 
 import { resolveExerciseName } from './resolve.js'
 import { dateRangeFields, daysBefore, EXACTLY_ONE_EXERCISE, exactlyOneExercise, id, utcToday } from './schemas.js'
 import { textResult } from './results.js'
+import { READ_TOOL } from './annotations.js'
 
 type Schemas = components['schemas']
 
@@ -71,15 +72,16 @@ export function registerAnalyticsTools(
   const description =
     'Returns how one exercise progressed over time for a chosen metric, with the trend. Values and units come from the server.'
   if (hasExercisesRead) {
-    server.registerTool('get_progression', { title: 'Get progression', description, inputSchema: idOrNameInput }, handler)
+    server.registerTool('get_progression', { title: 'Get progression', annotations: READ_TOOL, description, inputSchema: idOrNameInput }, handler)
   } else {
-    server.registerTool('get_progression', { title: 'Get progression', description, inputSchema: idOnlyInput }, handler)
+    server.registerTool('get_progression', { title: 'Get progression', annotations: READ_TOOL, description, inputSchema: idOnlyInput }, handler)
   }
 
   server.registerTool(
     'get_training_summary',
     {
       title: 'Get training summary',
+      annotations: READ_TOOL,
       description: 'Summarises completed sessions, weekly consistency, hard sets per muscle and top exercises. ' +
         'Defaults to 28 UTC calendar days ending today; pass from/to for a local period. Values come from the server.',
       inputSchema: z.strictObject({ ...dateRangeFields }),
@@ -106,6 +108,7 @@ export function registerAnalyticsTools(
     'get_personal_records',
     {
       title: 'Get personal records',
+      annotations: READ_TOOL,
       description: 'Returns the user\'s personal records, optionally for one exercise. Values and units come from the server.',
       inputSchema: z.strictObject({ exerciseId: id.optional().describe('Limit the records to this exercise.') }),
     },

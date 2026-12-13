@@ -7,6 +7,7 @@ import { formatLastValues, formatSession, formatSessionPage } from '../format/se
 import { dateRangeFields, id, pagingFields } from './schemas.js'
 import { resolvePlaceName } from './resolve.js'
 import { textResult } from './results.js'
+import { READ_TOOL } from './annotations.js'
 
 type Schemas = components['schemas']
 
@@ -26,6 +27,7 @@ export function registerSessionTools(server: McpServer, client: RepriseClient, h
     'list_workout_sessions',
     {
       title: 'List workout sessions',
+      annotations: READ_TOOL,
       description:
         "Lists the user's workout sessions, newest first, optionally within a date range, by status or by place. Returns one page; pass nextCursor as cursor, with the same filters, to continue.",
       // Strict, so a `place` sent without places:read is refused rather than stripped, which would
@@ -69,6 +71,7 @@ export function registerSessionTools(server: McpServer, client: RepriseClient, h
     'get_workout_session',
     {
       title: 'Get workout session',
+      annotations: READ_TOOL,
       description: 'Returns one workout session with its exercises and every set, by session id.',
       inputSchema: z.object({ id }),
     },
@@ -86,6 +89,7 @@ export function registerSessionTools(server: McpServer, client: RepriseClient, h
     'get_last_values',
     {
       title: 'Get last values',
+      annotations: READ_TOOL,
       description:
         'Returns, for each requested exercise, the sets from its most recent completed session. Use it to see what weight and reps the user last did.',
       inputSchema: z.object({ exerciseIds }),

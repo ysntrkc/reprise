@@ -7,6 +7,7 @@ import { uuidv7 } from '../uuidv7.js'
 import { exerciseCreateSchema, type ExerciseCreateArgs } from './exerciseSchemas.js'
 import { fold, ResolveFailure } from './resolve.js'
 import { textResult } from './results.js'
+import { CREATE_TOOL } from './annotations.js'
 
 type Schemas = components['schemas']
 type Payload = Schemas['CreateExerciseRequest']
@@ -77,7 +78,7 @@ function preview(payload: Payload, warning: string | undefined): string {
 export function registerCreateCustomExercise(server: McpServer, client: RepriseClient, hasExercisesRead: boolean, now: () => number = Date.now): void {
   server.registerTool(
     'create_custom_exercise',
-    { title: 'Create custom exercise', description: DESCRIPTION, inputSchema: exerciseCreateSchema },
+    { title: 'Create custom exercise', annotations: CREATE_TOOL, description: DESCRIPTION, inputSchema: exerciseCreateSchema },
     async (args: ExerciseCreateArgs) => {
       try {
         const payload = composePayload(args, args.id ?? uuidv7(now))

@@ -4,6 +4,7 @@ import type { components } from '../api/types.js'
 import type { RepriseClient } from '../client/RepriseClient.js'
 import { ApiError, toolError } from '../client/errors.js'
 import { errorResult, textResult } from './results.js'
+import { CHANGE_TOOL } from './annotations.js'
 
 type Schemas = components['schemas']
 
@@ -104,7 +105,7 @@ export interface VersionedDelete<A extends VersionedArgs, R> {
  * diagnostic read; a 404 says this call deleted nothing.
  */
 export function registerVersionedDelete<A extends VersionedArgs, R>(server: McpServer, client: RepriseClient, spec: VersionedDelete<A, R>): void {
-  server.registerTool(spec.name, { title: spec.title, description: spec.description, inputSchema: spec.inputSchema }, async (args: A) => {
+  server.registerTool(spec.name, { title: spec.title, annotations: CHANGE_TOOL, description: spec.description, inputSchema: spec.inputSchema }, async (args: A) => {
     const refused = missingVersion(args)
     if (refused != null) return refused
     const id = spec.id(args)

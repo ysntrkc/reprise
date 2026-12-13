@@ -7,6 +7,7 @@ import { formatSymptoms, ISSUE_PAGE } from '../format/symptoms.js'
 import { cursor, dateRangeFields, daysBefore, utcToday } from './schemas.js'
 import { BODY_REGIONS } from './symptomSchemas.js'
 import { textResult } from './results.js'
+import { READ_TOOL } from './annotations.js'
 
 type Schemas = components['schemas']
 
@@ -25,6 +26,7 @@ export function registerListSymptoms(server: McpServer, client: RepriseClient, t
     'list_symptoms',
     {
       title: 'List symptoms',
+      annotations: READ_TOOL,
       description: DESCRIPTION,
       inputSchema: z.strictObject({
         ...dateRangeFields,

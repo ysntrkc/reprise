@@ -25,6 +25,7 @@ import {
   type SessionExerciseArgs,
   type SessionSetArgs,
 } from './writeSchemas.js'
+import { CHANGE_TOOL, CREATE_TOOL } from './annotations.js'
 
 type Schemas = components['schemas']
 type ExercisePayload = NonNullable<CreateSessionPayload['exercises']>[number]
@@ -101,7 +102,7 @@ export function registerCreateWorkoutSession(
   const inputSchema = sessionCreateSchema(scopes.has(EXERCISES_SCOPE), scopes.has(PLACES_SCOPE))
   server.registerTool(
     'create_workout_session',
-    { title: 'Create workout session', description: DESCRIPTION, inputSchema },
+    { title: 'Create workout session', annotations: CREATE_TOOL, description: DESCRIPTION, inputSchema },
     async (args: SessionCreateArgs) => {
       try {
         // Every name resolves before anything else happens; a name that needs choosing sends nothing.
@@ -141,7 +142,7 @@ export function registerCreateSessionFromRoutine(
 ): void {
   server.registerTool(
     'create_session_from_routine',
-    { title: 'Create session from routine', description: ROUTINE_DESCRIPTION, inputSchema: routineDraftSchema(hasPlacesRead) },
+    { title: 'Create session from routine', annotations: CREATE_TOOL, description: ROUTINE_DESCRIPTION, inputSchema: routineDraftSchema(hasPlacesRead) },
     async (args: RoutineDraftArgs) => {
       try {
         const place = await resolvePlace(client, args.place, args.placeId)
@@ -175,7 +176,7 @@ const COMPLETE_DESCRIPTION =
 export function registerCompleteWorkoutSession(server: McpServer, client: RepriseClient): void {
   server.registerTool(
     'complete_workout_session',
-    { title: 'Complete workout session', description: COMPLETE_DESCRIPTION, inputSchema: sessionCompleteSchema },
+    { title: 'Complete workout session', annotations: CHANGE_TOOL, description: COMPLETE_DESCRIPTION, inputSchema: sessionCompleteSchema },
     async (args: SessionCompleteArgs) => {
       if (args.dryRun) {
         let session: Schemas['WorkoutSessionResponse']
