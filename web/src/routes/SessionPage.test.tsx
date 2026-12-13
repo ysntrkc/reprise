@@ -28,7 +28,7 @@ vi.mock('../features/session/writes', async (importOriginal) => {
   }
 })
 
-// Correction 1: every id below is a real hex UUID. `validate.ts` runs `z.string().uuid()` on
+// Correction 1: every id below is a real hex UUID. `validate.ts` runs `z.guid()` on
 // `id`, `exerciseId`, `routineId` and every set's `id`, and `SessionPage` writes through
 // `updateSession`/`completeSession`, both of which call `parseSessionDraft` — a non-hex fixture
 // id throws the moment a test in this file exercises a write.

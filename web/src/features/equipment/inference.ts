@@ -34,7 +34,7 @@ export type Observed = {
 const setSchema = z.object({
   weightKg: z.number().nullish(),
   setType: z.string().nullish(),
-  perSide: z.unknown(),
+  perSide: z.unknown().optional(),
 })
 const exerciseSchema = z.object({
   exerciseId: z.string().nullish(),

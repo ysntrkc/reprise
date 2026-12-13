@@ -28,11 +28,11 @@ const calendarDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((value) => {
 }, 'Enter a calendar date')
 
 const identity = {
-  id: z.string().uuid().optional(),
+  id: z.guid().optional(),
   version: z.number().int().nonnegative().optional(),
 }
 
-const optionalId = z.string().uuid().nullish()
+const optionalId = z.guid().nullish()
 const optionalRegion = z.enum(BODY_REGIONS).nullish()
 
 export const symptomEntryInput = z.object({

@@ -61,7 +61,7 @@ export function sanitizeExercise(exercise: RoutineExerciseDraft): RoutineExercis
  * outbox. An unbindable id would then earn `MALFORMED` on push, which `ConflictReason` classifies
  * permanent — a dead letter, not a retry — and would additionally break composing a session from
  * that routine, because `compose` copies `placeId` onto the draft and `sessionDraftSchema` gates
- * that path with `z.string().uuid()`. This is the same refusal the session path already makes, in
+ * that path with `z.guid()`. This is the same refusal the session path already makes, in
  * the only place the routine path can make it.
  *
  * Throwing rather than silently dropping was chosen for the free-text field this replaced: the

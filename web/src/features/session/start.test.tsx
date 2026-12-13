@@ -46,7 +46,7 @@ vi.mock('./writes', async (importOriginal) => {
 })
 
 // Correction 1: real hex UUIDs. `composeFromRoutine` copies `routine.id` straight into
-// `SessionDraft.routineId`, which `parseSessionDraft` validates as `z.string().uuid()` — a
+// `SessionDraft.routineId`, which `parseSessionDraft` validates as `z.guid()` — a
 // non-hex fixture id throws inside `createSession` the moment the routine is chosen.
 const ROUTINE_ID = '018f0000-0000-7000-8000-0000000000d1'
 const ROUTINE_EXERCISE_ID = '018f0000-0000-7000-8000-0000000000a1'

@@ -33,7 +33,7 @@ const weight = (name: string) =>
 
 const setSchema = z
   .object({
-    id: z.string().uuid(),
+    id: z.guid(),
     setIndex: z.number().int().min(0),
     setType: z.enum(['WARMUP', 'WORKING', 'DROP', 'FAILURE']),
     reps: z.number().int().min(0).nullable(),
@@ -65,13 +65,13 @@ const setSchema = z
 
 const exerciseSchema = z
   .object({
-    id: z.string().uuid(),
-    exerciseId: z.string().uuid().nullable(),
+    id: z.guid(),
+    exerciseId: z.guid().nullable(),
     customName: z.string().max(160).nullable(),
     orderIndex: z.number().int().min(0),
     kind: z.enum(['STRENGTH', 'CARDIO', 'HOLD']),
     bodyweight: z.boolean(),
-    supersetGroup: z.string().uuid().nullable(),
+    supersetGroup: z.guid().nullable(),
     targetSets: z.number().int().min(0).nullable(),
     targetReps: z.number().int().min(0).nullable(),
     targetSetReps: z
@@ -106,7 +106,7 @@ const exerciseSchema = z
 export const sessionDraftSchema = z
   .object({
     performedOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-    placeId: z.string().uuid().nullable(),
+    placeId: z.guid().nullable(),
     status: z.enum(['DRAFT', 'COMPLETED']),
     startedAt: z.string().nullable(),
     completedAt: z.string().nullable(),
@@ -116,7 +116,7 @@ export const sessionDraftSchema = z
     durationSeconds: z.number().int().min(0).nullable(),
     perceivedEffort: z.number().int().min(1).max(10).nullable(),
     note: z.string().nullable(),
-    routineId: z.string().uuid().nullable(),
+    routineId: z.guid().nullable(),
     exercises: z.array(exerciseSchema).max(200, 'at most 200 exercises in one session'),
   })
   .strict()
