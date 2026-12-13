@@ -52,6 +52,27 @@ describe('zod 3 wording under zod 4', () => {
     expect(messageOf(z.object({ region }), {})).toBe('Required')
   })
 
+  it('should_keepZod3WrongTypeWording_when_aValueHasTheWrongType', () => {
+    // given: a form's Number('') is NaN; a mirrored field can arrive null
+    const count = z.number()
+    const region = z.enum(['HEAD', 'NECK'])
+
+    // when / then
+    expect(messageOf(count, Number.NaN)).toBe('Expected number, received nan')
+    expect(messageOf(count, null)).toBe('Expected number, received null')
+    expect(messageOf(count, '3')).toBe('Expected number, received string')
+    expect(messageOf(z.string(), [])).toBe('Expected string, received array')
+    expect(messageOf(region, null)).toBe("Expected 'HEAD' | 'NECK', received null")
+  })
+
+  it('should_keepZod3UnrecognizedKeysWording_when_aStrictObjectGetsExtraKeys', () => {
+    // given
+    const strict = z.strictObject({ a: z.number() })
+
+    // when / then
+    expect(messageOf(strict, { a: 1, b: 2, c: 3 })).toBe("Unrecognized key(s) in object: 'b', 'c'")
+  })
+
   it('should_acceptAnyVersionDigit_when_anIdIsAGuid', () => {
     // given: zod 3's uuid() checked only the 8-4-4-4-12 hex shape; zod 4's guid() is that check
     const id = z.guid()
