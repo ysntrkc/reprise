@@ -69,7 +69,7 @@ Motion only ever answers something the user did: a press, a swipe between exerci
 - Icons (`assets/Icons/`) are line icons on a 24px grid with a 2px square-capped stroke. In code, inline them with `stroke="currentColor"` (the bundle's `Icon` does this). Tabs use them at 20px, `text-muted` when inactive and `text` when active.
 - Tab icons: `train`, `history`, `exercises`, `stats`, `settings`. Session icons: `check`, `plates`, `timer`. Status: `offline`, always shown with its word.
 - Don't use emoji, and never colour an icon with a plate colour.
-- The landing page at `reprise.fyi` ([ysntrkc/reprise-landing](https://github.com/ysntrkc/reprise-landing)) carries copies of `fonts/`, the mark and `app-icon-192.png`, and its own copy of the Night and Day colour values. When any of these change here, update that repository too.
+- The landing page at `reprise.fyi` ([ysntrkc/reprise-landing](https://github.com/ysntrkc/reprise-landing)) carries copies of `fonts/`, the mark, `app-icon-192.png` and the screenshots in `docs/screenshots/`, and its own copy of the Night and Day colour values. When any of these change here, update that repository too.
 
 ## Components
 

@@ -850,7 +850,7 @@ HSTS earns its place here more than on an ordinary site: this is an installed PW
 carried between untrusted networks, and without it the first request of a session — the one made
 before any redirect to HTTPS — can be answered by whoever controls the network. `preload` is
 deliberately not set: the preload list is close to irreversible, and preloading would bind the apex
-`reprise.fyi` — the landing page, served by Cloudflare Pages, not by this Caddy — as well.
+`reprise.fyi` — the landing page, served by Cloudflare, not by this Caddy — as well.
 
 `REPRISE_DOMAIN` arrives from the environment rather than being written into the file, which is
 what keeps this one image usable at any hostname. Caddy obtains and renews the certificate itself

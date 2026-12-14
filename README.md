@@ -11,6 +11,7 @@ API, and an MCP server so AI assistants can work with your training data.**
 [![Android release](https://img.shields.io/github/v/release/ysntrkc/reprise?style=flat-square&label=Android&filter=android-v*)](https://github.com/ysntrkc/reprise/releases/latest)
 [![Licence: Apache-2.0](https://img.shields.io/badge/licence-Apache--2.0-blue?style=flat-square)](LICENSE)
 
+[Website](https://reprise.fyi) ·
 [Web app](https://app.reprise.fyi) ·
 [Android APK](https://github.com/ysntrkc/reprise/releases/latest) ·
 [Self-host](#self-hosting) · [Docs](docs/README.md)
