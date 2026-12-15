@@ -72,7 +72,8 @@ fun bestWorkingSet(
 private fun volume(sets: List<ExerciseSet>): Double? {
     val eligible = working(sets).filter { it.weightKg != null && it.reps != null }
     if (eligible.isEmpty()) return null
-    return jsRound(eligible.fold(0.0) { sum, s -> sum + s.weightKg!! * s.reps!! * if (s.perSide) 2 else 1 } * 100) / 100
+    val total = eligible.sumOf { s -> s.weightKg!!.coerceAtLeast(0.0) * s.reps!! * if (s.perSide) 2 else 1 }
+    return jsRound(total * 100) / 100
 }
 
 private fun change(

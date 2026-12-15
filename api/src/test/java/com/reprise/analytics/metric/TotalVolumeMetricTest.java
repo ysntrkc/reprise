@@ -46,6 +46,28 @@ class TotalVolumeMetricTest {
   }
 
   @Test
+  void should_countAnAssistedSetAsZeroVolume_when_combinedWithAPositiveLoad() {
+    // given
+    List<SetEntry> sets =
+        List.of(
+            set("WORKING", (short) 8, "-20.00", false), set("WORKING", (short) 8, "40.00", false));
+
+    // when / then
+    assertThat(metric.valueFor(sets))
+        .hasValueSatisfying(v -> assertThat(v).isEqualByComparingTo("320.00"));
+  }
+
+  @Test
+  void should_returnZeroVolume_when_theOnlySetIsAssisted() {
+    // given
+    List<SetEntry> sets = List.of(set("WORKING", (short) 8, "-20.00", false));
+
+    // when / then
+    assertThat(metric.valueFor(sets))
+        .hasValueSatisfying(v -> assertThat(v).isEqualByComparingTo("0"));
+  }
+
+  @Test
   void should_doubleAPerSideTermWhileTopSetDoesNot_when_bothReadTheSameSet() {
     // given — one fixture, two rules; an implementation cannot satisfy both by accident (spec R3)
     List<SetEntry> sets = List.of(set("WORKING", (short) 10, "40.00", true));

@@ -343,10 +343,12 @@ Columns, types, constraints and indexes: [Database Schema](reprise-database-sche
 
 The session headline volume on Today, History and the finish summary uses the same BR-14
 multiplier as `TotalVolumeMetric`. It sums completed non-warm-up strength sets with positive
-weight and positive numeric reps, including added weight on bodyweight exercises. Top set
-weight and estimated 1RM use the stored weight without doubling. New dumbbell sets default to
-per hand when no source set supplies a flag. The per-set **Weight is** control selects
-**Per hand** or **Total** on dumbbell sets and sets already marked per side. See
+weight and positive numeric reps, including added weight on bodyweight exercises. A completed
+working set with zero or negative load (unloaded bodyweight or assistance) adds zero to both the
+headline volume and the exercise volume used for progression and `MAX_VOLUME`, but still counts
+as a working set. Top set weight and estimated 1RM use the stored weight without doubling. New
+dumbbell sets default to per hand when no source set supplies a flag. The per-set **Weight is**
+control selects **Per hand** or **Total** on dumbbell sets and sets already marked per side. See
 [Specification §3.3](reprise-specification.md#33-schema-decisions).
 
 ### 3.5 State Machines
