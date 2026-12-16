@@ -83,7 +83,7 @@ class CsvSessionParserTest {
     // dropped on the way to the writer and the column's DRAFT default takes over -- so a session
     // the user finished arrives as a draft, and nothing on the preview said so.
     String csv =
-        "performed_on,exercise_name,status,set_type\r\n2026-06-01,Squat,FINISHED,NORMAL\r\n";
+        "performed_on,exercise_name,reps,status,set_type\r\n2026-06-01,Squat,5,FINISHED,NORMAL\r\n";
 
     // When
     ParsedFile parsed = parse(csv);
@@ -106,7 +106,7 @@ class CsvSessionParserTest {
   @Test
   void should_normaliseAKnownEnumSpelling_when_theFileShoutsOrWhispers() {
     // Given: our own values in the wrong case, which is not an error
-    String csv = "performed_on,exercise_name,status\r\n2026-06-01,Squat,completed\r\n";
+    String csv = "performed_on,exercise_name,reps,status\r\n2026-06-01,Squat,5,completed\r\n";
 
     // When
     ParsedFile parsed = parse(csv);
@@ -137,9 +137,9 @@ class CsvSessionParserTest {
   void should_countTheLineARecordStartsOn_when_anEarlierFieldSpansLines() {
     // Given: a quoted note containing two newlines, then a bad cell on the next record
     String csv =
-        "performed_on,session_note,reps\r\n"
-            + "2026-06-01,\"line one\nline two\nline three\",5\r\n"
-            + "2026-06-02,fine,eight\r\n";
+        "performed_on,exercise_name,session_note,reps\r\n"
+            + "2026-06-01,Squat,\"line one\nline two\nline three\",5\r\n"
+            + "2026-06-02,Squat,fine,eight\r\n";
 
     // When
     ParsedFile parsed = parse(csv);

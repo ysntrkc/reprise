@@ -35,7 +35,9 @@ class ImportWriteBuilderTest {
     // When
     var request =
         ImportWriteBuilder.create(
-            null, List.of(new ResolvedRow(first, exerciseId), new ResolvedRow(second, exerciseId)));
+            null,
+            null,
+            List.of(new ResolvedRow(first, exerciseId), new ResolvedRow(second, exerciseId)));
 
     // Then
     assertThat(request.status()).isEqualTo(SessionStatus.COMPLETED);
@@ -51,7 +53,8 @@ class ImportWriteBuilderTest {
         ExportRowFixture.withTargetSetReps(ExportRowFixture.fullRow("n"), "12", "10", "8");
 
     // When
-    var request = ImportWriteBuilder.create(null, List.of(new ResolvedRow(row, row.exerciseId())));
+    var request =
+        ImportWriteBuilder.create(null, null, List.of(new ResolvedRow(row, row.exerciseId())));
 
     // Then
     assertThat(request.exercises())
@@ -74,7 +77,8 @@ class ImportWriteBuilderTest {
             "12");
 
     // When
-    var request = ImportWriteBuilder.create(null, List.of(new ResolvedRow(row, UUID.randomUUID())));
+    var request =
+        ImportWriteBuilder.create(null, null, List.of(new ResolvedRow(row, UUID.randomUUID())));
 
     // Then
     assertThat(request.exercises())
@@ -95,7 +99,8 @@ class ImportWriteBuilderTest {
             .build();
 
     // When
-    var request = ImportWriteBuilder.create(null, List.of(new ResolvedRow(row, UUID.randomUUID())));
+    var request =
+        ImportWriteBuilder.create(null, null, List.of(new ResolvedRow(row, UUID.randomUUID())));
 
     // Then
     assertThat(request.exercises())
@@ -111,7 +116,7 @@ class ImportWriteBuilderTest {
         ExportRowBuilder.row().performedOn(LocalDate.of(2026, 6, 1)).status("DRAFT").build();
 
     // When
-    var request = ImportWriteBuilder.create(null, List.of(new ResolvedRow(row, null)));
+    var request = ImportWriteBuilder.create(null, null, List.of(new ResolvedRow(row, null)));
 
     // Then
     assertThat(request.status()).isEqualTo(SessionStatus.DRAFT);
@@ -130,7 +135,8 @@ class ImportWriteBuilderTest {
             .build();
 
     // When
-    var request = ImportWriteBuilder.create(null, List.of(new ResolvedRow(row, UUID.randomUUID())));
+    var request =
+        ImportWriteBuilder.create(null, null, List.of(new ResolvedRow(row, UUID.randomUUID())));
 
     // Then
     assertThat(request.exercises().get(0).sets()).hasSize(1);

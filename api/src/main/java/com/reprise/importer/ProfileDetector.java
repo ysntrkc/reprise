@@ -28,8 +28,7 @@ import com.reprise.export.ExportProfile;
  *
  * <p><strong>Nothing is guessed.</strong> A header one column short of {@code FULL} is foreign, not
  * {@code FULL} with a gap -- writing rows with a silently missing field is the loss the round trip
- * exists to catch. In a foreign file, a column whose name we do not know is reported ignored and
- * never inferred into a near neighbour.
+ * exists to catch. In a foreign file, an unknown column is ignored unless the caller maps it.
  *
  * <p>Because our own profiles are recognised by exact header-set equality, adding a column to
  * {@code FULL} or {@code SUMMARY} must first add the previous header set as an accepted alias,
@@ -59,14 +58,25 @@ class ProfileDetector {
       Set.of("exercise_title", "set_type", "start_time");
 
   DetectedProfile detect(List<String> header) {
+    return detect(header, null);
+  }
+
+  DetectedProfile detect(List<String> header, byte[] columnMap) {
     Set<String> normalised =
         header.stream().map(ProfileDetector::normalise).collect(Collectors.toSet());
     for (ExportProfile profile : ExportProfile.values()) {
       if (normalised.equals(headersOf(profile))) {
-        return new DetectedProfile(profile, false, List.copyOf(header), List.of());
+        Map<String, String> targets = new HashMap<>();
+        header.forEach(column -> targets.put(column, normalise(column)));
+        return new DetectedProfile(profile, false, header, List.of(), Dialect.GENERIC, targets);
       }
     }
-    return foreign(header, dialectOf(normalised));
+    Dialect dialect = dialectOf(normalised);
+    Map<String, String> targets =
+        dialect == Dialect.GENERIC && columnMap != null
+            ? CsvColumnMap.read(columnMap, header)
+            : automaticTargets(header, dialect);
+    return foreign(header, dialect, targets);
   }
 
   /**
@@ -78,7 +88,12 @@ class ProfileDetector {
     if (normalised.containsAll(STRONG_SIGNATURE)) {
       return Dialect.STRONG;
     }
-    return normalised.containsAll(HEVY_SIGNATURE) ? Dialect.HEVY : Dialect.GENERIC;
+    if (normalised.containsAll(HEVY_SIGNATURE)) {
+      return Dialect.HEVY;
+    }
+    return normalised.containsAll(FitnessSheetDialect.SIGNATURE)
+        ? Dialect.FITNESS_SHEET
+        : Dialect.GENERIC;
   }
 
   /**
@@ -93,27 +108,32 @@ class ProfileDetector {
   private static final Set<String> ID_COLUMNS =
       Set.of("session_id", "session_exercise_id", "set_id", "exercise_id", "routine_id");
 
-  private static DetectedProfile foreign(List<String> header, Dialect dialect) {
+  private static Map<String, String> automaticTargets(List<String> header, Dialect dialect) {
+    Map<String, String> targets = new HashMap<>();
+    for (String column : header) {
+      String target = automaticTarget(normalise(column), dialect);
+      if (target != null) {
+        targets.put(column, target);
+      }
+    }
+    return targets;
+  }
+
+  private static String automaticTarget(String normalised, Dialect dialect) {
+    if (dialect == Dialect.GENERIC) {
+      return ID_COLUMNS.contains(normalised) ? null : ALIASES.get(normalised);
+    }
+    return ForeignDialect.known(dialect).contains(normalised) ? normalised : null;
+  }
+
+  private static DetectedProfile foreign(
+      List<String> header, Dialect dialect, Map<String, String> targets) {
     List<String> mapped = new ArrayList<>();
     List<String> ignored = new ArrayList<>();
     for (String column : header) {
-      String normalised = normalise(column);
-      boolean known =
-          dialect == Dialect.GENERIC
-              ? ALIASES.containsKey(normalised) && !ID_COLUMNS.contains(normalised)
-              : ForeignDialect.known(dialect).contains(normalised);
-      if (known) {
-        mapped.add(column);
-      } else {
-        ignored.add(column);
-      }
+      (targets.containsKey(column) ? mapped : ignored).add(column);
     }
-    return new DetectedProfile(ExportProfile.SUMMARY, true, mapped, ignored, dialect);
-  }
-
-  /** The column a mapped foreign header means, by that header's own spelling. */
-  String columnFor(String header) {
-    return ALIASES.get(normalise(header));
+    return new DetectedProfile(ExportProfile.SUMMARY, true, mapped, ignored, dialect, targets);
   }
 
   private static Set<String> headersOf(ExportProfile profile) {

@@ -1,7 +1,6 @@
 package com.reprise.importer;
 
 import java.io.ByteArrayInputStream;
-import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -33,6 +32,7 @@ import com.reprise.importer.dto.response.ImportPreviewResponse;
 import com.reprise.importer.dto.response.ImportProblem;
 import com.reprise.importer.dto.response.ImportResultResponse;
 import com.reprise.importer.dto.response.UnresolvedName;
+import com.reprise.place.PlaceLinkResolver;
 import com.reprise.session.SessionImportWriter;
 import com.reprise.session.SessionImportWriter.ImportOutcome;
 import com.reprise.session.dto.request.CreateSessionRequest;
@@ -66,18 +66,20 @@ class ImportService {
   private final ImportOwnershipGuard guard;
   private final SessionImportWriter sessionImportWriter;
   private final CustomExerciseCreator exerciseCreator;
+  private final PlaceLinkResolver places;
   private final Validator validator;
   private final Clock clock;
 
   ImportPreviewResponse preview(UUID userId, byte[] content) {
-    return preview(userId, content, ImportContext.DEFAULT);
+    return preview(userId, content, ImportContext.DEFAULT, null);
   }
 
-  ImportPreviewResponse preview(UUID userId, byte[] content, ImportContext context) {
+  ImportPreviewResponse preview(
+      UUID userId, byte[] content, ImportContext context, byte[] columnMap) {
     if (content == null || content.length == 0) {
       throw new InvalidRequestException("the uploaded file is empty");
     }
-    ParsedFile parsed = parse(content, context);
+    ParsedFile parsed = parse(content, context, columnMap);
     return new ImportPreviewResponse(
         parsed.detected().profile().name(),
         parsed.detected().foreign(),
@@ -87,7 +89,9 @@ class ImportService {
         parsed.rows(),
         unresolved(userId, parsed.rows()),
         problems(parsed),
-        notices(userId, parsed));
+        notices(userId, parsed),
+        parsed.columns(),
+        parsed.detected().needsColumnMap());
   }
 
   /**
@@ -102,7 +106,7 @@ class ImportService {
 
   /**
    * The row-level notices, plus one for each session the writer says confirm would refuse under
-   * BR-03. The requests asked about are the ones confirm builds, through {@link #sessionRequests}
+   * BR-03. The requests asked about are the ones confirm builds through {@link ImportWriteBuilder}
    * -- the rows are taken as they stand, exercise names unresolved, because the rule reads only a
    * session's status and completion time.
    */
@@ -111,7 +115,8 @@ class ImportService {
     List<ImportNotice> notices = new ArrayList<>(parsed.notices());
     notices.addAll(ImportNotices.of(rows));
     List<CreateSessionRequest> requests =
-        sessionRequests(rows.stream().map(row -> new ResolvedRow(row, row.exerciseId())).toList());
+        ImportWriteBuilder.sessions(
+            rows.stream().map(row -> new ResolvedRow(row, row.exerciseId())).toList(), Map.of());
     Set<UUID> refused = sessionImportWriter.replaceRefusals(userId, requests);
     for (CreateSessionRequest request : requests) {
       // A session with no date is already reported as a parse problem, and confirm refuses it for
@@ -209,7 +214,11 @@ class ImportService {
     Instant since = clock.instant(); // before the first session is stamped
     int created = 0;
     int updated = 0;
-    for (CreateSessionRequest request : sessionRequests(rows)) {
+    Map<String, UUID> placeIds =
+        rows.stream().map(ResolvedRow::row).anyMatch(ImportWriteBuilder::newSessionWithPlace)
+            ? places.uniqueNames(userId)
+            : Map.of();
+    for (CreateSessionRequest request : ImportWriteBuilder.sessions(rows, placeIds)) {
       ImportOutcome outcome = sessionImportWriter.upsert(userId, request);
       if (outcome == ImportOutcome.UPDATED) {
         updated++;
@@ -221,19 +230,6 @@ class ImportService {
     sessionImportWriter.restampSince(userId, since);
     exerciseCreator.restamp(userId, createdExercises);
     return new ImportResultResponse(created, updated, skipped);
-  }
-
-  /** One write request per session in the file: the one grouping preview and confirm share. */
-  private static List<CreateSessionRequest> sessionRequests(List<ResolvedRow> rows) {
-    Map<String, List<ResolvedRow>> sessions = new LinkedHashMap<>();
-    for (ResolvedRow row : rows) {
-      sessions
-          .computeIfAbsent(ImportGrouping.sessionKey(row.row()), key -> new ArrayList<>())
-          .add(row);
-    }
-    return sessions.values().stream()
-        .map(group -> ImportWriteBuilder.create(group.get(0).row().sessionId(), group))
-        .toList();
   }
 
   private static Map<String, NameDecision> decisionsByName(List<NameDecision> decisions) {
@@ -253,23 +249,10 @@ class ImportService {
     return claimed.isEmpty() ? Set.of() : visibility.visibleIds(userId, claimed);
   }
 
-  private ParsedFile parse(byte[] content, ImportContext context) {
-    return looksLikeJson(content)
+  private ParsedFile parse(byte[] content, ImportContext context, byte[] columnMap) {
+    return JsonSessionParser.looksLikeJson(content)
         ? jsonParser.parse(new ByteArrayInputStream(content))
-        : csvParser.parse(new ByteArrayInputStream(content), context);
-  }
-
-  /** The first character that is not whitespace or a byte-order mark. */
-  private static boolean looksLikeJson(byte[] content) {
-    String head = new String(content, 0, Math.min(content.length, 16), StandardCharsets.UTF_8);
-    for (int i = 0; i < head.length(); i++) {
-      char c = head.charAt(i);
-      if (c == '﻿' || Character.isWhitespace(c)) {
-        continue;
-      }
-      return c == '{' || c == '[';
-    }
-    return false;
+        : csvParser.parse(new ByteArrayInputStream(content), context, columnMap);
   }
 
   /**

@@ -2651,10 +2651,34 @@ confidence score for each unmatched exercise name (`ExerciseRepository`'s existi
 threshold 0.6 — no new matching code), and, for a foreign file, which columns were mapped and which
 were ignored.
 
+**Generic CSV column mapping.** For a foreign CSV that matches no known app dialect, `columns`
+contains `{ header, samples, mappedColumn }` in file order. `header` retains the file's exact
+spelling, including spaces, `samples` contains up to three nonblank cell values, and `mappedColumn`
+is the mapped column name or `null`. If no column maps to `performed_on`, no column maps to
+`exercise_name`, or none maps to `weight_kg`, `reps`, `set_duration_seconds` or `distance_km`, the
+preview returns `needsColumnMap: true`, `rowCount: 0` and `rows: []`.
+
+To override the aliases, re-upload the same file with an optional `columnMap` multipart part
+(`Content-Type: application/json`). Each key must be an exact `header` from the preview, and each
+value must be `"ignore"` or one of the `SUMMARY` column names: `performed_on`, `place`,
+`exercise_name`, `set_index`, `set_type`, `reps`, `weight_kg`, `per_side`, `rir`, `rpe`,
+`set_duration_seconds`, `distance_km`, `is_completed`, `session_note`.
+For example, for `Day,Lift,Kilos,Times`:
+
+```json
+{"Day":"performed_on","Lift":"exercise_name","Kilos":"weight_kg","Times":"reps"}
+```
+
+The map replaces the aliases: omitted headers and those mapped to `"ignore"` are not read. An
+unknown file header, an invalid target or two headers targeting the same column returns `400`
+Problem Details naming the offending headers. A valid map that still lacks a required column
+returns `needsColumnMap: true`. Strong, Hevy, Fitness Antrenman Takibi and Reprise exports ignore
+the part; they do not return `columns`. Confirm still accepts only the previewed rows and name
+decisions.
+
 **Strong and Hevy exports.** A foreign CSV whose header carries Strong's signature (`workout_name`,
 `exercise_name`, `set_order`) or Hevy's (`exercise_title`, `set_type`, `start_time`) is read as that
-app's export; any other foreign file keeps the generic name matching above. Two optional multipart
-parts say what such a file cannot:
+app's export. Two optional multipart parts say what such a file cannot:
 - `timeZone` — an IANA zone (`ZoneId.of`); the files hold wall-clock times with no zone, so a
   start becomes `performed_on` plus `started_at` in this zone. Defaults to `UTC`; an unknown zone is
   `400`, naming `timeZone`. The PWA sends the browser's own zone.
@@ -2670,6 +2694,25 @@ drop and failure sets; Hevy's `set_type` is `normal`/`warmup`/`dropset`/`failure
 `Rest Timer` rows are skipped. Sessions group by `started_at` where the file has one, so two workouts
 on one day stay two sessions. Confirm needs neither part: it takes the previewed rows, which are
 already kilograms and instants.
+
+**Fitness Antrenman Takibi spreadsheet.** Export it as UTF-8 CSV (with or without a BOM), not as
+ODS. The importer recognises `Tarih`, `Egzersiz` and `Tekrar / Süre` together. Dates use `M/D/YYYY`;
+rows group by date and `Yer`, preserving exercise order. For day-only imports without session IDs,
+different place names mean separate sessions even on the same day. On confirm a unique, exact
+match to one of the caller's undeleted place names is linked; missing or ambiguous names leave the
+session unlinked instead of creating a place.
+
+A `Set` number describes one set; `a-b` expands into sets `a` through `b`, and `-` describes one
+set without a stated number. `Tekrar / Süre` accepts reps with optional `her kol`, `her taraf`
+or `her bacak` qualifiers (saved as exercise notes), or times such as `5.5 dk`, `40 sn` and
+`2 dk 15 sn`. A range like `3-5 dk` uses the lower bound and adds a notice identifying the source
+line. `Ağırlık (kg)` accepts plain kilograms or `6+6` (6 kg per side); `Vücut ağırlığı` means no
+recorded load. `Bölge / Tür` marks `Kardiyo` as cardio and all other rows as strength. `Mesafe (km)`
+and `RPM` are read as written; a `-` in any measurement is empty. Notes in `Not` and rep qualifiers
+within an exercise block are joined with ` · `. `Gün` and `Efektif Ağırlık` appear as ignored
+columns. An invalid date, missing exercise name or malformed set number/range skips that source
+line and explains why in `problems`. A file that expands beyond the preview limit is refused with
+`400`; split it into smaller CSVs along session boundaries.
 
 **Status and completion resolution.** Imported sessions are written `COMPLETED` unless the file's
 `status` explicitly states `DRAFT`. If `completed_at` is absent on a completed session, it resolves

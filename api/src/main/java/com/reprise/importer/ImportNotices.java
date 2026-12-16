@@ -56,7 +56,7 @@ final class ImportNotices {
   }
 
   static List<ImportNotice> of(List<SessionExportRow> rows) {
-    Map<String, List<SessionExportRow>> sessions = new LinkedHashMap<>();
+    Map<ImportGrouping.SessionKey, List<SessionExportRow>> sessions = new LinkedHashMap<>();
     for (SessionExportRow row : rows) {
       sessions.computeIfAbsent(ImportGrouping.sessionKey(row), key -> new ArrayList<>()).add(row);
     }

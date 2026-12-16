@@ -60,6 +60,19 @@ class JsonSessionParser {
     this.mapper = mapper;
   }
 
+  /** The first character that is not whitespace or a byte-order mark. */
+  static boolean looksLikeJson(byte[] content) {
+    String head = new String(content, 0, Math.min(content.length, 16), StandardCharsets.UTF_8);
+    for (int i = 0; i < head.length(); i++) {
+      char c = head.charAt(i);
+      if (c == '﻿' || Character.isWhitespace(c)) {
+        continue;
+      }
+      return c == '{' || c == '[';
+    }
+    return false;
+  }
+
   ParsedFile parse(InputStream in) {
     try {
       return parse(new String(in.readAllBytes(), StandardCharsets.UTF_8));

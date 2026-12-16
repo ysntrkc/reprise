@@ -20,9 +20,8 @@ import com.reprise.session.dto.response.SessionExportRow;
  * by {@code session_exercise_id} where the file carries one and by order and name where it does
  * not, which is the only key a foreign file has.
  *
- * <p><b>{@code place} is dropped.</b> A row carries a place's NAME, places are per-user rows with
- * their own ids, and inventing a place from a string would create rows the user never asked for.
- * The session is written without one.
+ * <p>A row has only a place name. The caller supplies a place id only when it resolved a unique
+ * match for this owner; this builder never invents a place.
  *
  * <p>An absent or unrecognised status is written COMPLETED (spec §2.2); the unrecognised value
  * still raises its preview problem.
@@ -31,12 +30,34 @@ final class ImportWriteBuilder {
 
   private ImportWriteBuilder() {}
 
-  static CreateSessionRequest create(UUID sessionId, List<ResolvedRow> rows) {
+  /** One write request per session in the file, shared by preview and confirm. */
+  static List<CreateSessionRequest> sessions(List<ResolvedRow> rows, Map<String, UUID> placeIds) {
+    Map<ImportGrouping.SessionKey, List<ResolvedRow>> sessions = new LinkedHashMap<>();
+    for (ResolvedRow row : rows) {
+      sessions
+          .computeIfAbsent(ImportGrouping.sessionKey(row.row()), key -> new ArrayList<>())
+          .add(row);
+    }
+    return sessions.values().stream()
+        .map(
+            group -> {
+              SessionExportRow first = group.get(0).row();
+              UUID placeId = newSessionWithPlace(first) ? placeIds.get(first.place()) : null;
+              return create(first.sessionId(), placeId, group);
+            })
+        .toList();
+  }
+
+  static boolean newSessionWithPlace(SessionExportRow row) {
+    return row.sessionId() == null && row.place() != null && !row.place().isBlank();
+  }
+
+  static CreateSessionRequest create(UUID sessionId, UUID placeId, List<ResolvedRow> rows) {
     SessionExportRow first = rows.get(0).row();
     return new CreateSessionRequest(
         sessionId,
         first.performedOn(),
-        null,
+        placeId,
         ImportResolution.status(first.status()),
         first.startedAt(),
         ImportResolution.completedAt(first),

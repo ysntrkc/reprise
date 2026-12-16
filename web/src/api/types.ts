@@ -2100,6 +2100,11 @@ export interface components {
             name?: string;
             confidence?: number;
         };
+        ImportColumnPreview: {
+            header: string;
+            samples: string[];
+            mappedColumn: string | null;
+        };
         ImportNotice: {
             /** Format: date */
             performedOn?: string;
@@ -2116,6 +2121,10 @@ export interface components {
             unresolvedNames?: components["schemas"]["UnresolvedName"][];
             problems?: components["schemas"]["ImportProblem"][];
             notices?: components["schemas"]["ImportNotice"][];
+            /** @description Generic foreign CSV only. Headers appear in file order. */
+            columns?: components["schemas"]["ImportColumnPreview"][];
+            /** @description True if a generic CSV map lacks the date, exercise name or all measures. No rows are returned until those columns are mapped. */
+            needsColumnMap?: boolean;
         };
         ImportProblem: {
             /** Format: int32 */
@@ -3836,6 +3845,10 @@ export interface operations {
                     file: string;
                     timeZone?: string;
                     weightUnit?: string;
+                    /** @description Generic CSV only: exact file header to SUMMARY column name or 'ignore'. Replaces aliases; omitted headers are ignored. */
+                    columnMap?: {
+                        [key: string]: string;
+                    };
                 };
             };
         };

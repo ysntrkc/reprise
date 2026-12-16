@@ -1328,6 +1328,13 @@
                   },
                   "weightUnit" : {
                     "type" : "string"
+                  },
+                  "columnMap" : {
+                    "type" : "object",
+                    "additionalProperties" : {
+                      "type" : "string"
+                    },
+                    "description" : "Generic CSV only: exact file header to SUMMARY column name or 'ignore'. Replaces aliases; omitted headers are ignored."
                   }
                 },
                 "required" : [ "file" ]
@@ -4858,6 +4865,26 @@
           }
         }
       },
+      "ImportColumnPreview" : {
+        "type" : "object",
+        "properties" : {
+          "header" : {
+            "type" : "string"
+          },
+          "samples" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            },
+            "maxItems" : 3,
+            "minItems" : 0
+          },
+          "mappedColumn" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "header", "mappedColumn", "samples" ]
+      },
       "ImportNotice" : {
         "type" : "object",
         "properties" : {
@@ -4918,6 +4945,17 @@
             "items" : {
               "$ref" : "#/components/schemas/ImportNotice"
             }
+          },
+          "columns" : {
+            "type" : "array",
+            "description" : "Generic foreign CSV only. Headers appear in file order.",
+            "items" : {
+              "$ref" : "#/components/schemas/ImportColumnPreview"
+            }
+          },
+          "needsColumnMap" : {
+            "type" : "boolean",
+            "description" : "True if a generic CSV map lacks the date, exercise name or all measures. No rows are returned until those columns are mapped."
           }
         }
       },

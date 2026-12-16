@@ -2,11 +2,14 @@ package com.reprise.importer;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import com.reprise.export.ExportColumn;
 import com.reprise.export.ExportProfile;
@@ -14,6 +17,43 @@ import com.reprise.export.ExportProfile;
 class ProfileDetectorTest {
 
   private final ProfileDetector detector = new ProfileDetector();
+
+  @ParameterizedTest
+  @ValueSource(strings = {"performed_on", "exercise_name", "reps"})
+  void should_needMapping_when_aRequiredHeaderIsAbsent(String missing) {
+    // Given: a generic file missing one of the minimum fields.
+    List<String> header = new ArrayList<>(List.of("performed_on", "exercise_name", "reps"));
+    header.remove(missing);
+
+    // When / Then
+    assertThat(detector.detect(header).needsColumnMap()).isTrue();
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"reps", "weight_kg", "set_duration_seconds", "distance_km"})
+  void should_notNeedMapping_when_aliasesSupplyAnyOneMeasure(String measure) {
+    // Given / When
+    DetectedProfile detected = detector.detect(List.of("Date", "Exercise", measure));
+
+    // Then
+    assertThat(detected.needsColumnMap()).isFalse();
+  }
+
+  @Test
+  void should_ignoreTheOverride_when_theHeaderIdentifiesAnotherProfile() {
+    // Given: an invalid JSON part, which is only interpreted for generic foreign CSVs.
+    byte[] invalid = "not JSON".getBytes(StandardCharsets.UTF_8);
+
+    // When / Then
+    for (List<String> header :
+        List.of(
+            headersOf(ExportProfile.FULL),
+            headersOf(ExportProfile.SUMMARY),
+            List.of("workout_name", "exercise_name", "set_order"),
+            List.of("exercise_title", "set_type", "start_time"))) {
+      assertThat(detector.detect(header, invalid)).isEqualTo(detector.detect(header));
+    }
+  }
 
   @Test
   void should_detectFull_when_theHeaderIsExactlyTheFullColumnSet() {
@@ -167,11 +207,14 @@ class ProfileDetectorTest {
   void should_nameTheColumnAMappedForeignHeaderMeans() {
     // Given/When/Then: the preview and the writer both need the canonical name, not just the fact
     // that the header was understood
-    assertThat(detector.columnFor("Date")).isEqualTo(ExportColumn.PERFORMED_ON.header());
-    assertThat(detector.columnFor(" WEIGHT ")).isEqualTo(ExportColumn.WEIGHT_KG.header());
-    assertThat(detector.columnFor("set number")).isEqualTo(ExportColumn.SET_INDEX.header());
-    assertThat(detector.columnFor("reps")).isEqualTo(ExportColumn.REPS.header());
-    assertThat(detector.columnFor("mood")).isNull();
+    DetectedProfile detected =
+        detector.detect(List.of("Date", " WEIGHT ", "set number", "reps", "mood"));
+    assertThat(detected.columnMap())
+        .containsEntry("Date", ExportColumn.PERFORMED_ON.header())
+        .containsEntry(" WEIGHT ", ExportColumn.WEIGHT_KG.header())
+        .containsEntry("set number", ExportColumn.SET_INDEX.header())
+        .containsEntry("reps", ExportColumn.REPS.header())
+        .doesNotContainKey("mood");
   }
 
   @Test

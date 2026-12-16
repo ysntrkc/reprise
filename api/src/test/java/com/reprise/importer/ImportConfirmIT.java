@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -722,6 +723,66 @@ class ImportConfirmIT extends AbstractIntegrationTest {
             jdbc.queryForObject(
                 "SELECT status FROM workout_sessions WHERE id = ?", String.class, oldSession))
         .isEqualTo("COMPLETED");
+  }
+
+  @Test
+  void should_storeTheMappedSet_when_confirmingThePreview() throws Exception {
+    // Given: an unfamiliar CSV and an explicit map in the file's own header spelling.
+    String csv = "Day, Lift, Kilos, Times\n2026-09-28,Back Squat,60,8\n";
+    String mapping =
+        """
+        {"Day":"performed_on"," Lift":"exercise_name"," Kilos":"weight_kg"," Times":"reps"}
+        """;
+    String preview =
+        mockMvc
+            .perform(
+                multipart("/api/v1/import/sessions")
+                    .file(
+                        new MockMultipartFile(
+                            "file",
+                            "generic.csv",
+                            "text/csv",
+                            csv.getBytes(StandardCharsets.UTF_8)))
+                    .file(
+                        new MockMultipartFile(
+                            "columnMap",
+                            "",
+                            MediaType.APPLICATION_JSON_VALUE,
+                            mapping.getBytes(StandardCharsets.UTF_8)))
+                    .with(authentication(token(mine))))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.needsColumnMap").value(false))
+            .andExpect(jsonPath("$.rowCount").value(1))
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+    assertThat(sessionCount()).isZero();
+    List<SessionExportRow> rows =
+        mapper
+            .readerForListOf(SessionExportRow.class)
+            .readValue(mapper.readTree(preview).get("rows"));
+
+    // When
+    confirm(mine, rows, List.of(new NameDecision("Back Squat", NameAction.LINK, squatId)))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.created").value(1));
+
+    // Then
+    assertThat(
+            jdbc.queryForMap(
+                """
+        SELECT w.performed_on, w.status, e.exercise_id, s.weight_kg, s.reps::integer AS reps
+        FROM workout_sessions w
+        JOIN session_exercises e ON e.session_id = w.id
+        JOIN exercise_sets s ON s.session_exercise_id = e.id
+        WHERE w.user_id = ?
+        """,
+                mine))
+        .containsEntry("performed_on", java.sql.Date.valueOf("2026-09-28"))
+        .containsEntry("status", "COMPLETED")
+        .containsEntry("exercise_id", squatId)
+        .containsEntry("weight_kg", new BigDecimal("60.00"))
+        .containsEntry("reps", 8);
   }
 
   @Test

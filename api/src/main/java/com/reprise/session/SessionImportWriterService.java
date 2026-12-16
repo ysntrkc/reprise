@@ -166,11 +166,9 @@ class SessionImportWriterService implements SessionImportWriter {
    * {@code routineId} is deliberately absent from replace: the link is write-once provenance.
    *
    * <p><b>The place falls back to the one already on the row.</b> A replacement normally means
-   * every field, including the ones it leaves out -- but an imported file carries a place's NAME
-   * and never its id ({@code ImportWriteBuilder}), and place names are deliberately not unique per
-   * owner (V16), so the importer cannot resolve one. A null from it means "not carried", not "clear
-   * it": restoring a backup would otherwise strip the place off every session in it. An importer
-   * that ever does carry an id still wins, because its value is only replaced when absent.
+   * every field, including the ones it leaves out. An imported backup carries a place name rather
+   * than an id, and names are not unique per owner. The importer resolves names for idless sessions
+   * only. Null here means "not carried", not "clear it": restoring a backup must not erase links.
    */
   private static ReplaceSessionRequest asReplace(CreateSessionRequest request, UUID currentPlace) {
     return new ReplaceSessionRequest(
