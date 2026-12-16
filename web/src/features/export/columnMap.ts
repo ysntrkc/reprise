@@ -32,8 +32,16 @@ export const COLUMN_TARGETS: readonly { value: string; label: string }[] = [
 
 const MEASURES = ['weight_kg', 'reps', 'set_duration_seconds', 'distance_km']
 
+const TARGET_VALUES = new Set(COLUMN_TARGETS.map((target) => target.value))
+
+/**
+ * The server's own suggestion for each header, when the picker can show it. The detector also
+ * recognises columns outside SUMMARY (`rest_seconds`, `rpm`) that `CsvColumnMap` refuses, so such a
+ * suggestion starts unchosen: kept, it would read as complete and be sent, then refused.
+ */
 export function initialChoices(columns: readonly ImportColumn[]): string[] {
-  return columns.map((column) => column.mappedColumn ?? UNCHOSEN)
+  return columns.map((column) =>
+    column.mappedColumn != null && TARGET_VALUES.has(column.mappedColumn) ? column.mappedColumn : UNCHOSEN)
 }
 
 export function missingRequirements(choices: readonly string[]): string[] {

@@ -26,9 +26,13 @@ val COLUMN_TARGETS: Map<String, String> =
 
 private val measures = setOf("weight_kg", "reps", "set_duration_seconds", "distance_km")
 
+/**
+ * The server's suggestion for each header, when the picker can show it. The detector also knows
+ * columns outside SUMMARY (`rest_seconds`, `rpm`) that CsvColumnMap refuses, so those start unchosen.
+ */
 fun initialChoices(columns: List<ImportColumnPreview>): List<String> =
     columns.map {
-        it.mappedColumn ?: UNCHOSEN_COLUMN
+        it.mappedColumn?.takeIf(COLUMN_TARGETS::containsKey) ?: UNCHOSEN_COLUMN
     }
 
 fun missingRequirements(choices: List<String>): List<String> =

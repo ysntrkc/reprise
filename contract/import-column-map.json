@@ -27,6 +27,15 @@
         { "header": "Kilos", "samples": [], "mappedColumn": "weight_kg" }
       ],
       "expected": ["performed_on", "", "weight_kg"]
+    },
+    {
+      "name": "a suggestion the picker cannot show starts unchosen, so it is never sent",
+      "columns": [
+        { "header": "date", "samples": [], "mappedColumn": "performed_on" },
+        { "header": "rest", "samples": [], "mappedColumn": "rest_seconds" },
+        { "header": "cadence", "samples": [], "mappedColumn": "rpm" }
+      ],
+      "expected": ["performed_on", "", ""]
     }
   ],
   "toColumnMap": [
