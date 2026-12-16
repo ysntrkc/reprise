@@ -10,6 +10,26 @@ only when you tap.
 
 ## [Unreleased]
 
+## [0.7.0] — 2026-12-16
+
+Muscle recovery, import from any CSV, and a fix for two phones editing at the same moment.
+
+- **Recovery map**: Train shows which muscles have recovered and what to train today, and Stats ▸
+  Recovery has a front and back body map with each muscle's state, time since you trained it and
+  its volume over the last seven days. It is worked out on the phone, offline. The PWA has the same
+  card and map.
+- **Import any CSV**: a file whose columns the importer does not recognise opens a column-map step
+  first, where you say which column is the date, the exercise and the measures. The Fitness
+  Antrenman Takibi spreadsheet imports once saved as CSV. Both clients.
+- **Background limits on Xiaomi, Redmi and POCO phones**: when sync or a reminder runs late, Train
+  offers to open the autostart and battery settings once; Settings ▸ Reminders keeps the shortcut.
+- **Two devices, one millisecond**: each push now carries its own id, so another device's edit with
+  the same timestamp is shown as a conflict instead of being taken for your own.
+- **Assisted sets add zero volume** everywhere: in the session totals, the max-volume record and
+  the server's progression charts. They still count as working sets.
+- **Server and MCP**: symptom entries can be edited and deleted over REST, and assistants get
+  `update_symptom` and `delete_symptom` (preview first, offered only to a token with both symptom scopes).
+
 ## [0.6.0] — 2026-12-09
 
 The first release from the public repository.
@@ -69,5 +89,6 @@ The first Android release.
 - **Sync** with the server and the PWA; when two devices changed the same thing, you choose which
   copy to keep.
 
-[Unreleased]: https://github.com/ysntrkc/reprise/compare/android-v0.6.0...HEAD
+[Unreleased]: https://github.com/ysntrkc/reprise/compare/android-v0.7.0...HEAD
+[0.7.0]: https://github.com/ysntrkc/reprise/releases/tag/android-v0.7.0
 [0.6.0]: https://github.com/ysntrkc/reprise/releases/tag/android-v0.6.0

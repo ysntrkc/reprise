@@ -611,7 +611,10 @@ session loads stays short. Each entry is the rule for one area of `web/src`.
   profile's columns). Preview stays off until a date, an exercise name and one measure are mapped,
   each column once; a duplicate marks both pickers and is never sent. Preview posts the same file
   again with `columnMap` as a JSON part (`importClient.preview`), and a server refusal shows through
-  the ordinary problem path with the choices kept. Sessions ARE mirrored,
+  the ordinary problem path with the choices kept. Focus moves to the map's title when it opens and
+  to the preview's summary when a mapped preview replaces it. A finished import is final, as on
+  Android: foreign rows carry no session id, so **Import history** and **Edit column map** stay off
+  once the result shows, and a new import starts from the file picker. Sessions ARE mirrored,
   so `ImportPreview` awaits `pullAfterWrite` after a successful confirm, exactly as the
   custom-exercise call sites do — the same division holds here: the client module calls no sync
   function, the call site does.
@@ -750,7 +753,8 @@ session loads stays short. Each entry is the rule for one area of `web/src`.
   catalogue's names. No endpoint and no MCP tool.
 - `features/recovery/` (sub-project 61c) uses the same mirror, eligible sets and 17 muscles as
   balance. The pure rule takes the device clock; `useRecovery.ts` reads the session, exercise and
-  sync metadata tables together, with no endpoint or MCP tool.
+  sync metadata tables together, with no endpoint or MCP tool, and re-reads the clock every minute
+  so an open screen ages without a write, as Android's does.
   - Today shows up to four Recovered chips, the rule's suggestions with a "not trained lately"
     note where applicable, and a link to the map. It hides the card if no session was completed in
     the past 28 days. When the card is present, the first routine in Today's existing order is

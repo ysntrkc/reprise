@@ -100,7 +100,7 @@ screens. The features build on each other in this order, which is also the order
 | F-10 | Progression analysis | Per-exercise time series, five metrics, change percentages |
 | F-11 | Personal records | Derived on read from session history (max weight, max reps, max volume, estimated 1RM, max duration, max distance); nothing is stored |
 | F-12 | Export | CSV, JSON and PDF output |
-| F-13 | Import | CSV or JSON upload, exercise-matching preview, write only after confirmation; imported sessions are completed unless the file says draft |
+| F-13 | Import | CSV or JSON upload (Reprise's own files, Strong, Hevy, the Fitness Antrenman Takibi sheet saved as CSV, or any CSV through a column map), exercise-matching preview, write only after confirmation; imported sessions are completed unless the file says draft |
 | F-14 | Body measurements | Weight, body-fat percentage and circumferences, time series |
 | F-15 | Symptom diary | Region, severity, description, issues, session reminder, severity chart, and CSV/JSON/PDF export |
 | F-16 | Reminder notifications | Weekly day-and-time Web Push reminders (`ReminderJob`, VAPID + RFC 8291 `aes128gcm`), per-device subscription and Settings → Reminders; the Android app raises the same weekly reminder as a local notification |
@@ -281,6 +281,13 @@ the outbox are not counted yet, and the screen says how many.
 - As a user, I can always type a different load; the prescription is a starting value, not a rack constraint.
 
 *Acceptance criteria:* LINEAR, DOUBLE, PYRAMID and TIME rules derive from the routine target (PYRAMID from per-set rep targets); the previous session is judged against its own frozen target; three consecutive misses at the same base deload; the frozen draft target never changes when history changes; no rule, ad-hoc entry or unreadable history prevents a session from opening. The cases in [`contract/progression.json`](../contract/progression.json) pin these rules for both clients.
+
+#### Recovery map (F-22)
+
+- As a user opening Train, I want to see which muscles have recovered and what to train today, without a connection.
+- As a user, I want a body map that shows each muscle's state, how long ago I trained it and its volume over the last seven days.
+
+*Acceptance criteria:* the estimate is computed on the device from completed sessions in the mirror and the device clock; no endpoint or MCP tool serves it. Balance's sets count: completed working, drop and failure sets, never warm-ups or cardio. A primary muscle takes a set's full share and a secondary one half. Effort comes from RIR, or `10 − RPE` when RIR is absent: 1 at a reserve of 1 or less, 0.8 below 4, 0.5 from 4, and 0.8 when neither is logged. Each session's load on a muscle saturates as `1 − exp(−stimulus / 6)` and halves every 48 h (chest, lats, middle and lower back, quadriceps, hamstrings, glutes) or 36 h (the rest); sessions from the last seven days are summed and capped at 1. Below 0.25 is Recovered, below 0.6 Recovering, otherwise Fatigued, and each state carries a label and pattern, never colour alone. Up to three Recovered muscles are suggested: those not trained in 28 days first, then fewest hard sets in seven days, then canonical order. The Train card is hidden when no session was completed in the last 28 days. Seven-day volume follows BR-14, so an assisted set adds zero. The cases in [`contract/recovery.json`](../contract/recovery.json) pin these rules for both clients. A strength (retention) estimate after time off is not part of F-22.
 
 #### Health modules (F-14, F-15, F-17)
 

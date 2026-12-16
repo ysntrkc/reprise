@@ -22,13 +22,14 @@ Log sets, reps, weight and cardio with no signal; everything syncs when the conn
 and when two devices changed the same thing, you choose which copy to keep. **Hosted accounts at
 [app.reprise.fyi](https://app.reprise.fyi) are invite-only**; anyone can run their own instance.
 
-## Latest Android release: 0.6.0
+## Latest Android release: 0.7.0
 
-- **Predictive back that looks right.** The screen you are leaving shrinks as a solid card over the
-  dimmed screen beneath it, and switching tabs cross-fades instead of overlapping two screens.
-- **Full-screen exercise pictures.** Tap a picture to open it full screen and swipe between them,
-  on Android and in the web app.
-- **Every catalogue exercise names its source** (free-exercise-db or wger) on its detail screen.
+- **Recovery map.** Train shows which muscles have recovered and what to train today; Stats ▸
+  Recovery colours a front and back body map by state, worked out offline on the phone.
+- **Import any CSV.** A file the importer does not recognise opens a column-map step, on Android
+  and in the web app.
+- **Background limits on Xiaomi phones.** When sync or a reminder runs late, Train offers to open
+  the autostart and battery settings.
 
 Earlier versions: [CHANGELOG.md](CHANGELOG.md). Every release is a signed APK on the
 [Releases](https://github.com/ysntrkc/reprise/releases) page.
@@ -67,9 +68,11 @@ Earlier versions: [CHANGELOG.md](CHANGELOG.md). Every release is a signed APK on
 **Progress, body and health**
 - History-derived progression suggestions with the reason shown, personal records, per-exercise
   progression charts and weekly muscle balance.
+- A muscle recovery map with what to train today, estimated offline from your sessions.
 - Body measurements with a trend.
 - A private symptom diary; its free text is encrypted on the server.
-- CSV, JSON and PDF export, import with a preview, a full data archive and account deletion.
+- CSV, JSON and PDF export; import from Reprise, Strong, Hevy or any CSV through a column map, with
+  a preview before anything is written; a full data archive and account deletion.
 
 **AI assistants (MCP)**
 - An MCP server over the same REST API, with scoped access: read tools, write tools that preview
