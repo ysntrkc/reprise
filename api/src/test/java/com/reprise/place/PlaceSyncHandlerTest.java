@@ -287,7 +287,7 @@ class PlaceSyncHandlerTest {
   void should_reportMalformed_when_upsertPayloadIsNull() {
     // given: a malformed push — UPSERT without a payload is not a version disagreement
     Mutation malformed =
-        new Mutation(SyncEntityType.PLACE, SyncOperation.UPSERT, PLACE_ID, 1, null, null);
+        new Mutation(SyncEntityType.PLACE, SyncOperation.UPSERT, PLACE_ID, 1, null, null, null);
 
     // when
     MutationOutcome outcome = handler.apply(USER, malformed);
@@ -309,7 +309,8 @@ class PlaceSyncHandlerTest {
             PLACE_ID,
             1,
             CLIENT_UPDATED_AT,
-            MAPPER.createArrayNode());
+            MAPPER.createArrayNode(),
+            null);
 
     // when
     MutationOutcome outcome = handler.apply(USER, malformed);
@@ -595,7 +596,8 @@ class PlaceSyncHandlerTest {
         PLACE_ID,
         baseVersion,
         CLIENT_UPDATED_AT,
-        payload);
+        payload,
+        null);
   }
 
   private static Mutation upsert(Integer baseVersion, String name, boolean archived) {

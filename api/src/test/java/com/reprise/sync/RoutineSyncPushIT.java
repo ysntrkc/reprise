@@ -116,7 +116,8 @@ class RoutineSyncPushIT extends AbstractIntegrationTest {
                     routine,
                     0,
                     Instant.parse("2026-08-21T07:00:00Z"),
-                    payload)));
+                    payload,
+                    null)));
     assertThat(syncService.push(user, update).applied()).containsExactly(routine);
 
     // when: the same update arrives again
@@ -222,7 +223,8 @@ class RoutineSyncPushIT extends AbstractIntegrationTest {
             routine,
             1,
             Instant.parse("2026-08-21T06:00:00Z"),
-            payload);
+            payload,
+            null);
 
     // when: the applier runs a real REQUIRES_NEW transaction and commits it
     MutationOutcome outcome = applier.applyInOwnTransaction(user, mutation);
@@ -251,7 +253,8 @@ class RoutineSyncPushIT extends AbstractIntegrationTest {
             routine,
             1,
             Instant.parse("2026-08-21T06:00:00Z"),
-            payload);
+            payload,
+            null);
 
     // when
     MutationOutcome outcome = applier.applyInOwnTransaction(user, mutation);
@@ -273,7 +276,8 @@ class RoutineSyncPushIT extends AbstractIntegrationTest {
             routine,
             1,
             Instant.parse("2026-08-21T06:00:00Z"),
-            objectMapper.createArrayNode());
+            objectMapper.createArrayNode(),
+            null);
 
     // when
     MutationOutcome outcome = applier.applyInOwnTransaction(user, mutation);
@@ -309,7 +313,8 @@ class RoutineSyncPushIT extends AbstractIntegrationTest {
             routine,
             null,
             Instant.parse("2026-08-21T06:00:00Z"),
-            payload);
+            payload,
+            null);
 
     // when: the applier runs a real REQUIRES_NEW transaction and commits it
     MutationOutcome outcome = applier.applyInOwnTransaction(user, mutation);
@@ -493,7 +498,8 @@ class RoutineSyncPushIT extends AbstractIntegrationTest {
         routine,
         baseVersion,
         Instant.parse("2026-09-30T08:00:00Z"),
-        payload);
+        payload,
+        null);
   }
 
   private UUID insertUser(String prefix) {
@@ -557,7 +563,8 @@ class RoutineSyncPushIT extends AbstractIntegrationTest {
         routineId,
         baseVersion,
         Instant.parse("2026-08-21T06:00:00Z"),
-        payload);
+        payload,
+        null);
   }
 
   private Mutation deleteMutation(UUID routineId, int baseVersion) {
@@ -567,6 +574,7 @@ class RoutineSyncPushIT extends AbstractIntegrationTest {
         routineId,
         baseVersion,
         Instant.parse("2026-08-21T06:00:00Z"),
+        null,
         null);
   }
 
@@ -583,7 +591,8 @@ class RoutineSyncPushIT extends AbstractIntegrationTest {
             routineId,
             null,
             Instant.parse("2026-08-21T06:00:00Z"),
-            payload);
+            payload,
+            null);
     return new PushRequest(UuidV7.generate(), List.of(mutation));
   }
 }

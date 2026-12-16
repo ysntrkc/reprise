@@ -76,7 +76,7 @@ class RoutineShareAcceptor {
     CreateRoutineRequest request =
         new CreateRoutineRequest(
             UuidV7.generate(), routine.getName(), routine.getDescription(), null, null, copied);
-    RoutineDetailResponse copy = routineService.create(userId, request);
+    RoutineDetailResponse copy = routineService.create(userId, request, null);
     record(share, userId, now);
     return new AcceptedShareResponse(copy.id());
   }

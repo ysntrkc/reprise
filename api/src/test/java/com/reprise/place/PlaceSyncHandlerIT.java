@@ -65,7 +65,7 @@ class PlaceSyncHandlerIT extends AbstractIntegrationTest {
   private Mutation upsert(UUID entityId, Integer baseVersion, Map<String, Object> payload) {
     JsonNode node = MAPPER.valueToTree(payload);
     return new Mutation(
-        SyncEntityType.PLACE, SyncOperation.UPSERT, entityId, baseVersion, NOW, node);
+        SyncEntityType.PLACE, SyncOperation.UPSERT, entityId, baseVersion, NOW, node, null);
   }
 
   @Test

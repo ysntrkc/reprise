@@ -69,7 +69,7 @@ class RoutineDuplicateIT extends AbstractIntegrationTest {
         """
                 .formatted(id),
             CreateRoutineRequest.class);
-    routineService.create(owner, request);
+    routineService.create(owner, request, null);
     var copy = routineService.duplicate(owner, id);
     entityManager.clear();
     assertThat(
@@ -120,7 +120,8 @@ class RoutineDuplicateIT extends AbstractIntegrationTest {
             "Chest and triceps",
             insertPlace(owner, "Gym"),
             Instant.parse("2026-08-01T00:00:00Z"),
-            List.of(entry(original, null, "Sled Push", (short) 0, new BigDecimal("60.00")))));
+            List.of(entry(original, null, "Sled Push", (short) 0, new BigDecimal("60.00")))),
+        null);
 
     // when
     RoutineDetailResponse response = routineService.duplicate(owner, sourceId);
@@ -154,7 +155,7 @@ class RoutineDuplicateIT extends AbstractIntegrationTest {
     // given: a routine with a version and an updated_at already set by its own creation
     UUID owner = insertUser("routine-duplicate-source-untouched@example.com");
     UUID sourceId = UuidV7.generate();
-    routineService.create(owner, minimal(sourceId, "Leg Day"));
+    routineService.create(owner, minimal(sourceId, "Leg Day"), null);
     entityManager.clear();
     int versionBefore = version(sourceId);
     Instant updatedAtBefore = updatedAt(sourceId);
@@ -185,7 +186,8 @@ class RoutineDuplicateIT extends AbstractIntegrationTest {
             null,
             List.of(
                 entry(first, null, "Chin Up", (short) 0),
-                entry(second, null, "Face Pull", (short) 1))));
+                entry(second, null, "Face Pull", (short) 1))),
+        null);
 
     // when
     RoutineDetailResponse response = routineService.duplicate(owner, sourceId);
@@ -221,7 +223,8 @@ class RoutineDuplicateIT extends AbstractIntegrationTest {
             null,
             List.of(
                 entry(kept, null, "Sled Push", (short) 0),
-                entry(dropped, null, "Farmer Carry", (short) 1))));
+                entry(dropped, null, "Farmer Carry", (short) 1))),
+        null);
     routineService.replace(
         owner,
         sourceId,
@@ -233,7 +236,8 @@ class RoutineDuplicateIT extends AbstractIntegrationTest {
             null,
             null,
             List.of(entry(kept, null, "Sled Push", (short) 0)),
-            null));
+            null),
+        null);
 
     // when
     RoutineDetailResponse response = routineService.duplicate(owner, sourceId);
@@ -253,7 +257,7 @@ class RoutineDuplicateIT extends AbstractIntegrationTest {
     UUID owner = insertUser("routine-duplicate-owner@example.com");
     UUID stranger = insertUser("routine-duplicate-stranger@example.com");
     UUID sourceId = UuidV7.generate();
-    routineService.create(stranger, minimal(sourceId, "Their Day"));
+    routineService.create(stranger, minimal(sourceId, "Their Day"), null);
 
     // when / then
     assertThatThrownBy(() -> routineService.duplicate(owner, sourceId))

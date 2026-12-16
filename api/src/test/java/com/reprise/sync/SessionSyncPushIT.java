@@ -123,6 +123,7 @@ class SessionSyncPushIT extends AbstractIntegrationTest {
                     session,
                     null,
                     Instant.parse("2026-08-21T07:00:00Z"),
+                    null,
                     null)));
 
     // when
@@ -279,7 +280,8 @@ class SessionSyncPushIT extends AbstractIntegrationTest {
             session,
             1,
             Instant.parse("2026-08-21T06:00:00Z"),
-            payload);
+            payload,
+            null);
 
     // when: the applier runs a real REQUIRES_NEW transaction and commits it
     MutationOutcome outcome = applier.applyInOwnTransaction(user, mutation);
@@ -310,7 +312,8 @@ class SessionSyncPushIT extends AbstractIntegrationTest {
             session,
             1,
             Instant.parse("2026-08-21T06:00:00Z"),
-            payload);
+            payload,
+            null);
 
     // when
     MutationOutcome outcome = applier.applyInOwnTransaction(user, mutation);
@@ -332,7 +335,8 @@ class SessionSyncPushIT extends AbstractIntegrationTest {
             session,
             1,
             Instant.parse("2026-08-21T06:00:00Z"),
-            objectMapper.createArrayNode());
+            objectMapper.createArrayNode(),
+            null);
 
     // when
     MutationOutcome outcome = applier.applyInOwnTransaction(user, mutation);
@@ -364,7 +368,8 @@ class SessionSyncPushIT extends AbstractIntegrationTest {
             session,
             null,
             Instant.parse("2026-08-21T06:00:00Z"),
-            payload);
+            payload,
+            null);
 
     // when: the applier runs a real REQUIRES_NEW transaction and commits it
     MutationOutcome outcome = applier.applyInOwnTransaction(user, mutation);
@@ -467,7 +472,8 @@ class SessionSyncPushIT extends AbstractIntegrationTest {
             session,
             null,
             Instant.parse("2026-08-21T06:00:00Z"),
-            payload);
+            payload,
+            null);
 
     // when: the applier runs a real REQUIRES_NEW transaction and commits it
     MutationOutcome outcome = applier.applyInOwnTransaction(user, mutation);
@@ -818,7 +824,8 @@ class SessionSyncPushIT extends AbstractIntegrationTest {
         session,
         baseVersion,
         Instant.parse("2026-09-30T08:00:00Z"),
-        payload);
+        payload,
+        null);
   }
 
   private MutationRequest pushMutation(UUID session, ObjectNode payload) {
@@ -828,7 +835,8 @@ class SessionSyncPushIT extends AbstractIntegrationTest {
         session,
         null,
         Instant.parse("2026-09-30T08:00:00Z"),
-        payload);
+        payload,
+        null);
   }
 
   private UUID insertLiveExercise(UUID sessionId) {
@@ -936,7 +944,8 @@ class SessionSyncPushIT extends AbstractIntegrationTest {
         sessionId,
         baseVersion,
         Instant.parse("2026-08-21T06:00:00Z"),
-        payload);
+        payload,
+        null);
   }
 
   private Mutation deleteMutation(UUID sessionId, int baseVersion) {
@@ -946,6 +955,7 @@ class SessionSyncPushIT extends AbstractIntegrationTest {
         sessionId,
         baseVersion,
         Instant.parse("2026-08-21T06:00:00Z"),
+        null,
         null);
   }
 
@@ -962,7 +972,8 @@ class SessionSyncPushIT extends AbstractIntegrationTest {
             sessionId,
             null,
             Instant.parse("2026-08-21T06:00:00Z"),
-            payload);
+            payload,
+            null);
     return new PushRequest(UuidV7.generate(), List.of(mutation));
   }
 }

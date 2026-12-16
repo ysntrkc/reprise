@@ -23,7 +23,7 @@ class SymptomRestWriter {
   SymptomEntryResponse create(UUID userId, CreateSymptomEntryRequest request) {
     try {
       return mapper.entryResponse(
-          service.createEntry(userId, request.toPayload(), clock.instant()));
+          service.createEntry(userId, request.toPayload(), clock.instant(), null));
     } catch (UnresolvedSymptomReferenceException e) {
       throw unresolvedReference();
     }
@@ -45,7 +45,7 @@ class SymptomRestWriter {
 
   void delete(UUID userId, UUID id, int ifMatch) {
     try {
-      service.deleteEntry(userId, id, ifMatch, clock.instant());
+      service.deleteEntry(userId, id, ifMatch, clock.instant(), null);
     } catch (SymptomWriteRefusalException e) {
       throw missingEntry();
     }

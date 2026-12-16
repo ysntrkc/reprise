@@ -95,7 +95,8 @@ class LastValuesIT extends AbstractIntegrationTest {
             null,
             null,
             null,
-            exercises));
+            exercises),
+        null);
   }
 
   private static SessionExerciseFields exercise(

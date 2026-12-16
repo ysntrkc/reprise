@@ -93,7 +93,8 @@ class SymptomIssueSyncHandlerTest {
             ID,
             null,
             CLIENT_TIME,
-            MAPPER.valueToTree(map));
+            MAPPER.valueToTree(map),
+            null);
 
     // When
     MutationOutcome outcome = handler.apply(USER, mutation);
@@ -350,11 +351,12 @@ class SymptomIssueSyncHandlerTest {
         ID,
         version,
         CLIENT_TIME,
-        MAPPER.valueToTree(payload));
+        MAPPER.valueToTree(payload),
+        null);
   }
 
   private static Mutation delete(Integer version) {
     return new Mutation(
-        SyncEntityType.SYMPTOM_ISSUE, SyncOperation.DELETE, ID, version, CLIENT_TIME, null);
+        SyncEntityType.SYMPTOM_ISSUE, SyncOperation.DELETE, ID, version, CLIENT_TIME, null, null);
   }
 }

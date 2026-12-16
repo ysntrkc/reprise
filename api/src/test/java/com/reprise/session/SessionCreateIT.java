@@ -127,7 +127,8 @@ class SessionCreateIT extends AbstractIntegrationTest {
                         catalogue,
                         null,
                         (short) 2,
-                        List.of(set(squatSetTwoId, (short) 9), set(squatSetOneId, (short) 1))))));
+                        List.of(set(squatSetTwoId, (short) 9), set(squatSetOneId, (short) 1))))),
+            null);
 
     // then: the session row — a fresh version, and DRAFT because status was left absent
     Map<String, Object> session =
@@ -176,11 +177,11 @@ class SessionCreateIT extends AbstractIntegrationTest {
     // given: the same id twice, as a client retrying a request whose response it never saw
     UUID owner = insertUser("session-create-dup@example.com");
     UUID sessionId = UuidV7.generate();
-    workoutSessionService.create(owner, minimal(sessionId));
+    workoutSessionService.create(owner, minimal(sessionId), null);
 
     // when / then: 409 rather than the advice's generic conflict — proof that the constant in
     // SessionFieldWriter is the name PostgreSQL and Hibernate really report
-    assertThatThrownBy(() -> workoutSessionService.create(owner, minimal(sessionId)))
+    assertThatThrownBy(() -> workoutSessionService.create(owner, minimal(sessionId), null))
         .isInstanceOf(DuplicateResourceException.class);
   }
 
@@ -212,7 +213,8 @@ class SessionCreateIT extends AbstractIntegrationTest {
                         null,
                         List.of(
                             exercise(sharedId, null, "Sled Push", (short) 0, List.of()),
-                            exercise(sharedId, null, "Farmer Carry", (short) 1, List.of())))));
+                            exercise(sharedId, null, "Farmer Carry", (short) 1, List.of()))),
+                    null));
 
     // then: a 400 naming the repeat, not the 409 a re-used primary key would otherwise answer
     assertThat(thrown)
@@ -273,7 +275,8 @@ class SessionCreateIT extends AbstractIntegrationTest {
                         (short) 0,
                         List.of(
                             rated(rpeSetId, (short) 0, null, new BigDecimal("8.5")),
-                            rated(rirSetId, (short) 1, new BigDecimal("2.5"), null))))));
+                            rated(rirSetId, (short) 1, new BigDecimal("2.5"), null))))),
+            null);
 
     // then: each rating landed in its own column, with the other left null
     List<Map<String, Object>> sets =
@@ -381,7 +384,8 @@ class SessionCreateIT extends AbstractIntegrationTest {
                         null,
                         null,
                         null,
-                        List.of()))));
+                        List.of()))),
+            null);
 
     // then: the stored columns carry both values
     Map<String, Object> firstRow =
@@ -454,7 +458,8 @@ class SessionCreateIT extends AbstractIntegrationTest {
                         45,
                         (short) 90,
                         null,
-                        List.of()))));
+                        List.of()))),
+            null);
 
     // then: the stored columns carry all five, read by name through jdbc
     assertThat(
@@ -530,7 +535,8 @@ class SessionCreateIT extends AbstractIntegrationTest {
                 null,
                 null,
                 null,
-                List.of(exercise(entryId, null, "Bench Press", (short) 0, List.of()))));
+                List.of(exercise(entryId, null, "Bench Press", (short) 0, List.of()))),
+            null);
 
     // then: every target column is null, read by name
     Map<String, Object> stored =
@@ -582,7 +588,8 @@ class SessionCreateIT extends AbstractIntegrationTest {
                 null,
                 routineId,
                 null,
-                List.of()));
+                List.of()),
+            null);
 
     // then: the response carries it
     assertThat(response.routineId()).isEqualTo(routineId);
@@ -626,7 +633,8 @@ class SessionCreateIT extends AbstractIntegrationTest {
                         null,
                         strangersRoutine,
                         null,
-                        List.of())));
+                        List.of()),
+                    null));
 
     // then: a field violation naming routineId, not the 404 the routine lookup raised
     assertThat(thrown)
@@ -667,7 +675,8 @@ class SessionCreateIT extends AbstractIntegrationTest {
                 null,
                 routineId,
                 null,
-                List.of()));
+                List.of()),
+            null);
 
     // when: it is replaced by a payload that cannot name a routine at all
     workoutSessionService.replace(
@@ -685,7 +694,8 @@ class SessionCreateIT extends AbstractIntegrationTest {
             null,
             null,
             List.of(),
-            null));
+            null),
+        null);
 
     // then: the link survives — it is provenance, and an offline edit must not blank it
     assertThat(

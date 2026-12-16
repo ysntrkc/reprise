@@ -60,15 +60,4 @@ public record MutationRequest(
                     + " DTO, so this boundary is deliberately untyped.")
         JsonNode payload,
     @Schema(description = "Client-generated UUIDv7 for this mutation payload; reused on retry")
-        UUID mutationId) {
-
-  public MutationRequest(
-      SyncEntityType entityType,
-      SyncOperation operation,
-      UUID entityId,
-      Integer baseVersion,
-      Instant clientUpdatedAt,
-      JsonNode payload) {
-    this(entityType, operation, entityId, baseVersion, clientUpdatedAt, payload, null);
-  }
-}
+        UUID mutationId) {}

@@ -41,7 +41,7 @@ class SymptomServiceIT extends AbstractIntegrationTest {
 
     // When/Then
     assertThatThrownBy(
-            () -> service.createEntry(caller, entry(entryId, foreign, null, null), CLIENT_AT))
+            () -> service.createEntry(caller, entry(entryId, foreign, null, null), CLIENT_AT, null))
         .isInstanceOf(UnresolvedSymptomReferenceException.class);
     assertNoEntry(entryId);
   }
@@ -56,7 +56,7 @@ class SymptomServiceIT extends AbstractIntegrationTest {
 
     // When/Then
     assertThatThrownBy(
-            () -> service.createEntry(caller, entry(entryId, null, foreign, null), CLIENT_AT))
+            () -> service.createEntry(caller, entry(entryId, null, foreign, null), CLIENT_AT, null))
         .isInstanceOf(UnresolvedSymptomReferenceException.class);
     assertNoEntry(entryId);
   }
@@ -67,12 +67,14 @@ class SymptomServiceIT extends AbstractIntegrationTest {
     UUID caller = fixture.user().id();
     UUID other = fixture.user().id();
     UUID foreign =
-        service.createIssue(other, issue(UuidV7.generate(), "Other issue"), CLIENT_AT).getId();
+        service
+            .createIssue(other, issue(UuidV7.generate(), "Other issue"), CLIENT_AT, null)
+            .getId();
     UUID entryId = UuidV7.generate();
 
     // When/Then
     assertThatThrownBy(
-            () -> service.createEntry(caller, entry(entryId, null, null, foreign), CLIENT_AT))
+            () -> service.createEntry(caller, entry(entryId, null, null, foreign), CLIENT_AT, null))
         .isInstanceOf(UnresolvedSymptomReferenceException.class);
     assertNoEntry(entryId);
   }
@@ -84,7 +86,7 @@ class SymptomServiceIT extends AbstractIntegrationTest {
     UUID sessionId = fixture.session(caller, DAY).id();
     UUID exerciseId = exercise(caller, "Old lift");
     UUID issueId =
-        service.createIssue(caller, issue(UuidV7.generate(), "Old issue"), CLIENT_AT).getId();
+        service.createIssue(caller, issue(UuidV7.generate(), "Old issue"), CLIENT_AT, null).getId();
     jdbc.update("UPDATE workout_sessions SET deleted_at = ? WHERE id = ?", DELETED_AT, sessionId);
     jdbc.update("UPDATE exercises SET deleted_at = ? WHERE id = ?", DELETED_AT, exerciseId);
     jdbc.update("UPDATE symptom_issues SET deleted_at = ? WHERE id = ?", DELETED_AT, issueId);
@@ -92,7 +94,7 @@ class SymptomServiceIT extends AbstractIntegrationTest {
     UUID entryId = UuidV7.generate();
 
     // When
-    service.createEntry(caller, entry(entryId, sessionId, exerciseId, issueId), CLIENT_AT);
+    service.createEntry(caller, entry(entryId, sessionId, exerciseId, issueId), CLIENT_AT, null);
 
     // Then: the three links remain in their named database columns.
     assertThat(
@@ -113,9 +115,9 @@ class SymptomServiceIT extends AbstractIntegrationTest {
     UUID caller = fixture.user().id();
     UUID other = fixture.user().id();
     SymptomIssue foreignIssue =
-        service.createIssue(other, issue(UuidV7.generate(), "Private issue"), CLIENT_AT);
+        service.createIssue(other, issue(UuidV7.generate(), "Private issue"), CLIENT_AT, null);
     SymptomEntry foreignEntry =
-        service.createEntry(other, entry(UuidV7.generate(), null, null, null), CLIENT_AT);
+        service.createEntry(other, entry(UuidV7.generate(), null, null, null), CLIENT_AT, null);
 
     // When/Then: none of the four operations changes the other owner's rows.
     assertForbidden(
@@ -125,11 +127,12 @@ class SymptomServiceIT extends AbstractIntegrationTest {
                 foreignEntry.getId(),
                 foreignEntry.getVersion(),
                 entry(foreignEntry.getId(), null, null, null),
-                CLIENT_AT));
+                CLIENT_AT,
+                null));
     assertForbidden(
         () ->
             service.deleteEntry(
-                caller, foreignEntry.getId(), foreignEntry.getVersion(), CLIENT_AT));
+                caller, foreignEntry.getId(), foreignEntry.getVersion(), CLIENT_AT, null));
     assertForbidden(
         () ->
             service.updateIssue(
@@ -137,11 +140,12 @@ class SymptomServiceIT extends AbstractIntegrationTest {
                 foreignIssue.getId(),
                 foreignIssue.getVersion(),
                 issue(foreignIssue.getId(), "Changed"),
-                CLIENT_AT));
+                CLIENT_AT,
+                null));
     assertForbidden(
         () ->
             service.deleteIssue(
-                caller, foreignIssue.getId(), foreignIssue.getVersion(), CLIENT_AT));
+                caller, foreignIssue.getId(), foreignIssue.getVersion(), CLIENT_AT, null));
     assertThat(
             jdbc.queryForObject(
                 "SELECT deleted_at FROM symptom_entries WHERE id = ?",
@@ -160,9 +164,11 @@ class SymptomServiceIT extends AbstractIntegrationTest {
   void should_updateAndSoftDeleteBothTypes_withoutClearingADeletedIssueLink() {
     // Given
     UUID caller = fixture.user().id();
-    SymptomIssue issue = service.createIssue(caller, issue(UuidV7.generate(), "Knee"), CLIENT_AT);
+    SymptomIssue issue =
+        service.createIssue(caller, issue(UuidV7.generate(), "Knee"), CLIENT_AT, null);
     SymptomEntry entry =
-        service.createEntry(caller, entry(UuidV7.generate(), null, null, issue.getId()), CLIENT_AT);
+        service.createEntry(
+            caller, entry(UuidV7.generate(), null, null, issue.getId()), CLIENT_AT, null);
 
     // When
     SymptomIssue changedIssue =
@@ -171,16 +177,18 @@ class SymptomServiceIT extends AbstractIntegrationTest {
             issue.getId(),
             issue.getVersion(),
             issue(issue.getId(), "Knee improving"),
-            CLIENT_AT);
+            CLIENT_AT,
+            null);
     SymptomEntry changedEntry =
         service.updateEntry(
             caller,
             entry.getId(),
             entry.getVersion(),
             entry(entry.getId(), null, null, issue.getId()),
-            CLIENT_AT);
-    service.deleteIssue(caller, issue.getId(), changedIssue.getVersion(), CLIENT_AT);
-    service.deleteEntry(caller, entry.getId(), changedEntry.getVersion(), CLIENT_AT);
+            CLIENT_AT,
+            null);
+    service.deleteIssue(caller, issue.getId(), changedIssue.getVersion(), CLIENT_AT, null);
+    service.deleteEntry(caller, entry.getId(), changedEntry.getVersion(), CLIENT_AT, null);
 
     // Then
     assertThat(

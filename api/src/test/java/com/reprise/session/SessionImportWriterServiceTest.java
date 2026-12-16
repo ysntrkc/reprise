@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
@@ -100,9 +101,9 @@ class SessionImportWriterServiceTest {
     assertThat(outcome).isEqualTo(ImportOutcome.UPDATED);
     ArgumentCaptor<ReplaceSessionRequest> replaced =
         ArgumentCaptor.forClass(ReplaceSessionRequest.class);
-    verify(writer).replace(eq(USER), eq(SESSION), eq(3), replaced.capture());
+    verify(writer).replace(eq(USER), eq(SESSION), eq(3), replaced.capture(), isNull());
     assertThat(replaced.getValue().placeId()).isEqualTo(PLACE);
-    verify(writer, never()).create(any(), any());
+    verify(writer, never()).create(any(), any(), isNull());
   }
 
   @Test
@@ -118,8 +119,8 @@ class SessionImportWriterServiceTest {
     // Then: the client's own id is kept -- a client mints ids offline, and an unknown one is its
     // to keep
     assertThat(outcome).isEqualTo(ImportOutcome.CREATED);
-    verify(writer).create(USER, request((short) 7));
-    verify(writer, never()).replace(any(), any(), anyInt(), any());
+    verify(writer).create(USER, request((short) 7), null);
+    verify(writer, never()).replace(any(), any(), anyInt(), any(), isNull());
   }
 
   @Test
@@ -138,7 +139,7 @@ class SessionImportWriterServiceTest {
     assertThat(outcome).isEqualTo(ImportOutcome.CREATED);
     ArgumentCaptor<CreateSessionRequest> created =
         ArgumentCaptor.forClass(CreateSessionRequest.class);
-    verify(writer).create(eq(USER), created.capture());
+    verify(writer).create(eq(USER), created.capture(), isNull());
     assertThat(created.getValue().id()).isNull();
     assertThat(created.getValue().performedOn()).isEqualTo(LocalDate.of(2026, 6, 1));
   }
@@ -148,7 +149,9 @@ class SessionImportWriterServiceTest {
     // Given: the caller's own live session, and a writer that refuses the replace for BR-03
     given(ownership.ownSessionIds(eq(USER), any())).willReturn(List.of(SESSION));
     given(reader.get(USER, SESSION)).willReturn(existing(PLACE));
-    doThrow(new ReopenWindowClosedException()).when(writer).replace(any(), any(), anyInt(), any());
+    doThrow(new ReopenWindowClosedException())
+        .when(writer)
+        .replace(any(), any(), anyInt(), any(), isNull());
 
     // When / Then: the 422 says which day, and that nothing was imported
     assertThatThrownBy(() -> service.upsert(USER, request((short) 7)))
@@ -246,7 +249,7 @@ class SessionImportWriterServiceTest {
     // Then
     assertThat(zero).isEqualTo(ImportOutcome.CREATED);
     assertThat(unset).isEqualTo(ImportOutcome.CREATED);
-    verify(writer, org.mockito.Mockito.times(2)).create(eq(USER), any());
+    verify(writer, org.mockito.Mockito.times(2)).create(eq(USER), any(), isNull());
   }
 
   @Test
@@ -260,7 +263,7 @@ class SessionImportWriterServiceTest {
 
     // Then
     assertThat(outcome).isEqualTo(ImportOutcome.UPDATED);
-    verify(writer).replace(eq(USER), eq(SESSION), eq(3), any());
+    verify(writer).replace(eq(USER), eq(SESSION), eq(3), any(), isNull());
   }
 
   private static CreateSessionRequest withSet(Short reps, Short targetRest) {

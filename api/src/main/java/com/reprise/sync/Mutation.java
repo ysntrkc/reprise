@@ -21,15 +21,4 @@ public record Mutation(
     Integer baseVersion,
     Instant clientUpdatedAt,
     JsonNode payload,
-    UUID mutationId) {
-
-  public Mutation(
-      SyncEntityType entityType,
-      SyncOperation operation,
-      UUID entityId,
-      Integer baseVersion,
-      Instant clientUpdatedAt,
-      JsonNode payload) {
-    this(entityType, operation, entityId, baseVersion, clientUpdatedAt, payload, null);
-  }
-}
+    UUID mutationId) {}

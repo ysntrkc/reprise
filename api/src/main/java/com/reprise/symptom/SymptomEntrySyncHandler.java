@@ -148,7 +148,8 @@ class SymptomEntrySyncHandler implements SyncHandler {
         ConflictReason.DELETED,
         row.getVersion(),
         symptomMapper.entry(row),
-        row.getClientStampVersion());
+        row.getClientStampVersion(),
+        null);
   }
 
   private SymptomEntryPayload bind(Mutation mutation) {

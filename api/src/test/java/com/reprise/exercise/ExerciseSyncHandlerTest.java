@@ -60,7 +60,8 @@ class ExerciseSyncHandlerTest {
             CATALOGUE_ROW,
             1,
             Instant.parse("2026-08-24T00:00:00Z"),
-            MAPPER.createObjectNode());
+            MAPPER.createObjectNode(),
+            null);
 
     // when
     MutationOutcome outcome = handler.apply(USER, upsert);

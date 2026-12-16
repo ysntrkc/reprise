@@ -52,7 +52,7 @@ class SessionImportWriterService implements SessionImportWriter {
       replace(userId, request, current);
       return ImportOutcome.UPDATED;
     }
-    writer.create(userId, freeOfATakenId(request));
+    writer.create(userId, freeOfATakenId(request), null);
     return ImportOutcome.CREATED;
   }
 
@@ -64,7 +64,7 @@ class SessionImportWriterService implements SessionImportWriter {
   private void replace(UUID userId, CreateSessionRequest request, WorkoutSessionResponse current) {
     try {
       writer.replace(
-          userId, request.id(), current.version(), asReplace(request, current.placeId()));
+          userId, request.id(), current.version(), asReplace(request, current.placeId()), null);
     } catch (ReopenWindowClosedException refused) {
       throw new BusinessRuleException(
           "Session "

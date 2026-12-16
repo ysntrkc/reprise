@@ -127,7 +127,8 @@ class SymptomDecryptionFailureIT extends AbstractIntegrationTest {
                     : Map.of(
                         "occurredOn", "2026-09-20",
                         "bodyRegion", "KNEE_LEFT",
-                        "severity", 4)));
+                        "severity", 4)),
+            null);
 
     // When
     String body =

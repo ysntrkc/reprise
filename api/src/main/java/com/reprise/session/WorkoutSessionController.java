@@ -170,7 +170,7 @@ class WorkoutSessionController {
       @AuthenticationPrincipal CurrentUser currentUser,
       @Valid @RequestBody CreateSessionRequest request) {
     WorkoutSessionResponse created =
-        workoutSessionService.create(CurrentUser.require(currentUser).userId(), request);
+        workoutSessionService.create(CurrentUser.require(currentUser).userId(), request, null);
     return ResponseEntity.created(URI.create("/api/v1/workout-sessions/" + created.id()))
         .body(created);
   }
@@ -182,7 +182,7 @@ class WorkoutSessionController {
       @RequestHeader(value = HttpHeaders.IF_MATCH, required = false) Integer ifMatch,
       @Valid @RequestBody ReplaceSessionRequest request) {
     return workoutSessionService.replace(
-        CurrentUser.require(currentUser).userId(), id, requireIfMatch(ifMatch), request);
+        CurrentUser.require(currentUser).userId(), id, requireIfMatch(ifMatch), request, null);
   }
 
   @PatchMapping("/{id}")

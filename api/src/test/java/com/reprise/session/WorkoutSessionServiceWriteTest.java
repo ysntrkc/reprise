@@ -162,7 +162,7 @@ class WorkoutSessionServiceWriteTest {
     // when
     Throwable thrown =
         catchThrowable(
-            () -> service.replace(USER, SESSION, STORED_VERSION, replaceRequest(List.of())));
+            () -> service.replace(USER, SESSION, STORED_VERSION, replaceRequest(List.of()), null));
 
     // then
     assertThat(thrown).isInstanceOf(ResourceNotFoundException.class);
@@ -179,7 +179,9 @@ class WorkoutSessionServiceWriteTest {
     // when
     Throwable thrown =
         catchThrowable(
-            () -> service.replace(USER, SESSION, STORED_VERSION - 1, replaceRequest(List.of())));
+            () ->
+                service.replace(
+                    USER, SESSION, STORED_VERSION - 1, replaceRequest(List.of()), null));
 
     // then: 409 carrying the version the client must re-read, not the record itself
     assertThat(thrown).isInstanceOf(VersionConflictException.class);
@@ -196,7 +198,8 @@ class WorkoutSessionServiceWriteTest {
     assertThat(
             catchThrowable(
                 () ->
-                    service.replace(USER, SESSION, STORED_VERSION + 1, replaceRequest(List.of()))))
+                    service.replace(
+                        USER, SESSION, STORED_VERSION + 1, replaceRequest(List.of()), null)))
         .isInstanceOf(VersionConflictException.class);
     assertNothingWritten();
   }
@@ -210,7 +213,9 @@ class WorkoutSessionServiceWriteTest {
     // when
     Throwable thrown =
         catchThrowable(
-            () -> service.replace(USER, SESSION, STORED_VERSION - 1, replaceRequest(malformed)));
+            () ->
+                service.replace(
+                    USER, SESSION, STORED_VERSION - 1, replaceRequest(malformed), null));
 
     // then: the conflict wins — a stale client has to re-read anyway
     assertThat(thrown).isInstanceOf(VersionConflictException.class);
@@ -235,7 +240,8 @@ class WorkoutSessionServiceWriteTest {
                     replaceRequest(
                         List.of(
                             entry(FIRST, SQUAT, null, (short) 0, List.of()),
-                            entry(SECOND, null, null, (short) 1, List.of())))));
+                            entry(SECOND, null, null, (short) 1, List.of()))),
+                    null));
 
     // then
     assertThat(thrown)
@@ -264,7 +270,7 @@ class WorkoutSessionServiceWriteTest {
 
     // when
     Throwable thrown =
-        catchThrowable(() -> service.replace(USER, SESSION, STORED_VERSION, request));
+        catchThrowable(() -> service.replace(USER, SESSION, STORED_VERSION, request, null));
 
     // then
     assertThat(thrown).isInstanceOf(BusinessRuleException.class);
@@ -282,7 +288,7 @@ class WorkoutSessionServiceWriteTest {
 
     // when
     Throwable thrown =
-        catchThrowable(() -> service.replace(USER, SESSION, 0, replaceRequest(List.of())));
+        catchThrowable(() -> service.replace(USER, SESSION, 0, replaceRequest(List.of()), null));
 
     // then: refused before the lock and before any write
     assertThat(thrown).isInstanceOf(ReopenWindowClosedException.class);
@@ -301,7 +307,8 @@ class WorkoutSessionServiceWriteTest {
                 USER,
                 SESSION,
                 STORED_VERSION,
-                replaceRequest(List.of(entry(FIRST, null, null, (short) 0, List.of())))));
+                replaceRequest(List.of(entry(FIRST, null, null, (short) 0, List.of()))),
+                null));
 
     // then
     verifyNoInteractions(resolver);
@@ -328,7 +335,7 @@ class WorkoutSessionServiceWriteTest {
     // when
     Throwable thrown =
         catchThrowable(
-            () -> service.replace(USER, SESSION, STORED_VERSION, replaceRequest(entries)));
+            () -> service.replace(USER, SESSION, STORED_VERSION, replaceRequest(entries), null));
 
     // then: refused before the visibility query, the reconciler, or any repository write
     assertThat(thrown).isInstanceOf(PlaceLinkException.class);
@@ -349,7 +356,7 @@ class WorkoutSessionServiceWriteTest {
     when(workoutSessionRepository.saveAndFlush(session)).thenReturn(session);
 
     // when
-    service.replace(USER, SESSION, STORED_VERSION, replaceRequest(entries));
+    service.replace(USER, SESSION, STORED_VERSION, replaceRequest(entries), null);
 
     // then: visibility, then the session locked, then the children reconciled, then flushed — the
     // lock is the first write action, so it does not depend on the reconciler's own writes staying
@@ -373,7 +380,7 @@ class WorkoutSessionServiceWriteTest {
     // when
     Throwable thrown =
         catchThrowable(
-            () -> service.replace(USER, SESSION, STORED_VERSION, replaceRequest(entries)));
+            () -> service.replace(USER, SESSION, STORED_VERSION, replaceRequest(entries), null));
 
     // then
     verifyNoInteractions(reconciler);
@@ -395,7 +402,7 @@ class WorkoutSessionServiceWriteTest {
     when(workoutSessionRepository.saveAndFlush(session)).thenReturn(session);
 
     // when
-    service.replace(USER, SESSION, STORED_VERSION, replaceRequest(sent));
+    service.replace(USER, SESSION, STORED_VERSION, replaceRequest(sent), null);
 
     // then
     verify(reconciler).reconcile(eq(SESSION), eq(dense), eq(NOW), any());
@@ -429,7 +436,8 @@ class WorkoutSessionServiceWriteTest {
             "Felt strong",
             CLIENT_UPDATED_AT,
             List.of(),
-            null));
+            null),
+        null);
 
     // then: the client's own mutation time is stored as sent
     verify(session).setPerformedOn(LocalDate.parse("2026-08-15"));
@@ -467,7 +475,7 @@ class WorkoutSessionServiceWriteTest {
             null);
 
     // when
-    service.replace(USER, SESSION, STORED_VERSION, request);
+    service.replace(USER, SESSION, STORED_VERSION, request, null);
 
     // then
     verify(session).setPlaceId(null);
@@ -487,7 +495,7 @@ class WorkoutSessionServiceWriteTest {
     when(workoutSessionRepository.saveAndFlush(session)).thenReturn(session);
 
     // when
-    service.replace(USER, SESSION, STORED_VERSION, replaceRequest(List.of()));
+    service.replace(USER, SESSION, STORED_VERSION, replaceRequest(List.of()), null);
 
     // then
     verify(session).setStatus(SessionStatus.DRAFT);
@@ -503,7 +511,7 @@ class WorkoutSessionServiceWriteTest {
     when(workoutSessionRepository.saveAndFlush(session)).thenReturn(session);
 
     // when
-    service.replace(USER, SESSION, STORED_VERSION, replaceRequest(List.of()));
+    service.replace(USER, SESSION, STORED_VERSION, replaceRequest(List.of()), null);
 
     // then
     verify(entityManager).lock(session, LockModeType.PESSIMISTIC_FORCE_INCREMENT);
@@ -534,7 +542,7 @@ class WorkoutSessionServiceWriteTest {
         .thenReturn(expected);
 
     // when / then
-    assertThat(service.replace(USER, SESSION, STORED_VERSION, replaceRequest(List.of())))
+    assertThat(service.replace(USER, SESSION, STORED_VERSION, replaceRequest(List.of()), null))
         .isSameAs(expected);
   }
 
@@ -1112,9 +1120,11 @@ class WorkoutSessionServiceWriteTest {
 
     // when / then: requireIdentified, requireDistinctIds, requireVisible, then the exercise- and
     // set-level dense order joined in one call — whichever route the entries arrived on
-    assertAppliesTheFixedRuleChain(entries, () -> service.create(USER, createRequest(entries)));
     assertAppliesTheFixedRuleChain(
-        entries, () -> service.replace(USER, SESSION, STORED_VERSION, replaceRequest(entries)));
+        entries, () -> service.create(USER, createRequest(entries), null));
+    assertAppliesTheFixedRuleChain(
+        entries,
+        () -> service.replace(USER, SESSION, STORED_VERSION, replaceRequest(entries), null));
 
     // and: BR-02 outranks every exercise rule on both routes — a payload failing both must fail as
     // BR-02 and never reach SessionPayloadRules at all
@@ -1136,7 +1146,8 @@ class WorkoutSessionServiceWriteTest {
                             null,
                             null,
                             CLIENT_UPDATED_AT,
-                            malformed))))
+                            malformed),
+                        null)))
         .isInstanceOf(BusinessRuleException.class);
     assertThat(
             catchThrowable(
@@ -1156,7 +1167,8 @@ class WorkoutSessionServiceWriteTest {
                             null,
                             CLIENT_UPDATED_AT,
                             malformed,
-                            null))))
+                            null),
+                        null)))
         .isInstanceOf(BusinessRuleException.class);
   }
 

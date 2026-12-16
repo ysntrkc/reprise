@@ -107,7 +107,8 @@ class SymptomEntrySyncHandlerTest {
             ID,
             null,
             CLIENT_TIME,
-            MAPPER.valueToTree(map));
+            MAPPER.valueToTree(map),
+            null);
 
     // When
     MutationOutcome outcome = handler.apply(USER, mutation);
@@ -301,7 +302,7 @@ class SymptomEntrySyncHandlerTest {
   void should_reportMalformed_when_upsertPayloadIsMissingOrMalformed() {
     Mutation missing =
         new Mutation(
-            SyncEntityType.SYMPTOM_ENTRY, SyncOperation.UPSERT, ID, null, CLIENT_TIME, null);
+            SyncEntityType.SYMPTOM_ENTRY, SyncOperation.UPSERT, ID, null, CLIENT_TIME, null, null);
     assertThat(handler.apply(USER, missing).reason()).isEqualTo(ConflictReason.MALFORMED);
 
     Mutation bad =
@@ -311,7 +312,8 @@ class SymptomEntrySyncHandlerTest {
             ID,
             null,
             CLIENT_TIME,
-            MAPPER.valueToTree("not-an-object"));
+            MAPPER.valueToTree("not-an-object"),
+            null);
     assertThat(handler.apply(USER, bad).reason()).isEqualTo(ConflictReason.MALFORMED);
   }
 
@@ -347,11 +349,12 @@ class SymptomEntrySyncHandlerTest {
         ID,
         version,
         CLIENT_TIME,
-        MAPPER.valueToTree(map));
+        MAPPER.valueToTree(map),
+        null);
   }
 
   private static Mutation delete(Integer version) {
     return new Mutation(
-        SyncEntityType.SYMPTOM_ENTRY, SyncOperation.DELETE, ID, version, CLIENT_TIME, null);
+        SyncEntityType.SYMPTOM_ENTRY, SyncOperation.DELETE, ID, version, CLIENT_TIME, null, null);
   }
 }

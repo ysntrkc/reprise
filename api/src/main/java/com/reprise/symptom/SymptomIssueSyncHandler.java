@@ -148,7 +148,8 @@ class SymptomIssueSyncHandler implements SyncHandler {
         ConflictReason.DELETED,
         row.getVersion(),
         symptomMapper.issue(row),
-        row.getClientStampVersion());
+        row.getClientStampVersion(),
+        null);
   }
 
   private SymptomIssuePayload bind(Mutation mutation) {

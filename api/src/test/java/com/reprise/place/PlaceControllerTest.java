@@ -2,6 +2,7 @@ package com.reprise.place;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -98,7 +99,7 @@ class PlaceControllerTest {
   @Test
   void should_return201WithLocation_when_aPlaceIsCreated() throws Exception {
     UUID id = UuidV7.generate();
-    given(service.create(eq(USER), any()))
+    given(service.create(eq(USER), any(), isNull(), eq(false), isNull()))
         .willReturn(
             new PlaceResponse(id, "Iron Vault", false, PlaceMode.INFERRED, null, 0, NOW, null));
 
@@ -121,7 +122,7 @@ class PlaceControllerTest {
   @Test
   void should_acceptModeAndEquipment_when_creatingAnAlreadyDescribedPlace() throws Exception {
     UUID id = UuidV7.generate();
-    given(service.create(eq(USER), any()))
+    given(service.create(eq(USER), any(), isNull(), eq(false), isNull()))
         .willReturn(
             new PlaceResponse(id, "Iron Vault", false, PlaceMode.DESCRIBED, null, 0, NOW, null));
 
@@ -140,7 +141,10 @@ class PlaceControllerTest {
         .create(
             eq(USER),
             org.mockito.ArgumentMatchers.<CreatePlaceRequest>argThat(
-                request -> "DESCRIBED".equals(request.mode()) && request.equipment().size() == 1));
+                request -> "DESCRIBED".equals(request.mode()) && request.equipment().size() == 1),
+            isNull(),
+            eq(false),
+            isNull());
   }
 
   /**
@@ -164,7 +168,7 @@ class PlaceControllerTest {
                         + "[{\"kind\":\"BARBELL\",\"mode\":\"COUNT\",\"baseKg\":20,"
                         + "\"implementCount\":1,\"plates\":[{\"sizeKg\":20,\"count\":101}]}]}"))
         .andExpect(status().isBadRequest());
-    verify(service, never()).create(any(), any());
+    verify(service, never()).create(any(), any(), isNull(), eq(false), isNull());
   }
 
   @Test
@@ -175,12 +179,12 @@ class PlaceControllerTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"id\":\"" + UuidV7.generate() + "\",\"name\":\"   \"}"))
         .andExpect(status().isBadRequest());
-    verify(service, never()).create(any(), any());
+    verify(service, never()).create(any(), any(), isNull(), eq(false), isNull());
   }
 
   @Test
   void should_return200_when_updatingAPlace() throws Exception {
-    given(service.update(eq(USER), eq(PLACE), eq(0), any()))
+    given(service.update(eq(USER), eq(PLACE), eq(0), any(), isNull(), isNull()))
         .willReturn(
             new PlaceResponse(PLACE, "Iron Vault", false, PlaceMode.INFERRED, null, 1, NOW, NOW));
 
@@ -216,7 +220,7 @@ class PlaceControllerTest {
                         + "[{\"kind\":\"BARBELL\",\"mode\":\"COUNT\",\"baseKg\":20,"
                         + "\"implementCount\":1,\"plates\":[{\"sizeKg\":20,\"count\":101}]}]}"))
         .andExpect(status().isBadRequest());
-    verify(service, never()).update(any(), any(), any(Integer.class), any());
+    verify(service, never()).update(any(), any(), any(Integer.class), any(), isNull(), isNull());
   }
 
   @Test
@@ -228,13 +232,13 @@ class PlaceControllerTest {
                 .content("{\"name\":\"Iron Vault\"}"))
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.detail").value("If-Match header is required"));
-    verify(service, never()).update(any(), any(), any(Integer.class), any());
+    verify(service, never()).update(any(), any(), any(Integer.class), any(), isNull(), isNull());
   }
 
   @Test
   void should_return409_when_theIfMatchDisagrees() throws Exception {
     // given: the service is what raises the 409 — the controller never compares versions itself
-    given(service.update(eq(USER), eq(PLACE), eq(0), any()))
+    given(service.update(eq(USER), eq(PLACE), eq(0), any(), isNull(), isNull()))
         .willThrow(new VersionConflictException("Place has changed", 3));
 
     // when / then
@@ -259,7 +263,7 @@ class PlaceControllerTest {
   @Test
   void should_return404_when_thePlaceBelongsToAnotherUser() throws Exception {
     // given: never a distinguishable refusal — see the class javadoc above
-    given(service.update(eq(USER), eq(PLACE), eq(0), any()))
+    given(service.update(eq(USER), eq(PLACE), eq(0), any(), isNull(), isNull()))
         .willThrow(new ResourceNotFoundException("Place not found"));
 
     // when / then
@@ -288,7 +292,7 @@ class PlaceControllerTest {
                 .content("{\"id\":\"" + UuidV7.generate() + "\",\"name\":\"Gym\"}"))
         .andExpect(status().isForbidden());
     verify(service, never()).list(any());
-    verify(service, never()).create(any(), any());
+    verify(service, never()).create(any(), any(), isNull(), eq(false), isNull());
   }
 
   @org.junit.jupiter.params.ParameterizedTest
@@ -301,7 +305,8 @@ class PlaceControllerTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"name\":\"Gym\",\"nativeEquipmentVersion\":" + marker + "}"))
         .andExpect(status().isBadRequest());
-    verify(service, never()).update(any(), any(), org.mockito.ArgumentMatchers.anyInt(), any());
+    verify(service, never())
+        .update(any(), any(), org.mockito.ArgumentMatchers.anyInt(), any(), isNull(), isNull());
   }
 
   @Test
@@ -337,6 +342,7 @@ class PlaceControllerTest {
                     "{\"name\":\"Gym\",\"equipment\":[null],\"nativeEquipmentVersion\":1,"
                         + "\"removeNativeEquipment\":[{\"kind\":\"BARBELL\",\"unit\":\"lb\"}]}"))
         .andExpect(status().isBadRequest());
-    verify(service, never()).update(any(), any(), org.mockito.ArgumentMatchers.anyInt(), any());
+    verify(service, never())
+        .update(any(), any(), org.mockito.ArgumentMatchers.anyInt(), any(), isNull(), isNull());
   }
 }

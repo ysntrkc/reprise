@@ -93,7 +93,8 @@ class RoutineDeleteIT extends AbstractIntegrationTest {
             insertPlace(owner, "Gym"),
             null,
             List.of(
-                entry(first, "Sled Push", (short) 0), entry(second, "Farmer Carry", (short) 1))));
+                entry(first, "Sled Push", (short) 0), entry(second, "Farmer Carry", (short) 1))),
+        null);
 
     // when
     routineService.delete(owner, routineId, version(routineId));
@@ -139,16 +140,13 @@ class RoutineDeleteIT extends AbstractIntegrationTest {
             null,
             null,
             null,
-            List.of(entry(UuidV7.generate(), "Lift", (short) 0))));
+            List.of(entry(UuidV7.generate(), "Lift", (short) 0))),
+        null);
     routineService.create(
         owner,
         new CreateRoutineRequest(
-            survivor,
-            "Survivor",
-            null,
-            null,
-            null,
-            List.of(entry(theirChild, "Carry", (short) 0))));
+            survivor, "Survivor", null, null, null, List.of(entry(theirChild, "Carry", (short) 0))),
+        null);
 
     // when
     routineService.delete(owner, doomed, version(doomed));
@@ -177,13 +175,15 @@ class RoutineDeleteIT extends AbstractIntegrationTest {
             null,
             null,
             null,
-            List.of(entry(kept, "Chin Up", (short) 0), entry(dropped, "Face Pull", (short) 1))));
+            List.of(entry(kept, "Chin Up", (short) 0), entry(dropped, "Face Pull", (short) 1))),
+        null);
     routineService.replace(
         owner,
         routineId,
         version(routineId),
         new ReplaceRoutineRequest(
-            "Pull Day", null, null, null, null, List.of(entry(kept, "Chin Up", (short) 0)), null));
+            "Pull Day", null, null, null, null, List.of(entry(kept, "Chin Up", (short) 0)), null),
+        null);
     entityManager.clear();
     Instant droppedAt = deletedAt("routine_exercises", dropped);
 
@@ -202,7 +202,7 @@ class RoutineDeleteIT extends AbstractIntegrationTest {
     // the contract a column assertion cannot state
     UUID owner = insertUser("routine-delete-gone@example.com");
     UUID routineId = UuidV7.generate();
-    routineService.create(owner, minimal(routineId, "Mobility"));
+    routineService.create(owner, minimal(routineId, "Mobility"), null);
 
     // when
     routineService.delete(owner, routineId, version(routineId));
@@ -224,12 +224,13 @@ class RoutineDeleteIT extends AbstractIntegrationTest {
     // given: a routine already written once, so its version has moved past what the client holds
     UUID owner = insertUser("routine-delete-stale@example.com");
     UUID routineId = UuidV7.generate();
-    routineService.create(owner, minimal(routineId, "Mobility"));
+    routineService.create(owner, minimal(routineId, "Mobility"), null);
     routineService.replace(
         owner,
         routineId,
         version(routineId),
-        new ReplaceRoutineRequest("Mobility II", null, null, null, null, List.of(), null));
+        new ReplaceRoutineRequest("Mobility II", null, null, null, null, List.of(), null),
+        null);
     int current = version(routineId);
 
     // when / then: the version on the wire is read from the row rather than from a constant, so a
@@ -261,7 +262,7 @@ class RoutineDeleteIT extends AbstractIntegrationTest {
     // given
     UUID owner = insertUser("routine-delete-version@example.com");
     UUID routineId = UuidV7.generate();
-    routineService.create(owner, minimal(routineId, "Mobility"));
+    routineService.create(owner, minimal(routineId, "Mobility"), null);
     int held = version(routineId);
 
     // when

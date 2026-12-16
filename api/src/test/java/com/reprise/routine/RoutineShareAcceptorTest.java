@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -265,7 +266,7 @@ class RoutineShareAcceptorTest {
     // Then
     assertThat(second.routineId()).isNotEqualTo(first.routineId());
     var requests = ArgumentCaptor.forClass(CreateRoutineRequest.class);
-    verify(routineService, times(2)).create(eq(RECIPIENT), requests.capture());
+    verify(routineService, times(2)).create(eq(RECIPIENT), requests.capture(), isNull());
     assertThat(requests.getAllValues().get(1).exercises().getFirst().id())
         .isNotEqualTo(requests.getAllValues().getFirst().exercises().getFirst().id());
     var acceptances = ArgumentCaptor.forClass(RoutineShare.class);
@@ -367,7 +368,7 @@ class RoutineShareAcceptorTest {
     when(entries.findByRoutineIdAndDeletedAtIsNullOrderByOrderIndexAsc(routine.getId()))
         .thenReturn(List.of());
     when(exercises.describe(OWNER, List.of())).thenReturn(Map.of());
-    when(routineService.create(eq(RECIPIENT), any()))
+    when(routineService.create(eq(RECIPIENT), any(), isNull()))
         .thenThrow(new IllegalStateException("failed"));
     // When / Then
     assertThatThrownBy(() -> acceptor.acceptByToken(RECIPIENT, TOKEN))
@@ -400,7 +401,7 @@ class RoutineShareAcceptorTest {
     when(entries.findByRoutineIdAndDeletedAtIsNullOrderByOrderIndexAsc(routine.getId()))
         .thenReturn(rows);
     when(exercises.describe(eq(OWNER), any())).thenReturn(described);
-    when(routineService.create(eq(RECIPIENT), any()))
+    when(routineService.create(eq(RECIPIENT), any(), isNull()))
         .thenAnswer(
             invocation -> {
               CreateRoutineRequest request = invocation.getArgument(1);
@@ -420,7 +421,7 @@ class RoutineShareAcceptorTest {
 
   private CreateRoutineRequest createdRequest() {
     var captured = ArgumentCaptor.forClass(CreateRoutineRequest.class);
-    verify(routineService).create(eq(RECIPIENT), captured.capture());
+    verify(routineService).create(eq(RECIPIENT), captured.capture(), isNull());
     return captured.getValue();
   }
 

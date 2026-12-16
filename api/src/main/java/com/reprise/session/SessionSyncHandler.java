@@ -208,7 +208,8 @@ class SessionSyncHandler implements SyncHandler {
               ConflictReason.DELETED,
               row.getVersion(),
               sessions.assembleIncludingTombstoned(row),
-              row.getClientStampVersion()));
+              row.getClientStampVersion(),
+              null));
     }
     return Optional.empty();
   }

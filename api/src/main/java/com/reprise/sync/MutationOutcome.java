@@ -34,12 +34,7 @@ public record MutationOutcome(
 
   public static MutationOutcome conflict(
       ConflictReason reason, Integer serverVersion, Object serverPayload) {
-    return conflict(reason, serverVersion, serverPayload, null);
-  }
-
-  public static MutationOutcome conflict(
-      ConflictReason reason, Integer serverVersion, Object serverPayload, Integer stampVersion) {
-    return conflict(reason, serverVersion, serverPayload, stampVersion, null);
+    return conflict(reason, serverVersion, serverPayload, null, null);
   }
 
   public static MutationOutcome conflict(

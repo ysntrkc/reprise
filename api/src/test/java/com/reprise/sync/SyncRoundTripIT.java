@@ -322,7 +322,8 @@ class SyncRoundTripIT extends AbstractIntegrationTest {
         sessionId,
         null,
         CLIENT_TIME,
-        sessionPayload(setId));
+        sessionPayload(setId),
+        null);
   }
 
   private MutationRequest replace(UUID sessionId, int baseVersion) {
@@ -332,7 +333,8 @@ class SyncRoundTripIT extends AbstractIntegrationTest {
         sessionId,
         baseVersion,
         CLIENT_TIME,
-        sessionPayload(UuidV7.generate()));
+        sessionPayload(UuidV7.generate()),
+        null);
   }
 
   private ObjectNode sessionPayload(UUID setId) {

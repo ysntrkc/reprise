@@ -140,7 +140,7 @@ class WorkoutSessionServiceCreateTest {
     CreateSessionRequest request = request(List.of(entry(FIRST, null, null, (short) 0, List.of())));
 
     // when
-    Throwable thrown = catchThrowable(() -> service.create(USER, request));
+    Throwable thrown = catchThrowable(() -> service.create(USER, request, null));
 
     // then: a 400 naming the offending index, and nothing written
     assertThat(thrown)
@@ -160,7 +160,7 @@ class WorkoutSessionServiceCreateTest {
                 entry(FIRST, BENCH, null, (short) 1, List.of())));
 
     // when
-    Throwable thrown = catchThrowable(() -> service.create(USER, request));
+    Throwable thrown = catchThrowable(() -> service.create(USER, request, null));
 
     // then
     assertThat(thrown).isInstanceOf(InvalidRequestException.class);
@@ -190,7 +190,7 @@ class WorkoutSessionServiceCreateTest {
             List.of());
 
     // when
-    Throwable thrown = catchThrowable(() -> service.create(USER, request));
+    Throwable thrown = catchThrowable(() -> service.create(USER, request, null));
 
     // then: a business-rule violation, not a malformed request — 422, not 400 — and nothing
     // written
@@ -207,7 +207,7 @@ class WorkoutSessionServiceCreateTest {
     stubWriteThrough(entries);
 
     // when
-    service.create(USER, request(entries));
+    service.create(USER, request(entries), null);
 
     // then: the caller's own id and the entries as sent, before either table is touched
     InOrder ordered = inOrder(resolver, workoutSessionRepository, reconciler);
@@ -231,7 +231,7 @@ class WorkoutSessionServiceCreateTest {
 
     try (MockedStatic<SessionPayloadRules> rules = mockStatic(SessionPayloadRules.class)) {
       // when
-      service.create(USER, request(entries));
+      service.create(USER, request(entries), null);
 
       // then: requireIdentified, then requireDistinctIds — both static and both over the raw
       // entries — then the resolver's own chain: visibility, then the exercise- and set-level
@@ -257,7 +257,7 @@ class WorkoutSessionServiceCreateTest {
         .thenAnswer(invocation -> invocation.getArgument(1));
 
     // when
-    service.create(USER, request(List.of()));
+    service.create(USER, request(List.of()), null);
 
     // then: the client's id survives the boundary, the owner is the caller and never the payload
     verify(workoutSessionRepository).saveAndFlush(sessionCaptor.capture());
@@ -277,7 +277,7 @@ class WorkoutSessionServiceCreateTest {
     stubWriteThrough(List.of());
 
     // when
-    service.create(USER, request(List.of()));
+    service.create(USER, request(List.of()), null);
 
     // then
     verify(workoutSessionRepository).saveAndFlush(sessionCaptor.capture());
@@ -297,7 +297,7 @@ class WorkoutSessionServiceCreateTest {
     stubWriteThrough(entries);
 
     // when
-    service.create(USER, request(entries));
+    service.create(USER, request(entries), null);
 
     // then
     verify(reconciler).reconcile(eq(SESSION), entriesCaptor.capture(), eq(NOW), any());
@@ -332,7 +332,7 @@ class WorkoutSessionServiceCreateTest {
     when(reconciler.reconcile(eq(SESSION), anyList(), any(), any())).thenReturn(List.of());
 
     // when
-    service.create(USER, request(sent));
+    service.create(USER, request(sent), null);
 
     // then
     verify(reconciler).reconcile(eq(SESSION), entriesCaptor.capture(), eq(NOW), any());
@@ -387,7 +387,7 @@ class WorkoutSessionServiceCreateTest {
         .thenReturn(expected);
 
     // when / then
-    assertThat(service.create(USER, request(entries))).isSameAs(expected);
+    assertThat(service.create(USER, request(entries), null)).isSameAs(expected);
   }
 
   @Test
@@ -396,7 +396,7 @@ class WorkoutSessionServiceCreateTest {
     stubWriteThrough(List.of());
 
     // when
-    service.create(USER, request(List.of()));
+    service.create(USER, request(List.of()), null);
 
     // then: no round trip for a session with no children to load sets for
     verifyNoInteractions(exerciseSetRepository);
@@ -412,7 +412,7 @@ class WorkoutSessionServiceCreateTest {
         .thenThrow(violationOf("workout_sessions_pkey"));
 
     // when / then
-    assertThat(catchThrowable(() -> service.create(USER, request(List.of()))))
+    assertThat(catchThrowable(() -> service.create(USER, request(List.of()), null)))
         .isInstanceOf(DuplicateResourceException.class);
   }
 
@@ -424,7 +424,7 @@ class WorkoutSessionServiceCreateTest {
         .thenThrow(violationOf("fk_sessions_user"));
 
     // when / then
-    assertThat(catchThrowable(() -> service.create(USER, request(List.of()))))
+    assertThat(catchThrowable(() -> service.create(USER, request(List.of()), null)))
         .isInstanceOf(DataIntegrityViolationException.class)
         .isNotInstanceOf(DuplicateResourceException.class);
   }

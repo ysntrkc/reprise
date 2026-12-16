@@ -5,6 +5,7 @@ import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -128,9 +129,9 @@ class CsvSessionParser {
   private record Sink(
       List<SessionExportRow> rows, List<Integer> rowLines, List<ImportProblem> problems) {}
 
-  /** Waits for later rows to contribute their notes to the same exercise block. */
+  /** One expanded set, held back until every row of its exercise block has given its note. */
   private record FitnessSet(
-      Map<String, String> cells, int line, StringJoiner blockNotes, String sourceDuration) {}
+      Map<String, String> cells, int line, ForeignExerciseBlocks.Block block, String duration) {}
 
   /** What reading a dialect's file carries from one record to the next. */
   private static final class Walk {
@@ -139,6 +140,7 @@ class CsvSessionParser {
     private final ForeignExerciseBlocks blocks = new ForeignExerciseBlocks();
     private final List<ImportNotice> notices = new ArrayList<>();
     private final List<FitnessSet> fitnessSets = new ArrayList<>();
+    private final Map<ForeignExerciseBlocks.Block, StringJoiner> blockNotes = new HashMap<>();
 
     private void checkExpansion(Map<String, String> cells, String note, int count) {
       fitnessCellChars += count * cells.values().stream().mapToLong(String::length).sum();
@@ -208,20 +210,26 @@ class CsvSessionParser {
       if (sets.first() > 0) {
         set.put(ExportColumn.SET_INDEX.header(), String.valueOf(sets.first() + i));
       }
-      StringJoiner notes = walk.blocks.numberFitnessSet(set, i == 0 ? note : null);
-      walk.fitnessSets.add(new FitnessSet(set, line, notes, i == 0 ? duration : null));
+      ForeignExerciseBlocks.Block block = walk.blocks.number(set);
+      if (i == 0 && note != null) {
+        walk.blockNotes
+            .computeIfAbsent(block, ignored -> new StringJoiner(FitnessSheetDialect.NOTE_SEPARATOR))
+            .add(note);
+      }
+      walk.fitnessSets.add(new FitnessSet(set, line, block, i == 0 ? duration : null));
     }
   }
 
   private static void finishFitnessSets(Walk walk, Sink sink) {
-    Set<StringJoiner> written = new HashSet<>();
+    Set<ForeignExerciseBlocks.Block> written = new HashSet<>();
     for (FitnessSet set : walk.fitnessSets) {
       // The builder reads an exercise's note from its first row. Do not echo long notes per set.
-      if (set.blockNotes().length() > 0 && written.add(set.blockNotes())) {
-        set.cells().put(ExportColumn.EXERCISE_NOTE.header(), set.blockNotes().toString());
+      StringJoiner notes = walk.blockNotes.get(set.block());
+      if (notes != null && written.add(set.block())) {
+        set.cells().put(ExportColumn.EXERCISE_NOTE.header(), notes.toString());
       }
       SessionExportRow row = append(set.cells(), set.line(), sink);
-      FitnessSheetDialect.durationNotice(set.sourceDuration(), row, set.line())
+      FitnessSheetDialect.durationNotice(set.duration(), row, set.line())
           .ifPresent(walk.notices::add);
     }
   }

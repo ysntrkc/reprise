@@ -53,7 +53,8 @@ class PlaceController {
   ResponseEntity<PlaceResponse> create(
       @AuthenticationPrincipal CurrentUser currentUser,
       @Valid @RequestBody CreatePlaceRequest request) {
-    PlaceResponse created = placeService.create(CurrentUser.require(currentUser).userId(), request);
+    PlaceResponse created =
+        placeService.create(CurrentUser.require(currentUser).userId(), request, null, false, null);
     return ResponseEntity.created(URI.create("/api/v1/places/" + created.id())).body(created);
   }
 
@@ -64,6 +65,11 @@ class PlaceController {
       @RequestHeader(value = HttpHeaders.IF_MATCH, required = false) Integer ifMatch,
       @Valid @RequestBody UpdatePlaceRequest request) {
     return placeService.update(
-        CurrentUser.require(currentUser).userId(), id, requireIfMatch(ifMatch), request);
+        CurrentUser.require(currentUser).userId(),
+        id,
+        requireIfMatch(ifMatch),
+        request,
+        null,
+        null);
   }
 }

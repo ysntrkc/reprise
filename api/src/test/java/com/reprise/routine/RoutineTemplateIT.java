@@ -84,7 +84,8 @@ class RoutineTemplateIT extends AbstractIntegrationTest {
                     null,
                     null,
                     null,
-                    null))));
+                    null))),
+        null);
     return id;
   }
 

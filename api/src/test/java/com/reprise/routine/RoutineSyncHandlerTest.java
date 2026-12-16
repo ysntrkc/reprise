@@ -332,7 +332,8 @@ class RoutineSyncHandlerTest {
             ROUTINE,
             null,
             CLIENT_UPDATED_AT,
-            payload);
+            payload,
+            null);
 
     // when
     handler.apply(USER, mutation);
@@ -396,7 +397,7 @@ class RoutineSyncHandlerTest {
   void should_reportMalformed_when_upsertPayloadIsNull() {
     // given: a malformed push — UPSERT without a payload is not a version disagreement
     Mutation malformed =
-        new Mutation(SyncEntityType.ROUTINE, SyncOperation.UPSERT, ROUTINE, 1, null, null);
+        new Mutation(SyncEntityType.ROUTINE, SyncOperation.UPSERT, ROUTINE, 1, null, null, null);
 
     // when
     MutationOutcome outcome = handler.apply(USER, malformed);
@@ -415,7 +416,7 @@ class RoutineSyncHandlerTest {
     RoutineDetailResponse response = mock(RoutineDetailResponse.class);
     when(service.assembleLive(any())).thenReturn(response);
     Mutation delete =
-        new Mutation(SyncEntityType.ROUTINE, SyncOperation.DELETE, ROUTINE, null, null, null);
+        new Mutation(SyncEntityType.ROUTINE, SyncOperation.DELETE, ROUTINE, null, null, null, null);
 
     // when
     MutationOutcome outcome = handler.apply(USER, delete);
@@ -432,7 +433,7 @@ class RoutineSyncHandlerTest {
     // given: the create it followed never reached the server
     when(repository.findById(ROUTINE)).thenReturn(Optional.empty());
     Mutation delete =
-        new Mutation(SyncEntityType.ROUTINE, SyncOperation.DELETE, ROUTINE, null, null, null);
+        new Mutation(SyncEntityType.ROUTINE, SyncOperation.DELETE, ROUTINE, null, null, null, null);
 
     // when / then: the client drops it, since the row it wanted gone does not exist
     assertThat(handler.apply(USER, delete).reason()).isEqualTo(ConflictReason.NOT_FOUND);
@@ -449,7 +450,8 @@ class RoutineSyncHandlerTest {
             ROUTINE,
             1,
             CLIENT_UPDATED_AT,
-            MAPPER.createArrayNode());
+            MAPPER.createArrayNode(),
+            null);
 
     // when
     MutationOutcome outcome = handler.apply(USER, malformed);
@@ -690,7 +692,8 @@ class RoutineSyncHandlerTest {
         ROUTINE,
         baseVersion,
         CLIENT_UPDATED_AT,
-        payload);
+        payload,
+        null);
   }
 
   private static Mutation upsert(Integer baseVersion) {
@@ -703,7 +706,8 @@ class RoutineSyncHandlerTest {
         ROUTINE,
         baseVersion,
         CLIENT_UPDATED_AT,
-        node);
+        node,
+        null);
   }
 
   private static Mutation delete(Integer baseVersion) {
@@ -713,6 +717,7 @@ class RoutineSyncHandlerTest {
         ROUTINE,
         baseVersion,
         CLIENT_UPDATED_AT,
+        null,
         null);
   }
 }

@@ -57,6 +57,7 @@ class PushRequestValidationTest {
                         UuidV7.generate(),
                         1,
                         java.time.Instant.EPOCH,
+                        null,
                         null))
             .toList();
     return new PushRequest(UuidV7.generate(), mutations);

@@ -136,7 +136,8 @@ class SessionLockOrderIT extends AbstractIntegrationTest {
             null,
             List.of(
                 entry(UuidV7.generate(), "Sled Push", (short) 0, oneSet()),
-                entry(UuidV7.generate(), "Farmer Carry", (short) 1, oneSet()))));
+                entry(UuidV7.generate(), "Farmer Carry", (short) 1, oneSet()))),
+        null);
     int held = version(sessionId);
     statements.reset();
 
@@ -181,7 +182,8 @@ class SessionLockOrderIT extends AbstractIntegrationTest {
             null,
             null,
             null,
-            List.of(entry(dropped, "Chin Up", (short) 0, oneSet()))));
+            List.of(entry(dropped, "Chin Up", (short) 0, oneSet()))),
+        null);
     int held = version(sessionId);
     statements.reset();
 
@@ -201,7 +203,8 @@ class SessionLockOrderIT extends AbstractIntegrationTest {
             null,
             null,
             List.of(entry(UuidV7.generate(), "Face Pull", (short) 0, oneSet())),
-            null));
+            null),
+        null);
 
     // then
     assertSessionLockedFirst(statements.issued());

@@ -104,7 +104,8 @@ class RoutineCreateIT extends AbstractIntegrationTest {
             null,
             List.of(
                 entry(referencing, catalogue, null, (short) 9),
-                entry(freeText, null, "Sled Push", (short) 2))));
+                entry(freeText, null, "Sled Push", (short) 2))),
+        null);
 
     // then: read by column name, never through the entity
     Map<String, Object> routine =
@@ -132,11 +133,11 @@ class RoutineCreateIT extends AbstractIntegrationTest {
     // given: the same id twice, as a client retrying a request whose response it never saw
     UUID owner = insertUser("routine-create-dup@example.com");
     UUID routineId = UuidV7.generate();
-    routineService.create(owner, minimal(routineId));
+    routineService.create(owner, minimal(routineId), null);
 
     // when / then: 409 rather than the advice's generic conflict, which is what proves the
     // constant in RoutineService is the name PostgreSQL and Hibernate really report
-    assertThatThrownBy(() -> routineService.create(owner, minimal(routineId)))
+    assertThatThrownBy(() -> routineService.create(owner, minimal(routineId), null))
         .isInstanceOf(DuplicateResourceException.class);
   }
 
@@ -161,8 +162,8 @@ class RoutineCreateIT extends AbstractIntegrationTest {
             null,
             null,
             null,
-            List.of(
-                entry(null, null, "Sled Push", null), entry(null, null, "Farmer Carry", null))));
+            List.of(entry(null, null, "Sled Push", null), entry(null, null, "Farmer Carry", null))),
+        null);
 
     // then
     assertThat(
@@ -203,7 +204,8 @@ class RoutineCreateIT extends AbstractIntegrationTest {
                         null,
                         List.of(
                             entry(sharedId, null, "Sled Push", (short) 0),
-                            entry(sharedId, null, "Farmer Carry", (short) 1)))));
+                            entry(sharedId, null, "Farmer Carry", (short) 1))),
+                    null));
 
     // then: a 400 naming the repeat, not the 409 a re-used primary key would otherwise answer
     assertThat(thrown).hasMessageContaining("exercises[1].id");
@@ -249,7 +251,8 @@ class RoutineCreateIT extends AbstractIntegrationTest {
                 List.of(
                     new RoutineExerciseFields(
                         entryId, null, "Pull-Up", (short) 0, null, null, true, null, null, null,
-                        null, null, null, null, null))));
+                        null, null, null, null, null))),
+            null);
 
     // then: the stored column
     assertThat(

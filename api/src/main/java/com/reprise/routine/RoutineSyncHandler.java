@@ -194,22 +194,19 @@ class RoutineSyncHandler implements SyncHandler {
     }
     if (row.getDeletedAt() != null) {
       return Optional.of(
-          MutationOutcome.conflict(
-              ConflictReason.DELETED,
-              row.getVersion(),
-              routines.assembleIncludingTombstoned(row),
-              row.getClientStampVersion()));
+          conflict(ConflictReason.DELETED, row, routines.assembleIncludingTombstoned(row)));
     }
     return Optional.empty();
   }
 
   private MutationOutcome liveConflict(ConflictReason reason, Routine row) {
+    return conflict(reason, row, routines.assembleLive(row));
+  }
+
+  /** The factory keeps the row's mutation id for a VERSION_MISMATCH only, so DELETED sends none. */
+  private static MutationOutcome conflict(ConflictReason reason, Routine row, Object payload) {
     return MutationOutcome.conflict(
-        reason,
-        row.getVersion(),
-        routines.assembleLive(row),
-        row.getClientStampVersion(),
-        row.getClientMutationId());
+        reason, row.getVersion(), payload, row.getClientStampVersion(), row.getClientMutationId());
   }
 
   private void requirePayload(Mutation mutation) {

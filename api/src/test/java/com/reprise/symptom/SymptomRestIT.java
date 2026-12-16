@@ -766,7 +766,8 @@ class SymptomRestIT extends AbstractIntegrationTest {
             null,
             null,
             null),
-        CLIENT_AT);
+        CLIENT_AT,
+        null);
     return id;
   }
 
@@ -784,7 +785,8 @@ class SymptomRestIT extends AbstractIntegrationTest {
             null,
             null,
             null),
-        CLIENT_AT);
+        CLIENT_AT,
+        null);
     return id;
   }
 

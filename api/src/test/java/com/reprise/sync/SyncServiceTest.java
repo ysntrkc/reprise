@@ -76,7 +76,8 @@ class SyncServiceTest {
                 first.entityId(),
                 first.baseVersion(),
                 first.clientUpdatedAt(),
-                first.payload()));
+                first.payload(),
+                null));
   }
 
   @Test
@@ -204,6 +205,7 @@ class SyncServiceTest {
   }
 
   private static MutationRequest upsert(SyncEntityType type) {
-    return new MutationRequest(type, SyncOperation.UPSERT, UuidV7.generate(), 1, FROZEN, null);
+    return new MutationRequest(
+        type, SyncOperation.UPSERT, UuidV7.generate(), 1, FROZEN, null, null);
   }
 }
