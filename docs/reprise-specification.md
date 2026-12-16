@@ -1093,9 +1093,14 @@ The rules these screens rely on:
 - **Export and import** (`com.reprise.app.tools`): Export sessions, measurements or symptoms as CSV, JSON
   or PDF (measurements have no PDF, sessions offer Summary or Full profile, optional date range).
   Files save through the Storage Access Framework (`CreateDocument`, R7). Session CSV and JSON templates
-  download the same way. Import history selects CSV or JSON via SAF (`OpenDocument`), displays preview
-  (rows, mapped and ignored columns, problems, Link/Create/Skip decisions for unresolved names), imports
-  and triggers a sync pull.
+  download the same way. Import history selects CSV or JSON via SAF (`OpenDocument`). A generic CSV
+  missing its date, exercise name or every measure opens **Map CSV columns** with sample values and the
+  server's suggestions. The map takes the full screen without the app's tab bar. A generic CSV with a
+  preview can also reopen the map before confirmation. **Preview** is enabled
+  only when the minimum columns are present and no target is used twice; it reopens the same document
+  and uploads it with the JSON `columnMap` part. Refusals keep the user's choices. The existing preview
+  shows rows, mapped and ignored columns, problems, and Link/Create/Skip decisions for unresolved
+  names. Only confirmation imports rows and triggers a sync pull.
 - **Your data and account deletion** (`com.reprise.app.tools`): "Download all
   my data" downloads the full archive through SAF. "Delete my account" requires password and shows the
   30-day warning. When deletion is requested, the pending-deletion banner sits under the top bar of every
@@ -1109,6 +1114,7 @@ The rules these screens rely on:
   - `symptom-reminder.json`: FocusView exercise note candidate selection and wording (`symptom/Reminder.kt`).
   - `reminder-schedule.json`: reminder schedule description, day toggle, city from time zone (`reminder/Schedule.kt`).
   - `account-tools.json`: invite status and link, token scope groups and symptom warning, export path, formats and fallback filename (`tools/{Invites,Scopes,Export}.kt`).
+  - `import-column-map.json`: allowed targets, initial suggestions, required columns, duplicate targets and request mapping (`tools/ImportColumnMap.kt`).
 - **Symptom writes are offline through the outbox:** `SymptomWrites` validates the draft, then writes
   the mirror row and outbox mutation together in one Room transaction (`withTransaction`), ordering
   entries behind their new issues or unsent sessions via `symptomQueuedAt`. Deletion queues an outbox

@@ -37,14 +37,19 @@ class ExportApi(
     suspend fun previewImport(
         filename: String,
         mediaType: String,
+        columnMap: Map<String, String>? = null,
         openStream: () -> InputStream,
     ): ImportPreviewResponse {
         requireOnline()
         val parts =
-            listOf(
-                UploadPart.File("file", filename, mediaType, openStream),
-                UploadPart.Text("timeZone", ZoneId.systemDefault().id),
-            )
+            buildList {
+                add(UploadPart.File("file", filename, mediaType, openStream))
+                add(UploadPart.Text("timeZone", ZoneId.systemDefault().id))
+                if (columnMap != null) {
+                    val json = Json.encodeToString(columnMap)
+                    add(UploadPart.File("columnMap", "column-map.json", "application/json") { json.byteInputStream() })
+                }
+            }
         return api.upload("/import/sessions", parts).decodeBody()
     }
 

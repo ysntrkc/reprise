@@ -1,0 +1,44 @@
+{
+  "targets": [
+    {
+      "name": "the SUMMARY columns in picker order",
+      "expected": ["performed_on", "exercise_name", "set_index", "weight_kg", "reps", "set_duration_seconds", "distance_km", "per_side", "set_type", "rir", "rpe", "place", "is_completed", "session_note"]
+    }
+  ],
+  "missingRequirements": [
+    { "name": "all three requirements in display order", "choices": [], "expected": ["a date", "an exercise name", "one measure"] },
+    { "name": "date and weight but no lift", "choices": ["performed_on", "", "weight_kg"], "expected": ["an exercise name"] },
+    { "name": "an ignored or unchosen column is not a measure", "choices": ["performed_on", "exercise_name", "ignore", ""], "expected": ["one measure"] },
+    { "name": "weight alone is a measure", "choices": ["performed_on", "exercise_name", "weight_kg"], "expected": [] },
+    { "name": "reps alone is a measure", "choices": ["performed_on", "exercise_name", "reps"], "expected": [] },
+    { "name": "duration alone is a measure", "choices": ["performed_on", "exercise_name", "set_duration_seconds"], "expected": [] },
+    { "name": "distance alone is a measure", "choices": ["performed_on", "exercise_name", "distance_km"], "expected": [] }
+  ],
+  "duplicateIndexes": [
+    { "name": "both occurrences of a picked target", "choices": ["performed_on", "weight_kg", "performed_on", ""], "expected": [0, 2] },
+    { "name": "repeating Ignore or no choice is allowed", "choices": ["ignore", "ignore", "", ""], "expected": [] }
+  ],
+  "initialChoices": [
+    {
+      "name": "keep server suggestions in file order",
+      "columns": [
+        { "header": "Day", "samples": [], "mappedColumn": "performed_on" },
+        { "header": "Lift", "samples": [], "mappedColumn": null },
+        { "header": "Kilos", "samples": [], "mappedColumn": "weight_kg" }
+      ],
+      "expected": ["performed_on", "", "weight_kg"]
+    }
+  ],
+  "toColumnMap": [
+    {
+      "name": "keep exact headers and Ignore, omit unchosen headers",
+      "columns": [
+        { "header": "Training Day", "samples": [], "mappedColumn": null },
+        { "header": "Lift", "samples": [], "mappedColumn": null },
+        { "header": "Last Note", "samples": [], "mappedColumn": null }
+      ],
+      "choices": ["performed_on", "", "ignore"],
+      "expected": { "Training Day": "performed_on", "Last Note": "ignore" }
+    }
+  ]
+}

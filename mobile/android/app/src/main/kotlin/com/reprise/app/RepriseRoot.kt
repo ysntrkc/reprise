@@ -298,6 +298,7 @@ private fun SignedIn(
     }
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    var showingColumnMap by remember { mutableStateOf(false) }
     val route =
         nav
             .currentBackStackEntryAsState()
@@ -306,6 +307,10 @@ private fun SignedIn(
             ?.route
     val tab =
         when {
+            route == SETTINGS_EXPORT && showingColumnMap -> {
+                null
+            }
+
             route == REMINDERS || route in settingsTools -> {
                 Tab.SETTINGS
             }
@@ -442,7 +447,7 @@ private fun SignedIn(
                     )
                 }
                 accountToolDestinations(container, nav, Tab.SETTINGS.route)
-                dataToolDestinations(container, nav, deletion, deletionBanner)
+                dataToolDestinations(container, nav, deletion, deletionBanner) { showingColumnMap = it }
                 screen(REMINDERS) { ReminderDestination(container, nav) }
                 screen(PLACES) {
                     val places =

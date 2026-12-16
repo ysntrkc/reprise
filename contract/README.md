@@ -44,6 +44,7 @@ server applies the rule too, `api` reads the same file from its test classpath a
 | `symptom-reminder.json` | the FocusView note: which entry reminds for an exercise (13-day window, open issues, newest entry, others counted) and its wording | `web/src/features/symptom/reminder.ts` | `core/.../symptom/Reminder.kt` (`SymptomReminderContractTest`) |
 | `reminder-schedule.json` | the Settings row's schedule text, the day picker's toggle (the last day cannot go) and the zone's city | `web/src/features/reminder/schedule.ts` | `core/.../reminder/Schedule.kt` (`ReminderScheduleContractTest`) |
 | `account-tools.json` | invite status and link, the Create token form's scope rows and symptom warning, and the export path, formats and fallback filename | `web/src/features/{invite/status,apitoken/scopes,export/download}.ts` | `core/.../tools/{Invites,Scopes,Export}.kt` (`AccountToolsContractTest`) |
+| `import-column-map.json` | generic CSV targets, initial suggestions, readiness requirements, duplicate targets and request mapping | `web/src/features/export/columnMap.ts` | `core/.../tools/ImportColumnMap.kt` (`ImportColumnMapContractTest`) |
 
 Conventions:
 

@@ -4,13 +4,18 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -30,12 +35,21 @@ internal fun ImportPreview(
     model: ExportImportViewModel,
     enabled: Boolean,
 ) {
+    val previewSummary = remember { BringIntoViewRequester() }
+    LaunchedEffect(preview) {
+        if (!preview.columns.isNullOrEmpty()) previewSummary.bringIntoView()
+    }
     ToolCard {
         model.filename?.let { ToolHeading(it) }
-        Text("${preview.profile} file · ${preview.rowCount ?: 0} rows")
+        Text("${preview.profile} file · ${preview.rowCount ?: 0} rows", Modifier.bringIntoViewRequester(previewSummary))
         if (preview.foreign == true) {
             ToolCaption("Mapped columns: ${preview.mappedColumns.orEmpty().joinToString().ifEmpty { "None" }}")
             ToolCaption("Ignored columns: ${preview.ignoredColumns.orEmpty().joinToString().ifEmpty { "None" }}")
+        }
+        if (model.result == null && !preview.columns.isNullOrEmpty()) {
+            OutlinedButton(onClick = model::editColumnMap, modifier = ToolTarget, enabled = enabled) {
+                Text("Edit column map")
+            }
         }
     }
     val problems = preview.problems.orEmpty()

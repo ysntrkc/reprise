@@ -1,9 +1,12 @@
 package com.reprise.app
 
+import android.app.Activity
 import android.app.AlarmManager
 import android.content.Intent
 import android.net.Uri
+import android.provider.OpenableColumns
 import androidx.activity.OnBackPressedDispatcher
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
@@ -68,6 +71,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.fakes.RoboCursor
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -160,9 +164,11 @@ class RepriseRootTest {
         }
 
     private lateinit var dispatcher: OnBackPressedDispatcher
+    private lateinit var activity: Activity
 
     private fun show() =
         compose.setContent {
+            activity = checkNotNull(LocalActivity.current)
             dispatcher = LocalOnBackPressedDispatcherOwner.current!!.onBackPressedDispatcher
             RepriseRoot(container, versionName = "0.1.0")
         }
@@ -186,6 +192,47 @@ class RepriseRootTest {
         awaitTrain()
         tab("Settings").performClick()
         compose.awaitText("WEIGHTS IN")
+    }
+
+    @Test
+    @Suppress("DEPRECATION") // ShadowContentResolver's cursor fixture for this document URI.
+    fun should_hideTheTabsOnlyWhileMappingColumns_when_aGenericImportNeedsAMap() {
+        // Given
+        signedIn()
+        val uri = Uri.parse("content://reprise.test/training.csv")
+        shadowOf(context.contentResolver).apply {
+            registerInputStreamSupplier(uri) { "Lift\nSquat\n".byteInputStream() }
+            setCursor(
+                uri,
+                RoboCursor().apply {
+                    setColumnNames(listOf(OpenableColumns.DISPLAY_NAME))
+                    setResults(arrayOf(arrayOf<Any>("training.csv")))
+                },
+            )
+        }
+        answer(
+            "/import/sessions",
+            MockResponse().setBody(
+                """{"profile":"GENERIC","needsColumnMap":true,"columns":[{"header":"Lift","samples":["Squat"],"mappedColumn":null}]}""",
+            ),
+        )
+        show()
+        openSettings()
+        compose.onNodeWithText("Export and import").performScrollTo().performClick()
+        tab("Settings").assertIsSelected()
+
+        // When
+        compose.onNodeWithText("Choose a history file").performScrollTo().performClick()
+        compose.runOnIdle {
+            val screen = shadowOf(activity)
+            screen.receiveResult(screen.nextStartedActivityForResult.intent, Activity.RESULT_OK, Intent().setData(uri))
+        }
+
+        // Then
+        compose.awaitText("Map CSV columns")
+        tab("Settings").assertDoesNotExist()
+        compose.onNodeWithText("Choose another file").performScrollTo().performClick()
+        tab("Settings").assertIsSelected()
     }
 
     @Test
