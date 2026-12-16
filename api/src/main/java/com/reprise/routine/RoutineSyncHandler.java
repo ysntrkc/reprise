@@ -34,14 +34,9 @@ import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
 
 /**
- * The routine aggregate's side of the change feed — the direct analogue of {@code
- * SessionSyncHandler}, whose own javadoc carries the reasoning shared rather than repeated here.
- *
- * <p>Lives in {@code com.reprise.routine} because {@code RoutineService}'s write methods are the
- * ones it calls, and the alternative — a writer in {@code com.reprise.sync} — would need those
- * methods public. It reuses {@code replace}/{@code create}/{@code delete} rather than reaching for
- * the repository, so a pushed mutation is validated by exactly the rules {@code PUT
- * /routines/&#123;id&#125;} applies: one set of rules, no second copy to drift.
+ * The routine aggregate's side of the change feed, the analogue of {@code SessionSyncHandler}. It
+ * lives here so {@code RoutineService}'s writers stay non-public, and reuses them so a pushed
+ * mutation meets exactly the rules {@code PUT /routines/&#123;id&#125;} applies.
  *
  * <p><b>The row is resolved with {@code findById} before any writer is called</b> — not by letting
  * {@code ResourceNotFoundException} escape a writer and catching it, for the identical reason
@@ -126,7 +121,8 @@ class RoutineSyncHandler implements SyncHandler {
     }
     ReplaceRoutineRequest bound =
         bind(mutation, ReplaceRoutineRequest.class, RoutineSyncHandler::applyEnvelope);
-    routines.replace(userId, mutation.entityId(), mutation.baseVersion(), bound);
+    routines.replace(
+        userId, mutation.entityId(), mutation.baseVersion(), bound, mutation.mutationId());
     return MutationOutcome.applied();
   }
 
@@ -140,7 +136,7 @@ class RoutineSyncHandler implements SyncHandler {
   private MutationOutcome create(UUID userId, Mutation mutation) {
     CreateRoutineRequest bound =
         bind(mutation, CreateRoutineRequest.class, RoutineSyncHandler::applyEnvelope);
-    routines.create(userId, bound);
+    routines.create(userId, bound, mutation.mutationId());
     return MutationOutcome.applied();
   }
 
@@ -209,7 +205,11 @@ class RoutineSyncHandler implements SyncHandler {
 
   private MutationOutcome liveConflict(ConflictReason reason, Routine row) {
     return MutationOutcome.conflict(
-        reason, row.getVersion(), routines.assembleLive(row), row.getClientStampVersion());
+        reason,
+        row.getVersion(),
+        routines.assembleLive(row),
+        row.getClientStampVersion(),
+        row.getClientMutationId());
   }
 
   private void requirePayload(Mutation mutation) {

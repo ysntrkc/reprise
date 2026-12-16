@@ -290,6 +290,24 @@ describe('takeBatch', () => {
     expect(again?.sentStamps).toEqual(['2026-08-26T10:00:00.000Z'])
   })
 
+  it('should_changeTheIdOnlyForTheNewPayload_when_theUserEditsAtTheSameStamp', async () => {
+    // given: a sent row is edited at the same client time
+    await enqueue(db, mutation({ payload: { name: 'first' } }))
+    const [first] = await takeBatch(db, 10, PUSH_TOKEN)
+    await enqueue(db, mutation({ payload: { name: 'newer' } }))
+
+    // when: both the new send and its retry take the row from storage
+    const [second] = await takeBatch(db, 10, '2026-08-26T10:31:00Z')
+    const [retry] = await takeBatch(db, 10, '2026-08-26T10:32:00Z')
+
+    // then
+    expect(first?.mutationId).toBeDefined()
+    expect(second?.mutationId).toBeDefined()
+    expect(second?.mutationId).not.toBe(first?.mutationId)
+    expect(retry?.mutationId).toBe(second?.mutationId)
+    expect(retry?.sentMutationIds).toEqual([first?.mutationId, second?.mutationId])
+  })
+
   it('should_startWithNoSentStamps_when_aFreshRowIsQueuedOverNothing', async () => {
     // given / when: a caller cannot smuggle history in; only `takeBatch` writes it
     await enqueue(db, mutation({ entityId: 'r1', sentStamps: ['2020-01-01T00:00:00.000Z'] }))

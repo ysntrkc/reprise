@@ -103,7 +103,11 @@ class SessionReplaceWriter {
   private final PlaceLinkResolver placeLinkResolver;
 
   WorkoutSessionResponse replace(
-      UUID userId, UUID sessionId, WorkoutSession session, ReplaceSessionRequest request) {
+      UUID userId,
+      UUID sessionId,
+      WorkoutSession session,
+      ReplaceSessionRequest request,
+      UUID mutationId) {
     SessionStateMachine.requireReplaceAllowed(session, request, clock);
     SessionFieldWriter.requireCompletionInvariant(request);
     List<SessionExerciseFields> entries = request.exercises();
@@ -124,7 +128,8 @@ class SessionReplaceWriter {
     WorkoutSession flushed = workoutSessionRepository.saveAndFlush(session);
     Instant touchedAt = clock.instant().truncatedTo(ChronoUnit.MICROS);
     Integer stampVersion = request.clientUpdatedAt() == null ? null : flushed.getVersion();
-    workoutSessionRepository.touchUpdatedAt(sessionId, touchedAt, stampVersion);
+    UUID stampedId = stampVersion == null ? null : mutationId;
+    workoutSessionRepository.touchUpdatedAt(sessionId, touchedAt, stampVersion, stampedId);
     entityManager.detach(flushed);
     flushed.setUpdatedAt(touchedAt);
     flushed.setClientStampVersion(stampVersion);

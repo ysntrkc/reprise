@@ -224,8 +224,9 @@ async function rebasePendingDelete(
   await db.outbox.put({
     ...pending,
     baseVersion: serverVersion,
-    // Stamps belong to the base they were sent against (`ownEarlierPush` in db/conflicts.ts).
+    // Attempts belong to the base they were sent against (`ownEarlierPush` in db/conflicts.ts).
     sentStamps: undefined,
+    sentMutationIds: undefined,
     inFlightSince: null,
   })
 }

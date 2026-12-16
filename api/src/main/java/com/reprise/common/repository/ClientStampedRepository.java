@@ -20,11 +20,12 @@ public interface ClientStampedRepository<T extends SyncableEntity & ClientStampe
    * versionBefore} is the row's version before the write ({@code null} for an insert): a write that
    * did not advance it changed nothing, and recording it would make an older stamp look current.
    */
-  default void recordClientStampVersion(T row, Integer versionBefore) {
+  default void recordClientStamp(T row, Integer versionBefore, UUID mutationId) {
     if (row.getClientUpdatedAt() != null
         && !row.getVersion().equals(versionBefore)
-        && updateClientStampVersion(row.getId(), row.getVersion()) == 1) {
+        && updateClientStamp(row.getId(), row.getVersion(), mutationId) == 1) {
       row.setClientStampVersion(row.getVersion());
+      row.setClientMutationId(mutationId);
     }
   }
 
@@ -32,9 +33,11 @@ public interface ClientStampedRepository<T extends SyncableEntity & ClientStampe
   @Modifying
   @Query(
       """
-      UPDATE #{#entityName} r SET r.clientStampVersion = :writtenVersion
+      UPDATE #{#entityName} r SET r.clientStampVersion = :writtenVersion, r.clientMutationId = :mutationId
       WHERE r.id = :id AND r.version = :writtenVersion
       """)
-  int updateClientStampVersion(
-      @Param("id") UUID id, @Param("writtenVersion") Integer writtenVersion);
+  int updateClientStamp(
+      @Param("id") UUID id,
+      @Param("writtenVersion") Integer writtenVersion,
+      @Param("mutationId") UUID mutationId);
 }

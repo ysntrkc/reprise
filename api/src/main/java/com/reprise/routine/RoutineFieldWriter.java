@@ -141,11 +141,12 @@ final class RoutineFieldWriter {
       RoutineRepository routineRepository,
       UUID userId,
       CreateRoutineRequest request,
-      PlaceLinkResolver places) {
+      PlaceLinkResolver places,
+      UUID mutationId) {
     try {
       Routine row = routineRepository.saveAndFlush(unsaved(userId, request, places));
       if (request.clientUpdatedAt() != null) {
-        routineRepository.recordClientStampVersion(row, null);
+        routineRepository.recordClientStamp(row, null, mutationId);
       }
       return row;
     } catch (DataIntegrityViolationException e) {

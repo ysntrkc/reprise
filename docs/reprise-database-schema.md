@@ -4,8 +4,8 @@
 
 ## At a glance
 
-- PostgreSQL stores UUID keys; Flyway migrations are append-only and currently run through V33.
-- Syncable rows carry versions and tombstones; only five offline-mutated roots carry `client_updated_at` and `client_stamp_version`.
+- PostgreSQL stores UUID keys; Flyway migrations are append-only and currently run through V34.
+- Syncable rows carry versions and tombstones; only five offline-mutated roots carry `client_updated_at`, `client_stamp_version` and `client_mutation_id`.
 - Six root types appear in the change feed; exercises are pull-only and measurements stay server-backed.
 - Routine and session exercises belong to their aggregates; sets belong to session exercises.
 - Place and exercise references can be nullable; catalogue exercises have no owner.
@@ -42,6 +42,7 @@ The per-table exceptions are: `refresh_tokens` and `password_reset_tokens` have 
 | `deleted_at` | `timestamptz NULL` | All synced tables | Soft-delete tombstone; kept indefinitely today — an age-based purge (90 days) is planned, with no cleanup job yet |
 | `client_updated_at` | `timestamptz NULL` | Offline-mutated roots: `routines`, `workout_sessions`, `places`, `symptom_entries`, `symptom_issues` | Mutation time on the client; child rows sync with their aggregate, so only the roots carry the client clock |
 | `client_stamp_version` | `integer NULL` | The same five offline-mutated roots | Version after the write that stored the current client timestamp. NULL when unknown or cleared |
+| `client_mutation_id` | `uuid NULL` | The same five offline-mutated roots | UUIDv7 of the write that stored the current client timestamp, when supplied |
 
 Change-feed entity types: `workout_sessions`, `routines`, `places`, `exercises` (global catalogue and caller-owned rows), `symptom_entries` and `symptom_issues`. `exercises` is pull-only; the other five types are
 pushable. `body_measurements` maps `version` and `deleted_at` but remains server-backed, with no
@@ -266,6 +267,7 @@ and by `PlaceSeeder` at registration; both paths use the same names.
 | `equipment` | `jsonb` | NULL — V17; a JSON array of `RackEntryDto`, one per described implement |
 | `version`, `deleted_at`, `client_updated_at` | | sync columns — the place root carries its own client clock: a new gym is exactly the thing named while standing in it with no signal |
 | `client_stamp_version` | `integer` | NULL; row version that stored the current client stamp (V33) |
+| `client_mutation_id` | `uuid` | NULL; mutation id that stored the current client stamp (V34) |
 | `created_at`, `updated_at` | `timestamptz` | NOT NULL |
 
 Index: `idx_places_owner` (`owner_id`, `is_archived`).
@@ -309,6 +311,7 @@ reachable.
 | `origin_routine_id` | `uuid` | NULL, FK → `routines(id)` — set when a routine is copied: today by `POST /routines/{id}/duplicate`, and later also by an accepted share |
 | `version`, `deleted_at`, `client_updated_at` | | sync columns |
 | `client_stamp_version` | `integer` | NULL; row version that stored the current client stamp (V33) |
+| `client_mutation_id` | `uuid` | NULL; mutation id that stored the current client stamp (V34) |
 | `created_at`, `updated_at` | `timestamptz` | NOT NULL |
 
 Indexes: `idx_routines_owner` (`owner_id`, `is_archived`), `idx_routines_origin`
@@ -402,6 +405,7 @@ measurements and symptoms are excluded (BR-06).
 | `note` | `text` | NULL |
 | `version`, `deleted_at`, `client_updated_at` | | sync columns |
 | `client_stamp_version` | `integer` | NULL; row version that stored the current client stamp (V33) |
+| `client_mutation_id` | `uuid` | NULL; mutation id that stored the current client stamp (V34) |
 | `created_at`, `updated_at` | `timestamptz` | NOT NULL |
 
 Indexes:
@@ -546,6 +550,7 @@ index above.
 | `issue_id` | `uuid` | NULL, FK → `symptom_issues(id)` |
 | `client_updated_at` | `timestamptz` | NULL; client mutation time |
 | `client_stamp_version` | `integer` | NULL; row version that stored the current client stamp (V33) |
+| `client_mutation_id` | `uuid` | NULL; mutation id that stored the current client stamp (V34) |
 | `version`, `deleted_at` | | sync columns |
 | `created_at`, `updated_at` | `timestamptz` | NOT NULL |
 
@@ -569,6 +574,7 @@ plaintext by accident — [Specification §6.3](reprise-specification.md#63-data
 | `resolved_on` | `date` | NULL; `chk_symptom_issues_resolved` requires it not precede `opened_on` |
 | `version`, `deleted_at`, `client_updated_at` | | sync columns |
 | `client_stamp_version` | `integer` | NULL; row version that stored the current client stamp (V33) |
+| `client_mutation_id` | `uuid` | NULL; mutation id that stored the current client stamp (V34) |
 | `created_at`, `updated_at` | `timestamptz` | NOT NULL |
 
 Index: `idx_symptom_issues_user` (`user_id`). V19 creates this table before adding `symptom_entries.issue_id`; neither relationship cascades on delete.
@@ -812,6 +818,12 @@ incremental pull feed delivers the change.
 records the row's final version after the flush in the same transaction, without another version
 increment. Writes preserving `client_updated_at` also preserve its version, and a direct PUT
 omitting the stamp clears both columns.
+
+`V34__client_mutation_id.sql` adds nullable `client_mutation_id uuid` to the same five tables.
+Existing rows are not backfilled. Stamped writes record it in the same statement as the stamp
+version. A stamped write with no id clears it, as does an unstamped replacement that clears the
+stamp. An unstamped PATCH does not alter the stamp metadata. The id is only returned with a
+version mismatch in sync push, not on pull.
 
 Because migrations are not reversible, schema changes are made
 backward-compatibly in three steps — see [CI/CD — Database Backup](reprise-cicd.md#database-backup).

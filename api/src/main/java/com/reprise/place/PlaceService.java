@@ -61,7 +61,7 @@ class PlaceService implements PlaceSeeder {
    */
   @Transactional(noRollbackFor = InvalidRequestException.class)
   PlaceResponse create(UUID userId, CreatePlaceRequest request) {
-    return create(userId, request, null, false);
+    return create(userId, request, null, false, null);
   }
 
   /**
@@ -93,7 +93,11 @@ class PlaceService implements PlaceSeeder {
    */
   @Transactional(noRollbackFor = InvalidRequestException.class)
   PlaceResponse create(
-      UUID userId, CreatePlaceRequest request, Instant clientUpdatedAt, boolean archived) {
+      UUID userId,
+      CreatePlaceRequest request,
+      Instant clientUpdatedAt,
+      boolean archived,
+      UUID mutationId) {
     validateCommands(
         request.nativeEquipmentVersion(), request.equipment(), request.removeNativeEquipment());
     if (request.removeNativeEquipment() != null && !request.removeNativeEquipment().isEmpty()) {
@@ -110,7 +114,7 @@ class PlaceService implements PlaceSeeder {
     if (request.equipment() != null) {
       place.setEquipment(request.equipment());
     }
-    return save(place, clientUpdatedAt);
+    return save(place, clientUpdatedAt, mutationId);
   }
 
   /**
@@ -129,33 +133,29 @@ class PlaceService implements PlaceSeeder {
    * final replacement (non-empty DESCRIBED, empty INFERRED), and a native entry leaves only through
    * an explicit validated {@code removeNativeEquipment} key (sub-project 46b).
    */
-  // Malformed commands also throw before setters and must not poison a recovered sync transaction.
-  // noRollbackFor: require() throws before any write, so ResourceNotFoundException needs nothing
-  // named here. VersionConflictException is different — PlaceSyncHandler calls the five-argument
-  // overload below directly (a proxied call, not a self-invocation, so its own noRollbackFor is
-  // what governs), catches that exception and returns a normal MutationOutcome rather than letting
-  // it escape. A caught-and-recovered exception still marks MutationApplier's REQUIRES_NEW
-  // transaction rollback-only unless named here, so the commit at MutationApplier's return would
-  // throw UnexpectedRollbackException regardless of what the handler returns — RoutineService
-  // #replace's own noRollbackFor carries the identical argument. Named on this four-argument
-  // overload too, even though no caller of it today needs the recovery, so the two overloads do not
-  // silently diverge on the one property that matters most.
+  // noRollbackFor: sync recovers these through the six-argument overload; unnamed, they would mark
+  // MutationApplier's REQUIRES_NEW transaction rollback-only. Both overloads name the same set.
   @Transactional(noRollbackFor = {VersionConflictException.class, InvalidRequestException.class})
   PlaceResponse update(UUID userId, UUID placeId, int ifMatch, UpdatePlaceRequest request) {
-    return update(userId, placeId, ifMatch, request, null);
+    return update(userId, placeId, ifMatch, request, null, null);
   }
 
   /**
    * {@code PlaceSyncHandler}'s entry point onto the same update rules {@link #update(UUID, UUID,
-   * int, UpdatePlaceRequest)} enforces, plus {@code clientUpdatedAt} — see {@link #create(UUID,
-   * CreatePlaceRequest, Instant, boolean)}'s javadoc for why that field is a parameter here rather
-   * than a component on {@link UpdatePlaceRequest} itself. {@code null} leaves the row's existing
-   * value untouched, exactly as the four-argument overload above already does by never mentioning
-   * the column.
+   * int, UpdatePlaceRequest)} enforces, plus {@code clientUpdatedAt} and the mutation id — see
+   * {@link #create(UUID, CreatePlaceRequest, Instant, boolean, UUID)} for why the stamp is a
+   * parameter rather than a component on {@link UpdatePlaceRequest} itself. {@code null} leaves the
+   * row's existing value untouched, exactly as the four-argument overload above already does by
+   * never mentioning the column.
    */
   @Transactional(noRollbackFor = {VersionConflictException.class, InvalidRequestException.class})
   PlaceResponse update(
-      UUID userId, UUID placeId, int ifMatch, UpdatePlaceRequest request, Instant clientUpdatedAt) {
+      UUID userId,
+      UUID placeId,
+      int ifMatch,
+      UpdatePlaceRequest request,
+      Instant clientUpdatedAt,
+      UUID mutationId) {
     Place place = require(userId, placeId);
     if (!place.getVersion().equals(ifMatch)) {
       throw new VersionConflictException(
@@ -177,15 +177,15 @@ class PlaceService implements PlaceSeeder {
     if (clientUpdatedAt != null) {
       place.setClientUpdatedAt(clientUpdatedAt);
     }
-    return save(place, clientUpdatedAt);
+    return save(place, clientUpdatedAt, mutationId);
   }
 
-  private PlaceResponse save(Place place, Instant clientUpdatedAt) {
+  private PlaceResponse save(Place place, Instant clientUpdatedAt, UUID mutationId) {
     Integer versionBefore = place.getVersion();
     Place saved = repository.save(place);
     if (clientUpdatedAt != null) {
       repository.flush();
-      repository.recordClientStampVersion(saved, versionBefore);
+      repository.recordClientStamp(saved, versionBefore, mutationId);
     }
     return mapper.toResponse(saved);
   }

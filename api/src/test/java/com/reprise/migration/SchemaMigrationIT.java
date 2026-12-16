@@ -381,7 +381,7 @@ class SchemaMigrationIT extends AbstractIntegrationTest {
 
     // then: the literal count catches a migration that did not run or ran twice.
     assertThat(failed).isZero();
-    assertThat(applied).isEqualTo(33);
+    assertThat(applied).isEqualTo(34);
   }
 
   @Test
@@ -507,6 +507,23 @@ class SchemaMigrationIT extends AbstractIntegrationTest {
             "SELECT table_name FROM information_schema.columns WHERE table_schema = 'public' "
                 + "AND column_name = 'client_stamp_version' AND is_nullable = 'YES' "
                 + "AND data_type = 'integer'",
+            String.class);
+
+    // then
+    assertThat(tables)
+        .containsExactlyInAnyOrder(
+            "routines", "workout_sessions", "places", "symptom_entries", "symptom_issues");
+  }
+
+  @Test
+  void should_carryClientMutationIdBesideEveryClientStamp_when_migrationV34Applied() {
+    // given / when: the id of the push that wrote a stamp lives beside the stamp version, nullable
+    // because rows from before V34 and writes without an id have none.
+    List<String> tables =
+        jdbc.queryForList(
+            "SELECT table_name FROM information_schema.columns WHERE table_schema = 'public' "
+                + "AND column_name = 'client_mutation_id' AND is_nullable = 'YES' "
+                + "AND data_type = 'uuid'",
             String.class);
 
     // then

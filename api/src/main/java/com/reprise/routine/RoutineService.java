@@ -66,20 +66,21 @@ class RoutineService {
    * translation, so their insert can wait for the commit. Their response fields are read from the
    * instances built here, none of which the flush would change.
    */
-  // noRollbackFor: requireIdentified/requireDistinctIds/requireVisible all throw before any write
-  // — RoutineSyncHandler#create depends on that: a caught-and-recovered FieldViolationException
-  // still marks a REQUIRES_NEW transaction rollback-only unless named here, so the commit at
-  // MutationApplier's return would throw UnexpectedRollbackException regardless of what the
-  // handler returns. BusinessRuleException is named too though nothing in this method throws it
-  // today — RoutineSyncHandler#apply already catches it alongside FieldViolationException, for
-  // symmetry with SessionSyncHandler, so the first routine business rule this method grows must
-  // not silently reintroduce the defect this noRollbackFor exists to close.
   @Transactional(noRollbackFor = {BusinessRuleException.class, FieldViolationException.class})
   public RoutineDetailResponse create(UUID userId, CreateRoutineRequest request) {
+    return create(userId, request, null);
+  }
+
+  // noRollbackFor: RoutineSyncHandler recovers these, all thrown before any write; unnamed, they
+  // would mark MutationApplier's REQUIRES_NEW transaction rollback-only. BusinessRuleException is
+  // named ahead of need so the first routine business rule cannot reintroduce that defect.
+  @Transactional(noRollbackFor = {BusinessRuleException.class, FieldViolationException.class})
+  RoutineDetailResponse create(UUID userId, CreateRoutineRequest request, UUID mutationId) {
     List<RoutineExerciseFields> dense =
         RoutineEntryChecks.denseChecked(routineExerciseResolver, userId, request.exercises());
     Routine routine =
-        RoutineFieldWriter.insert(routineRepository, userId, request, placeLinkResolver);
+        RoutineFieldWriter.insert(
+            routineRepository, userId, request, placeLinkResolver, mutationId);
     List<RoutineExercise> children = RoutineExerciseReconciler.children(routine.getId(), dense);
     routineExerciseRepository.saveAll(children);
     return routineMapper.toDetail(routine, children);
@@ -121,22 +122,9 @@ class RoutineService {
   }
 
   /**
-   * A routine and its whole exercise list, replaced outright.
-   *
-   * <p>The routine is resolved and its version checked before the payload is looked at. A caller
-   * who may not touch this routine has to be refused the same way whatever they sent, or the
-   * refusal differs by payload and thereby confirms the routine exists; and a stale {@code
-   * If-Match} means re-reading anyway, so judging the payload it arrived with buys nothing.
-   *
-   * <p>Everything past the version check — the exercise rules, the forced version increment, the
-   * {@code updated_at} touch — is {@link RoutineReplaceWriter#replace}'s, whose own javadoc carries
-   * the reasoning this method used to.
+   * A REST replacement. Ownership and version are checked before the payload, so a caller who may
+   * not touch this routine gets the same refusal whatever they sent, never confirming it exists.
    */
-  // noRollbackFor: requireVersion/requireIdentified/requireDistinctIds/requireVisible all throw
-  // before any write, same argument as WorkoutSessionService#replace — RoutineSyncHandler needs
-  // each of these to survive as this method's own return rather than as an
-  // UnexpectedRollbackException at MutationApplier's commit. BusinessRuleException is named for
-  // the same forward-safety reason create's own noRollbackFor names it.
   @Transactional(
       noRollbackFor = {
         VersionConflictException.class,
@@ -146,9 +134,22 @@ class RoutineService {
       })
   public RoutineDetailResponse replace(
       UUID userId, UUID routineId, int ifMatch, ReplaceRoutineRequest request) {
+    return replace(userId, routineId, ifMatch, request, null);
+  }
+
+  // noRollbackFor: the same sync recovery argument as create's mutation-id overload.
+  @Transactional(
+      noRollbackFor = {
+        VersionConflictException.class,
+        BusinessRuleException.class,
+        FieldViolationException.class,
+        PerSetTargetsUnsupportedException.class
+      })
+  RoutineDetailResponse replace(
+      UUID userId, UUID routineId, int ifMatch, ReplaceRoutineRequest request, UUID mutationId) {
     Routine routine = require(userId, routineId);
     RoutineFieldWriter.requireVersion(routine, ifMatch);
-    return routineReplaceWriter.replace(userId, routineId, routine, request);
+    return routineReplaceWriter.replace(userId, routineId, routine, request, mutationId);
   }
 
   /**
@@ -171,7 +172,7 @@ class RoutineService {
     RoutineFieldWriter.apply(routine, request, placeLinkResolver);
     Routine flushed = routineRepository.saveAndFlush(routine);
     if (request.clientUpdatedAt() != null) {
-      routineRepository.recordClientStampVersion(flushed, versionBefore);
+      routineRepository.recordClientStamp(flushed, versionBefore, null);
     }
     return routineMapper.toDetail(
         flushed,

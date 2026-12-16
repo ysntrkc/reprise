@@ -147,24 +147,23 @@ class SessionSyncPushIT extends AbstractIntegrationTest {
   }
 
   @Test
-  void should_reportTheStampVersion_when_aLostReplaceIsReplayed() {
+  void should_reportTheStampMutationId_when_aLostReplaceIsReplayed() {
     // given: a row at version 0 and an update the server applied, whose answer was lost
     UUID user = insertUser("push-replay-update");
     UUID session = UuidV7.generate();
     syncService.push(user, createPushRequest(session));
-    ObjectNode payload = objectMapper.createObjectNode();
-    payload.put("performedOn", "2026-08-22");
+    UUID mutationId = UuidV7.generate();
+    ObjectNode envelope = objectMapper.createObjectNode();
+    envelope.put("entityType", "WORKOUT_SESSION");
+    envelope.put("operation", "UPSERT");
+    envelope.put("entityId", session.toString());
+    envelope.put("baseVersion", 0);
+    envelope.put("clientUpdatedAt", "2026-08-21T07:00:00Z");
+    envelope.put("mutationId", mutationId.toString());
+    envelope.putObject("payload").put("performedOn", "2026-08-22");
     PushRequest update =
         new PushRequest(
-            UuidV7.generate(),
-            List.of(
-                new MutationRequest(
-                    SyncEntityType.WORKOUT_SESSION,
-                    SyncOperation.UPSERT,
-                    session,
-                    0,
-                    Instant.parse("2026-08-21T07:00:00Z"),
-                    payload)));
+            UuidV7.generate(), List.of(objectMapper.treeToValue(envelope, MutationRequest.class)));
     assertThat(syncService.push(user, update).applied()).containsExactly(session);
 
     // when: the same update arrives again
@@ -180,6 +179,8 @@ class SessionSyncPushIT extends AbstractIntegrationTest {
               assertThat(c.serverVersion()).isEqualTo(2);
               assertThat(objectMapper.valueToTree(c).path("stampVersion").intValue())
                   .isEqualTo(c.serverVersion());
+              assertThat(objectMapper.valueToTree(c).path("stampMutationId").asString())
+                  .isEqualTo(mutationId.toString());
               assertThat(
                       objectMapper
                           .valueToTree(c.serverPayload())
@@ -189,7 +190,8 @@ class SessionSyncPushIT extends AbstractIntegrationTest {
             });
     assertThat(jdbc.queryForMap("SELECT * FROM workout_sessions WHERE id = ?", session))
         .containsEntry("version", 2)
-        .containsEntry("client_stamp_version", 2);
+        .containsEntry("client_stamp_version", 2)
+        .containsEntry("client_mutation_id", mutationId);
   }
 
   @Test

@@ -144,6 +144,7 @@ class SyncControllerTest {
                         ConflictReason.FORBIDDEN,
                         null,
                         null,
+                        null,
                         null)),
                 NOW));
 

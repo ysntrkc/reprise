@@ -67,70 +67,108 @@ class SymptomService implements SymptomReader {
   }
 
   SymptomEntry createEntry(UUID userId, SymptomEntryPayload payload, Instant clientUpdatedAt) {
+    return createEntry(userId, payload, clientUpdatedAt, null);
+  }
+
+  SymptomEntry createEntry(
+      UUID userId, SymptomEntryPayload payload, Instant clientUpdatedAt, UUID mutationId) {
     validation.entry(payload);
     requireReferences(userId, payload);
     SymptomEntry row = new SymptomEntry();
     row.setId(payload.id());
     row.setUserId(userId);
     applyEntry(row, payload, clientUpdatedAt);
-    return saveEntry(row);
+    return saveEntry(row, mutationId);
   }
 
   SymptomEntry updateEntry(
       UUID userId, UUID id, int ifMatch, SymptomEntryPayload payload, Instant clientUpdatedAt) {
+    return updateEntry(userId, id, ifMatch, payload, clientUpdatedAt, null);
+  }
+
+  SymptomEntry updateEntry(
+      UUID userId,
+      UUID id,
+      int ifMatch,
+      SymptomEntryPayload payload,
+      Instant clientUpdatedAt,
+      UUID mutationId) {
     SymptomEntry row = requireEntry(userId, id);
     requireVersion(row.getVersion(), ifMatch);
     validation.entry(payload);
     requireReferences(userId, payload);
     applyEntry(row, payload, clientUpdatedAt);
-    return saveEntry(row);
+    return saveEntry(row, mutationId);
   }
 
   void deleteEntry(UUID userId, UUID id, int ifMatch, Instant clientUpdatedAt) {
+    deleteEntry(userId, id, ifMatch, clientUpdatedAt, null);
+  }
+
+  void deleteEntry(UUID userId, UUID id, int ifMatch, Instant clientUpdatedAt, UUID mutationId) {
     SymptomEntry row = requireEntry(userId, id);
     requireVersion(row.getVersion(), ifMatch);
     row.setDeletedAt(clock.instant());
     row.setClientUpdatedAt(clientUpdatedAt);
-    saveEntry(row);
+    saveEntry(row, mutationId);
   }
 
   SymptomIssue createIssue(UUID userId, SymptomIssuePayload payload, Instant clientUpdatedAt) {
+    return createIssue(userId, payload, clientUpdatedAt, null);
+  }
+
+  SymptomIssue createIssue(
+      UUID userId, SymptomIssuePayload payload, Instant clientUpdatedAt, UUID mutationId) {
     validation.issue(payload);
     SymptomIssue row = new SymptomIssue();
     row.setId(payload.id());
     row.setUserId(userId);
     applyIssue(row, payload, clientUpdatedAt);
-    return saveIssue(row);
+    return saveIssue(row, mutationId);
   }
 
   SymptomIssue updateIssue(
       UUID userId, UUID id, int ifMatch, SymptomIssuePayload payload, Instant clientUpdatedAt) {
+    return updateIssue(userId, id, ifMatch, payload, clientUpdatedAt, null);
+  }
+
+  SymptomIssue updateIssue(
+      UUID userId,
+      UUID id,
+      int ifMatch,
+      SymptomIssuePayload payload,
+      Instant clientUpdatedAt,
+      UUID mutationId) {
     SymptomIssue row = requireIssue(userId, id);
     requireVersion(row.getVersion(), ifMatch);
     validation.issue(payload);
     applyIssue(row, payload, clientUpdatedAt);
-    return saveIssue(row);
+    return saveIssue(row, mutationId);
   }
 
   void deleteIssue(UUID userId, UUID id, int ifMatch, Instant clientUpdatedAt) {
+    deleteIssue(userId, id, ifMatch, clientUpdatedAt, null);
+  }
+
+  void deleteIssue(UUID userId, UUID id, int ifMatch, Instant clientUpdatedAt, UUID mutationId) {
     SymptomIssue row = requireIssue(userId, id);
     requireVersion(row.getVersion(), ifMatch);
     row.setDeletedAt(clock.instant());
     row.setClientUpdatedAt(clientUpdatedAt);
-    saveIssue(row);
+    saveIssue(row, mutationId);
   }
 
-  private SymptomEntry saveEntry(SymptomEntry row) {
+  private SymptomEntry saveEntry(SymptomEntry row, UUID mutationId) {
     Integer versionBefore = row.getVersion();
     SymptomEntry saved = entries.saveAndFlush(row);
-    entries.recordClientStampVersion(saved, versionBefore);
+    entries.recordClientStamp(saved, versionBefore, mutationId);
     return saved;
   }
 
-  private SymptomIssue saveIssue(SymptomIssue row) {
+  private SymptomIssue saveIssue(SymptomIssue row, UUID mutationId) {
     Integer versionBefore = row.getVersion();
     SymptomIssue saved = issues.saveAndFlush(row);
-    issues.recordClientStampVersion(saved, versionBefore);
+    issues.recordClientStamp(saved, versionBefore, mutationId);
     return saved;
   }
 

@@ -92,7 +92,7 @@ class SessionFromRoutineDrafter {
           routineId,
           sessionExerciseResolver.resolveVisible(userId, composed.exercises(), false));
     }
-    return sessionWritePipeline.insert(userId, composed, false, routineId);
+    return sessionWritePipeline.insert(userId, composed, false, routineId, null);
   }
 
   /**

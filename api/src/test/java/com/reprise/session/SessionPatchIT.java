@@ -20,6 +20,8 @@ import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
@@ -86,8 +88,10 @@ class SessionPatchIT extends AbstractIntegrationTest {
     return id;
   }
 
-  @Test
-  void should_clearTheStampAndItsVersion_when_aDirectPutOmitsTheStamp() throws Exception {
+  @ParameterizedTest
+  @ValueSource(booleans = {false, true})
+  void should_clearTheMutationId_when_aDirectPutReplacesAPreviouslyStampedRow(boolean stamped)
+      throws Exception {
     // Given
     String email = uniqueEmail("session-stamp-put");
     UUID owner = insertUser(email);
@@ -108,11 +112,15 @@ class SessionPatchIT extends AbstractIntegrationTest {
             CLIENT_UPDATED_AT,
             List.of()));
     int stampedVersion = version(id);
-    assertThat(jdbc.queryForMap("SELECT * FROM workout_sessions WHERE id = ?", id))
-        .containsEntry("client_updated_at", Timestamp.from(CLIENT_UPDATED_AT))
-        .containsEntry("client_stamp_version", stampedVersion);
+    UUID mutationId = UuidV7.generate();
+    jdbc.update("UPDATE workout_sessions SET client_mutation_id = ? WHERE id = ?", mutationId, id);
 
     // When
+    String replacement =
+        stamped
+            ? "{\"performedOn\":\"2026-08-16\",\"clientUpdatedAt\":\"%s\"}"
+                .formatted(CLIENT_UPDATED_AT)
+            : "{\"performedOn\":\"2026-08-16\"}";
     var token =
         new UsernamePasswordAuthenticationToken(
             new CurrentUser(owner, email, Role.USER), null, List.of());
@@ -122,16 +130,14 @@ class SessionPatchIT extends AbstractIntegrationTest {
                 .with(authentication(token))
                 .header("If-Match", String.valueOf(stampedVersion))
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(
-                    """
-                {"performedOn":"2026-08-16"}
-                """))
+                .content(replacement))
         .andExpect(status().isOk());
 
     // Then
     assertThat(jdbc.queryForMap("SELECT * FROM workout_sessions WHERE id = ?", id))
-        .containsEntry("client_updated_at", null)
-        .containsEntry("client_stamp_version", null);
+        .containsEntry("client_updated_at", stamped ? Timestamp.from(CLIENT_UPDATED_AT) : null)
+        .containsEntry("client_stamp_version", stamped ? version(id) : null)
+        .containsEntry("client_mutation_id", null);
   }
 
   @Test
@@ -155,6 +161,8 @@ class SessionPatchIT extends AbstractIntegrationTest {
                         .formatted(CLIENT_UPDATED_AT)))
         .andExpect(status().isOk());
     int stampedVersion = version(id);
+    UUID mutationId = UuidV7.generate();
+    jdbc.update("UPDATE workout_sessions SET client_mutation_id = ? WHERE id = ?", mutationId, id);
     workoutSessionService.patch(
         owner,
         id,
@@ -176,7 +184,8 @@ class SessionPatchIT extends AbstractIntegrationTest {
     assertThat(jdbc.queryForMap("SELECT * FROM workout_sessions WHERE id = ?", id))
         .containsEntry("version", moved)
         .containsEntry("client_updated_at", Timestamp.from(CLIENT_UPDATED_AT))
-        .containsEntry("client_stamp_version", stampedVersion);
+        .containsEntry("client_stamp_version", stampedVersion)
+        .containsEntry("client_mutation_id", mutationId);
   }
 
   @Test

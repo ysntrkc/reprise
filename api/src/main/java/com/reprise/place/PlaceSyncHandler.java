@@ -39,12 +39,9 @@ import tools.jackson.databind.ObjectMapper;
  * ExerciseSyncHandler} this one owns a write path, because a place is named offline: {@code
  * places.client_updated_at} exists for exactly that reason.
  *
- * <p>It reuses {@link PlaceService#create(UUID, CreatePlaceRequest, Instant, boolean)} and {@link
- * PlaceService#update(UUID, UUID, int, UpdatePlaceRequest, Instant)} rather than reaching for the
- * repository, so a pushed mutation is validated by exactly the rules {@code POST}/{@code PATCH
- * /api/v1/places} apply: one set of rules, no second copy to drift. Binding happens here, not in
- * {@code PlaceService}, for the same reason {@code RoutineSyncHandler} binds rather than the
- * service it calls: only this class knows the mutation envelope, and only it must answer a conflict
+ * <p>It reuses {@link PlaceService}'s writers rather than the repository, so a pushed mutation is
+ * validated by exactly the rules {@code POST}/{@code PATCH /api/v1/places} apply. Binding happens
+ * here because only this class knows the mutation envelope, and only it must answer a conflict
  * rather than let an exception escape.
  *
  * <p><b>The row is resolved with {@code findById} before either service method is called</b> — not
@@ -133,7 +130,12 @@ class PlaceSyncHandler implements SyncHandler {
     }
     UpdatePlaceRequest bound = bind(mutation, UpdatePlaceRequest.class);
     service.update(
-        userId, mutation.entityId(), mutation.baseVersion(), bound, mutation.clientUpdatedAt());
+        userId,
+        mutation.entityId(),
+        mutation.baseVersion(),
+        bound,
+        mutation.clientUpdatedAt(),
+        mutation.mutationId());
     return MutationOutcome.applied();
   }
 
@@ -145,16 +147,17 @@ class PlaceSyncHandler implements SyncHandler {
   private MutationOutcome create(UUID userId, Mutation mutation) {
     CreatePlaceRequest bound =
         bind(mutation, CreatePlaceRequest.class, PlaceSyncHandler::applyEnvelope);
-    service.create(userId, bound, mutation.clientUpdatedAt(), archivedOf(mutation));
+    service.create(
+        userId, bound, mutation.clientUpdatedAt(), archivedOf(mutation), mutation.mutationId());
     return MutationOutcome.applied();
   }
 
   /**
    * {@link CreatePlaceRequest} deliberately has no {@code archived} component — {@link
-   * PlaceService#create(UUID, CreatePlaceRequest, Instant, boolean)}'s own javadoc explains why a
-   * REST caller cannot pre-archive a place, and why an offline client can. That is the one field
-   * this handler still reads directly off the payload rather than through a bound record — a
-   * narrow, named exception to the rule the rest of this file follows.
+   * PlaceService#create(UUID, CreatePlaceRequest, Instant, boolean, UUID)} explains why a REST
+   * caller cannot pre-archive a place, and why an offline client can. That is the one field this
+   * handler still reads directly off the payload rather than through a bound record — a narrow,
+   * named exception to the rule the rest of this file follows.
    *
    * <p>Absent means {@code false}, with no tri-state to lose the way {@link UpdatePlaceRequest}'s
    * boxed {@code Boolean} matters for an existing row: there is no current value to preserve on an
@@ -183,7 +186,8 @@ class PlaceSyncHandler implements SyncHandler {
         ConflictReason.VERSION_MISMATCH,
         row.getVersion(),
         mapper.toResponse(row),
-        row.getClientStampVersion());
+        row.getClientStampVersion(),
+        row.getClientMutationId());
   }
 
   /**

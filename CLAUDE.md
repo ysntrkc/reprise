@@ -452,8 +452,9 @@ Docker secret files).
    `version`. A conflicting write returns 409 rather than overwriting; the sync endpoint returns
    both copies with it, so the client can show the user each version and let them choose.
    Silent overwrites are unacceptable for training history. A device recognises its own lost push
-   when the server copy's `clientUpdatedAt` is a stamp it sent and `stampVersion` equals
-   `serverVersion` above the queued base, with the one-version rule as the fallback when
+   by matching the mutation id first (`stampMutationId` is one it sent); the `clientUpdatedAt`
+   stamp is only the fallback for legacy-only sends made without ids. Either way `stampVersion`
+   must equal `serverVersion` above the queued base, with the one-version rule when
    `stampVersion` is absent. Protocol:
    [API Endpoints — Synchronisation](docs/reprise-api-endpoints.md#synchronisation--apiv1sync).
 

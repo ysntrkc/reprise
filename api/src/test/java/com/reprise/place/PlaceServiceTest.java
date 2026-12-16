@@ -56,8 +56,7 @@ class PlaceServiceTest {
 
   @Test
   void should_writeClientUpdatedAt_when_createdThroughTheSyncPushPath() {
-    // given: PlaceSyncHandler passes the mutation's own clientUpdatedAt through the four-argument
-    // overload — the row was named while genuinely offline
+    // given: PlaceSyncHandler passes the mutation's clientUpdatedAt — the row was named offline.
     Instant clientTime = Instant.parse("2026-09-05T06:00:00Z");
 
     // when
@@ -65,7 +64,8 @@ class PlaceServiceTest {
         OWNER,
         new CreatePlaceRequest(PLACE_ID, "Iron Vault", null, null, null, null),
         clientTime,
-        false);
+        false,
+        null);
 
     // then
     verify(repository)
@@ -87,7 +87,8 @@ class PlaceServiceTest {
         OWNER,
         new CreatePlaceRequest(PLACE_ID, "Iron Vault", null, null, null, null),
         clientTime,
-        true);
+        true,
+        null);
 
     // then
     verify(repository)

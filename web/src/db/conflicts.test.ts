@@ -694,7 +694,7 @@ const contract = JSON.parse(
   ownEarlierPush: {
     name: string
     conflict: Omit<PushConflict, 'entityType' | 'entityId'>
-    queued: Pick<OutboxMutation, 'baseVersion' | 'clientUpdatedAt' | 'sentStamps'>
+    queued: Pick<OutboxMutation, 'baseVersion' | 'clientUpdatedAt' | 'sentStamps' | 'mutationId' | 'sentMutationIds'>
     expected: { serverVersion: number; isThisRecord: boolean } | null
   }[]
 }

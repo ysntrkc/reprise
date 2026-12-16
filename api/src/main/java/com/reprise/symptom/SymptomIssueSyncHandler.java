@@ -54,7 +54,8 @@ class SymptomIssueSyncHandler implements SyncHandler {
           ConflictReason.VERSION_MISMATCH,
           row.getVersion(),
           symptomMapper.issue(row),
-          row.getClientStampVersion());
+          row.getClientStampVersion(),
+          row.getClientMutationId());
     } catch (SymptomWriteRefusalException e) {
       return MutationOutcome.conflict(e.reason(), e.serverVersion(), null);
     } catch (UnresolvedSymptomReferenceException e) {
@@ -77,7 +78,7 @@ class SymptomIssueSyncHandler implements SyncHandler {
         return existing(userId, mutation.entityId(), owner.get());
       }
       service.validateIssue(payload);
-      service.createIssue(userId, payload, mutation.clientUpdatedAt());
+      service.createIssue(userId, payload, mutation.clientUpdatedAt(), mutation.mutationId());
       return MutationOutcome.applied();
     }
     MutationOutcome refusal = preWrite(userId, mutation.entityId(), owner);
@@ -86,7 +87,12 @@ class SymptomIssueSyncHandler implements SyncHandler {
     }
     service.validateIssue(payload);
     service.updateIssue(
-        userId, mutation.entityId(), mutation.baseVersion(), payload, mutation.clientUpdatedAt());
+        userId,
+        mutation.entityId(),
+        mutation.baseVersion(),
+        payload,
+        mutation.clientUpdatedAt(),
+        mutation.mutationId());
     return MutationOutcome.applied();
   }
 
@@ -102,7 +108,11 @@ class SymptomIssueSyncHandler implements SyncHandler {
       return existing(userId, mutation.entityId(), true);
     }
     service.deleteIssue(
-        userId, mutation.entityId(), mutation.baseVersion(), mutation.clientUpdatedAt());
+        userId,
+        mutation.entityId(),
+        mutation.baseVersion(),
+        mutation.clientUpdatedAt(),
+        mutation.mutationId());
     return MutationOutcome.applied();
   }
 
@@ -118,7 +128,8 @@ class SymptomIssueSyncHandler implements SyncHandler {
         ConflictReason.VERSION_MISMATCH,
         row.getVersion(),
         symptomMapper.issue(row),
-        row.getClientStampVersion());
+        row.getClientStampVersion(),
+        row.getClientMutationId());
   }
 
   private MutationOutcome preWrite(UUID userId, UUID id, Optional<Boolean> owner) {

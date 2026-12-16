@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { RepriseDb } from './schema'
 import { enqueue } from './outbox'
 import { push, runSync } from './sync'
@@ -10,6 +10,8 @@ beforeEach(async () => {
   db = new RepriseDb(`test-${crypto.randomUUID()}`)
   await db.open()
 })
+
+afterEach(async () => { await db.delete() })
 
 async function queueRoutine(id: string, baseVersion: number | null = 1) {
   await enqueue(db, {
@@ -55,6 +57,69 @@ function gatedPushApi(response: unknown): {
 }
 
 describe('push', () => {
+  it('should_keepBothCopies_when_twoDevicesPushDifferentWritesInTheSameMillisecond', async () => {
+    // given: two persistent queues that edited the same base version at the same instant
+    const other = new RepriseDb(`test-${crypto.randomUUID()}`)
+    try {
+      const common = {
+        entityType: 'ROUTINE' as const, entityId: 'r1', operation: 'UPSERT' as const,
+        baseVersion: 1, clientUpdatedAt: '2026-08-26T10:00:00Z', queuedAt: '2026-08-26T10:00:00Z',
+      }
+      await enqueue(db, { ...common, payload: { name: 'first device' } })
+      await enqueue(other, { ...common, payload: { name: 'second device' } })
+
+      type Sent = typeof common & { mutationId?: string; payload: { name: string } }
+      let applied: Sent | undefined
+      const api = { request: vi.fn((_path: string, init: RequestInit) => {
+        const [sent] = (JSON.parse(init.body as string) as { mutations: [Sent] }).mutations
+        const serverTime = '2026-08-26T10:01:00Z'
+        if (!applied) {
+          applied = sent
+          return { applied: ['r1'], conflicts: [], serverTime }
+        }
+        return { applied: [], serverTime, conflicts: [{
+          entityType: 'ROUTINE', entityId: 'r1', reason: 'VERSION_MISMATCH',
+          serverVersion: 2, stampVersion: 2, stampMutationId: applied.mutationId,
+          serverPayload: { ...applied.payload, clientUpdatedAt: applied.clientUpdatedAt },
+        }] }
+      }) } as unknown as ApiClient
+
+      // when: the second push sees the first device's server copy
+      await push(db, api, '2026-08-26T10:01:00Z')
+      await push(other, api, '2026-08-26T10:01:01Z')
+
+      // then: matching timestamps and versions cannot silently acknowledge the losing edit
+      expect(applied?.mutationId).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/)
+      expect(await other.conflicts.get(['ROUTINE', 'r1'])).toMatchObject({
+        localPayload: { name: 'second device' }, serverPayload: { name: 'first device' },
+      })
+    } finally {
+      await other.delete()
+    }
+  })
+
+  it('should_keepTheLegacyRetryRecognisable_when_upgradingAnAlreadySentRow', async () => {
+    // given: an old build sent a create, but never received the response
+    const stamp = '2026-08-26T10:00:00Z'
+    await db.outbox.put({
+      entityType: 'ROUTINE', entityId: 'r1', operation: 'UPSERT', baseVersion: null,
+      clientUpdatedAt: stamp, queuedAt: stamp, sentStamps: [stamp], payload: { name: 'mine' },
+    })
+    const api = { request: vi.fn((_path: string, init: RequestInit) => {
+      const body = JSON.parse(init.body as string) as { mutations: unknown[] }
+      expect(body.mutations[0]).not.toHaveProperty('mutationId')
+      return { applied: [], serverTime: stamp, conflicts: [{
+        entityType: 'ROUTINE', entityId: 'r1', reason: 'VERSION_MISMATCH', serverVersion: 0,
+        stampMutationId: null, serverPayload: { name: 'mine', clientUpdatedAt: stamp },
+      }] }
+    }) } as unknown as ApiClient
+
+    // when / then: this is the one kind of retry that can still use the legacy timestamp rule
+    await push(db, api, '2026-08-26T10:01:00Z')
+    expect(await db.outbox.count()).toBe(0)
+    expect(await db.conflicts.count()).toBe(0)
+  })
+
   it('should_clearTheQueue_when_everyMutationIsApplied', async () => {
     // given
     await queueRoutine('r1')

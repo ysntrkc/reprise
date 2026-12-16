@@ -339,8 +339,11 @@ class ApplyConflictTest {
             val rig = SyncRig()
             try {
                 // Given: the same two-version jump, with and without proof of the stamped write
-                rig.outbox.enqueue(queued(entityId = "stamped", inFlightSince = null))
-                rig.outbox.enqueue(queued(entityId = "legacy", inFlightSince = null))
+                for (id in listOf("stamped", "legacy")) {
+                    // A persisted retry from the pre-id client, not a new enqueue.
+                    val legacy = queued(entityId = id)
+                    rig.db.outbox().put(legacy.copy(sentStamps = listOf(legacy.clientUpdatedAt)).toEntity())
+                }
                 val stamped = conflict("stamped", "VERSION_MISMATCH", serverVersion = 4, serverPayload = ours())
                 val legacy = conflict("legacy", "VERSION_MISMATCH", serverVersion = 4, serverPayload = ours())
                 rig.pushAnswer(conflicts = listOf(JsonObject(stamped + ("stampVersion" to JsonPrimitive(4))), legacy))
@@ -361,6 +364,55 @@ class ApplyConflictTest {
                     rig.db
                         .conflicts()
                         .get("ROUTINE", "legacy")
+                        ?.serverVersion,
+                )
+            } finally {
+                rig.close()
+            }
+        }
+
+    @Test
+    fun should_matchTheMutationIdNotTheStamp_when_twoDevicesWriteInTheSameMillisecond() =
+        runTest {
+            val rig = SyncRig()
+            try {
+                // Given: two id-bearing edits, each answered with the same stamp and stamp version
+                rig.outbox.enqueue(queued(entityId = "mine", inFlightSince = null))
+                rig.outbox.enqueue(queued(entityId = "other", inFlightSince = null))
+                val sentId =
+                    rig.db
+                        .outbox()
+                        .allOrdered()
+                        .single { it.entityId == "mine" }
+                        .mutationId!!
+
+                fun answer(
+                    id: String,
+                    stampMutationId: String,
+                ) = JsonObject(
+                    conflict(id, "VERSION_MISMATCH", serverVersion = 4, serverPayload = ours()) +
+                        mapOf("stampVersion" to JsonPrimitive(4), "stampMutationId" to JsonPrimitive(stampMutationId)),
+                )
+                rig.pushAnswer(
+                    conflicts = listOf(answer("mine", sentId), answer("other", "01994473-6000-7000-8000-0000000000ff")),
+                )
+
+                // When
+                rig.engine.push(NOW)
+
+                // Then: only the other device's write asks the user
+                assertTrue(
+                    rig.db
+                        .outbox()
+                        .allOrdered()
+                        .isEmpty(),
+                )
+                assertNull(rig.db.conflicts().get("ROUTINE", "mine"))
+                assertEquals(
+                    4,
+                    rig.db
+                        .conflicts()
+                        .get("ROUTINE", "other")
                         ?.serverVersion,
                 )
             } finally {

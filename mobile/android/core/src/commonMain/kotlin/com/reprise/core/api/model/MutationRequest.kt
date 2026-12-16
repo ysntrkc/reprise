@@ -29,6 +29,7 @@ import kotlinx.serialization.Contextual
  * @param clientUpdatedAt 
  * @param baseVersion 
  * @param payload The full post-mutation state of the row, as the client holds it. Free-form by design: the handler for each SyncEntityType binds it to that type's own DTO, so this boundary is deliberately untyped.
+ * @param mutationId Client-generated UUIDv7 for this mutation payload; reused on retry
  */
 @Serializable
 
@@ -51,7 +52,11 @@ data class MutationRequest (
 
     /* The full post-mutation state of the row, as the client holds it. Free-form by design: the handler for each SyncEntityType binds it to that type's own DTO, so this boundary is deliberately untyped. */
     @Contextual @SerialName(value = "payload")
-    val payload: kotlin.collections.Map<kotlin.String, kotlinx.serialization.json.JsonElement>? = null
+    val payload: kotlin.collections.Map<kotlin.String, kotlinx.serialization.json.JsonElement>? = null,
+
+    /* Client-generated UUIDv7 for this mutation payload; reused on retry */
+    @SerialName(value = "mutationId")
+    val mutationId: kotlin.String? = null
 
 ) {
 

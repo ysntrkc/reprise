@@ -4157,6 +4157,11 @@
             "type" : "object",
             "additionalProperties" : true,
             "description" : "The full post-mutation state of the row, as the client holds it. Free-form by design: the handler for each SyncEntityType binds it to that type's own DTO, so this boundary is deliberately untyped."
+          },
+          "mutationId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Client-generated UUIDv7 for this mutation payload; reused on retry"
           }
         },
         "required" : [ "clientUpdatedAt", "entityId", "entityType", "operation" ]
@@ -4203,6 +4208,11 @@
             "type" : "integer",
             "format" : "int32",
             "description" : "Server version that stored the client timestamp, when known"
+          },
+          "stampMutationId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Mutation id that wrote the client timestamp on a version mismatch, when known"
           }
         }
       },

@@ -646,12 +646,13 @@ session loads stays short. Each entry is the rule for one area of `web/src`.
   to the copied routine even if the pull fails. `/share/:token` hides the tab bar; a signed-out
   visitor goes to `/login?share=<token>` and returns after sign-in (`LoginReturn`, R9; a valid
   `?consent=` wins). The raw link is shown once and held only in component state.
-- **Sync retries** (`db/conflicts.ts`): on `VERSION_MISMATCH`, `ownEarlierPush` matches the
-  server copy's `clientUpdatedAt` against an instant the queue entry sent. It requires
-  `stampVersion` to equal `serverVersion` above the queued base. If `stampVersion` is absent or
-  null, the fallback requires exactly one version above the base (version 0 for a create).
-  A match drops the already-applied edit or rebases a newer queued edit to `serverVersion`.
-  Other version mismatches follow the usual conflict routing.
+- **Sync retries** (`db/conflicts.ts`): a new payload gets a UUIDv7 (`mutationId`); retries keep it.
+  On `VERSION_MISMATCH`, `ownEarlierPush` matches `stampMutationId` against `sentMutationIds`
+  for the queued base. It requires `stampVersion` to equal `serverVersion` above the base, or
+  exactly one version above the base (0 for a create) if no stamp version is known. Only a
+  legacy-only send may fall back to matching `clientUpdatedAt` when the server has no id.
+  A match drops the same payload or rebases a newer edit to `serverVersion`, clearing the attempt
+  history; an id mismatch or a missing id after an id-bearing send is a conflict.
 - `features/session` composes a workout session entirely client-side (`compose.ts`,
   orchestrated by `features/session/start.ts` and `useStartSession`; `/sessions/new` redirects
   to Today / `/routines`), because the PWA composes offline and cannot reach `POST
@@ -838,7 +839,9 @@ cases are mapped in [`contract/README.md`](../contract/README.md).
   `core` port. Names sort by ICU's root collation, which `core` takes as a parameter.
 - **Same identity rule.** Signing in as anyone other than the mirror's last user wipes every table
   first, as `web/src/features/auth/api.ts` does.
-- **Same conflict channel.** `core`'s `ownEarlierPush` uses §8's `stampVersion` rule and fallback.
+- **Same conflict channel.** `core`'s `ownEarlierPush` uses §8's mutation-id and version rules,
+  including the legacy-only fallback. Room stores the current id and sent ids in the outbox;
+  migration 2 → 3 preserves the old queue and its timestamp history.
   Conflicts requiring a decision land in the conflicts table, and a bottom sheet that neither
   back nor a swipe dismisses asks "Keep mine" or "Keep theirs", with the PWA's wording for each
   reason (Key Decision 2).

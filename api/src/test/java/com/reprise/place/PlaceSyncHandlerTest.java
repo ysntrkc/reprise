@@ -95,7 +95,8 @@ class PlaceSyncHandlerTest {
     // then
     assertThat(outcome).isEqualTo(MutationOutcome.applied());
     verify(service)
-        .create(eq(USER), any(CreatePlaceRequest.class), eq(CLIENT_UPDATED_AT), eq(false));
+        .create(
+            eq(USER), any(CreatePlaceRequest.class), eq(CLIENT_UPDATED_AT), eq(false), eq(null));
   }
 
   @Test
@@ -113,7 +114,8 @@ class PlaceSyncHandlerTest {
             org.mockito.ArgumentMatchers.<CreatePlaceRequest>argThat(
                 request -> PLACE_ID.equals(request.id())),
             eq(CLIENT_UPDATED_AT),
-            eq(false));
+            eq(false),
+            eq(null));
   }
 
   /**
@@ -149,7 +151,8 @@ class PlaceSyncHandlerTest {
             org.mockito.ArgumentMatchers.<CreatePlaceRequest>argThat(
                 request -> "DESCRIBED".equals(request.mode()) && request.equipment().size() == 1),
             eq(CLIENT_UPDATED_AT),
-            eq(false));
+            eq(false),
+            eq(null));
   }
 
   @Test
@@ -163,7 +166,7 @@ class PlaceSyncHandlerTest {
 
     // then
     verify(service)
-        .create(eq(USER), any(CreatePlaceRequest.class), eq(CLIENT_UPDATED_AT), eq(true));
+        .create(eq(USER), any(CreatePlaceRequest.class), eq(CLIENT_UPDATED_AT), eq(true), eq(null));
   }
 
   @Test
@@ -184,7 +187,8 @@ class PlaceSyncHandlerTest {
             org.mockito.ArgumentMatchers.<UpdatePlaceRequest>argThat(
                 request ->
                     "Iron Vault".equals(request.name()) && Boolean.TRUE.equals(request.archived())),
-            eq(CLIENT_UPDATED_AT));
+            eq(CLIENT_UPDATED_AT),
+            eq(null));
   }
 
   // ===================================================================================
@@ -207,7 +211,7 @@ class PlaceSyncHandlerTest {
     assertThat(outcome.reason()).isEqualTo(ConflictReason.VERSION_MISMATCH);
     assertThat(outcome.serverVersion()).isEqualTo(7);
     assertThat(outcome.serverPayload()).isEqualTo(response);
-    verify(service, never()).create(any(), any(), any(), anyBoolean());
+    verify(service, never()).create(any(), any(), any(), anyBoolean(), any());
   }
 
   @Test
@@ -222,7 +226,7 @@ class PlaceSyncHandlerTest {
     // stranger's PlaceResponse serialised inline as serverPayload
     assertThat(outcome.reason()).isEqualTo(ConflictReason.FORBIDDEN);
     assertThat(outcome.serverPayload()).isNull();
-    verify(service, never()).create(any(), any(), any(), anyBoolean());
+    verify(service, never()).create(any(), any(), any(), anyBoolean(), any());
   }
 
   @Test
@@ -237,7 +241,7 @@ class PlaceSyncHandlerTest {
     assertThat(outcome.reason()).isEqualTo(ConflictReason.NOT_FOUND);
     assertThat(outcome.serverVersion()).isNull();
     assertThat(outcome.serverPayload()).isNull();
-    verify(service, never()).update(any(), any(), anyInt(), any(), any());
+    verify(service, never()).update(any(), any(), anyInt(), any(), any(), any());
   }
 
   @Test
@@ -251,7 +255,7 @@ class PlaceSyncHandlerTest {
     // then
     assertThat(outcome.reason()).isEqualTo(ConflictReason.FORBIDDEN);
     assertThat(outcome.serverPayload()).isNull();
-    verify(service, never()).update(any(), any(), anyInt(), any(), any());
+    verify(service, never()).update(any(), any(), anyInt(), any(), any(), any());
   }
 
   @Test
@@ -259,7 +263,7 @@ class PlaceSyncHandlerTest {
     // given: an owned, live row, and the service itself refuses the stale baseVersion
     Place row = liveRow(USER, 4);
     when(repository.findById(PLACE_ID)).thenReturn(Optional.of(row));
-    when(service.update(eq(USER), eq(PLACE_ID), eq(3), any(), eq(CLIENT_UPDATED_AT)))
+    when(service.update(eq(USER), eq(PLACE_ID), eq(3), any(), eq(CLIENT_UPDATED_AT), eq(null)))
         .thenThrow(new VersionConflictException("stale", 4));
     PlaceResponse response =
         new PlaceResponse(PLACE_ID, "Gym", false, PlaceMode.INFERRED, null, 4, null, null);
@@ -324,7 +328,7 @@ class PlaceSyncHandlerTest {
 
     // then: refused before any write, not persisted as a blank name
     assertThat(outcome.reason()).isEqualTo(ConflictReason.MALFORMED);
-    verify(service, never()).create(any(), any(), any(), anyBoolean());
+    verify(service, never()).create(any(), any(), any(), anyBoolean(), any());
   }
 
   @Test
@@ -342,14 +346,14 @@ class PlaceSyncHandlerTest {
 
     // then: MALFORMED, permanent
     assertThat(outcome.reason()).isEqualTo(ConflictReason.MALFORMED);
-    verify(service, never()).update(any(), any(), anyInt(), any(), any());
+    verify(service, never()).update(any(), any(), anyInt(), any(), any(), any());
   }
 
   @Test
   void should_reportMalformed_when_theServiceRefusesAFieldViolation() {
     // given
     when(repository.findById(PLACE_ID)).thenReturn(Optional.of(liveRow(USER, 1)));
-    when(service.update(eq(USER), eq(PLACE_ID), eq(1), any(), eq(CLIENT_UPDATED_AT)))
+    when(service.update(eq(USER), eq(PLACE_ID), eq(1), any(), eq(CLIENT_UPDATED_AT), eq(null)))
         .thenThrow(
             new FieldViolationException(List.of(new FieldViolation("name", "must not be blank"))));
 
@@ -411,7 +415,7 @@ class PlaceSyncHandlerTest {
     when(repository.findById(PLACE_ID)).thenReturn(Optional.empty());
     DataIntegrityViolationException raced =
         new DataIntegrityViolationException("duplicate key value violates unique constraint");
-    when(service.create(eq(USER), any(), any(), anyBoolean())).thenThrow(raced);
+    when(service.create(eq(USER), any(), any(), anyBoolean(), eq(null))).thenThrow(raced);
 
     // when / then
     assertThatThrownBy(() -> handler.apply(USER, upsert(null, "Iron Vault", false)))
@@ -426,7 +430,7 @@ class PlaceSyncHandlerTest {
     // misreported MALFORMED
     when(repository.findById(PLACE_ID)).thenReturn(Optional.of(liveRow(USER, 1)));
     IllegalArgumentException fault = new IllegalArgumentException("not a bind failure");
-    when(service.update(eq(USER), eq(PLACE_ID), eq(1), any(), any())).thenThrow(fault);
+    when(service.update(eq(USER), eq(PLACE_ID), eq(1), any(), any(), eq(null))).thenThrow(fault);
 
     // when / then
     assertThatThrownBy(() -> handler.apply(USER, upsert(1, "Iron Vault", false))).isSameAs(fault);
@@ -532,7 +536,8 @@ class PlaceSyncHandlerTest {
                       && bound.path("removeNativeEquipment").isArray();
                 }),
             eq(CLIENT_UPDATED_AT),
-            eq(false));
+            eq(false),
+            eq(null));
   }
 
   @Test

@@ -46,6 +46,8 @@ data class OutboxEntity(
     @ColumnInfo(name = "sent_stamps") val sentStamps: String?,
     @ColumnInfo(name = "waiting_on") val waitingOn: String?,
     @ColumnInfo(name = "waiting_since") val waitingSince: String?,
+    @ColumnInfo(name = "mutation_id") val mutationId: String?,
+    @ColumnInfo(name = "sent_mutation_ids") val sentMutationIds: String?,
 )
 
 /** A disagreement waiting for the user: both copies, and the moment it was raised. */
@@ -99,7 +101,7 @@ data class MetaEntity(
     @ColumnInfo(name = "user_display_name") val userDisplayName: String? = null,
 )
 
-private val stamps = ListSerializer(String.serializer())
+private val strings = ListSerializer(String.serializer())
 
 fun OutboxMutation.toEntity() =
     OutboxEntity(
@@ -111,9 +113,11 @@ fun OutboxMutation.toEntity() =
         payload = payload?.let { Json.encodeToString(JsonElement.serializer(), it) },
         queuedAt = queuedAt,
         inFlightSince = inFlightSince,
-        sentStamps = sentStamps?.let { Json.encodeToString(stamps, it) },
+        sentStamps = sentStamps?.let { Json.encodeToString(strings, it) },
         waitingOn = waitingOn,
         waitingSince = waitingSince,
+        mutationId = mutationId,
+        sentMutationIds = sentMutationIds?.let { Json.encodeToString(strings, it) },
     )
 
 fun OutboxEntity.toMutation() =
@@ -126,9 +130,11 @@ fun OutboxEntity.toMutation() =
         payload = payload?.let { Json.parseToJsonElement(it) },
         queuedAt = queuedAt,
         inFlightSince = inFlightSince,
-        sentStamps = sentStamps?.let { Json.decodeFromString(stamps, it) },
+        sentStamps = sentStamps?.let { Json.decodeFromString(strings, it) },
         waitingOn = waitingOn,
         waitingSince = waitingSince,
+        mutationId = mutationId,
+        sentMutationIds = sentMutationIds?.let { Json.decodeFromString(strings, it) },
     )
 
 /** One device-only setting, as text: the PWA's `localStorage` values. Wiped with every table on sign-out. */

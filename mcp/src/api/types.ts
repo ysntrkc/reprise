@@ -1872,6 +1872,11 @@ export interface components {
             payload?: {
                 [key: string]: unknown;
             };
+            /**
+             * Format: uuid
+             * @description Client-generated UUIDv7 for this mutation payload; reused on retry
+             */
+            mutationId?: string;
         };
         PushRequest: {
             /** Format: uuid */
@@ -1893,6 +1898,11 @@ export interface components {
              * @description Server version that stored the client timestamp, when known
              */
             stampVersion?: number;
+            /**
+             * Format: uuid
+             * @description Mutation id that wrote the client timestamp on a version mismatch, when known
+             */
+            stampMutationId?: string;
         };
         PushResponse: {
             applied?: string[];

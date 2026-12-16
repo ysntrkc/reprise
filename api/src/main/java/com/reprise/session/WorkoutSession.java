@@ -74,4 +74,7 @@ public class WorkoutSession extends SyncableEntity implements ClientStamped {
 
   @Column(name = "client_stamp_version", insertable = false, updatable = false)
   private Integer clientStampVersion;
+
+  @Column(name = "client_mutation_id", insertable = false, updatable = false)
+  private UUID clientMutationId;
 }

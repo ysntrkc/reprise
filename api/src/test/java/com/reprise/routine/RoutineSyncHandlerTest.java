@@ -78,14 +78,14 @@ class RoutineSyncHandlerTest {
     MutationOutcome result = handler.apply(USER, original);
     assertThat(result).isEqualTo(MutationOutcome.applied());
     var captured = ArgumentCaptor.forClass(ReplaceRoutineRequest.class);
-    verify(service).replace(eq(USER), eq(ROUTINE), eq(6), captured.capture());
+    verify(service).replace(eq(USER), eq(ROUTINE), eq(6), captured.capture(), eq(null));
     assertThat(captured.getValue().perSetTargets()).isTrue();
   }
 
   @Test
   void should_classifyUnsupportedPerSetReplaceAsPermanentRefusal() {
     when(repository.findById(ROUTINE)).thenReturn(Optional.of(liveRow(USER, 6)));
-    when(service.replace(eq(USER), eq(ROUTINE), eq(6), any()))
+    when(service.replace(eq(USER), eq(ROUTINE), eq(6), any(), eq(null)))
         .thenThrow(new PerSetTargetsUnsupportedException());
     MutationOutcome result = handler.apply(USER, upsert(6));
     assertThat(result.reason()).isEqualTo(ConflictReason.MALFORMED);
@@ -107,7 +107,7 @@ class RoutineSyncHandlerTest {
   void should_reportVersionMismatch_when_theServerRoutineMovedOn() {
     // given: an owned, live row, and the writer itself refuses the stale If-Match
     when(repository.findById(ROUTINE)).thenReturn(Optional.of(liveRow(USER, 4)));
-    when(service.replace(eq(USER), eq(ROUTINE), eq(3), any()))
+    when(service.replace(eq(USER), eq(ROUTINE), eq(3), any(), eq(null)))
         .thenThrow(new VersionConflictException("stale", 4));
     RoutineDetailResponse response = mock(RoutineDetailResponse.class);
     when(service.assembleLive(any())).thenReturn(response);
@@ -135,7 +135,7 @@ class RoutineSyncHandlerTest {
     // then: refused without writing — a client that lost its sync record must not overwrite
     assertThat(outcome.reason()).isEqualTo(ConflictReason.VERSION_MISMATCH);
     assertThat(outcome.serverVersion()).isEqualTo(7);
-    verify(service, never()).replace(any(), any(), anyInt(), any());
+    verify(service, never()).replace(any(), any(), anyInt(), any(), any());
   }
 
   @Test
@@ -148,14 +148,14 @@ class RoutineSyncHandlerTest {
 
     // then
     assertThat(outcome.wasApplied()).isTrue();
-    verify(service).create(eq(USER), any(CreateRoutineRequest.class));
+    verify(service).create(eq(USER), any(CreateRoutineRequest.class), eq(null));
   }
 
   @Test
   void should_replaceTheRoutine_when_baseVersionMatchesAnOwnedLiveRow() {
     // given: an ordinary, agreeing update — the row is confirmed live and owned before the write
     when(repository.findById(ROUTINE)).thenReturn(Optional.of(liveRow(USER, 5)));
-    when(service.replace(eq(USER), eq(ROUTINE), eq(5), any()))
+    when(service.replace(eq(USER), eq(ROUTINE), eq(5), any(), eq(null)))
         .thenReturn(mock(RoutineDetailResponse.class));
 
     // when
@@ -198,7 +198,7 @@ class RoutineSyncHandlerTest {
     // then: no payload — that would be an existence oracle — and the writer was never called
     assertThat(outcome.reason()).isEqualTo(ConflictReason.FORBIDDEN);
     assertThat(outcome.serverPayload()).isNull();
-    verify(service, never()).replace(any(), any(), anyInt(), any());
+    verify(service, never()).replace(any(), any(), anyInt(), any(), any());
   }
 
   @Test
@@ -229,7 +229,7 @@ class RoutineSyncHandlerTest {
     assertThat(outcome.reason()).isEqualTo(ConflictReason.DELETED);
     assertThat(outcome.serverVersion()).isEqualTo(9);
     assertThat(outcome.serverPayload()).isEqualTo(response);
-    verify(service, never()).replace(any(), any(), anyInt(), any());
+    verify(service, never()).replace(any(), any(), anyInt(), any(), any());
   }
 
   @Test
@@ -275,7 +275,7 @@ class RoutineSyncHandlerTest {
     assertThat(outcome.reason()).isEqualTo(ConflictReason.NOT_FOUND);
     assertThat(outcome.serverVersion()).isNull();
     assertThat(outcome.serverPayload()).isNull();
-    verify(service, never()).replace(any(), any(), anyInt(), any());
+    verify(service, never()).replace(any(), any(), anyInt(), any(), any());
   }
 
   @Test
@@ -308,7 +308,8 @@ class RoutineSyncHandlerTest {
         .create(
             eq(USER),
             org.mockito.ArgumentMatchers.<CreateRoutineRequest>argThat(
-                request -> ROUTINE.equals(request.id())));
+                request -> ROUTINE.equals(request.id())),
+            eq(null));
   }
 
   /**
@@ -341,7 +342,8 @@ class RoutineSyncHandlerTest {
         .create(
             eq(USER),
             org.mockito.ArgumentMatchers.<CreateRoutineRequest>argThat(
-                request -> ROUTINE.equals(request.id()) && !conflicting.equals(request.id())));
+                request -> ROUTINE.equals(request.id()) && !conflicting.equals(request.id())),
+            eq(null));
   }
 
   // ===================================================================================
@@ -361,14 +363,15 @@ class RoutineSyncHandlerTest {
         .create(
             eq(USER),
             org.mockito.ArgumentMatchers.<CreateRoutineRequest>argThat(
-                request -> CLIENT_UPDATED_AT.equals(request.clientUpdatedAt())));
+                request -> CLIENT_UPDATED_AT.equals(request.clientUpdatedAt())),
+            eq(null));
   }
 
   @Test
   void should_useTheEnvelopeClientUpdatedAt_when_replacing() {
     // given
     when(repository.findById(ROUTINE)).thenReturn(Optional.of(liveRow(USER, 5)));
-    when(service.replace(eq(USER), eq(ROUTINE), eq(5), any()))
+    when(service.replace(eq(USER), eq(ROUTINE), eq(5), any(), eq(null)))
         .thenReturn(mock(RoutineDetailResponse.class));
 
     // when
@@ -381,7 +384,8 @@ class RoutineSyncHandlerTest {
             eq(ROUTINE),
             eq(5),
             org.mockito.ArgumentMatchers.<ReplaceRoutineRequest>argThat(
-                request -> CLIENT_UPDATED_AT.equals(request.clientUpdatedAt())));
+                request -> CLIENT_UPDATED_AT.equals(request.clientUpdatedAt())),
+            eq(null));
   }
 
   // ===================================================================================
@@ -458,7 +462,7 @@ class RoutineSyncHandlerTest {
   void should_reportMalformed_when_theWriterRefusesAFieldViolation() {
     // given: BR-01 — an exercise entry naming neither exerciseId nor customName
     when(repository.findById(ROUTINE)).thenReturn(Optional.of(liveRow(USER, 1)));
-    when(service.replace(eq(USER), eq(ROUTINE), eq(1), any()))
+    when(service.replace(eq(USER), eq(ROUTINE), eq(1), any(), eq(null)))
         .thenThrow(new FieldViolationException(List.of(new FieldViolation("exercises[0]", "bad"))));
 
     // when
@@ -507,7 +511,7 @@ class RoutineSyncHandlerTest {
     when(repository.findById(ROUTINE)).thenReturn(Optional.empty());
     DuplicateResourceException raced =
         new DuplicateResourceException("A routine with that id already exists");
-    when(service.create(eq(USER), any())).thenThrow(raced);
+    when(service.create(eq(USER), any(), eq(null))).thenThrow(raced);
 
     // when / then
     assertThatThrownBy(() -> handler.apply(USER, upsert(null))).isSameAs(raced);
@@ -521,7 +525,7 @@ class RoutineSyncHandlerTest {
     // a malformed request) must propagate rather than be misreported MALFORMED
     when(repository.findById(ROUTINE)).thenReturn(Optional.of(liveRow(USER, 1)));
     IllegalArgumentException fault = new IllegalArgumentException("not a bind failure");
-    when(service.replace(eq(USER), eq(ROUTINE), eq(1), any())).thenThrow(fault);
+    when(service.replace(eq(USER), eq(ROUTINE), eq(1), any(), eq(null))).thenThrow(fault);
 
     // when / then
     assertThatThrownBy(() -> handler.apply(USER, upsert(1))).isSameAs(fault);

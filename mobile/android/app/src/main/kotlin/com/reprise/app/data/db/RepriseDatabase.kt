@@ -13,9 +13,9 @@ import androidx.room.RoomDatabase
         MetaEntity::class,
         PrefEntity::class,
     ],
-    version = 2,
-    // 2 adds `prefs`; Room derives the SQL from the committed schemas.
-    autoMigrations = [AutoMigration(from = 1, to = 2)],
+    version = 3,
+    // 2 adds `prefs`; 3 adds optional outbox mutation ids. Room derives the SQL from the schemas.
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)],
     // The schemas are committed (app/schemas): MigrationTest upgrades from each one.
     exportSchema = true,
 )

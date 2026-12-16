@@ -21,6 +21,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.addJsonObject
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -286,6 +287,7 @@ class SyncEngine(
                             put("entityId", m.entityId)
                             put("baseVersion", m.baseVersion?.let(::JsonPrimitive) ?: JsonNull)
                             put("clientUpdatedAt", m.clientUpdatedAt)
+                            m.mutationId?.let { put("mutationId", it) }
                             if (m.operation == SyncOperation.UPSERT) m.payload?.let { put("payload", it) }
                         }
                     }
@@ -319,6 +321,7 @@ class SyncEngine(
                     serverVersion = (refusal["serverVersion"] as? JsonPrimitive)?.intOrNull,
                     serverPayload = refusal["serverPayload"]?.takeIf { it !is JsonNull },
                     stampVersion = (refusal["stampVersion"] as? JsonPrimitive)?.intOrNull,
+                    stampMutationId = (refusal["stampMutationId"] as? JsonPrimitive)?.contentOrNull,
                 )
             applyConflict(db, conflict, mutation, now, now)
         }

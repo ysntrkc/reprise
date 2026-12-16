@@ -69,7 +69,8 @@ class SymptomIssueSyncHandlerTest {
     // Then
     assertThat(outcome).isEqualTo(MutationOutcome.applied());
     verify(service).validateIssue(argThat(p -> ID.equals(p.id()) && p.version() == null));
-    verify(service).createIssue(eq(USER), argThat(p -> ID.equals(p.id())), eq(CLIENT_TIME));
+    verify(service)
+        .createIssue(eq(USER), argThat(p -> ID.equals(p.id())), eq(CLIENT_TIME), eq(null));
   }
 
   @Test
@@ -100,7 +101,7 @@ class SymptomIssueSyncHandlerTest {
     // Then
     assertThat(outcome).isEqualTo(MutationOutcome.applied());
     ArgumentCaptor<SymptomIssuePayload> captor = ArgumentCaptor.forClass(SymptomIssuePayload.class);
-    verify(service).createIssue(eq(USER), captor.capture(), eq(CLIENT_TIME));
+    verify(service).createIssue(eq(USER), captor.capture(), eq(CLIENT_TIME), eq(null));
     SymptomIssuePayload p = captor.getValue();
     assertThat(p.id()).isEqualTo(ID);
     assertThat(p.title()).isEqualTo("Knee rehab");
@@ -137,7 +138,7 @@ class SymptomIssueSyncHandlerTest {
                 UPDATED_AT,
                 null,
                 null));
-    verify(service, never()).createIssue(any(), any(), any());
+    verify(service, never()).createIssue(any(), any(), any(), any());
   }
 
   @Test
@@ -165,7 +166,7 @@ class SymptomIssueSyncHandlerTest {
                 UPDATED_AT,
                 UPDATED_AT,
                 null));
-    verify(service, never()).createIssue(any(), any(), any());
+    verify(service, never()).createIssue(any(), any(), any(), any());
   }
 
   @Test
@@ -186,7 +187,7 @@ class SymptomIssueSyncHandlerTest {
     assertThat(outcome.reason()).isEqualTo(ConflictReason.DELETED);
     assertThat(outcome.serverVersion()).isEqualTo(2);
     assertThat(outcome.serverPayload()).isInstanceOf(SymptomIssuePayload.class);
-    verify(service, never()).deleteIssue(any(), any(), anyInt(), any());
+    verify(service, never()).deleteIssue(any(), any(), anyInt(), any(), any());
   }
 
   @Test
@@ -212,7 +213,7 @@ class SymptomIssueSyncHandlerTest {
     assertThat(outcome.reason()).isEqualTo(ConflictReason.VERSION_MISMATCH);
     assertThat(outcome.serverVersion()).isZero();
     assertThat(outcome.serverPayload()).isEqualTo(SYMPTOM_MAPPER.issue(row));
-    verify(service, never()).deleteIssue(any(), any(), anyInt(), any());
+    verify(service, never()).deleteIssue(any(), any(), anyInt(), any(), any());
   }
 
   @Test
@@ -228,7 +229,7 @@ class SymptomIssueSyncHandlerTest {
 
     // Then
     assertThat(outcome.reason()).isEqualTo(ConflictReason.MALFORMED);
-    verify(service, never()).createIssue(any(), any(), any());
+    verify(service, never()).createIssue(any(), any(), any(), any());
   }
 
   @Test
@@ -245,7 +246,7 @@ class SymptomIssueSyncHandlerTest {
 
     // Then
     assertThat(outcome.reason()).isEqualTo(ConflictReason.MALFORMED);
-    verify(service, never()).updateIssue(any(), any(), anyInt(), any(), any());
+    verify(service, never()).updateIssue(any(), any(), anyInt(), any(), any(), any());
   }
 
   @Test
@@ -255,7 +256,7 @@ class SymptomIssueSyncHandlerTest {
     when(repository.findByIdAndUserId(ID, USER)).thenReturn(Optional.of(row(1, null)));
     doThrow(new SymptomWriteRefusalException(ConflictReason.DELETED, 1))
         .when(service)
-        .updateIssue(eq(USER), eq(ID), eq(1), any(), eq(CLIENT_TIME));
+        .updateIssue(eq(USER), eq(ID), eq(1), any(), eq(CLIENT_TIME), eq(null));
 
     // When/Then
     MutationOutcome refusal = handler.apply(USER, upsert(1, null));
@@ -265,7 +266,7 @@ class SymptomIssueSyncHandlerTest {
     when(repository.ownerMatches(USER, ID)).thenReturn(Optional.empty());
     doThrow(new UnresolvedSymptomReferenceException())
         .when(service)
-        .createIssue(eq(USER), any(), eq(CLIENT_TIME));
+        .createIssue(eq(USER), any(), eq(CLIENT_TIME), eq(null));
 
     // When
     MutationOutcome unresolved = handler.apply(USER, upsert(null, null));
@@ -283,7 +284,7 @@ class SymptomIssueSyncHandlerTest {
     when(repository.findByIdAndUserId(ID, USER)).thenReturn(Optional.of(row));
     doThrow(new VersionConflictException("stale", 5))
         .when(service)
-        .updateIssue(eq(USER), eq(ID), eq(1), any(), eq(CLIENT_TIME));
+        .updateIssue(eq(USER), eq(ID), eq(1), any(), eq(CLIENT_TIME), eq(null));
 
     // When
     MutationOutcome outcome = handler.apply(USER, upsert(1, null));

@@ -32,15 +32,7 @@ import com.reprise.session.dto.response.WorkoutSessionSummary;
 
 import lombok.RequiredArgsConstructor;
 
-/**
- * The session aggregate's only writer, and its reader — the direct analogue of {@code
- * RoutineService}, one level deeper: a session's children (exercises) have children of their own
- * (sets), where a routine's do not.
- *
- * <p>The class is package-private and its methods are public, as in {@code RoutineService} and
- * {@code ExerciseCatalogService}: Spring computes no transaction attribute for a non-public method,
- * so a package-private one would carry {@code @Transactional} annotations that silently do nothing.
- */
+/** The session aggregate's reader and writer, including its exercises and sets. */
 @Service
 @RequiredArgsConstructor
 class WorkoutSessionService implements SessionReader, SessionWriter {
@@ -60,31 +52,27 @@ class WorkoutSessionService implements SessionReader, SessionWriter {
   private final ExportRowRepository exportRowRepository;
   private final PlaceLinkResolver placeLinkResolver;
 
-  /**
-   * Creates the whole aggregate in one transaction. BR-02 runs before {@link
-   * SessionWritePipeline#insert} resolves references or writes rows; the pipeline owns BR-01 and
-   * the remaining steps. New exercise references require visibility checks, unlike routine-sourced
-   * entries. {@link SessionRoutineLinkResolver#resolve} validates the optional routine link before
-   * insertion, including sessions composed offline that cannot reach {@code draftFromRoutine}.
-   */
+  /** Creates the whole aggregate in one transaction, checking BR-02 before resolving links. */
   @Override
   // noRollbackFor: requireCompletionInvariant/the payload rules all throw before any write.
   @Transactional(noRollbackFor = {BusinessRuleException.class, FieldViolationException.class})
   public WorkoutSessionResponse create(UUID userId, CreateSessionRequest request) {
-    SessionFieldWriter.requireCompletionInvariant(request);
-    return sessionWritePipeline.insert(
-        userId, request, true, sessionRoutineLinkResolver.resolve(userId, request.routineId()));
+    return create(userId, request, null);
   }
 
-  /**
-   * A session and its whole exercise list, replaced outright. Resolution and the version check stay
-   * here — {@link #require} is shared by five of this class's own methods — and everything else is
-   * {@link SessionReplaceWriter#replace}'s, whose own javadoc carries the reasoning this method
-   * used to.
-   */
+  @Transactional(noRollbackFor = {BusinessRuleException.class, FieldViolationException.class})
+  WorkoutSessionResponse create(UUID userId, CreateSessionRequest request, UUID mutationId) {
+    SessionFieldWriter.requireCompletionInvariant(request);
+    return sessionWritePipeline.insert(
+        userId,
+        request,
+        true,
+        sessionRoutineLinkResolver.resolve(userId, request.routineId()),
+        mutationId);
+  }
+
+  /** A REST replacement has no mutation id. */
   @Override
-  // noRollbackFor: requireVersion/requireCompletionInvariant/the payload rules all throw
-  // before any write, same argument as RefreshRotationService#refresh.
   @Transactional(
       noRollbackFor = {
         VersionConflictException.class,
@@ -93,9 +81,21 @@ class WorkoutSessionService implements SessionReader, SessionWriter {
       })
   public WorkoutSessionResponse replace(
       UUID userId, UUID sessionId, int ifMatch, ReplaceSessionRequest request) {
+    return replace(userId, sessionId, ifMatch, request, null);
+  }
+
+  // Sync handles these refusals before any write, so do not mark its transaction rollback-only.
+  @Transactional(
+      noRollbackFor = {
+        VersionConflictException.class,
+        BusinessRuleException.class,
+        FieldViolationException.class
+      })
+  WorkoutSessionResponse replace(
+      UUID userId, UUID sessionId, int ifMatch, ReplaceSessionRequest request, UUID mutationId) {
     WorkoutSession session = require(userId, sessionId);
     SessionFieldWriter.requireVersion(session, ifMatch);
-    return sessionReplaceWriter.replace(userId, sessionId, session, request);
+    return sessionReplaceWriter.replace(userId, sessionId, session, request, mutationId);
   }
 
   /**
@@ -120,7 +120,7 @@ class WorkoutSessionService implements SessionReader, SessionWriter {
     SessionFieldWriter.apply(session, request, placeLinkResolver);
     WorkoutSession flushed = workoutSessionRepository.saveAndFlush(session);
     if (request.clientUpdatedAt() != null) {
-      workoutSessionRepository.recordClientStampVersion(flushed, versionBefore);
+      workoutSessionRepository.recordClientStamp(flushed, versionBefore, null);
     }
     return SessionDetailAssembler.assemble(
         sessionExerciseRepository, exerciseSetRepository, sessionMapper, flushed, sessionId);

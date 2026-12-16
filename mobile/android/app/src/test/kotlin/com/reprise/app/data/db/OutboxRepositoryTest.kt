@@ -6,6 +6,7 @@ import com.reprise.core.sync.SyncOperation
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Before
@@ -199,6 +200,24 @@ class OutboxRepositoryTest {
             // Then
             assertEquals(listOf("2026-08-26T10:00:00Z"), second.sentStamps)
             assertEquals("push-2", second.inFlightSince)
+        }
+
+    @Test
+    fun should_sendANewIdOnlyForTheChangedPayload_when_aRetryFollowsAnEdit() =
+        runTest {
+            // Given: a push with no answer, then an edit with the same timestamp.
+            outbox.enqueue(mutation(name = "first"))
+            val first = outbox.takeBatch(10, "push-1").single()
+            outbox.enqueue(mutation(name = "changed"))
+
+            // When / Then: both writes keep their identities, including after a Room round trip.
+            val second = outbox.takeBatch(10, "push-2").single()
+            val retry = outbox.takeBatch(10, "push-3").single()
+            assertNotNull(first.mutationId)
+            assertNotNull(second.mutationId)
+            assertNotEquals(first.mutationId, second.mutationId)
+            assertEquals(second.mutationId, retry.mutationId)
+            assertEquals(listOf(first.mutationId, second.mutationId), retry.sentMutationIds)
         }
 
     @Test

@@ -1,5 +1,7 @@
 package com.reprise.sync;
 
+import java.util.UUID;
+
 /**
  * What became of one mutation. A conflict is a result, not an exception: {@code SyncService}
  * records it and continues to mutation n+1, because one stale row must not cost a user the other
@@ -23,10 +25,11 @@ public record MutationOutcome(
     ConflictReason reason,
     Integer serverVersion,
     Object serverPayload,
-    Integer stampVersion) {
+    Integer stampVersion,
+    UUID stampMutationId) {
 
   public static MutationOutcome applied() {
-    return new MutationOutcome(true, null, null, null, null);
+    return new MutationOutcome(true, null, null, null, null, null);
   }
 
   public static MutationOutcome conflict(
@@ -36,7 +39,22 @@ public record MutationOutcome(
 
   public static MutationOutcome conflict(
       ConflictReason reason, Integer serverVersion, Object serverPayload, Integer stampVersion) {
-    return new MutationOutcome(false, reason, serverVersion, serverPayload, stampVersion);
+    return conflict(reason, serverVersion, serverPayload, stampVersion, null);
+  }
+
+  public static MutationOutcome conflict(
+      ConflictReason reason,
+      Integer serverVersion,
+      Object serverPayload,
+      Integer stampVersion,
+      UUID stampMutationId) {
+    return new MutationOutcome(
+        false,
+        reason,
+        serverVersion,
+        serverPayload,
+        stampVersion,
+        reason == ConflictReason.VERSION_MISMATCH ? stampMutationId : null);
   }
 
   public static MutationOutcome forbidden() {

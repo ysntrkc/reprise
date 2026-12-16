@@ -2168,7 +2168,7 @@ sequenceDiagram
         API-->>Client: HTTP 200 (applied ids)
         Client->>Client: Remove applied mutations from outbox
     else Version mismatch
-        API-->>Client: HTTP 200 (conflicts: VERSION_MISMATCH, serverVersion, stampVersion, serverPayload)
+        API-->>Client: HTTP 200 (conflicts: VERSION_MISMATCH, serverVersion, stampVersion, stampMutationId, serverPayload)
         Client->>Client: Show retained local payload beside serverPayload
         Note over Client: User chooses the copy to keep
     end
@@ -2208,6 +2208,7 @@ routes above.
       "entityId": "018f5b10-…",
       "baseVersion": 3,
       "clientUpdatedAt": "2026-08-10T06:41:12Z",
+      "mutationId": "01994473-6000-7000-8000-000000000001",
       "payload": {
         "performedOn": "2026-08-10",
         "placeId": "018f4a7c-9b21-7c3e-a0d1-5e2f9c8b1a40",
@@ -2238,7 +2239,8 @@ routes above.
       "operation": "DELETE",
       "entityId": "018f4a7c-…",
       "baseVersion": 1,
-      "clientUpdatedAt": "2026-08-10T06:42:01Z"
+      "clientUpdatedAt": "2026-08-10T06:42:01Z",
+      "mutationId": "01994473-6000-7000-8000-000000000002"
     }
   ]
 }
@@ -2253,6 +2255,7 @@ routes above.
       "entityId": "018f4a7c-…",
       "reason": "VERSION_MISMATCH",
       "stampVersion": 4,
+      "stampMutationId": "01994473-6000-7000-8000-000000000003",
       "serverVersion": 4,
       "serverPayload": { }
     }
@@ -2266,6 +2269,11 @@ trusted the payload's own (usually absent) `id` would store the row under a fres
 reporting the client's id applied. `baseVersion: null` asserts the row is new, and an `UPSERT` that
 makes that assertion about a row which turns out to exist is refused rather than overwriting it. An
 `UPSERT` must carry a payload; a `DELETE` carries none and must carry a `baseVersion`.
+
+`mutationId` is a client-generated UUIDv7 for the queued write, distinct from `entityId` and
+`clientId`. An edit gets a new id; a retry of the same write keeps its id. The field remains
+optional for legacy clients. A stamped write stores the id with its stamp version, or clears the
+id if none was supplied (including a stamped REST `PUT`). Pull does not return these ids.
 
 Mutations are applied in the order the client sent them — a batch may legitimately create a row and
 then update it, and only the client knows which came first. Each one commits in its own transaction,
@@ -2298,7 +2306,7 @@ persistence in `places.equipment`.
 
 | `reason` | Raised when | Server copy |
 |---|---|---|
-| `VERSION_MISMATCH` | `baseVersion` is not the row's current version, or was null for a row that already exists | `serverVersion`, `serverPayload`, and `stampVersion` when known |
+| `VERSION_MISMATCH` | `baseVersion` is not the row's current version, or was null for a row that already exists | `serverVersion`, `serverPayload`, and `stampVersion` and `stampMutationId` when known |
 | `DELETED` | the target is tombstoned server-side — a push never resurrects a row silently | `serverVersion`, the tombstoned row's `serverPayload`, and `stampVersion` when known |
 | `REOPEN_WINDOW_CLOSED` | the replace would reopen a session outside BR-03's window — spec 2026-09-28 §3.1 | `serverVersion`, `serverPayload`, and `stampVersion` when known |
 | `NOT_FOUND` | the mutation names a row that never existed: a `DELETE`, or an `UPSERT` carrying a `baseVersion` | neither |
@@ -2471,13 +2479,15 @@ answer — a user with no rows has no newest change, and one who has deleted not
 `200` · `401`.
 
 **A push whose answer is lost.** The retry carries the old `baseVersion` and receives
-`VERSION_MISMATCH`. The client recognises its own earlier write when the server copy's
-`clientUpdatedAt` matches an instant it sent for that record and the top-level `stampVersion`
-equals `serverVersion`, which must be newer than the queued base. An unstamped PATCH, complete
-or reopen leaves the earlier stamp and its version in place, so a later change can leave
-`stampVersion` below `serverVersion` and require a user decision. When `stampVersion` is absent
-on an old server or row, the client falls back to requiring exactly one version past the queued
-base (0 for a create).
+`VERSION_MISMATCH`. The client recognises its own earlier write when `stampMutationId` matches an
+id it sent against this base and `stampVersion` equals `serverVersion`, which must be newer than
+the base. When `stampVersion` is absent, require exactly one version past the base (0 for create).
+An unstamped PATCH, complete or reopen leaves the stamp and its metadata in place, so a later
+change can leave `stampVersion` below `serverVersion` and require a user decision.
+
+If the server omits `stampMutationId` or returns null, `clientUpdatedAt` can identify a lost
+push only when all attempts against the queued base were legacy sends without ids. After any
+id-bearing attempt, a missing or different id is a conflict even at the same time and version.
 
 If the server holds the exact queued edit, the client drops that edit. If a newer local edit
 exists, the client rebases it to `serverVersion`. Other mismatches go to the user. A `DELETE`

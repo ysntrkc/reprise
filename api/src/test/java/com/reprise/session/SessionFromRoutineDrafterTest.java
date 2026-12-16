@@ -235,7 +235,8 @@ class SessionFromRoutineDrafterTest {
     // Then
     ArgumentCaptor<CreateSessionRequest> captured =
         ArgumentCaptor.forClass(CreateSessionRequest.class);
-    verify(sessionWritePipeline).insert(eq(user), captured.capture(), eq(false), eq(routineId));
+    verify(sessionWritePipeline)
+        .insert(eq(user), captured.capture(), eq(false), eq(routineId), eq(null));
     SessionExerciseFields exercise = captured.getValue().exercises().get(0);
     assertThat(exercise.targetSets()).isZero();
     assertThat(exercise.targetRestSeconds()).isZero();
