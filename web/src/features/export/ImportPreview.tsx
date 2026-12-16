@@ -50,6 +50,14 @@ export default function ImportPreview({ apiClient = api, onReadyChange }: Props)
   const [file, setFile] = useState<File | null>(null)
   const [mapping, setMapping] = useState<ImportColumn[] | null>(null)
   const fileInput = useRef<HTMLInputElement>(null)
+  // A mapped preview replaces the map and its focused Preview button; focus follows to the summary.
+  const summary = useRef<HTMLParagraphElement>(null)
+  const focusSummary = useRef(false)
+  useEffect(() => {
+    if (preview === null || !focusSummary.current) return
+    focusSummary.current = false
+    summary.current?.focus()
+  }, [preview])
 
   const showPreview = (next: ImportPreviewResponse) => {
     if (next.needsColumnMap === true && (next.columns?.length ?? 0) > 0) {
@@ -92,7 +100,9 @@ export default function ImportPreview({ apiClient = api, onReadyChange }: Props)
     setError(null)
     setPreviewing(true)
     try {
-      showPreview(await previewImport(apiClient, file, map))
+      const next = await previewImport(apiClient, file, map)
+      focusSummary.current = true
+      showPreview(next)
     } catch (cause) {
       setError(`The file could not be previewed: ${errorMessage(cause)}`)
     } finally {
@@ -116,9 +126,11 @@ export default function ImportPreview({ apiClient = api, onReadyChange }: Props)
     if (fileInput.current !== null) fileInput.current.value = ''
   }
 
+  // A finished import is final: foreign rows carry no session ids, so confirming the same preview
+  // again would create every session a second time. A new import starts from the file picker.
   const chooseDecision = (index: number, decision: ImportDecision) => {
+    if (result !== null) return
     setDecisions((current) => current.map((value, at) => (at === index ? decision : value)))
-    setResult(null)
   }
 
   const downloadTemplate = async (format: SessionTemplateFormat) => {
@@ -212,9 +224,9 @@ export default function ImportPreview({ apiClient = api, onReadyChange }: Props)
       {preview !== null && (
         <form onSubmit={(event) => void submit(event)} className="mt-3 flex flex-col gap-3">
           <div className="text-sm text-ink">
-            <p>{preview.profile} file · {preview.rowCount} rows</p>
-            {(preview.columns?.length ?? 0) > 0 && (
-              <Button variant="secondary" onClick={editMap} className="mt-2">
+            <p ref={summary} tabIndex={-1}>{preview.profile} file · {preview.rowCount} rows</p>
+            {(preview.columns?.length ?? 0) > 0 && result === null && (
+              <Button variant="secondary" onClick={editMap} disabled={importing} className="mt-2">
                 Edit column map
               </Button>
             )}
@@ -323,7 +335,7 @@ export default function ImportPreview({ apiClient = api, onReadyChange }: Props)
             size={ready ? 'lg' : 'md'}
             variant={ready ? 'primary' : 'secondary'}
             type="submit"
-            disabled={importing || hasUnansweredNames || !hasRows}
+            disabled={importing || hasUnansweredNames || !hasRows || result !== null}
             className="w-full"
           >
             {importing ? 'Importing…' : 'Import history'}

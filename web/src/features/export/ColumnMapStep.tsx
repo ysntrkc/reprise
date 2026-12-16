@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import Button from '../../components/ui/Button'
 import Icon from '../../components/ui/Icon'
 import { TOUCH_MIN_CLASS } from '../../components/ui/touch'
@@ -30,6 +30,10 @@ type Props = {
 export default function ColumnMapStep({ fileName, columns, busy, onPreview, onCancel }: Props) {
   const [choices, setChoices] = useState(() => initialChoices(columns))
   const baseId = useId()
+  const heading = useRef<HTMLHeadingElement>(null)
+  // The step replaces whatever had focus (a file input's dialog, or the Edit column map button
+  // that unmounts), so a screen reader starts at its title rather than at the top of the page.
+  useEffect(() => { heading.current?.focus() }, [])
   const status = statusLine(columns, choices)
   const duplicates = duplicateIndexes(choices)
 
@@ -46,7 +50,7 @@ export default function ColumnMapStep({ fileName, columns, busy, onPreview, onCa
       className="mt-3 flex flex-col gap-3"
     >
       <div>
-        <h3 id={`${baseId}-title`} className="font-condensed text-xl font-semibold text-ink">Map CSV columns</h3>
+        <h3 ref={heading} tabIndex={-1} id={`${baseId}-title`} className="font-condensed text-xl font-semibold text-ink">Map CSV columns</h3>
         <p className="mt-1 text-sm text-ink-dim">
           Choose a date, an exercise name and at least one measure: weight, reps, duration or distance.
         </p>

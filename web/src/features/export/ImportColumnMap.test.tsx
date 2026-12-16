@@ -287,6 +287,59 @@ describe('ImportPreview column-map step', () => {
     })
   })
 
+  it('should_moveFocusToTheMapHeading_when_theMapStepOpens', async () => {
+    const user = userEvent.setup()
+    await mapStep(user, clientAnswering(needsMap))
+
+    expect(screen.getByRole('heading', { name: 'Map CSV columns' })).toHaveFocus()
+  })
+
+  it('should_moveFocusToThePreviewSummary_when_theMapIsAccepted', async () => {
+    // Given
+    const user = userEvent.setup()
+    await mapStep(user, clientAnswering(needsMap, previewed))
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Lift' }), 'exercise_name')
+
+    // When: the focused Preview button leaves the page with the map
+    await user.click(previewButton())
+
+    // Then
+    expect(await screen.findByText('GENERIC file · 2 rows')).toHaveFocus()
+  })
+
+  it('should_offerNeitherAnotherImportNorAMapEdit_when_theImportHasCompleted', async () => {
+    // Given: a mapped generic file imported once
+    const user = userEvent.setup()
+    const imported = { created: 2, updated: 0, skipped: 0 } as unknown as ImportPreviewResponse
+    render(<ImportPreview apiClient={clientAnswering(previewed, imported)} />)
+    await chooseFile(user)
+    await user.click(await screen.findByRole('button', { name: 'Import history' }))
+
+    // When
+    await screen.findByText('Created 2 · Updated 0 · Skipped 0')
+
+    // Then: the rows carry no session ids, so a second confirm would create every session again
+    expect(screen.getByRole('button', { name: 'Import history' })).toBeDisabled()
+    expect(screen.queryByRole('button', { name: 'Edit column map' })).not.toBeInTheDocument()
+  })
+
+  it('should_holdTheMapEdit_while_theImportRuns', async () => {
+    // Given: the confirm has been sent and has not answered
+    const user = userEvent.setup()
+    const api = clientAnswering(previewed)
+    render(<ImportPreview apiClient={api} />)
+    await chooseFile(user)
+    await screen.findByText('GENERIC file · 2 rows')
+    api.request.mockReturnValueOnce(new Promise(() => {}))
+
+    // When
+    await user.click(screen.getByRole('button', { name: 'Import history' }))
+
+    // Then
+    expect(await screen.findByRole('button', { name: 'Importing…' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Edit column map' })).toBeDisabled()
+  })
+
   it('should_notOfferToEditTheMap_when_theFileIsNotAGenericCsv', async () => {
     const user = userEvent.setup()
     render(

@@ -1,5 +1,5 @@
-import { renderHook, waitFor } from '@testing-library/react'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { act, renderHook, waitFor } from '@testing-library/react'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { db, SYNC_META_KEY, type MirroredRow } from '../../db/schema'
 import { useRecovery } from './useRecovery'
 
@@ -39,6 +39,37 @@ describe('useRecovery', () => {
       expect(chest?.fatigue).toBeCloseTo(0.108553813365909, 12)
       expect(state.recovery.hasRecentSession).toBe(true)
     })
+  })
+
+  it('should_ageTheEstimate_when_aMinutePassesWithoutAWrite', async () => {
+    // Given: a session the screen has already read, and nothing written since
+    const intervals = vi.spyOn(globalThis, 'setInterval')
+    try {
+      await db.exercises.put(row('press', { primaryMuscles: ['chest'] }))
+      await db.workoutSessions.put(row('session', {
+        status: 'COMPLETED', performedOn: '2026-10-05', completedAt: COMPLETED_AT,
+        exercises: [{ exerciseId: 'press', sets: [{ setType: 'WORKING', completed: true, rir: 1 }] }],
+      }))
+      let clock = new Date('2026-10-05T12:00:00Z')
+      const { result } = renderHook(() => useRecovery(() => clock))
+      const chestFatigue = () => {
+        const state = result.current
+        return state.status === 'READY'
+          ? state.recovery.muscles.find((muscle) => muscle.muscle === 'chest')?.fatigue : undefined
+      }
+      await waitFor(() => expect(chestFatigue()).toBeCloseTo(0.153518275109386, 12))
+
+      // When: a day goes by on the device clock and the minute tick fires
+      clock = new Date('2026-10-06T12:00:00Z')
+      const minuteTick = intervals.mock.calls.find(([, delay]) => delay === 60_000)?.[0]
+      expect(minuteTick).toBeTypeOf('function')
+      act(() => { (minuteTick as () => void)() })
+
+      // Then: the same reading the mirror would give a day later, as Android's minute tick does
+      expect(chestFatigue()).toBeCloseTo(0.108553813365909, 12)
+    } finally {
+      intervals.mockRestore()
+    }
   })
 
   it('should_reportTheSyncStamp_when_theMirrorHasPulled', async () => {
