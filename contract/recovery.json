@@ -1,0 +1,194 @@
+{
+  "computeRecovery": [
+    {
+      "name": "Shares scale mixed RIR and RPE stimulus before the session saturates",
+      "now": "2026-10-05T12:00:00Z",
+      "exercises": [
+        { "id": "press", "data": { "primaryMuscles": [" Chest ", "chest"], "secondaryMuscles": ["chest", "Triceps", "triceps"] } }
+      ],
+      "sessions": [
+        {
+          "id": "strength",
+          "data": {
+            "status": "COMPLETED",
+            "performedOn": "2026-10-05",
+            "completedAt": "2026-10-05T12:00:00Z",
+            "exercises": [
+              { "exerciseId": "press", "sets": [{ "rir": 1 }, { "rir": 2 }, { "rir": 4, "rpe": 10 }] },
+              { "exerciseId": "press", "sets": [{ "rpe": 9 }, {}, { "rpe": 6 }] }
+            ]
+          }
+        }
+      ],
+      "expected": { "fatigue": { "chest": 0.535440979639089, "triceps": 0.318414333806152 } }
+    },
+    {
+      "name": "At completion both half-lives start at the same session load",
+      "now": "2026-10-05T12:00:00Z",
+      "exercises": [{ "id": "lift", "data": { "primaryMuscles": ["chest", "biceps"] } }],
+      "sessions": [{ "id": "s", "data": { "status": "COMPLETED", "performedOn": "2026-10-04", "completedAt": "2026-10-05T15:00:00+03:00", "exercises": [{ "exerciseId": "lift", "sets": [{ "rir": 0 }] }] } }],
+      "expected": { "fatigue": { "chest": 0.153518275109386, "biceps": 0.153518275109386 } }
+    },
+    {
+      "name": "Both half-lives at 24 hours since completion",
+      "now": "2026-10-06T12:00:00Z",
+      "exercises": [{ "id": "lift", "data": { "primaryMuscles": ["chest", "biceps"] } }],
+      "sessions": [{ "id": "s", "data": { "status": "COMPLETED", "performedOn": "2026-10-04", "completedAt": "2026-10-05T12:00:00Z", "exercises": [{ "exerciseId": "lift", "sets": [{ "rir": 0 }] }] } }],
+      "expected": { "fatigue": { "chest": 0.108553813365909, "biceps": 0.096710453176934 } }
+    },
+    {
+      "name": "Both half-lives at 48 hours since completion",
+      "now": "2026-10-07T12:00:00Z",
+      "exercises": [{ "id": "lift", "data": { "primaryMuscles": ["chest", "biceps"] } }],
+      "sessions": [{ "id": "s", "data": { "status": "COMPLETED", "performedOn": "2026-10-05", "completedAt": "2026-10-05T12:00:00Z", "exercises": [{ "exerciseId": "lift", "sets": [{ "rir": 0 }] }] } }],
+      "expected": { "fatigue": { "chest": 0.076759137554693, "biceps": 0.060923767851246 } }
+    },
+    {
+      "name": "Both half-lives at 96 hours since completion",
+      "now": "2026-10-09T12:00:00Z",
+      "exercises": [{ "id": "lift", "data": { "primaryMuscles": ["chest", "biceps"] } }],
+      "sessions": [{ "id": "s", "data": { "status": "COMPLETED", "performedOn": "2026-10-05", "completedAt": "2026-10-05T12:00:00Z", "exercises": [{ "exerciseId": "lift", "sets": [{ "rir": 0 }] }] } }],
+      "expected": { "fatigue": { "chest": 0.038379568777346, "biceps": 0.024177613294233 } }
+    },
+    {
+      "name": "Exactly seven days is included, one millisecond older is not",
+      "now": "2026-10-12T12:00:00Z",
+      "exercises": [{ "id": "lift", "data": { "primaryMuscles": ["chest"] } }],
+      "sessions": [
+        { "id": "boundary", "data": { "status": "COMPLETED", "performedOn": "2026-10-05", "completedAt": "2026-10-05T12:00:00Z", "exercises": [{ "exerciseId": "lift", "sets": [{ "rir": 0 }] }] } },
+        { "id": "older", "data": { "status": "COMPLETED", "performedOn": "2026-10-05", "completedAt": "2026-10-05T11:59:59.999Z", "exercises": [{ "exerciseId": "lift", "sets": [{ "rir": 0 }] }] } }
+      ],
+      "expected": { "fatigue": { "chest": 0.013569226670739 } }
+    },
+    {
+      "name": "A missing completion is estimated at the end of the local performed day",
+      "now": "2026-10-06T00:59:59.999",
+      "exercises": [{ "id": "lift", "data": { "primaryMuscles": ["chest"] } }],
+      "sessions": [{ "id": "s", "data": { "status": "COMPLETED", "performedOn": "2026-10-05", "exercises": [{ "exerciseId": "lift", "sets": [{ "rir": 0 }] }] } }],
+      "expected": { "fatigue": { "chest": 0.151317314094042 } }
+    },
+    {
+      "name": "A completed session dated today with no timestamp is not in the future",
+      "now": "2026-10-05T12:00:00",
+      "exercises": [{ "id": "lift", "data": { "primaryMuscles": ["chest"] } }],
+      "sessions": [
+        { "id": "today", "data": { "status": "COMPLETED", "performedOn": "2026-10-05", "completedAt": null, "exercises": [{ "exerciseId": "lift", "sets": [{ "rir": 0 }] }] } },
+        { "id": "future-date", "data": { "status": "COMPLETED", "performedOn": "2026-10-06", "exercises": [{ "exerciseId": "lift", "sets": [{ "rir": 0 }] }] } },
+        { "id": "bad-stamp", "data": { "status": "COMPLETED", "performedOn": "2026-10-05", "completedAt": "2026-10-05", "exercises": [{ "exerciseId": "lift", "sets": [{ "rir": 0 }] }] } }
+      ],
+      "expected": { "fatigue": { "chest": 0.153518275109386 } }
+    },
+    {
+      "name": "Separate saturated sessions stack but fatigue is capped at one",
+      "now": "2026-10-05T12:00:00Z",
+      "exercises": [{ "id": "lift", "data": { "primaryMuscles": ["chest"], "secondaryMuscles": ["biceps"] } }],
+      "sessions": [
+        { "id": "s1", "data": { "status": "COMPLETED", "performedOn": "2026-10-05", "completedAt": "2026-10-05T12:00:00Z", "exercises": [{ "exerciseId": "lift", "sets": [{ "rir": 0 }, { "rir": 0 }, { "rir": 0 }, { "rir": 0 }, { "rir": 0 }, { "rir": 0 }] }] } },
+        { "id": "s2", "data": { "status": "COMPLETED", "performedOn": "2026-10-05", "completedAt": "2026-10-05T12:00:00Z", "exercises": [{ "exerciseId": "lift", "sets": [{ "rir": 0 }, { "rir": 0 }, { "rir": 0 }, { "rir": 0 }, { "rir": 0 }, { "rir": 0 }] }] } }
+      ],
+      "expected": { "fatigue": { "chest": 1, "biceps": 0.786938680574733 } }
+    },
+    {
+      "name": "Assistance adds zero volume but still counts, with balance eligibility and per-side sharing",
+      "now": "2026-10-05T12:00:00Z",
+      "exercises": [
+        { "id": "lift", "deletedAt": "2026-10-04T12:00:00Z", "data": { "primaryMuscles": ["chest"], "secondaryMuscles": ["triceps", "unknown muscle"] } }
+      ],
+      "sessions": [
+        { "id": "recent", "data": { "status": "COMPLETED", "performedOn": "2026-10-05", "completedAt": "2026-10-05T12:00:00Z", "exercises": [
+          { "exerciseId": "lift", "kind": "STRENGTH", "sets": [
+            { "setType": "WORKING", "completed": true, "weightKg": 40, "reps": 8, "rir": 3.5 },
+            { "setType": "DROP", "weightKg": -20, "reps": 8, "rir": 1.5 },
+            { "setType": "FAILURE", "weightKg": 20, "reps": 4, "perSide": true },
+            { "weightKg": 0, "reps": 10 },
+            { "weightKg": null, "reps": 10 },
+            { "weightKg": 50 },
+            { "setType": "WARMUP", "weightKg": 100, "reps": 10 },
+            { "completed": false, "weightKg": 100, "reps": 10 },
+            { "deletedAt": "2026-10-05T12:00:00Z", "weightKg": 100, "reps": 10 }
+          ] },
+          { "exerciseId": "lift", "kind": "CARDIO", "sets": [{ "weightKg": 100, "reps": 10 }] },
+          { "exerciseId": "lift", "deletedAt": "2026-10-05T12:00:00Z", "sets": [{ "weightKg": 100, "reps": 10 }] },
+          { "exerciseId": "missing-exercise", "sets": [{ "weightKg": 100, "reps": 10 }] }
+        ] } },
+        { "id": "old", "data": { "status": "COMPLETED", "performedOn": "2026-09-27", "completedAt": "2026-09-27T12:00:00Z", "exercises": [{ "exerciseId": "lift", "sets": [{ "weightKg": 100, "reps": 10 }] }] } },
+        { "id": "draft", "data": { "status": "DRAFT", "performedOn": "2026-10-05", "completedAt": "2026-10-05T12:00:00Z", "exercises": [{ "exerciseId": "lift", "sets": [{ "weightKg": 100, "reps": 10 }] }] } },
+        { "id": "deleted", "deletedAt": "2026-10-05T12:00:00Z", "data": { "status": "COMPLETED", "performedOn": "2026-10-05", "completedAt": "2026-10-05T12:00:00Z", "exercises": [{ "exerciseId": "lift", "sets": [{ "weightKg": 100, "reps": 10 }] }] } },
+        { "id": "future", "data": { "status": "COMPLETED", "performedOn": "2026-10-05", "completedAt": "2026-10-05T12:00:01Z", "exercises": [{ "exerciseId": "lift", "sets": [{ "weightKg": 100, "reps": 10 }] }] } }
+      ],
+      "expected": {
+        "fatigue": { "chest": 0.550671035882778, "triceps": 0.329679953964361 },
+        "muscles": {
+          "chest": { "hardSets7d": 6, "volumeKg7d": 480 },
+          "triceps": { "hardSets7d": 3, "volumeKg7d": 240 },
+          "biceps": { "hardSets7d": 0, "volumeKg7d": 0 }
+        }
+      }
+    },
+    {
+      "name": "Suggestions put out-of-window muscles first, then the lowest weighted hard-set counts",
+      "now": "2026-10-05T12:00:00Z",
+      "exercises": [
+        { "id": "old-abs", "data": { "primaryMuscles": ["abdominals"] } },
+        { "id": "adductors", "data": { "primaryMuscles": ["adductors"] } },
+        { "id": "biceps-and-calves", "data": { "primaryMuscles": ["biceps"], "secondaryMuscles": ["calves"] } },
+        { "id": "fatigued", "data": { "primaryMuscles": ["abductors", "chest", "forearms", "glutes", "hamstrings", "lats", "lower back", "middle back", "neck", "quadriceps", "shoulders", "traps", "triceps"] } }
+      ],
+      "sessions": [
+        { "id": "recent", "data": { "status": "COMPLETED", "performedOn": "2026-10-05", "completedAt": "2026-10-05T12:00:00Z", "exercises": [
+          { "exerciseId": "biceps-and-calves", "sets": [{ "rir": 1 }] },
+          { "exerciseId": "fatigued", "sets": [{ "rir": 1 }, { "rir": 1 }, { "rir": 1 }, { "rir": 1 }, { "rir": 1 }, { "rir": 1 }] }
+        ] } },
+        { "id": "boundary", "data": { "status": "COMPLETED", "performedOn": "2026-09-07", "completedAt": "2026-09-07T12:00:00Z", "exercises": [{ "exerciseId": "adductors", "sets": [{}] }] } },
+        { "id": "past-boundary", "data": { "status": "COMPLETED", "performedOn": "2026-09-07", "completedAt": "2026-09-07T11:00:00Z", "exercises": [{ "exerciseId": "old-abs", "sets": [{}] }, { "exerciseId": "biceps-and-calves", "sets": [{}] }] } }
+      ],
+      "expected": {
+        "fatigue": { "abdominals": 0, "adductors": 0, "chest": 0.632120558828558 },
+        "muscles": {
+          "abdominals": { "hoursSinceLastTrained": 673, "notTrainedLately": true, "state": "RECOVERED" },
+          "adductors": { "hoursSinceLastTrained": 672, "notTrainedLately": false },
+          "calves": { "hoursSinceLastTrained": 0, "hardSets7d": 0.5 },
+          "biceps": { "hoursSinceLastTrained": 0, "hardSets7d": 1 },
+          "chest": { "state": "FATIGUED" }
+        },
+        "suggestions": ["abdominals", "adductors", "calves"],
+        "hasRecentSession": true
+      }
+    },
+    {
+      "name": "Canonical order breaks ties among untrained muscles even without a recent session",
+      "now": "2026-10-05T12:00:00Z",
+      "exercises": [],
+      "sessions": [{ "id": "older-only", "data": { "status": "COMPLETED", "performedOn": "2026-09-07", "completedAt": "2026-09-07T11:59:59.999Z", "exercises": [] } }],
+      "expected": {
+        "fatigue": { "abdominals": 0 },
+        "muscles": { "abdominals": { "hoursSinceLastTrained": null, "notTrainedLately": true } },
+        "suggestions": ["abdominals", "abductors", "adductors"],
+        "hasRecentSession": false
+      }
+    },
+    {
+      "name": "An empty completed session at the 28-day boundary still counts as recent history",
+      "now": "2026-10-05T12:00:00Z",
+      "exercises": [],
+      "sessions": [{ "id": "s", "data": { "status": "COMPLETED", "performedOn": "2026-09-07", "completedAt": "2026-09-07T12:00:00Z", "exercises": [] } }],
+      "expected": { "fatigue": { "abdominals": 0 }, "hasRecentSession": true }
+    },
+    {
+      "name": "Malformed timestamps do not guess a past completion",
+      "now": "2026-10-05T12:00:00Z",
+      "exercises": [{ "id": "lift", "data": { "primaryMuscles": ["chest"] } }],
+      "sessions": [
+        { "id": "legacy-space", "data": { "status": "COMPLETED", "performedOn": "2026-10-05", "completedAt": "2026-10-05 11:00:00Z", "exercises": [{ "exerciseId": "lift", "sets": [{}] }] } },
+        { "id": "invalid-seconds", "data": { "status": "COMPLETED", "performedOn": "2026-10-04", "completedAt": "2026-10-04T23:59:60Z", "exercises": [{ "exerciseId": "lift", "sets": [{}] }] } }
+      ],
+      "expected": { "fatigue": { "chest": 0 }, "hasRecentSession": false }
+    }
+  ],
+  "recoveryState": [
+    { "name": "Below 0.25 is recovered", "fatigue": 0.249999, "expected": "RECOVERED" },
+    { "name": "Exactly 0.25 is recovering", "fatigue": 0.25, "expected": "RECOVERING" },
+    { "name": "Below 0.6 is still recovering", "fatigue": 0.599999, "expected": "RECOVERING" },
+    { "name": "Exactly 0.6 is fatigued", "fatigue": 0.6, "expected": "FATIGUED" }
+  ]
+}

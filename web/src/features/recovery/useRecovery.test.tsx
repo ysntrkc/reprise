@@ -1,0 +1,52 @@
+import { renderHook, waitFor } from '@testing-library/react'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { db, SYNC_META_KEY, type MirroredRow } from '../../db/schema'
+import { useRecovery } from './useRecovery'
+
+const COMPLETED_AT = '2026-10-05T12:00:00Z'
+const now = () => new Date('2026-10-06T12:00:00Z')
+const row = (id: string, data: Record<string, unknown>): MirroredRow => ({
+  id, data, version: 1, updatedAt: '', deletedAt: null, clientUpdatedAt: null,
+})
+
+beforeEach(async () => {
+  await db.open()
+  await db.workoutSessions.clear()
+  await db.exercises.clear()
+  await db.meta.clear()
+})
+
+describe('useRecovery', () => {
+  it('should_recomputeFromTheMirror_when_aCompletedSessionArrives', async () => {
+    // Given
+    await db.exercises.put(row('press', { primaryMuscles: ['chest'] }))
+    const { result } = renderHook(() => useRecovery(now))
+    expect(result.current).toEqual({ status: 'LOADING' })
+    await waitFor(() => expect(result.current).toMatchObject({
+      status: 'READY', lastPulledAt: null, recovery: { hasRecentSession: false },
+    }))
+    // When
+    await db.workoutSessions.put(row('session', {
+      status: 'COMPLETED', performedOn: '2026-10-05', completedAt: COMPLETED_AT,
+      exercises: [{ exerciseId: 'press', sets: [{ setType: 'WORKING', completed: true, rir: 1 }] }],
+    }))
+    // Then
+    await waitFor(() => {
+      const state = result.current
+      expect(state.status).toBe('READY')
+      if (state.status !== 'READY') return
+      const chest = state.recovery.muscles.find((muscle) => muscle.muscle === 'chest')
+      expect(chest?.fatigue).toBeCloseTo(0.108553813365909, 12)
+      expect(state.recovery.hasRecentSession).toBe(true)
+    })
+  })
+
+  it('should_reportTheSyncStamp_when_theMirrorHasPulled', async () => {
+    // Given
+    await db.meta.put({ key: SYNC_META_KEY, cursor: null, lastPulledAt: COMPLETED_AT, serverTimeOffsetMs: 0 })
+    // When
+    const { result } = renderHook(() => useRecovery())
+    // Then
+    await waitFor(() => expect(result.current).toMatchObject({ status: 'READY', lastPulledAt: COMPLETED_AT }))
+  })
+})

@@ -88,6 +88,7 @@ export default defineConfig({
         // Sub-project 22. A wrong weekly set count or a muscle credited with the wrong sets is
         // silent — it looks like data.
         'src/features/balance/**': { lines: 85 },
+        'src/features/recovery/**': { lines: 85 },
         // Sub-project 12a. Measurement ranges, units and chart values fail silently and look like
         // trustworthy health data, so this server-backed feature carries the same bar as Stats.
         'src/features/measurement/**': { lines: 85 },

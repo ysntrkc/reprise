@@ -398,6 +398,7 @@ web/
     │   ├── measurement/
     │   ├── progression/             # offline prescriptions
     │   ├── balance/                # BalancePage.tsx (/stats/balance), offline hard-set balance
+    │   ├── recovery/               # offline fatigue, suggested muscles and mirror hook
     │   ├── export/                  # server-only download and import
     │   ├── account/                 # archive and deferred deletion
     │   ├── apitoken/                # personal token management
@@ -553,6 +554,7 @@ mobile/android/
 ├── gradle/libs.versions.toml               # every dependency version
 ├── scripts/check-api-models-current.sh     # generated models match docs/openapi.json
 ├── core/                                   # Kotlin Multiplatform, JVM target only; no Android
+│   ├── src/jvmMain/kotlin/com/reprise/core/recovery/ # fatigue rule with local time-zone fallback
 │   └── src/commonMain/kotlin/com/reprise/core/
 │       ├── api/model/                      # generated from docs/openapi.json, committed
 │       ├── api/                            # problem-details parsing

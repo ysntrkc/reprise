@@ -9,7 +9,7 @@
 - Repository tests use `@SpringBootTest` + Testcontainers PostgreSQL with `@Transactional` rollback; `@DataJpaTest` and H2 are forbidden.
 - Controller tests use `@WebMvcTest` with MockMvc and `@MockitoBean`.
 - JaCoCo enforces line coverage in CI: 90% on `session`, `sync`, `analytics`; 85% on service packages; 80% overall.
-- Frontend tests (Vitest) enforce 80% lines overall and 85% on 21 critical paths (DB, API, theme, equipment, stats, etc.).
+- Frontend tests (Vitest) enforce 80% lines overall and 85% on 22 critical paths (DB, API, theme, equipment, stats, etc.).
 - E2E tests (Playwright) verify the offline routine lifecycle and routine sharing across browser contexts.
 - MCP tests run in-memory with fake `fetch` and SDK test harnesses, without network access or live API dependencies. Android tests run on the JVM (Robolectric) with an 80 % / 85 % Kover gate; its journeys run on the emulator.
 
@@ -333,9 +333,9 @@ Lombok-generated code, DTO records, `RepriseApplication.main`.
 | Component | Testing Library | `RoutineEditorPage`, `RoutinesPage`, `OfflineIndicator`, `ConflictBanner` selection flow, `LoginPage`/`RegisterPage` deliberately left to Playwright |
 | E2E | Playwright | offline journey: sign in → create a routine offline → close and reopen the tab, still offline → reconnect → sync drains → a second browser context sees the row → that same server copy downloads as a `SUMMARY` CSV, carrying its attachment name and the fourteen-column header |
 
-`web`'s coverage gate is 80 % lines overall, 85 % on 21 critical paths in `web/vite.config.ts` (`src/db/**`,
+`web`'s coverage gate is 80 % lines overall, 85 % on 22 critical paths in `web/vite.config.ts` (`src/db/**`,
 `src/api/**`, `src/theme/**`, and `src/features/` subdirectories: `session`, `exercise`, `place`,
-`routine`, `sync`, `equipment`, `units`, `progression`, `stats`, `balance`, `measurement`, `apitoken`,
+`routine`, `sync`, `equipment`, `units`, `progression`, `stats`, `balance`, `recovery`, `measurement`, `apitoken`,
 `invite`, `reminder`, `assistants`, `auth`, `share`, `symptom`).
 Running the journeys locally needs Postgres and the API on `:8080` with test-sized rate budgets and
 the preview origin allowed: start the API with `APP_AUTH_CLIENT_ATTEMPTS=300`,

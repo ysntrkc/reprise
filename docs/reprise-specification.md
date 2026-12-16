@@ -737,6 +737,25 @@ session loads stays short. Each entry is the rule for one area of `web/src`.
   `useBalance.ts`, and the page at `/stats/balance` (declared before `/stats/:exerciseId`, linked from
   Stats). Not trained is judged against the 17 canonical muscles in `muscles.ts`, never the mirrored
   catalogue's names. No endpoint and no MCP tool.
+- `features/recovery/` (sub-project 61c) uses the same mirror, eligible sets and 17 muscles as
+  balance. The pure rule takes the device clock; `useRecovery.ts` reads the session, exercise and
+  sync metadata tables together, with no endpoint or MCP tool.
+  - Per set, a primary gets share 1 and a secondary 0.5. Effort is 1 at RIR ≤ 1, 0.8 above 1
+    and below 4, and 0.5 from 4 onwards. RIR takes precedence over `10 − RPE`, and effort defaults
+    to 0.8 when both are missing.
+  - For each muscle the session starts at `1 − exp(−sum(share × effort)/6)` and decays by
+    `2^(−hours/half-life)`. Half-life is 48 h for chest, lats, middle back, lower back,
+    quadriceps, hamstrings and glutes, and 36 h for the rest. Sum sessions from the past 7 × 24 h
+    and cap at 1. Fatigue below 0.25 is Recovered, from 0.25 to below 0.6 is Recovering, and from
+    0.6 is Fatigued.
+  - Both mirrors carry the nullable `completedAt` instant in the workout payload. Recovery uses
+    it as stored, including a completion time estimated by import. Without it, the fallback is
+    the end of `performedOn` in the device's zone (age zero for a completed date-only session
+    today). Future completions and malformed timestamps do not count.
+  - Detail rows carry the age of the latest eligible set's session, even outside the 28-day
+    window, and 7-day volume (`max(0, kg) × reps × per-side factor × share`). Up to three
+    Recovered muscles are suggested: those without eligible sets in 28 × 24 h first, then fewest
+    weighted hard sets in 7 × 24 h, then canonical order. Both rolling windows include their cutoff.
 - `features/units/` converts on screen only (1 kg = 2.20462262 lb, shown to 0.1 lb, typed lb stored
   to 0.01 kg through integer grams, round-trip exact); every stored, synced, exported or MCP weight
   stays kilograms; the preference is the account's `users.unit_system` read from `GET /users/me`,
@@ -1002,6 +1021,7 @@ The rules these screens rely on:
   - `chart-geometry.json`: tick generation, padded domains, chart layout, label positioning, nearest-point selection (`stats/Geometry.kt`).
   - `stats-view.json`: mapping fetch state, held data and connectivity to `StatsView` (`stats/StatsView.kt`).
   - `balance.json`: hard sets per week, trained and untrained muscle classification, 17 canonical muscles (`balance/{Balance,Muscles}.kt`).
+  - `recovery.json`: recovery estimates, rolling windows, volume and suggestion order (`jvmMain/.../recovery/Recovery.kt`); reads the same mirrored workout and exercise documents as balance.
   - `measurement-writes.json`: draft schema validation, field ranges/steps, same-day merge (`typedOverExisting`), kept exact kilograms (`measurement/{Draft,Fields}.kt`).
 - **Stats and measurements are REST with in-memory caching:** `GET /analytics/personal-records`,
   `GET /analytics/progression`, `GET /body-measurements`, `GET /body-measurements/series`. `StatsCache`
