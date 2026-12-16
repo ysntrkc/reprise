@@ -14,6 +14,18 @@
         android:name="android.permission.SCHEDULE_EXACT_ALARM"
         android:maxSdkVersion="32" />
 
+    <!-- Background-limits hint: resolveActivity sees only what is declared here (Android 11+). -->
+    <queries>
+        <package android:name="com.miui.securitycenter" />
+        <intent>
+            <action android:name="android.settings.IGNORE_BATTERY_OPTIMIZATION_SETTINGS" />
+        </intent>
+        <intent>
+            <action android:name="android.settings.APPLICATION_DETAILS_SETTINGS" />
+            <data android:scheme="package" />
+        </intent>
+    </queries>
+
     <application
         android:name=".RepriseApplication"
         android:allowBackup="false"

@@ -1098,6 +1098,8 @@ The rules these screens rely on:
   controls. With phone notifications on, the list explains how to stop duplicate delivery.
   The app reads browsers separately from the schedule. An empty or failed read or going offline
   hides the list while the alarm continues to follow its saved schedule.
+  A **Background limits** row ("Autostart and battery settings") is always present and opens the
+  phone's settings (see the HyperOS hint below).
 - **API tokens** (`com.reprise.app.tools`): Token list with Revoke and confirmation dialog. Create token:
   name, expiry, per-resource scopes, and the symptom warning. The created token is shown once (R6) with
   Copy (marked sensitive on Android 13+ via `EXTRA_IS_SENSITIVE`) and Android share sheet.
@@ -1143,6 +1145,21 @@ The rules these screens rely on:
   posting the notification on the "Reminders" channel (title "Time to train", body "Open Reprise to start
   your next session", tap opens Today) and scheduling the next alarm. A boot receiver
   (`RECEIVE_BOOT_COMPLETED`, package update, time zone change) reschedules the alarm.
+- **The HyperOS hint** (`reminder/BackgroundLimits.kt`, Android only): Xiaomi, Redmi and POCO phones
+  stop background work until the user allows Autostart and "No restrictions". Four device-only values
+  in Room `prefs` (epoch millis; every write skipped on other makers) show it: the last periodic sync
+  run (`SyncWorker` notes a run that carries no `KEY_FULL` input, even if it then fails), when the
+  app last left the foreground, when the reminder alarm was set to fire, and a latched
+  "throttled" flag. Coming to the front flags it when more than 3 × 15 min passed since the later of the
+  first two (only while signed in: sign-out cancels sync); an alarm delivered more than 10 min after its
+  time flags it too. While the flag is set and the hint is not dismissed, Train shows a card below
+  Recovery: **Open settings** tries the MIUI autostart activity, then
+  `ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS`, then the app details page, each only if
+  `resolveActivity` finds it (the manifest `<queries>` name all three), and a step that resolves but
+  refuses to start (`SecurityException` on some HyperOS builds) falls through to the next; **Not now**
+  hides it for good (`background.hintDismissed`). Sign-out wipes these values with the rest of
+  `prefs`. Robolectric tests cover manufacturer × lateness × dismissal and the fallback chain; no
+  device check runs in CI.
 - **SAF downloads with fallbackFilename and delete-on-failure:** Export and archive downloads stream in
   8 KiB chunks from `ApiClient.download` directly into the `Uri` returned by `CreateDocument`, without
   buffering the entire body in memory. The system picker opens before the network request, offering

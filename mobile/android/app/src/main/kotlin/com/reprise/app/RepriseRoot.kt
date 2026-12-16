@@ -75,6 +75,7 @@ import com.reprise.app.recovery.RecoveryScreen
 import com.reprise.app.recovery.RecoveryViewModel
 import com.reprise.app.reminder.ReminderScreen
 import com.reprise.app.reminder.ReminderViewModel
+import com.reprise.app.reminder.openBackgroundLimitsSettings
 import com.reprise.app.reminder.postReminderNotification
 import com.reprise.app.routine.RoutineEditorScreen
 import com.reprise.app.routine.RoutineEditorViewModel
@@ -351,6 +352,8 @@ private fun SignedIn(
                 screen(Tab.TRAIN.route) {
                     val model = viewModel { RecoveryViewModel(container.recoveryRepository) }
                     val recovery by model.state.collectAsStateWithLifecycle()
+                    val backgroundHint by container.backgroundLimits.showHint.collectAsStateWithLifecycle(false)
+                    val appContext = LocalContext.current
                     TodayScreen(
                         today,
                         onOpenSession = { nav.navigate("$SESSION/$it") },
@@ -363,6 +366,9 @@ private fun SignedIn(
                             nav.openTab(Tab.STATS)
                             nav.navigate(RECOVERY) { popUpTo(Tab.STATS.route) }
                         },
+                        showBackgroundHint = backgroundHint,
+                        onOpenBackgroundSettings = { openBackgroundLimitsSettings(appContext) },
+                        onDismissBackgroundHint = { scope.launch { container.backgroundLimits.dismiss() } },
                         belowTopBar = deletionBanner,
                     )
                 }

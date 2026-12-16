@@ -3,6 +3,10 @@ package com.reprise.app.reminder
 import android.Manifest
 import android.app.AlarmManager
 import android.app.NotificationManager
+import android.content.Intent
+import android.content.pm.ActivityInfo
+import android.content.pm.ResolveInfo
+import android.net.Uri
 import android.provider.Settings
 import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.activity.result.ActivityResultRegistry
@@ -399,6 +403,23 @@ class ReminderScreenTest : ReminderRig() {
         val opened = shadowOf(app).nextStartedActivity
         assertEquals(Settings.ACTION_APP_NOTIFICATION_SETTINGS, opened.action)
         assertEquals(app.packageName, opened.getStringExtra(Settings.EXTRA_APP_PACKAGE))
+    }
+
+    @Test
+    fun should_offerBackgroundLimitsAndOpenTheSettingsChain_when_theRowIsTapped() {
+        // Given: only the app's own details page answers, the last step of the chain
+        shadowOf(app.packageManager).addResolveInfoForIntent(
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", app.packageName, null)),
+            ResolveInfo().apply { activityInfo = ActivityInfo().apply { name = "Target" } },
+        )
+        showRead("[$SERVER_REMINDER]")
+
+        // When
+        compose.onNodeWithText("Autostart and battery settings").assertExists()
+        compose.onNodeWithText("Background limits").assertHeightIsAtLeast(48.dp).performClick()
+
+        // Then
+        assertEquals(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, shadowOf(app).nextStartedActivity.action)
     }
 
     @Test

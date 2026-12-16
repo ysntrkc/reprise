@@ -19,6 +19,7 @@ private const val REMINDER_ALARM_REQUEST = 1
 class ReminderScheduler(
     private val context: Context,
     private val prefs: Preferences,
+    private val limits: BackgroundLimits = BackgroundLimits(prefs),
     private val clock: () -> Instant,
 ) {
     private val alarms = context.getSystemService(AlarmManager::class.java)
@@ -43,7 +44,11 @@ class ReminderScheduler(
             }
         }
 
-    internal suspend fun onAlarm() = lock.withLock { scheduleNext(clock(), post = true) }
+    internal suspend fun onAlarm() =
+        lock.withLock {
+            limits.reminderFired(clock())
+            scheduleNext(clock(), post = true)
+        }
 
     internal suspend fun cancel() =
         lock.withLock {
@@ -56,6 +61,7 @@ class ReminderScheduler(
         post: Boolean = false,
     ) {
         val at = if (prefs.reminderNotify.first()) prefs.reminderSchedule.first()?.nextAt(now) else null
+        limits.reminderArmed(at?.let(Instant::fromEpochMilliseconds))
         if (at == null) {
             alarms.cancel(pending)
             return

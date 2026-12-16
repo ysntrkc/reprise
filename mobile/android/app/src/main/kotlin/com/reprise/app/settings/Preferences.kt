@@ -31,6 +31,11 @@ private const val NOTIFICATIONS_ASKED = "notifications.asked"
 private const val REMINDER_SCHEDULE = "reminderSchedule"
 private const val REMINDER_NOTIFY = "reminderNotify"
 private const val REMINDER_PERMISSION_DENIED = "reminderPermissionDenied"
+private const val BACKGROUND_THROTTLED = "background.throttled"
+private const val BACKGROUND_HINT_DISMISSED = "background.hintDismissed"
+private const val LAST_PERIODIC_SYNC = "background.lastPeriodicSync"
+private const val BACKGROUNDED_AT = "background.backgroundedAt"
+private const val REMINDER_DUE_AT = "background.reminderDueAt"
 
 private val json = Json { ignoreUnknownKeys = true }
 
@@ -129,6 +134,30 @@ class Preferences(
     val reminderPermissionDenied: Flow<Boolean> = dao.observe(REMINDER_PERMISSION_DENIED).map { it == "true" }
 
     suspend fun setReminderPermissionDenied(denied: Boolean) = write(REMINDER_PERMISSION_DENIED, denied.toString())
+
+    /** Background work was seen running late on this phone (HyperOS hint); stays set until dismissed. */
+    val backgroundThrottled: Flow<Boolean> = dao.observe(BACKGROUND_THROTTLED).map { it == "true" }
+
+    suspend fun setBackgroundThrottled() = write(BACKGROUND_THROTTLED, "true")
+
+    val backgroundHintDismissed: Flow<Boolean> = dao.observe(BACKGROUND_HINT_DISMISSED).map { it == "true" }
+
+    suspend fun setBackgroundHintDismissed() = write(BACKGROUND_HINT_DISMISSED, "true")
+
+    /** Epoch millis of the last periodic sync run the system allowed. */
+    val lastPeriodicSyncAt: Flow<Long?> = dao.observe(LAST_PERIODIC_SYNC).map { it?.toLongOrNull() }
+
+    suspend fun setLastPeriodicSyncAt(millis: Long) = write(LAST_PERIODIC_SYNC, millis.toString())
+
+    /** Epoch millis of the last time the app left the foreground. */
+    val backgroundedAt: Flow<Long?> = dao.observe(BACKGROUNDED_AT).map { it?.toLongOrNull() }
+
+    suspend fun setBackgroundedAt(millis: Long) = write(BACKGROUNDED_AT, millis.toString())
+
+    /** Epoch millis the reminder alarm was set to fire at. */
+    val reminderDueAt: Flow<Long?> = dao.observe(REMINDER_DUE_AT).map { it?.toLongOrNull() }
+
+    suspend fun setReminderDueAt(millis: Long?) = write(REMINDER_DUE_AT, millis?.toString())
 
     private fun missingKey(sessionId: String) = "missingToday.$sessionId"
 

@@ -25,6 +25,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.BatteryAlert
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.NotificationsOff
@@ -36,6 +37,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
@@ -58,6 +60,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -181,6 +184,7 @@ private fun ReminderForm(
     if (state.subscriptions.isNotEmpty()) {
         ReminderBrowsers(state, viewModel::removeBrowser)
     }
+    BackgroundLimitsRow()
     HorizontalDivider()
     if (weekly && reminder != null) {
         ReminderDays(reminder.daysOfWeek.orEmpty(), !locked, viewModel::pressDay)
@@ -205,6 +209,40 @@ private fun ReminderForm(
             if (state.testNote.isNotEmpty()) StatusLine(state.testNote)
         }
         StatusLine("Reminders come to this phone only. Turn them on on each device you want them on.")
+    }
+}
+
+/** Always here, not only once the hint has shown: it opens the same chain as the Today card. */
+@Composable
+private fun BackgroundLimitsRow() {
+    val context = LocalContext.current
+    Surface(
+        onClick = { openBackgroundLimitsSettings(context) },
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(vertical = 4.dp)
+                .heightIn(min = 64.dp)
+                .semantics(mergeDescendants = true) { role = Role.Button },
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    ) {
+        Row(
+            Modifier.padding(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(Icons.Rounded.BatteryAlert, null, tint = MaterialTheme.colorScheme.tertiary)
+            Column(Modifier.weight(1f)) {
+                Text("Background limits", style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    "Autostart and battery settings",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Icon(Icons.Rounded.ChevronRight, null)
+        }
     }
 }
 

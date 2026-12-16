@@ -94,6 +94,9 @@ fun TodayScreen(
     onIncomingShare: (String) -> Unit = {},
     recovery: Recovery? = null,
     onOpenRecovery: () -> Unit = {},
+    showBackgroundHint: Boolean = false,
+    onOpenBackgroundSettings: () -> Unit = {},
+    onDismissBackgroundHint: () -> Unit = {},
     belowTopBar: @Composable () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -133,6 +136,7 @@ fun TodayScreen(
                 }
             }
             if (recentRecovery != null) RecoveryCard(recentRecovery, onOpenRecovery)
+            if (showBackgroundHint) BackgroundLimitsCard(onOpenBackgroundSettings, onDismissBackgroundHint)
             val remaining = if (nextRoutine == null) current.routines else current.routines.drop(1)
             if (nextRoutine == null || remaining.isNotEmpty()) Routines(remaining, viewModel::openRoutine)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

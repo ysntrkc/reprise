@@ -27,7 +27,8 @@ import java.util.concurrent.TimeUnit
 class SyncWorkerTest {
     private val rig = SyncRig()
     private val context = RuntimeEnvironment.getApplication()
-    private val factory = SyncWorkerFactory { rig.engine }
+    private var periodicRuns = 0
+    private val factory = SyncWorkerFactory({ rig.engine }) { periodicRuns += 1 }
     private lateinit var workManager: WorkManager
     private lateinit var scheduler: SyncScheduler
 
@@ -55,6 +56,33 @@ class SyncWorkerTest {
             .setWorkerFactory(factory)
             .setInputData(SyncScheduler.input(full))
             .build()
+
+    private fun periodicWorker() = TestListenableWorkerBuilder<SyncWorker>(context).setWorkerFactory(factory).build()
+
+    @Test
+    fun should_noteThePeriodicRun_when_thePeriodicWorkRuns() {
+        // Given: the periodic request carries no input; "Sync now" and sign-in always do
+        rig.failPull(503)
+
+        // When
+        runBlocking { periodicWorker().doWork() }
+
+        // Then: noted even though the run failed: the system let it start
+        assertEquals(1, periodicRuns)
+    }
+
+    @Test
+    fun should_notNoteAPeriodicRun_when_theRunWasAskedFor() {
+        // Given
+        rig.page()
+
+        // When
+        runBlocking { worker().doWork() }
+        runBlocking { worker(full = true).doWork() }
+
+        // Then
+        assertEquals(0, periodicRuns)
+    }
 
     @Test
     fun should_succeed_when_theRunCompletes() {
