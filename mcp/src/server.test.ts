@@ -76,6 +76,10 @@ describe('buildServer', () => {
     expect(Object.keys(namedTool?.inputSchema.properties ?? {})).toContain('exerciseName')
   })
 
+  it('should_registerUpdateAndDeleteSymptom_when_bothSymptomScopesHeld', async () => {
+    const { names } = await connectWith(['symptoms:read', 'symptoms:write'])
+    expect(await names()).toEqual(['delete_symptom', 'list_symptoms', 'log_symptom', 'update_symptom'])
+  })
 
   it('should_declareAllFourHintsMatchingEachToolsVerb_when_everyScopeHeld', async () => {
     // Given: every scope, and analytics without exercises:read for get_progression's other registration
@@ -92,7 +96,7 @@ describe('buildServer', () => {
     const idOnlyTools = (await idOnly.client.listTools()).tools
     const tools = [...fullTools, ...idOnlyTools]
     // Then
-    expect(fullTools).toHaveLength(27)
+    expect(fullTools).toHaveLength(29)
     expect(idOnlyTools.map((t) => t.name)).toContain('get_progression')
     for (const tool of tools) expect({ name: tool.name, hints: tool.annotations }).toEqual({ name: tool.name, hints: expected(tool.name) })
   })

@@ -1,11 +1,15 @@
 package com.reprise.symptom;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -16,27 +20,53 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.ComponentScan.Filter;
+import org.springframework.context.annotation.FilterType;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.test.context.TestSecurityContextHolder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
+import com.reprise.apitoken.ApiScope;
+import com.reprise.apitoken.ApiTokenAuthenticator;
 import com.reprise.common.dto.CursorPage;
 import com.reprise.exception.ResourceNotFoundException;
+import com.reprise.exception.VersionConflictException;
+import com.reprise.oauth.OAuthAccessTokenAuthenticator;
+import com.reprise.security.ApiTokenAuthentication;
 import com.reprise.security.CurrentUser;
+import com.reprise.security.FeatureProperties;
+import com.reprise.security.JwtService;
+import com.reprise.security.TokenRouteScopes;
 import com.reprise.user.Role;
+import com.reprise.user.UserRepository;
 
-@WebMvcTest(controllers = SymptomController.class)
-@AutoConfigureMockMvc(addFilters = false)
+@WebMvcTest(
+    controllers = SymptomController.class,
+    properties = "app.features.mcp-write-tools=true",
+    includeFilters =
+        @Filter(
+            type = FilterType.REGEX,
+            pattern = {
+              "com\\.reprise\\.config\\.SecurityConfig",
+              "com\\.reprise\\.exception\\.SecurityProblemResponses"
+            }))
+@Import(TokenRouteScopes.class)
+@EnableConfigurationProperties(FeatureProperties.class)
 class SymptomControllerTest {
 
   private static final UUID USER = UUID.fromString("018f2c00-0000-7000-8000-0000000000aa");
@@ -45,6 +75,11 @@ class SymptomControllerTest {
 
   @Autowired private MockMvc mockMvc;
   @MockitoBean private SymptomService service;
+  @MockitoBean private SymptomRestWriter writer;
+  @MockitoBean private JwtService jwtService;
+  @MockitoBean private UserRepository users;
+  @MockitoBean private ApiTokenAuthenticator tokens;
+  @MockitoBean private OAuthAccessTokenAuthenticator oauth;
   @MockitoBean private Clock clock;
 
   @BeforeEach
@@ -175,6 +210,90 @@ class SymptomControllerTest {
         .andExpect(jsonPath("$.items[0].resolvedOn").doesNotExist());
   }
 
+  @Test
+  void should_returnTheUpdatedEntry_when_patchProvidesTheVersion() throws Exception {
+    // Given
+    given(writer.patch(eq(USER), eq(ID), eq(0), any())).willReturn(entry());
+
+    // When/Then
+    mockMvc
+        .perform(entryPatch().header("If-Match", 0))
+        .andExpect(status().isOk())
+        .andExpect(header().string("Cache-Control", "no-store"))
+        .andExpect(jsonPath("$.severity").value(4));
+  }
+
+  @Test
+  void should_return400_when_patchOmitsIfMatch() throws Exception {
+    // Given/When/Then
+    mockMvc
+        .perform(entryPatch())
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.detail").value("If-Match header is required"));
+    verifyNoInteractions(writer);
+  }
+
+  @Test
+  void should_returnServerVersion_when_patchIsStale() throws Exception {
+    // Given
+    given(writer.patch(eq(USER), eq(ID), eq(0), any()))
+        .willThrow(new VersionConflictException("Symptom version changed", 1));
+
+    // When/Then
+    mockMvc
+        .perform(entryPatch().header("If-Match", 0))
+        .andExpect(status().isConflict())
+        .andExpect(header().string("Cache-Control", "no-store"))
+        .andExpect(jsonPath("$.serverVersion").value(1));
+  }
+
+  @Test
+  void should_return400_when_deleteOmitsIfMatch() throws Exception {
+    // Given/When/Then
+    mockMvc
+        .perform(delete("/api/v1/symptoms/{id}", ID))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.detail").value("If-Match header is required"));
+    verifyNoInteractions(writer);
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"PATCH", "DELETE"})
+  void should_denyTheWrite_when_theTokenOnlyHasSymptomsRead(String method) throws Exception {
+    // Given/When/Then
+    mockMvc
+        .perform(tokenWrite(method, ApiScope.SYMPTOMS_READ))
+        .andExpect(status().isForbidden())
+        .andExpect(jsonPath("$.code").value("INSUFFICIENT_SCOPE"));
+    verifyNoInteractions(writer);
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"PATCH", "DELETE"})
+  void should_allowTheWrite_when_theTokenOnlyHasSymptomsWrite(String method) throws Exception {
+    // Given
+    given(writer.patch(eq(USER), eq(ID), eq(0), any())).willReturn(entry());
+
+    // When/Then
+    mockMvc
+        .perform(tokenWrite(method, ApiScope.SYMPTOMS_WRITE))
+        .andExpect(status().is(method.equals("PATCH") ? 200 : 204));
+  }
+
+  private static MockHttpServletRequestBuilder tokenWrite(String method, ApiScope scope) {
+    var token =
+        new ApiTokenAuthentication(
+            new CurrentUser(USER, "ada@example.com", Role.USER), ID, Set.of(scope), null);
+    var request = method.equals("PATCH") ? entryPatch() : delete("/api/v1/symptoms/{id}", ID);
+    return request.with(authentication(token)).header("If-Match", 0);
+  }
+
+  private static MockHttpServletRequestBuilder entryPatch() {
+    return patch("/api/v1/symptoms/{id}", ID)
+        .contentType(MediaType.APPLICATION_JSON)
+        .content("{\"severity\":4}");
+  }
+
   private static SymptomEntryResponse entry() {
     return new SymptomEntryResponse(
         ID,
@@ -193,7 +312,7 @@ class SymptomControllerTest {
   @Test
   void should_return201WithLocationAndNoStore_when_creatingAnEntry() throws Exception {
     // Given
-    given(service.create(org.mockito.ArgumentMatchers.eq(USER), any())).willReturn(entry());
+    given(writer.create(eq(USER), any())).willReturn(entry());
 
     // When/Then
     mockMvc
@@ -221,6 +340,6 @@ class SymptomControllerTest {
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
         .andExpect(jsonPath("$.errors[0].field").value("id"));
-    verify(service, never()).create(any(), any());
+    verify(writer, never()).create(any(), any());
   }
 }

@@ -612,6 +612,22 @@ export interface paths {
         patch: operations["updateMe"];
         trace?: never;
     };
+    "/api/v1/symptoms/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_4"];
+        put?: never;
+        post?: never;
+        delete: operations["deleteSymptomEntry"];
+        options?: never;
+        head?: never;
+        patch: operations["patchSymptomEntry"];
+        trace?: never;
+    };
     "/api/v1/places/{id}": {
         parameters: {
             query?: never;
@@ -1132,22 +1148,6 @@ export interface paths {
             cookie?: never;
         };
         get: operations["pull"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/symptoms/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["get_4"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2341,6 +2341,23 @@ export interface components {
             /** @enum {string} */
             unitSystem?: "METRIC" | "IMPERIAL";
             timezone?: string;
+        };
+        PatchSymptomEntryRequest: {
+            /** Format: date */
+            occurredOn?: string;
+            bodyRegion?: string;
+            /** Format: int32 */
+            severity?: number;
+            description?: string;
+            /** Format: uuid */
+            issueId?: string;
+            /** Format: uuid */
+            relatedSessionId?: string;
+            /** Format: uuid */
+            relatedExerciseId?: string;
+            customExerciseName?: string;
+            /** @description Nullable fields to clear. Omitted or null values otherwise leave fields unchanged. */
+            clearFields?: ("description" | "issueId" | "relatedSessionId" | "relatedExerciseId" | "customExerciseName")[];
         };
         PatchRoutineRequest: {
             name?: string;
@@ -4240,6 +4257,78 @@ export interface operations {
             };
         };
     };
+    get_4: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SymptomEntryResponse"];
+                };
+            };
+        };
+    };
+    deleteSymptomEntry: {
+        parameters: {
+            query?: never;
+            header: {
+                "If-Match": number;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    patchSymptomEntry: {
+        parameters: {
+            query?: never;
+            header: {
+                "If-Match": number;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PatchSymptomEntryRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SymptomEntryResponse"];
+                };
+            };
+        };
+    };
     update_1: {
         parameters: {
             query?: never;
@@ -4967,28 +5056,6 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["PullResponse"];
-                };
-            };
-        };
-    };
-    get_4: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["SymptomEntryResponse"];
                 };
             };
         };

@@ -214,6 +214,8 @@ class ApiTokenRouteRequestIT extends AbstractIntegrationTest {
         Arguments.of(HttpMethod.GET, "/api/v1/symptoms/" + UUID.randomUUID(), "symptoms:read"),
         Arguments.of(HttpMethod.GET, "/api/v1/symptom-issues", "symptoms:read"),
         Arguments.of(HttpMethod.POST, "/api/v1/symptoms", "symptoms:write"),
+        Arguments.of(HttpMethod.PATCH, "/api/v1/symptoms/" + UUID.randomUUID(), "symptoms:write"),
+        Arguments.of(HttpMethod.DELETE, "/api/v1/symptoms/" + UUID.randomUUID(), "symptoms:write"),
 
         // Places: the list only
         Arguments.of(HttpMethod.GET, "/api/v1/places", "places:read"),

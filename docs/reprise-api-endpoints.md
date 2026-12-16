@@ -1836,9 +1836,8 @@ caller only, omitting null values and tombstones.
 ## Symptom Diary — `/api/v1/symptoms` and `/api/v1/symptom-issues`
 
 The PWA and the Android app create, edit, delete and read symptom entries and issues through
-`/api/v1/sync/push` and `/api/v1/sync/pull`. Four REST endpoints serve personal API tokens
-(`symptoms:read` and `symptoms:write`): `GET /symptoms`, `GET /symptoms/{id}`, `GET /symptom-issues`
-and `POST /symptoms`. There is no REST route to update or delete an entry, and no summary route.
+`/api/v1/sync/push` and `/api/v1/sync/pull`. The REST routes below also serve personal API tokens.
+There is no REST route to write an issue or read a symptom summary.
 
 | Method | Path | Description | Scope |
 |---|---|---|---|
@@ -1846,10 +1845,12 @@ and `POST /symptoms`. There is no REST route to update or delete an entry, and n
 | GET | `/symptoms/{id}` | Single entry | `symptoms:read` |
 | GET | `/symptom-issues` | List issues (`?cursor=&limit=`, newest `openedOn` first) | `symptoms:read` |
 | POST | `/symptoms` | Create entry | `symptoms:write` |
+| PATCH | `/symptoms/{id}` | Edit selected entry fields (`If-Match` required) | `symptoms:write` |
+| DELETE | `/symptoms/{id}` | Soft-delete entry (`If-Match` required) | `symptoms:write` |
 
 The `symptoms:*` scopes can be selected at personal API token creation in Settings (after a polite
 live-region warning that health records are being shared with the assistant holding the token). They
-reach only the four REST routes above; `/sync/**` and `GET /export/symptoms` remain `DENIED` to every
+reach only the REST routes above; `/sync/**` and `GET /export/symptoms` remain `DENIED` to every
 token, and symptom scopes are never grantable through OAuth (`GrantableScopes`). Token writes additionally
 require `app.features.mcp-write-tools: true` (`403 FEATURE_DISABLED` when off). Standard JWT authentication
 is also accepted.
@@ -1971,7 +1972,28 @@ Responses:
 - `409 DUPLICATE_RESOURCE` with detail `"The request conflicts with existing data"` if `id` already exists.
 - `422 BUSINESS_RULE_VIOLATION` with detail `"A referenced session, exercise or issue does not exist or is not visible to this account"` if a foreign or non-existent `issueId`, `relatedSessionId` or `relatedExerciseId` is referenced.
 
-In 12b’s sync payload, `description`, `customExerciseName` and issue `title` are encrypted before
+**PATCH /symptoms/{id}**
+
+`If-Match: <version>` is required. The body can include any of the editable fields from `POST` (not
+`id`). For example, `{"severity":2,"clearFields":["relatedExerciseId"]}` changes severity and clears
+the exercise link. Omitted and null values leave existing values alone. Name `description`, `issueId`,
+`relatedSessionId`, `relatedExerciseId` or `customExerciseName` in `clearFields` to clear it; a field
+cannot be set and cleared together. The server merges the patch onto the current entry, then validates
+the result with the same rules as create, including the exercise id/custom name exclusivity rule.
+
+Returns `200` with the updated entry. Text fields remain encrypted at rest. Invalid fields or a
+missing/malformed `If-Match` return `400`; a reference that cannot be used returns the same generic
+`422` as create. An absent, deleted or other user's entry returns `404`. A stale `If-Match` returns
+`409 VERSION_CONFLICT` with `serverVersion`, not the entry. As for create, unauthenticated requests
+return `401`, and token writes can return `403 INSUFFICIENT_SCOPE` or `403 FEATURE_DISABLED`.
+
+**DELETE /symptoms/{id}**
+
+`If-Match: <version>` is required. Returns `204 No Content` and soft-deletes just the entry; its
+linked issue, session and exercise are unchanged. The tombstone appears under `deletions` in
+`GET /sync/pull`. The same `400` (header), `401`, `403`, `404` and `409` rules apply as for `PATCH`.
+
+In the sync payload, `description`, `customExerciseName` and issue `title` are encrypted before
 database storage and decrypted on pull. `tags` remains a database column with its default; it is not
 exposed in the REST DTOs.
 
@@ -2896,7 +2918,7 @@ Validation rules (`400 VALIDATION_FAILED` / `InvalidRequestException`):
 - `name`: trimmed, 1–80 characters, non-blank.
 - `scopes`: non-empty set of valid scopes. Unknown scope names return `400`. Both symptom scopes
   (`symptoms:read` and `symptoms:write`) are creatable on a personal token and reach only
-  `GET/POST /api/v1/symptoms`, `GET /api/v1/symptoms/{id}` and `GET /api/v1/symptom-issues`; OAuth never grants them, and
+  `GET/POST /api/v1/symptoms`, `GET/PATCH/DELETE /api/v1/symptoms/{id}` and `GET /api/v1/symptom-issues`; OAuth never grants them, and
   `/sync/**` and `/export/symptoms` stay denied to every token.
 - `expiresInDays`: integer between 1 and 365 (defaults to 90 if omitted). Tokens must expire;
   perpetual tokens are not permitted.

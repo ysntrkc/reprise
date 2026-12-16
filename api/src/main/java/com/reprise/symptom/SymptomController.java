@@ -1,5 +1,7 @@
 package com.reprise.symptom;
 
+import static com.reprise.common.web.ConditionalRequests.requireIfMatch;
+
 import java.net.URI;
 import java.util.Set;
 import java.util.UUID;
@@ -12,10 +14,13 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
@@ -26,6 +31,7 @@ import com.reprise.common.web.DateRangePageCriteria;
 import com.reprise.common.web.QueryParameterValidation;
 import com.reprise.security.CurrentUser;
 
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -44,6 +50,7 @@ class SymptomController {
   private static final Set<String> PAGE_PARAMETERS = Set.of("cursor", "limit");
 
   private final SymptomService service;
+  private final SymptomRestWriter writer;
 
   @GetMapping("/symptoms")
   @Parameter(
@@ -99,6 +106,7 @@ class SymptomController {
   }
 
   @GetMapping("/symptoms/{id}")
+  @Operation(operationId = "get_4") // Preserve the published id when writes move this path earlier.
   SymptomEntryResponse get(
       @AuthenticationPrincipal CurrentUser currentUser,
       @PathVariable UUID id,
@@ -144,7 +152,32 @@ class SymptomController {
       @Valid @RequestBody CreateSymptomEntryRequest body,
       HttpServletResponse response) {
     response.setHeader(HttpHeaders.CACHE_CONTROL, "no-store");
-    SymptomEntryResponse created = service.create(CurrentUser.require(currentUser).userId(), body);
+    SymptomEntryResponse created = writer.create(CurrentUser.require(currentUser).userId(), body);
     return ResponseEntity.created(URI.create("/api/v1/symptoms/" + created.id())).body(created);
+  }
+
+  @PatchMapping("/symptoms/{id}")
+  SymptomEntryResponse patchSymptomEntry(
+      @AuthenticationPrincipal CurrentUser currentUser,
+      @PathVariable UUID id,
+      @Parameter(required = true) @RequestHeader(value = HttpHeaders.IF_MATCH, required = false)
+          Integer ifMatch,
+      @Valid @RequestBody PatchSymptomEntryRequest body,
+      HttpServletResponse response) {
+    response.setHeader(HttpHeaders.CACHE_CONTROL, "no-store");
+    return writer.patch(
+        CurrentUser.require(currentUser).userId(), id, requireIfMatch(ifMatch), body);
+  }
+
+  @DeleteMapping("/symptoms/{id}")
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  void deleteSymptomEntry(
+      @AuthenticationPrincipal CurrentUser currentUser,
+      @PathVariable UUID id,
+      @Parameter(required = true) @RequestHeader(value = HttpHeaders.IF_MATCH, required = false)
+          Integer ifMatch,
+      HttpServletResponse response) {
+    response.setHeader(HttpHeaders.CACHE_CONTROL, "no-store");
+    writer.delete(CurrentUser.require(currentUser).userId(), id, requireIfMatch(ifMatch));
   }
 }

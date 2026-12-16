@@ -467,6 +467,44 @@ class OpenApiSnapshotIT extends AbstractIntegrationTest {
   }
 
   @Test
+  void should_keepExistingGetOperationIds_when_theSymptomWriteRoutesAreGenerated()
+      throws Exception {
+    // Given/When
+    String served =
+        mockMvc.perform(get("/v3/api-docs")).andReturn().getResponse().getContentAsString();
+    JsonNode paths = new ObjectMapper().readTree(served).path("paths");
+
+    // Then: adding writes to the path must not change existing clients' generated reads.
+    assertThat(paths.path("/api/v1/symptoms/{id}").at("/get/operationId").asText())
+        .isEqualTo("get_4");
+    assertThat(paths.path("/api/v1/exercises/{id}").at("/get/operationId").asText())
+        .isEqualTo("get_3");
+  }
+
+  @Test
+  void should_publishRequiredIfMatch_when_theSymptomWriteRoutesAreGenerated() throws Exception {
+    // Given/When
+    String served =
+        mockMvc.perform(get("/v3/api-docs")).andReturn().getResponse().getContentAsString();
+    JsonNode entry =
+        new ObjectMapper().readTree(served).path("paths").path("/api/v1/symptoms/{id}");
+
+    // Then
+    for (String method : List.of("patch", "delete")) {
+      assertThat(entry.path(method).path("parameters"))
+          .anySatisfy(
+              header -> {
+                assertThat(header.path("name").asText()).isEqualTo("If-Match");
+                assertThat(header.path("in").asText()).isEqualTo("header");
+                assertThat(header.path("required").asBoolean()).isTrue();
+              });
+    }
+    assertThat(entry.at("/patch/responses/200/content/*~1*/schema/$ref").asText())
+        .isEqualTo("#/components/schemas/SymptomEntryResponse");
+    assertThat(entry.at("/delete/responses/204").isObject()).isTrue();
+  }
+
+  @Test
   void should_distinguishCreationAndListSchemas_when_apiTokensEndpointsAreGenerated()
       throws Exception {
     // Given/When

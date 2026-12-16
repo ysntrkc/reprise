@@ -1837,6 +1837,102 @@
         }
       }
     },
+    "/api/v1/symptoms/{id}" : {
+      "get" : {
+        "tags" : [ "symptom-controller" ],
+        "operationId" : "get_4",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SymptomEntryResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "symptom-controller" ],
+        "operationId" : "deleteSymptomEntry",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "If-Match",
+          "in" : "header",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      },
+      "patch" : {
+        "tags" : [ "symptom-controller" ],
+        "operationId" : "patchSymptomEntry",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "If-Match",
+          "in" : "header",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PatchSymptomEntryRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SymptomEntryResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/places/{id}" : {
       "patch" : {
         "tags" : [ "place-controller" ],
@@ -2546,33 +2642,6 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/PullResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/symptoms/{id}" : {
-      "get" : {
-        "tags" : [ "symptom-controller" ],
-        "operationId" : "get_4",
-        "parameters" : [ {
-          "name" : "id",
-          "in" : "path",
-          "required" : true,
-          "schema" : {
-            "type" : "string",
-            "format" : "uuid"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/SymptomEntryResponse"
                 }
               }
             }
@@ -5503,6 +5572,49 @@
             "maxLength" : 64,
             "minLength" : 0,
             "pattern" : ".*\\S.*"
+          }
+        }
+      },
+      "PatchSymptomEntryRequest" : {
+        "type" : "object",
+        "properties" : {
+          "occurredOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "bodyRegion" : {
+            "type" : "string"
+          },
+          "severity" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "issueId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "relatedSessionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "relatedExerciseId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "customExerciseName" : {
+            "type" : "string"
+          },
+          "clearFields" : {
+            "type" : "array",
+            "description" : "Nullable fields to clear. Omitted or null values otherwise leave fields unchanged.",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "description", "issueId", "relatedSessionId", "relatedExerciseId", "customExerciseName" ]
+            },
+            "uniqueItems" : true
           }
         }
       },

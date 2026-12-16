@@ -111,6 +111,8 @@ public class TokenRouteScopes {
     allow(routes, HttpMethod.GET, "/api/v1/symptoms/{id}", ApiScope.SYMPTOMS_READ);
     allow(routes, HttpMethod.GET, "/api/v1/symptom-issues", ApiScope.SYMPTOMS_READ);
     allow(routes, HttpMethod.POST, "/api/v1/symptoms", ApiScope.SYMPTOMS_WRITE);
+    allow(routes, HttpMethod.PATCH, "/api/v1/symptoms/{id}", ApiScope.SYMPTOMS_WRITE);
+    allow(routes, HttpMethod.DELETE, "/api/v1/symptoms/{id}", ApiScope.SYMPTOMS_WRITE);
   }
 
   /** Only the list, for resolving a place name; ordered before the {@code /places/**} denial. */
