@@ -109,6 +109,7 @@ screens. The features build on each other in this order, which is also the order
 | F-19 | API token management | Create and revoke scoped personal tokens |
 | F-20 | MCP server | Read, write and routine-editing tools |
 | F-21 | Progression engine | Offline, history-derived weight, rep and duration prescriptions with an auditable reason (LINEAR, DOUBLE, PYRAMID for per-set rep targets, and TIME) |
+| F-22 | Recovery map | Offline muscle recovery estimates from completed sessions, a Today suggestion, and a front/back map with per-muscle state, time since training, and seven-day volume |
 
 Endpoint-level detail for every feature: [API Endpoints](reprise-api-endpoints.md).
 

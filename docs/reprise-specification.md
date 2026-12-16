@@ -747,6 +747,14 @@ session loads stays short. Each entry is the rule for one area of `web/src`.
 - `features/recovery/` (sub-project 61c) uses the same mirror, eligible sets and 17 muscles as
   balance. The pure rule takes the device clock; `useRecovery.ts` reads the session, exercise and
   sync metadata tables together, with no endpoint or MCP tool.
+  - Today shows up to four Recovered chips, the rule's suggestions with a "not trained lately"
+    note where applicable, and a link to the map. It hides the card if no session was completed in
+    the past 28 days. When the card is present, the first routine in Today's existing order is
+    featured above it; the remaining routines follow below.
+  - `/stats/recovery` sits beside Muscle balance. Both sides of the patterned body map and the
+    alphabetical list share a selection. Activating a region by touch or keyboard scrolls to its
+    list row and focuses it. State and selection are also conveyed by text and controls. Volume
+    follows the user's weight unit on screen; the rule continues to use kg.
   - Per set, a primary gets share 1 and a secondary 0.5. Effort is 1 at RIR ≤ 1, 0.8 above 1
     and below 4, and 0.5 from 4 onwards. RIR takes precedence over `10 − RPE`, and effort defaults
     to 0.8 when both are missing.

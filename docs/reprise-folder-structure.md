@@ -398,7 +398,7 @@ web/
     │   ├── measurement/
     │   ├── progression/             # offline prescriptions
     │   ├── balance/                # BalancePage.tsx (/stats/balance), offline hard-set balance
-    │   ├── recovery/               # offline fatigue, suggested muscles and mirror hook
+    │   ├── recovery/               # /stats/recovery and Today card; offline fatigue and suggestions
     │   ├── export/                  # server-only download and import
     │   ├── account/                 # archive and deferred deletion
     │   ├── apitoken/                # personal token management

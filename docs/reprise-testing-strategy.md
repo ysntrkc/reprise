@@ -347,6 +347,10 @@ Every journey runs twice, on `chromium` and on `webkit-iphone` (WebKit, `devices
 The most critical scenario: mutations in the queue must survive the browser tab being closed and reopened while offline. Module layout:
 [Folder Structure — web/](reprise-folder-structure.md#web--react-pwa).
 
+The Stats journey (`web/e2e/stats.spec.ts`) opens Recovery for the first time after disconnecting.
+It follows the Today card and checks that keyboard activation of a back-map region focuses and
+selects its muscle row. Recovery needs the synced mirror, not a previously opened detail screen.
+
 The routine-sharing journey (`web/e2e/routine-share.spec.ts`, sub-project 47) uses two accounts:
 A syncs a routine and creates a reusable seven-day link; B opens it signed out in a separate browser
 context, signs in through `?share=`, returns to preview, accepts, and sees their own copy in the

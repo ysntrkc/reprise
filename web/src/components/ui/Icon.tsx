@@ -5,6 +5,7 @@ import type { ReactNode } from 'react'
  * shell with no request. The base glyphs are copied from `docs/design-system/assets/Icons/*.svg`.
  */
 const GLYPHS = {
+  balance: <><circle cx="12" cy="4" r="1" /><path d="M4 7l8 3 8-3M12 10v5m0 0-4 6m4-6 4 6" /></>,
   check: (
     <>
       <path d="M4 12.5l5 5L20 6.5" />

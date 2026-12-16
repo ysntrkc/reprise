@@ -92,5 +92,15 @@ test('should_chartACompletedSessionAndKeepItOffline_when_statsIsOpened', async (
   await expect(page.getByText(/as of \d{2}:\d{2}/)).toBeVisible({ timeout: 15_000 })
   await expect(page.getByRole('img', { name: /^e1RM/ })).toBeVisible()
 
+  // Recovery opens cold from the mirror; unlike the chart it was never visited online.
+  await page.getByRole('link', { name: 'Train' }).click()
+  await page.getByRole('link', { name: 'Recovery map' }).click()
+  await expect(page).toHaveURL('/stats/recovery')
+  const back = page.getByRole('group', { name: 'Back' })
+  const muscle = page.getByRole('list', { name: 'Muscles' }).getByRole('button', { name: /^Hamstrings/ })
+  await back.getByRole('button', { name: /^Hamstrings:/ }).press('Space')
+  await expect(muscle).toBeFocused()
+  await expect(muscle).toHaveAttribute('aria-pressed', 'true')
+
   await context.close()
 })
