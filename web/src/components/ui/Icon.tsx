@@ -20,8 +20,10 @@ const GLYPHS = {
       <path d="M4 5h16" /><path d="M4 10h16" /><path d="M4 15h10" /><path d="M4 20h6" />
     </>
   ),
+  chevron: <><path d="M5 9l7 7 7-7" /></>,
   info: <><circle cx="12" cy="12" r="9" /><path d="M12 11v6M12 7v1" /></>,
   swap: <><path d="M4 8h16l-4-4M20 16H4l4 4" /></>,
+  warn: <><path d="M12 3L2 20h20L12 3Z" /><path d="M12 9v5M12 16.4v.6" /></>,
   offline: (
     <>
       <path d="M2 8.5a15 15 0 0 1 20 0" /><path d="M5.5 12.5a10 10 0 0 1 13 0" /><path d="M9 16.5a5 5 0 0 1 6 0" /><path d="M3 3l18 18" />

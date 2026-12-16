@@ -601,7 +601,14 @@ session loads stays short. Each entry is the rule for one area of `web/src`.
   holds — and PDF hides the profile control rather than sending a combination the API answers 400
   to. The import side (`importClient.ts`, `ImportPreview.tsx`) uploads a file, shows what it would
   do, and writes only when the user confirms; its rows are opaque to the client, because no preview
-  is stored server-side and the confirm re-validates every row it is handed. Sessions ARE mirrored,
+  is stored server-side and the confirm re-validates every row it is handed. A generic CSV the
+  aliases cannot read (`needsColumnMap`), or one the user chooses to re-map (**Edit column map** on
+  the preview), opens `ColumnMapStep` first: one picker per header with its samples, started from
+  the server's own mapping (`columnMap.ts` holds the rules and the target list, which is the SUMMARY
+  profile's columns). Preview stays off until a date, an exercise name and one measure are mapped,
+  each column once; a duplicate marks both pickers and is never sent. Preview posts the same file
+  again with `columnMap` as a JSON part (`importClient.preview`), and a server refusal shows through
+  the ordinary problem path with the choices kept. Sessions ARE mirrored,
   so `ImportPreview` awaits `pullAfterWrite` after a successful confirm, exactly as the
   custom-exercise call sites do — the same division holds here: the client module calls no sync
   function, the call site does.

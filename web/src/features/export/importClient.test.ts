@@ -6,6 +6,16 @@ function fakeApi(): ApiClient & { request: ReturnType<typeof vi.fn> } {
   return { request: vi.fn().mockResolvedValue({}) } as never
 }
 
+function readText(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () =>
+      typeof reader.result === 'string' ? resolve(reader.result) : reject(new Error('not text'))
+    reader.onerror = () => reject(reader.error ?? new Error('unreadable'))
+    reader.readAsText(blob)
+  })
+}
+
 afterEach(() => {
   vi.restoreAllMocks()
 })
@@ -43,5 +53,35 @@ describe('importClient.preview', () => {
     // Then: the server falls back to UTC rather than being sent an empty part
     const [, init] = api.request.mock.calls[0] as [string, { body: FormData }]
     expect(init.body.has('timeZone')).toBe(false)
+  })
+
+  it('should_sendTheColumnMapAsAJsonPart_when_aMapIsGiven', async () => {
+    // Given
+    const api = fakeApi()
+    const file = new File(['Day,Lift'], 'log.csv', { type: 'text/csv' })
+
+    // When
+    await preview(api, file, { Day: 'performed_on', Lift: 'exercise_name' })
+
+    // Then: one multipart part holding a JSON object, keyed by the file's own headers
+    const [, init] = api.request.mock.calls[0] as [string, { body: FormData }]
+    const part = init.body.get('columnMap') as File
+    expect(part.type).toBe('application/json')
+    expect(JSON.parse(await readText(part))).toEqual({
+      Day: 'performed_on',
+      Lift: 'exercise_name',
+    })
+  })
+
+  it('should_omitTheColumnMapPart_when_noMapIsGiven', async () => {
+    // Given
+    const api = fakeApi()
+
+    // When
+    await preview(api, new File(['Date'], 'log.csv'))
+
+    // Then: the server's own alias table is left to decide
+    const [, init] = api.request.mock.calls[0] as [string, { body: FormData }]
+    expect(init.body.has('columnMap')).toBe(false)
   })
 })

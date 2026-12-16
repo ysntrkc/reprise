@@ -18,7 +18,7 @@
 	# first request of a session -- the one typed or tapped before any redirect -- can be
 	# answered by an attacker on the network. `includeSubDomains` is safe because nothing is
 	# served under this host; `preload` is deliberately NOT set: the preload list is close to
-	# irreversible, and the apex (reprise.fyi, the landing page on Cloudflare Pages) would have to
+	# irreversible, and the apex (reprise.fyi, the landing page on Cloudflare) would have to
 	# carry it too.
 	header {
 		Strict-Transport-Security "max-age=31536000; includeSubDomains"
