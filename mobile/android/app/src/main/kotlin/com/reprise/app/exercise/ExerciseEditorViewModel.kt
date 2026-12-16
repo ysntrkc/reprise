@@ -6,7 +6,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.reprise.app.session.data.MirrorReads
-import com.reprise.app.session.data.uuidV7
+import com.reprise.app.util.uuidV7
 import com.reprise.core.exercise.CatalogueExercise
 import com.reprise.core.exercise.ExerciseDraft
 import com.reprise.core.session.LoggingKind

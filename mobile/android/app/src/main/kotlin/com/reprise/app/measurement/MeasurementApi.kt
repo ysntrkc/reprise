@@ -4,9 +4,9 @@ import com.reprise.app.data.api.ApiClient
 import com.reprise.app.data.api.decodeBody
 import com.reprise.app.data.api.encodeUrlComponent
 import com.reprise.app.data.api.queryPath
-import com.reprise.app.session.data.uuidV7
 import com.reprise.app.settings.OfflineException
 import com.reprise.app.stats.StatsCache
+import com.reprise.app.util.uuidV7
 import com.reprise.core.api.model.BodyMeasurementResponse
 import com.reprise.core.api.model.CursorPageBodyMeasurementResponse
 import com.reprise.core.api.model.MeasurementSeriesResponse

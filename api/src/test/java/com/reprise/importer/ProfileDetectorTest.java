@@ -204,6 +204,21 @@ class ProfileDetectorTest {
   }
 
   @Test
+  void should_mapOnlyTheFirstHeader_when_twoAliasesNameTheSameColumn() {
+    // Given: both headers are aliases of performed_on
+    List<String> header = List.of("Date", "Exercise", "Reps", "Workout Date");
+
+    // When
+    DetectedProfile detected = detector.detect(header);
+
+    // Then: the later one is reported ignored, so the picker never shows a map it would refuse
+    assertThat(detected.columnMap())
+        .containsEntry("Date", ExportColumn.PERFORMED_ON.header())
+        .doesNotContainKey("Workout Date");
+    assertThat(detected.ignoredColumns()).containsExactly("Workout Date");
+  }
+
+  @Test
   void should_nameTheColumnAMappedForeignHeaderMeans() {
     // Given/When/Then: the preview and the writer both need the canonical name, not just the fact
     // that the header was understood

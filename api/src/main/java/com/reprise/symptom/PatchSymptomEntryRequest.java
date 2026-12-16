@@ -2,8 +2,10 @@ package com.reprise.symptom;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 import jakarta.validation.constraints.NotNull;
 
@@ -27,6 +29,21 @@ public record PatchSymptomEntryRequest(
             description =
                 "Nullable fields to clear. Omitted or null values otherwise leave fields unchanged.")
         Set<@NotNull ClearableField> clearFields) {
+
+  /** True when no field is set or cleared, so a write would only bump the version. */
+  boolean changesNothing() {
+    return Stream.of(
+                occurredOn,
+                bodyRegion,
+                severity,
+                description,
+                issueId,
+                relatedSessionId,
+                relatedExerciseId,
+                customExerciseName)
+            .allMatch(Objects::isNull)
+        && (clearFields == null || clearFields.isEmpty());
+  }
 
   SymptomEntryPayload merge(SymptomEntry row) {
     return new SymptomEntryPayload(

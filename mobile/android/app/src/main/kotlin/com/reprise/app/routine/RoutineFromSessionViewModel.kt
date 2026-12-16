@@ -5,7 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.reprise.app.session.data.uuidV7
+import com.reprise.app.util.uuidV7
 import com.reprise.core.MirrorRow
 import com.reprise.core.routine.RoutineDraft
 import com.reprise.core.routine.RoutineUpdate

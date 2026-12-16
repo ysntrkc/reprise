@@ -5,7 +5,7 @@ import com.reprise.app.data.db.MirrorEntity
 import com.reprise.app.data.db.OutboxRepository
 import com.reprise.app.data.db.RepriseDatabase
 import com.reprise.app.data.sync.versionOf
-import com.reprise.app.session.data.uuidV7
+import com.reprise.app.util.uuidV7
 import com.reprise.core.routine.RoutineDraft
 import com.reprise.core.routine.duplicateRoutine
 import com.reprise.core.routine.parseRoutine

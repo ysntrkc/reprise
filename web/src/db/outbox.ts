@@ -78,7 +78,15 @@ export function mergeMutation(
 
 function sameWrite(pending: OutboxMutation, incoming: OutboxMutation): boolean {
   return pending.operation === incoming.operation && pending.clientUpdatedAt === incoming.clientUpdatedAt &&
-    (incoming.operation === 'DELETE' || JSON.stringify(pending.payload) === JSON.stringify(incoming.payload))
+    (incoming.operation === 'DELETE' || canonicalJson(pending.payload) === canonicalJson(incoming.payload))
+}
+
+/** JSON with object keys sorted, so two payloads differing only in key order compare equal, as on Android. */
+function canonicalJson(value: unknown): string {
+  return JSON.stringify(value, (_key, nested: unknown) =>
+    nested !== null && typeof nested === 'object' && !Array.isArray(nested)
+      ? Object.fromEntries(Object.entries(nested).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)))
+      : nested)
 }
 
 export async function pendingFor(

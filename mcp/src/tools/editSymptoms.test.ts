@@ -78,3 +78,34 @@ describe.each([
     expect(posts()).toHaveLength(1)
   })
 })
+describe('update_symptom checks', () => {
+  it('should_refuseAnEmptyDescription_when_updating', async () => {
+    const { client, requested } = await setup(registerUpdateSymptom)
+
+    expect(await rejected(client, 'update_symptom', { id: ID, description: '' })).toBe(true)
+    expect(requested()).toEqual([])
+  })
+
+  it('should_nameTheFieldToClearWithoutOfferingToApply_when_theMergeWouldLinkBothExerciseKinds', async () => {
+    const linked = { ...ROW, relatedExerciseId: '0197a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5c' }
+    const { client, posts } = await setup(registerUpdateSymptom, () => Response.json(linked))
+
+    const result = await client.callTool({ name: 'update_symptom', arguments: { id: ID, customExerciseName: 'Band pull' } })
+
+    expect(textOf(result)).toContain('clearFields: ["relatedExerciseId"]')
+    expect(textOf(result)).not.toContain('expectedVersion: 3')
+    expect(posts()).toEqual([])
+  })
+
+  it('should_offerToApply_when_theExerciseLinkIsClearedInTheSameCall', async () => {
+    const linked = { ...ROW, relatedExerciseId: '0197a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5c' }
+    const { client } = await setup(registerUpdateSymptom, () => Response.json(linked))
+
+    const result = await client.callTool({
+      name: 'update_symptom',
+      arguments: { id: ID, customExerciseName: 'Band pull', clearFields: ['relatedExerciseId'] },
+    })
+
+    expect(textOf(result)).toContain('expectedVersion: 3')
+  })
+})

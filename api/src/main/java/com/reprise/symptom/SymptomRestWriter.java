@@ -6,6 +6,7 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 
 import com.reprise.exception.BusinessRuleException;
+import com.reprise.exception.InvalidRequestException;
 import com.reprise.exception.ResourceNotFoundException;
 
 import lombok.RequiredArgsConstructor;
@@ -29,6 +30,9 @@ class SymptomRestWriter {
   }
 
   SymptomEntryResponse patch(UUID userId, UUID id, int ifMatch, PatchSymptomEntryRequest request) {
+    if (request.changesNothing()) {
+      throw new InvalidRequestException("A symptom patch must set or clear at least one field");
+    }
     try {
       return mapper.entryResponse(
           service.updateEntry(userId, id, ifMatch, clock.instant(), request));

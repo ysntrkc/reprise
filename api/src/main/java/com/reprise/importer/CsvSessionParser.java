@@ -39,6 +39,7 @@ class CsvSessionParser {
 
   // Keep preview size bounded even when a small file repeats long cells across many sets.
   private static final long MAX_EXPANDED_CELL_CHARS = 8L * 1024 * 1024;
+  private static final int SAMPLE_CHARS = 80;
 
   private final ProfileDetector detector;
 
@@ -111,10 +112,16 @@ class CsvSessionParser {
               .map(row -> row.fields().get(index))
               .filter(v -> !v.isBlank())
               .limit(3)
+              .map(CsvSessionParser::sample)
               .toList();
       columns.add(new ImportColumnPreview(name, samples, columnMap.get(name)));
     }
     return columns;
+  }
+
+  /** A column picker needs a hint of the content, not an arbitrarily large cell echoed back. */
+  private static String sample(String value) {
+    return value.length() <= SAMPLE_CHARS ? value : value.substring(0, SAMPLE_CHARS) + "\u2026";
   }
 
   /** Where one record's results go. */

@@ -1,7 +1,7 @@
 package com.reprise.app.data.db
 
 import androidx.room.withTransaction
-import com.reprise.app.session.data.uuidV7
+import com.reprise.app.util.uuidV7
 import com.reprise.core.sync.MergeResult
 import com.reprise.core.sync.OutboxMutation
 import com.reprise.core.sync.mergeMutation

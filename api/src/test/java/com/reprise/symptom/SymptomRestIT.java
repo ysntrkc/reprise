@@ -660,6 +660,72 @@ class SymptomRestIT extends AbstractIntegrationTest {
     assertThat(storedEntry(id)).isEqualTo(before);
   }
 
+  @Test
+  void should_return400WithoutWriting_when_thePatchNamesNoField() throws Exception {
+    // Given
+    UUID id = entry(userA, "2020-03-01", "unchanged", null);
+    String before = storedEntry(id);
+
+    // When/Then: an empty patch would bump the version and re-sync every device for nothing.
+    for (String body : List.of("{}", "{\"clearFields\":[]}")) {
+      mvc.perform(entryPatch(id, body).with(as(userA)).header("If-Match", version(id)))
+          .andExpect(status().isBadRequest());
+    }
+    assertThat(storedEntry(id)).isEqualTo(before);
+  }
+
+  @Test
+  void should_return404WithoutChangingTheRow_when_theEntryIsAlreadyDeleted() throws Exception {
+    // Given
+    UUID id = entry(userA, "2020-03-01", "gone", null);
+    mvc.perform(delete(ENTRIES + "/{id}", id).with(as(userA)).header("If-Match", version(id)))
+        .andExpect(status().isNoContent());
+    String before = storedEntry(id);
+
+    // When/Then
+    mvc.perform(entryPatch(id, "{\"severity\":2}").with(as(userA)).header("If-Match", version(id)))
+        .andExpect(status().isNotFound())
+        .andExpect(jsonPath("$.serverVersion").doesNotExist());
+    mvc.perform(delete(ENTRIES + "/{id}", id).with(as(userA)).header("If-Match", version(id)))
+        .andExpect(status().isNotFound())
+        .andExpect(jsonPath("$.serverVersion").doesNotExist());
+    assertThat(storedEntry(id)).isEqualTo(before);
+  }
+
+  @Test
+  void should_clearADevicesMutationId_when_theOwnerPatchesOrDeletesOverRest() throws Exception {
+    // Given: two entries a device last wrote with an id whose answer it never received.
+    UUID patched = entry(userA, "2020-03-01", "patched", null);
+    UUID deleted = entry(userA, "2020-03-02", "deleted", null);
+    jdbc.update(
+        "UPDATE symptom_entries SET client_mutation_id = ? WHERE id IN (?, ?)",
+        UuidV7.generate(),
+        patched,
+        deleted);
+
+    // When: an MCP or REST client edits one and deletes the other.
+    mvc.perform(
+            entryPatch(patched, "{\"severity\":2}")
+                .with(as(userA))
+                .header("If-Match", version(patched)))
+        .andExpect(status().isOk());
+    mvc.perform(
+            delete(ENTRIES + "/{id}", deleted).with(as(userA)).header("If-Match", version(deleted)))
+        .andExpect(status().isNoContent());
+
+    // Then: each stamp names the REST write and carries no id, so the device cannot take that
+    // write for its own lost push and drop it.
+    for (UUID id : List.of(patched, deleted)) {
+      assertThat(
+              jdbc.queryForMap(
+                  "SELECT version, client_stamp_version, client_mutation_id"
+                      + " FROM symptom_entries WHERE id = ?",
+                  id))
+          .containsEntry("client_stamp_version", version(id))
+          .containsEntry("client_mutation_id", null);
+    }
+  }
+
   private String storedEntry(UUID id) {
     return jdbc.queryForObject(
         "SELECT to_jsonb(symptom_entries)::text FROM symptom_entries WHERE id = ?",

@@ -8,8 +8,8 @@ import androidx.lifecycle.viewModelScope
 import com.reprise.app.session.data.MirrorReads
 import com.reprise.app.session.data.MirroredPlace
 import com.reprise.app.session.data.NAME_ORDER
-import com.reprise.app.session.data.uuidV7
 import com.reprise.app.session.rest.openSession
+import com.reprise.app.util.uuidV7
 import com.reprise.core.MirrorRow
 import com.reprise.core.api.model.IncomingShareResponse
 import com.reprise.core.exercise.CatalogueExercise

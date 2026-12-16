@@ -27,6 +27,26 @@ class CsvSessionParserTest {
   private final CsvSessionParser parser = new CsvSessionParser(new ProfileDetector());
 
   @Test
+  void should_shortenEachSampleValue_when_aGenericCellIsLong() {
+    // Given: one cell far longer than a column picker can show
+    String csv = "date,exercise,reps,mood\n2026-01-01,Squat,5," + "x".repeat(500) + "\n";
+
+    // When
+    ParsedFile parsed = parser.parse(csv);
+
+    // Then: the preview carries a readable prefix, not the whole cell
+    assertThat(parsed.columns())
+        .filteredOn(column -> column.header().equals("mood"))
+        .singleElement()
+        .satisfies(
+            column -> assertThat(column.samples()).containsExactly("x".repeat(80) + "\u2026"));
+    assertThat(parsed.columns())
+        .filteredOn(column -> column.header().equals("exercise"))
+        .singleElement()
+        .satisfies(column -> assertThat(column.samples()).containsExactly("Squat"));
+  }
+
+  @Test
   void should_readBackExactlyWhatTheWriterWrote() {
     // Given: the three shapes RFC 4180 escaping exists for, in one row
     SessionExportRow row =

@@ -392,6 +392,156 @@
           ]
         }
       }
+    },
+    {
+      "name": "keeps the mutation id when the same write merges again",
+      "pending": {
+        "entityType": "ROUTINE",
+        "entityId": "r1",
+        "operation": "UPSERT",
+        "baseVersion": 2,
+        "clientUpdatedAt": "2026-08-26T10:00:00Z",
+        "queuedAt": "2026-08-26T10:00:00Z",
+        "payload": { "name": "first" },
+        "mutationId": "01994473-6000-7000-8000-000000000001",
+        "sentMutationIds": ["01994473-6000-7000-8000-000000000001"]
+      },
+      "incoming": {
+        "entityType": "ROUTINE",
+        "entityId": "r1",
+        "operation": "UPSERT",
+        "baseVersion": 2,
+        "clientUpdatedAt": "2026-08-26T10:00:00Z",
+        "queuedAt": "2026-08-26T10:05:00Z",
+        "payload": { "name": "first" }
+      },
+      "expected": {
+        "action": "store",
+        "mutation": {
+          "entityType": "ROUTINE",
+          "entityId": "r1",
+          "operation": "UPSERT",
+          "baseVersion": 2,
+          "clientUpdatedAt": "2026-08-26T10:00:00Z",
+          "queuedAt": "2026-08-26T10:00:00Z",
+          "payload": { "name": "first" },
+          "inFlightSince": null,
+          "mutationId": "01994473-6000-7000-8000-000000000001",
+          "sentMutationIds": ["01994473-6000-7000-8000-000000000001"]
+        }
+      }
+    },
+    {
+      "name": "keeps the mutation id when only the payload's key order differs",
+      "pending": {
+        "entityType": "ROUTINE",
+        "entityId": "r1",
+        "operation": "UPSERT",
+        "baseVersion": 2,
+        "clientUpdatedAt": "2026-08-26T10:00:00Z",
+        "queuedAt": "2026-08-26T10:00:00Z",
+        "payload": { "name": "first", "archived": false },
+        "mutationId": "01994473-6000-7000-8000-000000000001",
+        "sentMutationIds": ["01994473-6000-7000-8000-000000000001"]
+      },
+      "incoming": {
+        "entityType": "ROUTINE",
+        "entityId": "r1",
+        "operation": "UPSERT",
+        "baseVersion": 2,
+        "clientUpdatedAt": "2026-08-26T10:00:00Z",
+        "queuedAt": "2026-08-26T10:00:00Z",
+        "payload": { "archived": false, "name": "first" }
+      },
+      "expected": {
+        "action": "store",
+        "mutation": {
+          "entityType": "ROUTINE",
+          "entityId": "r1",
+          "operation": "UPSERT",
+          "baseVersion": 2,
+          "clientUpdatedAt": "2026-08-26T10:00:00Z",
+          "queuedAt": "2026-08-26T10:00:00Z",
+          "payload": { "archived": false, "name": "first" },
+          "inFlightSince": null,
+          "mutationId": "01994473-6000-7000-8000-000000000001",
+          "sentMutationIds": ["01994473-6000-7000-8000-000000000001"]
+        }
+      }
+    },
+    {
+      "name": "drops the mutation id but keeps the sent ids when the payload changed",
+      "pending": {
+        "entityType": "ROUTINE",
+        "entityId": "r1",
+        "operation": "UPSERT",
+        "baseVersion": 2,
+        "clientUpdatedAt": "2026-08-26T10:00:00Z",
+        "queuedAt": "2026-08-26T10:00:00Z",
+        "payload": { "name": "first" },
+        "mutationId": "01994473-6000-7000-8000-000000000001",
+        "sentMutationIds": ["01994473-6000-7000-8000-000000000001"]
+      },
+      "incoming": {
+        "entityType": "ROUTINE",
+        "entityId": "r1",
+        "operation": "UPSERT",
+        "baseVersion": 2,
+        "clientUpdatedAt": "2026-08-26T10:00:00Z",
+        "queuedAt": "2026-08-26T10:00:00Z",
+        "payload": { "name": "second" }
+      },
+      "expected": {
+        "action": "store",
+        "mutation": {
+          "entityType": "ROUTINE",
+          "entityId": "r1",
+          "operation": "UPSERT",
+          "baseVersion": 2,
+          "clientUpdatedAt": "2026-08-26T10:00:00Z",
+          "queuedAt": "2026-08-26T10:00:00Z",
+          "payload": { "name": "second" },
+          "inFlightSince": null,
+          "sentMutationIds": ["01994473-6000-7000-8000-000000000001"]
+        }
+      }
+    },
+    {
+      "name": "keeps a delete's mutation id whatever payload the repeat carries",
+      "pending": {
+        "entityType": "ROUTINE",
+        "entityId": "r1",
+        "operation": "DELETE",
+        "baseVersion": 4,
+        "clientUpdatedAt": "2026-08-26T10:00:00Z",
+        "queuedAt": "2026-08-26T10:00:00Z",
+        "mutationId": "01994473-6000-7000-8000-000000000001",
+        "sentMutationIds": ["01994473-6000-7000-8000-000000000001"]
+      },
+      "incoming": {
+        "entityType": "ROUTINE",
+        "entityId": "r1",
+        "operation": "DELETE",
+        "baseVersion": 4,
+        "clientUpdatedAt": "2026-08-26T10:00:00Z",
+        "queuedAt": "2026-08-26T10:00:00Z",
+        "payload": { "name": "ignored" }
+      },
+      "expected": {
+        "action": "store",
+        "mutation": {
+          "entityType": "ROUTINE",
+          "entityId": "r1",
+          "operation": "DELETE",
+          "baseVersion": 4,
+          "clientUpdatedAt": "2026-08-26T10:00:00Z",
+          "queuedAt": "2026-08-26T10:00:00Z",
+          "payload": { "name": "ignored" },
+          "inFlightSince": null,
+          "mutationId": "01994473-6000-7000-8000-000000000001",
+          "sentMutationIds": ["01994473-6000-7000-8000-000000000001"]
+        }
+      }
     }
   ]
 }

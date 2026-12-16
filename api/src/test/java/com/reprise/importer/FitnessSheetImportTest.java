@@ -2,6 +2,7 @@ package com.reprise.importer;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.tuple;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -110,6 +111,68 @@ class FitnessSheetImportTest {
               assertThat(notice.message())
                   .contains("Row 2", "3-5 dk", "180 seconds", "lower bound");
             });
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"\u2013", "\u2014"})
+  void should_readRangesLikeAHyphen_when_aSpreadsheetTurnedItIntoADash(String dash) {
+    // Given: Sheets and LibreOffice autocorrect "1-2" and "3-5 dk" into dashes.
+    String csv =
+        """
+        Tarih,Egzersiz,Tekrar / Süre,Set
+        4/9/2025,Örnek Koşu,3%s5 dk,1%s2
+        """
+            .formatted(dash, dash);
+
+    // When
+    ParsedFile parsed = parser.parse(csv);
+
+    // Then
+    assertThat(parsed.problems()).isEmpty();
+    assertThat(parsed.rows())
+        .extracting(SessionExportRow::setIndex, SessionExportRow::setDurationSeconds)
+        .containsExactly(tuple((short) 1, 180), tuple((short) 2, 180));
+  }
+
+  @Test
+  void should_readTheRepQualifier_when_itIsCapitalised() {
+    // When
+    ParsedFile parsed =
+        parser.parse(
+            """
+        Tarih,Egzersiz,Tekrar / Süre,Set
+        4/9/2025,Örnek Pres,10/Her Kol,1
+        """);
+
+    // Then
+    assertThat(parsed.problems()).isEmpty();
+    assertThat(parsed.rows())
+        .singleElement()
+        .extracting(SessionExportRow::reps, SessionExportRow::exerciseNote)
+        .containsExactly((short) 10, "Her Kol");
+  }
+
+  @Test
+  void should_reportTheWeightAsUnreadable_when_aTurkishLocaleWroteADecimalComma() {
+    // Given: a decimal comma, which the sheet's own format never uses.
+    String csv =
+        """
+        Tarih,Egzersiz,Tekrar / Süre,Set,Ağırlık (kg)
+        4/9/2025,Örnek Pres,10,1,"7,5"
+        """;
+
+    // When
+    ParsedFile parsed = parser.parse(csv);
+
+    // Then: a visible problem on that line, never a silently different weight such as 75.
+    assertThat(parsed.problems())
+        .singleElement()
+        .satisfies(
+            problem -> {
+              assertThat(problem.line()).isEqualTo(2);
+              assertThat(problem.message()).contains("weight", "7,5");
+            });
+    assertThat(parsed.rows()).extracting(SessionExportRow::weightKg).containsOnlyNulls();
   }
 
   @Test

@@ -5,7 +5,7 @@ import com.reprise.app.data.db.MirrorEntity
 import com.reprise.app.data.db.OutboxRepository
 import com.reprise.app.data.db.RepriseDatabase
 import com.reprise.app.data.sync.versionOf
-import com.reprise.app.session.data.uuidV7
+import com.reprise.app.util.uuidV7
 import com.reprise.core.api.model.SymptomEntryPayload
 import com.reprise.core.api.model.SymptomIssuePayload
 import com.reprise.core.symptom.SymptomLink

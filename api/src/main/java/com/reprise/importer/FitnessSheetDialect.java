@@ -40,9 +40,16 @@ final class FitnessSheetDialect {
 
   private static final DateTimeFormatter DATE =
       DateTimeFormatter.ofPattern("M/d/uuuu", Locale.ROOT).withResolverStyle(ResolverStyle.STRICT);
-  private static final Pattern SET_RANGE = Pattern.compile("(\\d{1,5})(?:\\s*-\\s*(\\d{1,5}))?");
+
+  /** A hyphen, or the en and em dash spreadsheet autocorrect turns it into. */
+  private static final String DASH = "[-\u2013\u2014]";
+
+  private static final Pattern SET_RANGE =
+      Pattern.compile("(\\d{1,5})(?:\\s*" + DASH + "\\s*(\\d{1,5}))?");
   private static final Pattern QUALIFIED_REPS =
-      Pattern.compile("(\\d+)\\s*/\\s*(her (?:kol|taraf|bacak))");
+      Pattern.compile(
+          "(\\d+)\\s*/\\s*(her (?:kol|taraf|bacak))",
+          Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
   private static final String NUMBER = "\\d{1,10}(?:\\.\\d{1,9})?";
   private static final Pattern SIDED_WEIGHT =
       Pattern.compile("(" + NUMBER + ")\\s*\\+\\s*(" + NUMBER + ")");
@@ -50,7 +57,7 @@ final class FitnessSheetDialect {
       Pattern.compile(
           "(?:(" + NUMBER + ")\\s*dk(?:\\s+(" + NUMBER + ")\\s*sn)?|(" + NUMBER + ")\\s*sn)");
   private static final Pattern DURATION_RANGE =
-      Pattern.compile("(" + NUMBER + ")\\s*-\\s*(" + NUMBER + ")\\s*dk");
+      Pattern.compile("(" + NUMBER + ")\\s*" + DASH + "\\s*(" + NUMBER + ")\\s*dk");
   private static final BigDecimal SECONDS_PER_MINUTE = BigDecimal.valueOf(60);
 
   private FitnessSheetDialect() {}

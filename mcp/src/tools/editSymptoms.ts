@@ -47,7 +47,7 @@ const updateSchema = z.strictObject({
   occurredOn: isoDate.optional(),
   bodyRegion: z.enum(BODY_REGIONS).optional(),
   severity: z.number().int().min(0).max(10).optional(),
-  description: z.string().max(2000).optional(),
+  description: z.string().min(1, 'To remove the description, use clearFields: ["description"].').max(2000).optional(),
   issueId: id.optional(),
   relatedSessionId: id.optional(),
   relatedExerciseId: id.optional(),
@@ -66,6 +66,7 @@ const deleteSchema = z.strictObject(target).refine(requireExpectedVersion, EXPEC
 
 type UpdateArgs = z.output<typeof updateSchema>
 type DeleteArgs = z.output<typeof deleteSchema>
+type Patch = Omit<UpdateArgs, keyof typeof target>
 
 const entryPath = (id: string): string => `/symptoms/${encodeURIComponent(id)}`
 const stale = (client: RepriseClient, id: string): Promise<CallToolResult> =>
@@ -78,13 +79,23 @@ function currentEntry(row: Entry, id: string): string[] {
   ]
 }
 
-function changes(row: Entry, patch: Omit<UpdateArgs, keyof typeof target>): string[] {
+function changes(row: Entry, patch: Patch): string[] {
   return EDITABLE.flatMap((field) => {
     const current = row[field] ?? '(none)'
     if (patch[field] !== undefined) return [`${LABELS[field]}: ${current} → ${patch[field]}`]
     if (patch.clearFields?.some((cleared) => cleared === field)) return [`${LABELS[field]}: ${current} → (cleared)`]
     return []
   })
+}
+
+/** The server refuses an entry linking both kinds of exercise; say which field to clear before confirming. */
+function exerciseClash(row: Entry, patch: Patch): string | null {
+  const keeps = (field: 'relatedExerciseId' | 'customExerciseName'): boolean =>
+    patch[field] !== undefined || (row[field] != null && !(patch.clearFields ?? []).includes(field))
+  if (!keeps('relatedExerciseId') || !keeps('customExerciseName')) return null
+  const clear = patch.customExerciseName !== undefined ? 'relatedExerciseId' : 'customExerciseName'
+  return 'An entry links an exercise or a custom exercise name, not both, so this change would be refused. ' +
+    `Add clearFields: ["${clear}"] and preview again; nothing was written.`
 }
 
 export function registerUpdateSymptom(server: McpServer, client: RepriseClient): void {
@@ -107,7 +118,8 @@ export function registerUpdateSymptom(server: McpServer, client: RepriseClient):
           ...currentEntry(row, id),
           'Proposed changes:',
           ...changes(row, patch),
-          row.version == null ? NO_VERSION : confirmCall('update_symptom', 'apply', row.version),
+          exerciseClash(row, patch)
+            ?? (row.version == null ? NO_VERSION : confirmCall('update_symptom', 'apply', row.version)),
         ]))
       } catch (err) {
         return toolError(err, READ_SCOPE)

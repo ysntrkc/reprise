@@ -112,7 +112,9 @@ class ProfileDetector {
     Map<String, String> targets = new HashMap<>();
     for (String column : header) {
       String target = automaticTarget(normalise(column), dialect);
-      if (target != null) {
+      // The first header wins; a later alias of the same column is reported ignored, because an
+      // explicit map naming one target twice is refused and the picker must not offer one.
+      if (target != null && !targets.containsValue(target)) {
         targets.put(column, target);
       }
     }

@@ -173,6 +173,24 @@
       "expected": null
     },
     {
+      "name": "a row sent before the upgrade and edited after it asks the user rather than guess from its stamp",
+      "conflict": {
+        "reason": "VERSION_MISMATCH",
+        "serverVersion": 3,
+        "stampVersion": 3,
+        "stampMutationId": null,
+        "serverPayload": { "clientUpdatedAt": "2026-08-26T10:00:00Z" }
+      },
+      "queued": {
+        "baseVersion": 2,
+        "clientUpdatedAt": "2026-08-26T10:02:00.000Z",
+        "mutationId": "01994473-6000-7000-8000-000000000002",
+        "sentMutationIds": ["01994473-6000-7000-8000-000000000002"],
+        "sentStamps": ["2026-08-26T10:00:00.000Z", "2026-08-26T10:02:00.000Z"]
+      },
+      "expected": null
+    },
+    {
       "name": "rebases when the server holds a stamp this entry sent, one write past the base",
       "conflict": {
         "reason": "VERSION_MISMATCH",
