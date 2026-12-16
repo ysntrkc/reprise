@@ -234,7 +234,10 @@ Covered flows:
    [Database Schema — Cleanup Jobs](reprise-database-schema.md#retention-and-cleanup-jobs)).
    `AccountPurgeIT` also seeds reusable links and acceptance rows: purging the sharer removes both,
    while purging the acceptor removes their acceptance and preserves the sharer's link.
-7. **API token scopes** — a token without `symptoms:read` receives `403` from the symptom endpoints.
+7. **API token scopes** — a personal token without `symptoms:read` receives `403` on diary reads,
+   and one without `symptoms:write` on entry writes. A write-only token may still edit and delete
+   entries over REST, but the MCP server registers its edit and delete tools only with both scopes;
+   a blanket "no read, no symptom route" test would turn that least-privilege write into a failure.
 8. **Body measurements** — every API integration test for this resource extends
    `AbstractIntegrationTest`; run the full integration suite with `./mvnw verify`, or compile and
    execute it with `./mvnw -pl api test-compile failsafe:integration-test` (bare
@@ -459,7 +462,9 @@ pinned by the cases in [`contract/`](../contract/README.md).
 device test covers. Android Lint runs with warnings
 as errors; ktlint runs through Spotless with a 120-column limit. Robolectric waits use wall-clock
 helpers (`AuthRig.await`, `awaitText`), for the same reason `web`'s tests wait for the outcome
-rather than the click.
+rather than the click. Code that has to run under Robolectric avoids native-only AndroidX helpers:
+`androidx.graphics.path`'s `PathHitTester` fails there with `UnsatisfiedLinkError`, so the recovery
+map hit-tests through `android.graphics.Region` and its test runs under `GraphicsMode.NATIVE`.
 
 **Journeys** (`app/src/androidTest/.../journey/`, not in CI):
 

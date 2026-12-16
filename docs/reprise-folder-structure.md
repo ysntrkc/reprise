@@ -584,6 +584,7 @@ mobile/android/
         │   ├── settings/                   # Settings, device preferences (Room prefs), account units
         │   ├── share/                      # share sheet, links and sends API, incoming share reception
         │   ├── stats/                      # Stats tab, records board, exercise stats, LineChart, balance
+        │   ├── recovery/                   # Room-backed recovery map and list; the Train card lives in session/today
         │   ├── measurement/                # measurements list and trend, add/edit/delete sheet, API client
         │   ├── symptom/                    # symptom diary, add/edit screen/sheet, reads/writes, pickers
         │   ├── reminder/                   # reminders screen, scheduler, receiver, notifications, API
@@ -597,9 +598,9 @@ mobile/android/
         └── androidTest/                    # Keystore, migration, journeys against a local API
 ```
 
-Rule: a package is a feature, as in `web/src/features`. The spine (`data`, `auth`, `conflict`,
-`session`, `place`, `settings`, `routine`, `exercise`, `share`, `stats`, `measurement`, `reminder`,
-`tools`, `symptom`; the list lives in `mobile/android/app/build.gradle.kts`) is held to 85 % coverage. `core` holds no Android type, so a Wear OS or iOS client can reuse it.
+Rule: a package is a feature, as in `web/src/features`. The spine — the package filter of the
+`spine` Kover variant in `mobile/android/app/build.gradle.kts`, the authoritative list — is held to
+85 % coverage as one combined figure. `core` holds no Android type, so a Wear OS or iOS client can reuse it.
 
 ---
 

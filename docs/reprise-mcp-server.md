@@ -915,8 +915,10 @@ with the scopes you mean to use. Read scopes are enough to look things up. To le
 training or manage routines, add `sessions:write` (and `sessions:read` to complete, update or delete
 a session), `routines:write` (and `routines:read` to update or delete a routine), `measurements:write`,
 and `exercises:read` and `places:read` if it should say exercise and place names rather than ids.
-Writes also need the operator switch `app.features.mcp-write-tools` on the server. `symptoms:*`
-scopes enable `list_symptoms` and `log_symptom` for personal tokens only; sync stays closed to tokens.
+Writes also need the operator switch `app.features.mcp-write-tools` on the server. The `symptoms:*`
+scopes exist on personal tokens only: `symptoms:read` enables `list_symptoms`, `symptoms:write`
+enables `log_symptom`, and `update_symptom` and `delete_symptom` need both, because their previews
+read the entry first. Sync stays closed to tokens.
 
 ### Remote Setup — Streamable HTTP
 
@@ -1052,7 +1054,8 @@ import { McpServer } from '@modelcontextprotocol/server'
  * Registers a tool family only when the token holds its scope. Session writes need `sessions:write`;
  * completing, updating, deleting and editing sets of a session read it first, so they need `sessions:read` too.
  * `routines:write` registers routine creation; updating and deleting also need `routines:read`.
- * `symptoms:read` registers `list_symptoms`; `symptoms:write` registers `log_symptom` (personal tokens only).
+ * `symptoms:read` registers `list_symptoms`; `symptoms:write` registers `log_symptom`; updating and
+ * deleting a symptom need both symptom scopes, which are personal-token only.
  * `exercises:write` registers `create_custom_exercise`, whose duplicate warning needs `exercises:read`;
  * `update_custom_exercise` and `delete_custom_exercise` also need `exercises:read` (their previews read).
  * Prompts: plan_next_session needs routines:read and sessions:read; log_from_notes needs sessions:write.
@@ -1091,7 +1094,13 @@ export function buildServer(client: RepriseClient, scopes: ReadonlySet<string>):
     }
   }
   if (scopes.has('measurements:write')) registerLogBodyMeasurement(server, client)
-  if (scopes.has('symptoms:write')) registerLogSymptom(server, client, scopes.has('exercises:read'))
+  if (scopes.has('symptoms:write')) {
+    registerLogSymptom(server, client, scopes.has('exercises:read'))
+    if (scopes.has('symptoms:read')) {
+      registerUpdateSymptom(server, client)
+      registerDeleteSymptom(server, client)
+    }
+  }
   registerPrompts(server, scopes)
   return server
 }

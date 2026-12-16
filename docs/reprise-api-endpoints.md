@@ -1976,7 +1976,8 @@ Responses:
 
 `If-Match: <version>` is required. The body can include any of the editable fields from `POST` (not
 `id`). For example, `{"severity":2,"clearFields":["relatedExerciseId"]}` changes severity and clears
-the exercise link. Omitted and null values leave existing values alone. Name `description`, `issueId`,
+the exercise link. Omitted and null values leave existing values alone, so a patch that sets no
+field and names nothing in `clearFields` changes nothing and returns `400`. Name `description`, `issueId`,
 `relatedSessionId`, `relatedExerciseId` or `customExerciseName` in `clearFields` to clear it; a field
 cannot be set and cleared together. The server merges the patch onto the current entry, then validates
 the result with the same rules as create, including the exercise id/custom name exclusivity rule.
@@ -2651,12 +2652,21 @@ confidence score for each unmatched exercise name (`ExerciseRepository`'s existi
 threshold 0.6 — no new matching code), and, for a foreign file, which columns were mapped and which
 were ignored.
 
+Rows group into sessions by session id first, then by start time. A row with neither groups by
+`(performed_on, place)`, never by the date alone, so two visits to different places on one day stay
+two sessions in every day-only import — `SUMMARY`, generic CSV and the Fitness spreadsheet alike.
+
 **Generic CSV column mapping.** For a foreign CSV that matches no known app dialect, `columns`
 contains `{ header, samples, mappedColumn }` in file order. `header` retains the file's exact
 spelling, including spaces, `samples` contains up to three nonblank cell values, and `mappedColumn`
 is the mapped column name or `null`. If no column maps to `performed_on`, no column maps to
 `exercise_name`, or none maps to `weight_kg`, `reps`, `set_duration_seconds` or `distance_km`, the
 preview returns `needsColumnMap: true`, `rowCount: 0` and `rows: []`.
+
+Automatic mapping gives each target to the first header that names it and reports later aliases
+as ignored. It can recognise non-id export columns outside `SUMMARY` (such as `rpm` or
+`rest_seconds`); those are not valid explicit targets, so a client must not echo every preview
+`mappedColumn` back as its `columnMap`.
 
 To override the aliases, re-upload the same file with an optional `columnMap` multipart part
 (`Content-Type: application/json`). Each key must be an exact `header` from the preview, and each
@@ -3017,7 +3027,7 @@ Security rules. Any route unclassified or classified as `DENIED` returns `403 IN
 | Measurements | `measurements:write` | `POST /body-measurements`, `PUT /body-measurements/{id}`, `DELETE /body-measurements/{id}` |
 | Analytics | `analytics:read` | `GET /analytics/progression`, `GET /analytics/summary`, `GET /analytics/personal-records` |
 | Symptoms | `symptoms:read` | `GET /symptoms`, `GET /symptoms/{id}`, `GET /symptom-issues` |
-| Symptoms | `symptoms:write` | `POST /symptoms` |
+| Symptoms | `symptoms:write` | `POST /symptoms`, `PATCH /symptoms/{id}`, `DELETE /symptoms/{id}` |
 | Places | `places:read` | `GET /places` |
 | Any token | `AnyToken` | `GET /api-tokens/current` |
 | Denied | `DENIED` (`403`) | the rest of `/places/**`, `/sync/**`, `/users/**`, `/account/**`, the rest of `/api-tokens/**`, `/invites/**`, `/auth/**`, `/oauth/**`, `/notifications/**`, `/routine-shares/**`, `/routines/{id}/shares`, `GET /export/symptoms`, `GET /export/archive`, `/actuator/**`, `/error`, `/v3/api-docs/**`, `/swagger-ui/**` |

@@ -563,7 +563,7 @@ stop local browsing or logging.
 | Optimistic locking | Protecting a record with a version number; conflicts are detected at write time |
 | RIR (Reps in Reserve) | The estimated number of additional reps a set could have sustained |
 | 1RM | The maximum weight liftable for one repetition; estimated here by formula |
-| Volume | The sum of weight multiplied by repetitions |
+| Volume | The sum of load × reps over eligible sets, per-side loads doubled; a zero or negative load adds zero for that set (BR-14) |
 | PWA | Progressive Web App; installable to the home screen, capable of running offline |
 | MCP | Model Context Protocol; the protocol AI clients use to connect to external systems |
 | Scope | A permission label determining which operations an API token may perform |

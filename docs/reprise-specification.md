@@ -218,7 +218,8 @@ random UUIDs cause on the primary-key index.
 | `version` | integer | Synced tables | Optimistic locking |
 | `deleted_at` | timestamptz | Synced tables | Tombstone; kept until an age-based purge exists (planned at 90 days, no job yet) |
 | `client_updated_at` | timestamptz | Synced aggregate roots only (`routines`, `workout_sessions`, `places`, `symptom_entries`, `symptom_issues`) | Client-side mutation time, used in conflict resolution; child rows sync with their aggregate. `body_measurements` maps `version`/`deleted_at` but has no client mutation time or change-feed membership. |
-| `client_stamp_version` | integer | The same five roots | The row version that stored the current `client_updated_at` (V33); lets a device recognise its own lost push |
+| `client_stamp_version` | integer | The same five roots | The row version that stored the current `client_updated_at` (V33); shows whether a later unstamped write has moved the row on |
+| `client_mutation_id` | uuid | The same five roots | Nullable id of the write that stored the stamp (V34, no backfill); a stamped write without an id clears it. The version proves freshness, this id proves authorship |
 
 ### 3.2 Relationships
 
@@ -281,7 +282,7 @@ authorisation summary:
 | `/routines/{id}/shares`, `/routine-shares` | 9 | Yes | — (DENIED) |
 | `/workout-sessions` | 10 | Yes | `sessions:read`, `sessions:write` (`from-routine` included) |
 | `/body-measurements` | 6 | Yes | `measurements:read`, `measurements:write` |
-| `/symptoms`, `/symptom-issues` | 4 | Yes | `symptoms:read`, `symptoms:write`; edits and issue writes use JWT sync |
+| `/symptoms`, `/symptom-issues` | 6 | Yes | Personal tokens only: `symptoms:read` for entry list/detail and the issue list, `symptoms:write` for entry `POST`/`PATCH`/`DELETE`; issue writes use JWT sync |
 | `/analytics` | 3 | Yes | `analytics:read` |
 | `/sync` | 3 | Yes | — (DENIED) |
 | `/export`, `/import` | 7 | Yes | `sessions:read`, `sessions:write`, `measurements:read` (`/export/symptoms` and `/export/archive` DENIED) |
@@ -315,9 +316,11 @@ the loser afterwards, so nothing at that layer knows the winning version. **`ser
 guaranteed.** Populating it requires the conflicting record, which only an endpoint owning that
 aggregate can supply — the cross-cutting
 `VersionConflictException` carries the version alone. Endpoints that return it say so explicitly;
-everywhere else a client re-`GET`s the resource after a `409`. Both copies arrive inline on the sync
-endpoint, where showing the user both versions of a training record is the whole point of
-[Key Decision 2](../CLAUDE.md). The example above shows the richest form, not the guaranteed one.
+everywhere else a client re-`GET`s the resource after a `409`. Sync is different: a version
+mismatch there is a per-mutation conflict inside the push's `200`, carrying the server copy as
+`serverPayload`, while the client keeps its own queued payload, so both versions of a training
+record can be shown side by side ([Key Decision 2](../CLAUDE.md)). Not every conflict reason
+carries a server copy. The example above shows the richest form, not the guaranteed one.
 
 | Code | HTTP | Meaning |
 |---|---|---|
@@ -645,8 +648,9 @@ session loads stays short. Each entry is the rule for one area of `web/src`.
   reads decrypted rows through `SymptomReader`, builds the whole CSV, JSON or PDF before writing a
   byte, and sends `Cache-Control: no-store` on every response, errors included.
   A personal API token with `symptoms:read`/`symptoms:write` reaches the diary through
-  `GET/POST /api/v1/symptoms` and `GET /api/v1/symptom-issues` (sub-project 32); sync stays closed
-  to tokens.
+  `GET /api/v1/symptoms[/{id}]`, `GET /api/v1/symptom-issues` and entry `POST`, `PATCH` and
+  `DELETE` on `/api/v1/symptoms` ([§4.2](#42-endpoint-inventory)); issue writes and sync stay
+  closed to tokens.
 - **`features/share/` (sub-project 47) is server-only:** REST through `ApiClient`, TanStack
   Query in the per-user `QueryScope`, never Dexie or the outbox. The two accept call sites,
   `SharedWithYou` on Train and `SharePage` at `/share/:token`, await `pullAfterWrite` and navigate
@@ -1146,11 +1150,12 @@ The rules these screens rely on:
   your next session", tap opens Today) and scheduling the next alarm. A boot receiver
   (`RECEIVE_BOOT_COMPLETED`, package update, time zone change) reschedules the alarm.
 - **The HyperOS hint** (`reminder/BackgroundLimits.kt`, Android only): Xiaomi, Redmi and POCO phones
-  stop background work until the user allows Autostart and "No restrictions". Four device-only values
-  in Room `prefs` (epoch millis; every write skipped on other makers) show it: the last periodic sync
+  stop background work until the user allows Autostart and "No restrictions". Late work suggests
+  this but does not prove it: a long stretch offline or in Doze delays sync too. Room `prefs` holds
+  three device-only epoch-millis marks (every write skipped on other makers): the last periodic sync
   run (`SyncWorker` notes a run that carries no `KEY_FULL` input, even if it then fails), when the
-  app last left the foreground, when the reminder alarm was set to fire, and a latched
-  "throttled" flag. Coming to the front flags it when more than 3 × 15 min passed since the later of the
+  app last left the foreground and when the reminder alarm was set to fire; beside them sit a
+  latched "throttled" flag and the dismissal flag. Coming to the front flags it when more than 3 × 15 min passed since the later of the
   first two (only while signed in: sign-out cancels sync); an alarm delivered more than 10 min after its
   time flags it too. While the flag is set and the hint is not dismissed, Train shows a card below
   Recovery: **Open settings** tries the MIUI autostart activity, then
