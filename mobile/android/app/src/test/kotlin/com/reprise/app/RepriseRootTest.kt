@@ -71,10 +71,12 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.GraphicsMode
 import org.robolectric.fakes.RoboCursor
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
 
 /** The whole app below the Activity: which side of sign-in it shows, and when sync is scheduled. */
@@ -489,6 +491,50 @@ class RepriseRootTest {
         val queued = runBlocking { db.outbox().allOrdered().single() }
         assertEquals("SYMPTOM_ENTRY", queued.entityType)
         assertTrue(paths.none { "symptom" in it })
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun should_openRecoveryFromTrain_when_aRecentSessionIsMirroredOffline() {
+        // Given
+        signedIn()
+        online.value = false
+        show()
+        awaitTrain()
+        compose.onNodeWithText("Recovery map").assertDoesNotExist()
+
+        // When: a completed session arrives in the local mirror while Train is open.
+        val completed = container.clock() - 2.hours
+        val day = completed.toString().take(10)
+        runBlocking {
+            db.mirror().upsert(
+                listOf(
+                    MirrorEntity(
+                        "WORKOUT_SESSION",
+                        "completed",
+                        completed.toString(),
+                        null,
+                        """{"status":"COMPLETED","performedOn":"$day","completedAt":"$completed","exercises":[]}""",
+                    ),
+                ),
+            )
+        }
+        compose.awaitText("Recovery map")
+        compose
+            .onNodeWithText("Recovery map")
+            .performScrollTo()
+            .assertHeightIsAtLeast(48.dp)
+            .performClick()
+
+        // Then
+        compose.awaitText("Muscles")
+        compose.onNodeWithText("Abdominals").assertExists()
+        tab("Stats").assertIsSelected()
+        compose.onNodeWithContentDescription("Back to Stats").performClick()
+        compose.awaitText("See which muscles are ready to train.")
+        compose.onNodeWithText("Recovery").assertHeightIsAtLeast(48.dp).performClick()
+        compose.awaitText("Muscles")
+        assertFalse(paths.any { "recovery" in it })
     }
 
     @Test

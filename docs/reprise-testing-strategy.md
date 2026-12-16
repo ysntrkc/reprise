@@ -454,8 +454,9 @@ pinned by the cases in [`contract/`](../contract/README.md).
 **Gate** (`./gradlew check koverVerify`, the command CI runs): Kover holds 80 % lines over
 `core` and `app` together, 85 % on `core`, and 85 % on the spine variant (`com.reprise.app.data`,
 `.auth`, `.conflict`, `.session`, `.place`, `.settings`, `.routine`, `.exercise`, `.share`,
-`.stats`, `.measurement`, `.reminder`, `.tools` and `.symptom`). Room's generated `*_Impl` classes are excluded, and so is `KeystoreCipher`,
-which only a device can run and its own device test covers. Android Lint runs with warnings
+`.stats`, `.recovery`, `.measurement`, `.reminder`, `.tools` and `.symptom`). Room's generated
+`*_Impl` classes are excluded, and so is `KeystoreCipher`, which only a device can run and its own
+device test covers. Android Lint runs with warnings
 as errors; ktlint runs through Spotless with a 120-column limit. Robolectric waits use wall-clock
 helpers (`AuthRig.await`, `awaitText`), for the same reason `web`'s tests wait for the outcome
 rather than the click.

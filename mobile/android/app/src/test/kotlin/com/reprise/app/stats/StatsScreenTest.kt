@@ -38,6 +38,7 @@ class StatsScreenTest {
             onRetry = { retries++ },
             onOpenExercise = { destination = it },
             onOpenBalance = { destination = "balance" },
+            onOpenRecovery = { destination = "recovery" },
             onOpenMeasurements = { destination = "measurements" },
             onOpenDiary = { destination = "diary" },
             zone = ZoneId.of("UTC"),

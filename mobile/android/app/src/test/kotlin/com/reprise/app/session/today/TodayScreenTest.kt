@@ -1,6 +1,7 @@
 package com.reprise.app.session.today
 
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -11,16 +12,20 @@ import com.reprise.app.auth.await
 import com.reprise.app.auth.awaitText
 import com.reprise.core.api.model.IncomingShareResponse
 import com.reprise.core.api.model.SharePerson
+import com.reprise.core.recovery.Recovery
+import com.reprise.core.recovery.computeRecovery
 import com.reprise.core.session.SessionStatus
 import kotlinx.coroutines.CompletableDeferred
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import kotlin.time.toJavaInstant
 
 private const val P1 = "00000000-0000-7000-8000-0000000000b1"
 private const val P2 = "00000000-0000-7000-8000-0000000000b2"
@@ -47,7 +52,7 @@ class TodayScreenTest {
     @After
     fun tearDown() = rig.close()
 
-    private fun show() {
+    private fun show(recovery: Recovery? = null) {
         compose.setContent {
             TodayScreen(
                 rig.viewModel,
@@ -56,6 +61,7 @@ class TodayScreenTest {
                 onEditRoutine = { edited += it },
                 onPasteLink = { pastes++ },
                 onIncomingShare = { shared += it },
+                recovery = recovery,
             )
         }
         compose.await { rig.viewModel.state.value != null }
@@ -100,6 +106,33 @@ class TodayScreenTest {
     }
 
     private fun startButton(label: String) = compose.onNodeWithText(label).performScrollTo()
+
+    @Test
+    fun should_placeRecoveryBetweenTheNextRoutineAndTheRemainingRoutines_when_historyIsRecent() {
+        // Given: Zulu is the next routine despite its name, because it has never been done.
+        rig.routine(R1, "Zulu")
+        rig.routine("r2", "Alpha")
+        rig.session("done", "2026-11-13", routineId = "r2")
+        val recovery =
+            computeRecovery(
+                emptyList(),
+                emptyMap(),
+                TodayRig.NOW.toJavaInstant(),
+            ).copy(hasRecentSession = true)
+
+        // When
+        show(recovery)
+
+        // Then
+        val next = compose.onNode(hasText("Next routine", ignoreCase = true) and hasText("Zulu"))
+        val cardTop = compose.onNodeWithText("Recovery").getUnclippedBoundsInRoot().top
+        assertTrue(next.getUnclippedBoundsInRoot().bottom < cardTop)
+        val remaining = compose.onNode(hasText("Alpha") and hasText("last yesterday", substring = true))
+        assertTrue(cardTop < remaining.getUnclippedBoundsInRoot().top)
+        compose.onNodeWithText("Abdominals, Abductors, Adductors: not trained lately").assertExists()
+        next.performClick()
+        compose.awaitText("Start Zulu")
+    }
 
     @Test
     fun should_showArchivedOnlyOnRequest_when_aRoutineIsArchived() {

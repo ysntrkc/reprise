@@ -48,6 +48,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -78,6 +79,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.reprise.app.ui.Overline
 import com.reprise.core.api.model.IncomingShareResponse
+import com.reprise.core.recovery.Recovery
 
 private const val FOOTNOTE_START = "Start creates the session on this phone; it syncs when online."
 
@@ -90,6 +92,8 @@ fun TodayScreen(
     onEditRoutine: (String) -> Unit = {},
     onPasteLink: () -> Unit = {},
     onIncomingShare: (String) -> Unit = {},
+    recovery: Recovery? = null,
+    onOpenRecovery: () -> Unit = {},
     belowTopBar: @Composable () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -121,7 +125,16 @@ fun TodayScreen(
             }
             current.live?.let { LiveSession(it) { onOpenSession(it.id) } }
             if (current.online && incoming.isNotEmpty()) IncomingShares(incoming, onIncomingShare)
-            Routines(current.routines, viewModel::openRoutine)
+            val recentRecovery = recovery?.takeIf { it.hasRecentSession }
+            val nextRoutine = recentRecovery?.let { current.routines.firstOrNull() }
+            nextRoutine?.let { routine ->
+                Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainer) {
+                    RoutineTile(routine, viewModel::openRoutine, featured = true)
+                }
+            }
+            if (recentRecovery != null) RecoveryCard(recentRecovery, onOpenRecovery)
+            val remaining = if (nextRoutine == null) current.routines else current.routines.drop(1)
+            if (nextRoutine == null || remaining.isNotEmpty()) Routines(remaining, viewModel::openRoutine)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(
                     onClick = viewModel::openEmpty,
@@ -275,22 +288,37 @@ private fun Routines(
         }
         routines.forEachIndexed { index, routine ->
             if (index > 0) HorizontalDivider(color = colors.outlineVariant)
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 56.dp)
-                        .clickable(role = Role.Button) { onOpen(routine.id) }
-                        .semantics { if (archived) stateDescription = "Archived" }
-                        .padding(8.dp),
-            ) {
-                Column(Modifier.weight(1f)) {
-                    Text(routine.name, style = MaterialTheme.typography.titleMedium)
-                    Text(routine.line, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
-                }
-                Icon(Icons.Rounded.ChevronRight, null, tint = colors.onSurfaceVariant)
+            RoutineTile(routine, onOpen, archived = archived)
+        }
+    }
+}
+
+@Composable
+private fun RoutineTile(
+    routine: RoutineRow,
+    onOpen: (String) -> Unit,
+    archived: Boolean = false,
+    featured: Boolean = false,
+) {
+    val colors = MaterialTheme.colorScheme
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .clickable(role = Role.Button) { onOpen(routine.id) }
+            .semantics { if (archived) stateDescription = "Archived" }
+            .padding(if (featured) 16.dp else 8.dp),
+    ) {
+        if (featured) Overline("Next routine", Modifier.padding(bottom = 4.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    routine.name,
+                    style = if (featured) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium,
+                )
+                Text(routine.line, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
             }
+            Icon(Icons.Rounded.ChevronRight, null, tint = colors.onSurfaceVariant)
         }
     }
 }

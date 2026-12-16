@@ -893,6 +893,10 @@ logging parts of Settings.
   previews the routine with `core`'s prescriptions and their reason line, and a guard asks before
   a second session is started while one is open. Empty and routine starts use the device's local
   date for `performedOn` and a UTC timestamp for `startedAt`.
+- **Train recovery** (`session/today`): When a completed session is in the last 28 days, Train
+  shows a Recovery card below the first routine in its existing order ("Next routine"). The card
+  shows up to four recovered muscles, up to three suggestions with a separate "not trained lately"
+  line where applicable, and a shortcut to the Recovery map in Stats.
 - **The session** (`session/screen`) has two views. **Focus**, where a session opens, logs one
   exercise at a time: the weight sheet with its plate loader, the set sheet, the warm-up preview,
   the live record line. **List** shows every block with the day, the place and the note, and
@@ -989,13 +993,13 @@ The rules these screens rely on:
 
 ### 9.3 Stats and body
 
-- **The Stats tab** (`stats`): the fifth tab in the navigation bar, between Exercises and Settings.
-  Presents navigation rows to the two areas (Muscle balance, Body measurements), the unsynced sessions
+- **The Stats tab** (`stats`): between Exercises and Settings in the navigation bar. Presents
+  navigation rows to Muscle balance, Recovery, Body measurements and Symptom diary, the unsynced sessions
   notice ("1 session on this device isn't synced yet and isn't counted.", or "n sessions … aren't
   counted."), and the records board
   (`boardRows`, newest records first, with their two headline records). Each board row opens that
   exercise's stats. Empty, offline, error ("Couldn't refresh · as of …", Retry) and unreachable
-  states. No symptom diary row before 55e.
+  states.
 - **Exercise stats** (`stats`): range selector (3M, 1Y, All, Custom), metric selector (only metrics
   with a record, shown when there are two or more), hero with selected value, date and delta/trend,
   the line chart, the sessions table (newest first, selected point highlighted; tapping a date
@@ -1017,6 +1021,11 @@ The rules these screens rely on:
   trained muscle in primary colour), "Not trained n of 17", unattributed sets line, and sync stamp
   ("From this phone's data, last synced …" or "…, not yet synced"). Works completely offline,
   computing balance from mirrored `WORKOUT_SESSION` and `EXERCISE` rows in Room.
+- **Recovery** (`recovery`): The front and back maps use solid, striped and dotted regions with
+  labelled actions. Selecting a region scrolls to its row. All 17 muscles are listed alphabetically
+  with their state, hours since last trained, and seven-day volume and hard sets. Both Train and Stats
+  read Room only, including retired catalogue entries for historical attribution, and refresh as the
+  mirror changes or the device clock advances while the screen is observed.
 - **Body measurements** (`measurement`): trend view (field chips for the eight measurement fields,
   hero for ≥ 2 points, shared `LineChart`), measurement list (newest first, 50 per page, date badge,
   unit-converted weights, note, "Load older measurements" pagination). Reached from the Stats tab.

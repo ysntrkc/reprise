@@ -14,6 +14,7 @@ import com.reprise.app.exercise.ExerciseApi
 import com.reprise.app.exercise.Pictures
 import com.reprise.app.measurement.MeasurementApi
 import com.reprise.app.place.PlaceWrites
+import com.reprise.app.recovery.RecoveryRepository
 import com.reprise.app.reminder.ReminderApi
 import com.reprise.app.reminder.ReminderScheduler
 import com.reprise.app.routine.RoutineDraftStore
@@ -92,6 +93,7 @@ class AppContainer(
     val reminderScheduler = ReminderScheduler(context.applicationContext, prefs, clock)
     val reads = MirrorReads(db.mirror())
     val balanceRepository = BalanceRepository(reads, prefs, db.meta(), clock)
+    internal val recoveryRepository = RecoveryRepository(reads, clock)
 
     /** A session a notification (or, from C11, a shortcut) asked to open; the root takes it. */
     val sessionToOpen = MutableStateFlow<String?>(null)

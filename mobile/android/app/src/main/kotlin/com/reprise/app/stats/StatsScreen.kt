@@ -67,6 +67,7 @@ internal fun StatsScreen(
     onRetry: () -> Unit,
     onOpenExercise: (String) -> Unit,
     onOpenBalance: () -> Unit,
+    onOpenRecovery: () -> Unit,
     onOpenMeasurements: () -> Unit,
     onOpenDiary: () -> Unit,
     zone: ZoneId = ZoneId.systemDefault(),
@@ -85,6 +86,7 @@ internal fun StatsScreen(
                     Icons.Rounded.AccessibilityNew,
                     onOpenBalance,
                 )
+                AreaRow("Recovery", "See which muscles are ready to train.", Icons.Rounded.Healing, onOpenRecovery)
                 AreaRow("Body measurements", "Weight, body fat and tape", Icons.Rounded.Straighten, onOpenMeasurements)
                 AreaRow("Symptom diary", "Pain and niggles · private", Icons.Rounded.Healing, onOpenDiary)
                 HorizontalDivider(Modifier.padding(top = 8.dp))

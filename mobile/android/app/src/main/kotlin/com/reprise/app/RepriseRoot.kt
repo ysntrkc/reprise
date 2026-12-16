@@ -71,6 +71,8 @@ import com.reprise.app.place.PlacesScreen
 import com.reprise.app.place.PlacesViewModel
 import com.reprise.app.place.RackScreen
 import com.reprise.app.place.RackViewModel
+import com.reprise.app.recovery.RecoveryScreen
+import com.reprise.app.recovery.RecoveryViewModel
 import com.reprise.app.reminder.ReminderScreen
 import com.reprise.app.reminder.ReminderViewModel
 import com.reprise.app.reminder.postReminderNotification
@@ -131,12 +133,13 @@ private const val SESSION_DAY = "sessionDay"
 private const val SESSION_UPDATED = "sessionUpdated"
 private const val EXERCISE_STATS = "stats/{exerciseId}"
 private const val BALANCE = "stats/balance"
+private const val RECOVERY = "stats/recovery"
 private const val MEASUREMENTS = "stats/measurements"
 private const val DIARY = "stats/symptoms"
 private const val SYMPTOM_ADD = "$DIARY/new"
 private const val SYMPTOM_EDIT = "$DIARY/{symptomId}/edit"
 private val settingsTools = setOf(TOKENS, ASSISTANTS_ROUTE, INVITES, SETTINGS_EXPORT, SETTINGS_DATA)
-private val statsDetails = setOf(EXERCISE_STATS, BALANCE, MEASUREMENTS, DIARY)
+private val statsDetails = setOf(EXERCISE_STATS, BALANCE, RECOVERY, MEASUREMENTS, DIARY)
 
 internal fun exerciseStatsRoute(exerciseId: String) = "stats/${Uri.encode(exerciseId)}"
 
@@ -346,6 +349,8 @@ private fun SignedIn(
                 modifier = Modifier.fillMaxWidth().weight(1f),
             ) {
                 screen(Tab.TRAIN.route) {
+                    val model = viewModel { RecoveryViewModel(container.recoveryRepository) }
+                    val recovery by model.state.collectAsStateWithLifecycle()
                     TodayScreen(
                         today,
                         onOpenSession = { nav.navigate("$SESSION/$it") },
@@ -353,6 +358,11 @@ private fun SignedIn(
                         onEditRoutine = { nav.navigate(routineEditorRoute(it)) },
                         onPasteLink = shares::openPaste,
                         onIncomingShare = shares::openIncoming,
+                        recovery = recovery,
+                        onOpenRecovery = {
+                            nav.openTab(Tab.STATS)
+                            nav.navigate(RECOVERY) { popUpTo(Tab.STATS.route) }
+                        },
                         belowTopBar = deletionBanner,
                     )
                 }
@@ -632,6 +642,7 @@ private fun NavGraphBuilder.statsDestinations(
             onRetry = model::retry,
             onOpenExercise = { nav.navigate(exerciseStatsRoute(it)) },
             onOpenBalance = { nav.navigate(BALANCE) },
+            onOpenRecovery = { nav.navigate(RECOVERY) },
             belowTopBar = deletionBanner,
             onOpenMeasurements = { nav.navigate(MEASUREMENTS) },
             onOpenDiary = { nav.navigate(DIARY) },
@@ -650,6 +661,12 @@ private fun NavGraphBuilder.statsDestinations(
             onWindow = { window -> scope.launch { repository.setWindow(window) } },
             onBack = { nav.popBackStack() },
         )
+    }
+    screen(RECOVERY) {
+        val model = viewModel { RecoveryViewModel(container.recoveryRepository) }
+        val recovery by model.state.collectAsStateWithLifecycle()
+        val unit by container.prefs.unit.collectAsStateWithLifecycle(initialValue = WeightUnit.KG)
+        RecoveryScreen(recovery, onBack = { nav.popBackStack() }, unit = unit)
     }
     screen(DIARY) {
         val model = viewModel { DiaryViewModel(container.symptomReads, container.symptomWrites, container.clock) }
