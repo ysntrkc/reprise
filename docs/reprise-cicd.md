@@ -68,7 +68,7 @@ flowchart TD
     subgraph MAIN["Push to main"]
         direction TB
         mcp_main["mcp (save npm cache) *"]
-        warm["warm-caches (Maven & web npm)"]
+        warm["warm-caches (Maven, web npm & Robolectric jars)"]
         build_main["build (push ghcr.io: sha & latest) *"]
         scan_main["scan (Trivy scan pushed image) *"]
 
@@ -169,6 +169,29 @@ from `docs/openapi.json` and fail on any diff), eslint, `typecheck`, `test:cover
 `fetch`. It is a required status check, so renaming it carries the same warning as the other
 seven. The lockfile was generated with npm 11 because npm 10.9.7 crashes while resolving the
 tree; npm 10 can still `npm ci` from it, but regenerate it with npm 11.
+
+`android` runs `./gradlew check koverVerify assembleRelease` and then the API-model currency check in
+`mobile/android/`, on JDK 21. Its Robolectric tests fetch one `android-all-instrumented` jar per SDK
+level from Maven Central into `~/.m2/repository/org/robolectric` (about 140–240 MB each, roughly
+500 MB for the three levels used today), a directory `setup-gradle` does not cache. A failed download
+once failed the job on two runs of one pull request with nothing wrong in the code, so the directory is
+cached with `actions/cache`, restored by `android` and saved by `warm-caches` on `main`, the only ref
+whose cache pull requests can read. The key comes from
+`mobile/android/scripts/robolectric-cache-inputs.sh`, which both jobs run, and has the form
+`robolectric-<version>-sdk<levels>`, for example `robolectric-4.17-sdk31-33-36`:
+
+- `<version>` is `robolectric` in `gradle/libs.versions.toml`. A bump changes the key, and with it the
+  jar build every level resolves to.
+- `<levels>` are the default in `app/src/test/resources/robolectric.properties` plus every
+  `@Config(sdk = [...])` in `app/src/test/kotlin`, sorted. A new level, or the default moving up, changes
+  the key.
+
+A changed key is a miss: the pull request that changes it downloads once, saves under its own ref, and
+`warm-caches` saves the key for everyone else once the change is on `main`. On a miss `warm-caches` runs
+`:app:testDebugUnitTest` for only the classes that override the SDK level (the script prints them); the
+other tests run on the default level, which those classes' own tests reach as well. The restore is an
+exact match, with no `restore-keys`, so a prefix hit never brings back jars no test reads. An old key is
+never refreshed and ages out by GitHub's seven-day rule or by `cache-cleanup`.
 
 `e2e` runs every Playwright journey ([Testing Strategy](reprise-testing-strategy.md)) against a real
 Postgres service and a real API on the `dev` profile, twice: on Chromium and on WebKit with an
@@ -315,11 +338,12 @@ required jobs it skips would re-test a tree that has already passed them. The `m
 requires status checks with the strict up-to-date policy, so a pull request can merge only once
 its head contains the current `main`. A merge commit or squash of such a head lands the tree its
 checks last ran on. `mcp` still runs on `main` (~1 minute) for its cache, not as a re-test: it is
-the only job there that saves the mcp npm cache key pull requests restore. `warm-caches` (~1 minute, `continue-on-error`) exists because pull
+the only job there that saves the mcp npm cache key pull requests restore. `warm-caches` (~1 minute on a hit, `continue-on-error`) exists because pull
 requests restore the Maven and web npm caches only from keys `main` saved, and with `lint`, `test`
 and `web` gone from `main` nothing else would save a new key after a POM or lockfile change, or
 after an eviction. It uses the same setup inputs as those jobs, so the same keys, and runs the slow
-command only on a cache miss. `build` still runs because `deploy` pulls this commit's images by SHA, and
+command only on a cache miss. It also saves the Robolectric jar cache `android` restores
+([above](#main-workflow)), the one entry here that no setup action manages. `build` still runs because `deploy` pulls this commit's images by SHA, and
 `scan` because it inspects those exact pushed bytes, whose `apk upgrade` layer is new on every
 build. `deploy` is unchanged: it fires when `CI` on `main` concludes `success`, and skipped jobs
 do not stop that. **If the ruleset ever allows a direct push or a bypass actor, or drops the

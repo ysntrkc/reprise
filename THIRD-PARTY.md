@@ -1,6 +1,7 @@
 # Third-party material
 
-Reprise's own source code is licensed under the [Apache License 2.0](LICENSE). The material below
+Reprise's own source code is licensed under the [GNU Affero General Public License v3.0 or
+later](LICENSE). The material below
 is not Reprise's and keeps its own terms.
 
 ## Exercise catalogue

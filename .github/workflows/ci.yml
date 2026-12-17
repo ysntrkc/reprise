@@ -172,6 +172,12 @@ jobs:
   # The Android app (sub-project 55): unit tests, Android Lint, ktlint, the coverage gate and an
   # unsigned release build, then the API-model currency check. No signing here: the keystore
   # reaches only the release workflow. Not a required check until 55a merges.
+  #
+  # Robolectric downloads one `android-all-instrumented` jar (140-240 MB) per SDK level the tests
+  # run on, from Maven Central into ~/.m2, which `setup-gradle` does not cache. A download that
+  # failed twice on one pull request (`MavenArtifactFetcher`, an IOException) failed the whole job
+  # for something the code did not do, so those jars are cached here and warmed on main by
+  # `warm-caches`, the only place a key can be saved that pull requests read.
   android:
     needs: changes
     if: github.event_name == 'pull_request' && !cancelled() && needs.changes.outputs.android != 'false'
@@ -186,6 +192,17 @@ jobs:
           distribution: temurin
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v6
+      # The key is read from the tree (scripts/robolectric-cache-inputs.sh), not typed here, so it
+      # moves with the Robolectric version and the SDK levels and cannot be forgotten: a new
+      # version or level is a new key, the old entry ages out, and the first run on the new key
+      # downloads once. Exact match only, no `restore-keys`: a prefix hit would restore jars no
+      # test reads any more.
+      - id: robolectric
+        run: scripts/robolectric-cache-inputs.sh | tee -a "${GITHUB_OUTPUT}"
+      - uses: actions/cache@v6
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: ${{ steps.robolectric.outputs.key }}
       - run: ./gradlew check koverVerify assembleRelease
       - run: scripts/check-api-models-current.sh
 
@@ -297,6 +314,9 @@ jobs:
   # after an eviction — every later pull request would start cold. Same setup inputs as those jobs,
   # so the same keys; the slow command runs only on a miss (the setup actions save on a miss, after
   # a successful job). mcp's npm cache is already saved by the `mcp` job on main.
+  # The Robolectric jars `android` restores are saved here too. No setup action does that one: the
+  # step is `actions/cache` itself, and the slow command is the narrowest Gradle run that makes
+  # Robolectric fetch every SDK level, run only on a miss.
   # `continue-on-error`, because a cache warm-up must never stop a deploy.
   warm-caches:
     if: github.event_name == 'push'
@@ -323,6 +343,29 @@ jobs:
       - if: steps.node.outputs.cache-hit != 'true'
         working-directory: web
         run: npm ci
+      # Same key as `android`'s, from the same script. The classes are the tests that override the
+      # SDK level; every other test runs on the default level, so these reach all of them. Last in
+      # the job, because the second setup-java below replaces the JDK the steps above used.
+      - id: robolectric
+        run: mobile/android/scripts/robolectric-cache-inputs.sh | tee -a "${GITHUB_OUTPUT}"
+      - id: robolectric-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: ${{ steps.robolectric.outputs.key }}
+      - if: steps.robolectric-cache.outputs.cache-hit != 'true'
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - if: steps.robolectric-cache.outputs.cache-hit != 'true'
+        working-directory: mobile/android
+        env:
+          CLASSES: ${{ steps.robolectric.outputs.classes }}
+        run: |
+          args=()
+          for class in ${CLASSES}; do args+=(--tests "${class}"); done
+          ./gradlew --no-daemon :app:testDebugUnitTest "${args[@]}"
 
   integration:
     runs-on: ubuntu-latest
