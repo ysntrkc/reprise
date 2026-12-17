@@ -9,7 +9,7 @@ API, and an MCP server so AI assistants can work with your training data.**
 
 [![CI](https://github.com/ysntrkc/reprise/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ysntrkc/reprise/actions/workflows/ci.yml)
 [![Android release](https://img.shields.io/github/v/release/ysntrkc/reprise?style=flat-square&label=Android&filter=android-v*)](https://github.com/ysntrkc/reprise/releases/latest)
-[![Licence: Apache-2.0](https://img.shields.io/badge/licence-Apache--2.0-blue?style=flat-square)](LICENSE)
+[![Licence: AGPL-3.0-or-later](https://img.shields.io/badge/licence-AGPL--3.0--or--later-blue?style=flat-square)](LICENSE)
 
 [Website](https://reprise.fyi) ·
 [Web app](https://app.reprise.fyi) ·
@@ -200,13 +200,15 @@ The [docs index](docs/README.md) groups everything by task. Direct links:
 
 ## Licence and third-party data
 
-Reprise's own code is licensed under the [Apache License 2.0](LICENSE). The exercise catalogue is
-not Reprise's: the server imports it at runtime from
-[free-exercise-db](https://github.com/yuhonas/free-exercise-db) (dataset released under the
-Unlicense) and from [wger](https://wger.de) (each entry under its own Creative Commons licence, with
-its author credited in the app). **The origin and rights status of the free-exercise-db pictures
-are unknown**, as their maintainer states; whoever hosts an instance decides whether to mirror
-them. Fonts, libraries and the rest: [THIRD-PARTY.md](THIRD-PARTY.md).
+Reprise's own code is licensed under the [GNU Affero General Public License v3.0 or
+later](LICENSE). If you run a modified Reprise as a service for other people, the AGPL asks you to
+offer them its source. Releases up to and including `android-v0.6.0` were published under the
+Apache License 2.0 and stay available under it. The exercise catalogue is not Reprise's: the
+server imports it at runtime from [free-exercise-db](https://github.com/yuhonas/free-exercise-db)
+(dataset released under the Unlicense) and from [wger](https://wger.de) (each entry under its own
+Creative Commons licence, with its author credited in the app). **The origin and rights status of
+the free-exercise-db pictures are unknown**, as their maintainer states; whoever hosts an instance
+decides whether to mirror them. Fonts, libraries and the rest: [THIRD-PARTY.md](THIRD-PARTY.md).
 
 ## Security
 
