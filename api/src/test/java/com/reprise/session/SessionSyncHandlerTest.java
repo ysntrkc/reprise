@@ -81,7 +81,7 @@ class SessionSyncHandlerTest {
   void should_reportVersionMismatch_when_theServerRowMovedOn() {
     // given: an owned, live row, and the writer itself refuses the stale If-Match
     when(repository.findById(SESSION)).thenReturn(Optional.of(liveRow(USER, 4)));
-    when(service.replace(eq(USER), eq(SESSION), eq(3), any()))
+    when(service.replace(eq(USER), eq(SESSION), eq(3), any(), eq(null)))
         .thenThrow(new VersionConflictException("stale", 4));
     WorkoutSessionResponse response = mock(WorkoutSessionResponse.class);
     when(service.assembleLive(any())).thenReturn(response);
@@ -109,7 +109,7 @@ class SessionSyncHandlerTest {
     // then: refused without writing — a client that lost its sync record must not overwrite
     assertThat(outcome.reason()).isEqualTo(ConflictReason.VERSION_MISMATCH);
     assertThat(outcome.serverVersion()).isEqualTo(7);
-    verify(service, never()).replace(any(), any(), anyInt(), any());
+    verify(service, never()).replace(any(), any(), anyInt(), any(), any());
   }
 
   @Test
@@ -122,14 +122,14 @@ class SessionSyncHandlerTest {
 
     // then
     assertThat(outcome.wasApplied()).isTrue();
-    verify(service).create(eq(USER), any(CreateSessionRequest.class));
+    verify(service).create(eq(USER), any(CreateSessionRequest.class), eq(null));
   }
 
   @Test
   void should_replaceTheSession_when_baseVersionMatchesAnOwnedLiveRow() {
     // given: an ordinary, agreeing update — the row is confirmed live and owned before the write
     when(repository.findById(SESSION)).thenReturn(Optional.of(liveRow(USER, 5)));
-    when(service.replace(eq(USER), eq(SESSION), eq(5), any()))
+    when(service.replace(eq(USER), eq(SESSION), eq(5), any(), eq(null)))
         .thenReturn(mock(WorkoutSessionResponse.class));
 
     // when
@@ -174,7 +174,7 @@ class SessionSyncHandlerTest {
     // then: no payload — that would be an existence oracle — and the writer was never called
     assertThat(outcome.reason()).isEqualTo(ConflictReason.FORBIDDEN);
     assertThat(outcome.serverPayload()).isNull();
-    verify(service, never()).replace(any(), any(), anyInt(), any());
+    verify(service, never()).replace(any(), any(), anyInt(), any(), any());
   }
 
   @Test
@@ -205,7 +205,7 @@ class SessionSyncHandlerTest {
     assertThat(outcome.reason()).isEqualTo(ConflictReason.DELETED);
     assertThat(outcome.serverVersion()).isEqualTo(9);
     assertThat(outcome.serverPayload()).isEqualTo(response);
-    verify(service, never()).replace(any(), any(), anyInt(), any());
+    verify(service, never()).replace(any(), any(), anyInt(), any(), any());
   }
 
   @Test
@@ -251,7 +251,7 @@ class SessionSyncHandlerTest {
     assertThat(outcome.reason()).isEqualTo(ConflictReason.NOT_FOUND);
     assertThat(outcome.serverVersion()).isNull();
     assertThat(outcome.serverPayload()).isNull();
-    verify(service, never()).replace(any(), any(), anyInt(), any());
+    verify(service, never()).replace(any(), any(), anyInt(), any(), any());
   }
 
   @Test
@@ -284,7 +284,8 @@ class SessionSyncHandlerTest {
         .create(
             eq(USER),
             org.mockito.ArgumentMatchers.<CreateSessionRequest>argThat(
-                request -> SESSION.equals(request.id())));
+                request -> SESSION.equals(request.id())),
+            eq(null));
   }
 
   /**
@@ -307,7 +308,8 @@ class SessionSyncHandlerTest {
             SESSION,
             null,
             CLIENT_UPDATED_AT,
-            payload);
+            payload,
+            null);
 
     // when
     handler.apply(USER, mutation);
@@ -317,7 +319,8 @@ class SessionSyncHandlerTest {
         .create(
             eq(USER),
             org.mockito.ArgumentMatchers.<CreateSessionRequest>argThat(
-                request -> SESSION.equals(request.id()) && !conflicting.equals(request.id())));
+                request -> SESSION.equals(request.id()) && !conflicting.equals(request.id())),
+            eq(null));
   }
 
   // ===================================================================================
@@ -337,14 +340,15 @@ class SessionSyncHandlerTest {
         .create(
             eq(USER),
             org.mockito.ArgumentMatchers.<CreateSessionRequest>argThat(
-                request -> CLIENT_UPDATED_AT.equals(request.clientUpdatedAt())));
+                request -> CLIENT_UPDATED_AT.equals(request.clientUpdatedAt())),
+            eq(null));
   }
 
   @Test
   void should_useTheEnvelopeClientUpdatedAt_when_replacing() {
     // given
     when(repository.findById(SESSION)).thenReturn(Optional.of(liveRow(USER, 5)));
-    when(service.replace(eq(USER), eq(SESSION), eq(5), any()))
+    when(service.replace(eq(USER), eq(SESSION), eq(5), any(), eq(null)))
         .thenReturn(mock(WorkoutSessionResponse.class));
 
     // when
@@ -357,7 +361,8 @@ class SessionSyncHandlerTest {
             eq(SESSION),
             eq(5),
             org.mockito.ArgumentMatchers.<ReplaceSessionRequest>argThat(
-                request -> CLIENT_UPDATED_AT.equals(request.clientUpdatedAt())));
+                request -> CLIENT_UPDATED_AT.equals(request.clientUpdatedAt())),
+            eq(null));
   }
 
   // ===================================================================================
@@ -368,7 +373,8 @@ class SessionSyncHandlerTest {
   void should_reportMalformed_when_upsertPayloadIsNull() {
     // given: a malformed push — UPSERT without a payload is not a version disagreement
     Mutation malformed =
-        new Mutation(SyncEntityType.WORKOUT_SESSION, SyncOperation.UPSERT, SESSION, 1, null, null);
+        new Mutation(
+            SyncEntityType.WORKOUT_SESSION, SyncOperation.UPSERT, SESSION, 1, null, null, null);
 
     // when
     MutationOutcome outcome = handler.apply(USER, malformed);
@@ -388,7 +394,7 @@ class SessionSyncHandlerTest {
     when(service.assembleLive(any())).thenReturn(response);
     Mutation delete =
         new Mutation(
-            SyncEntityType.WORKOUT_SESSION, SyncOperation.DELETE, SESSION, null, null, null);
+            SyncEntityType.WORKOUT_SESSION, SyncOperation.DELETE, SESSION, null, null, null, null);
 
     // when
     MutationOutcome outcome = handler.apply(USER, delete);
@@ -406,7 +412,7 @@ class SessionSyncHandlerTest {
     when(repository.findById(SESSION)).thenReturn(Optional.empty());
     Mutation delete =
         new Mutation(
-            SyncEntityType.WORKOUT_SESSION, SyncOperation.DELETE, SESSION, null, null, null);
+            SyncEntityType.WORKOUT_SESSION, SyncOperation.DELETE, SESSION, null, null, null, null);
 
     // when / then: the client drops it, since the row it wanted gone does not exist
     assertThat(handler.apply(USER, delete).reason()).isEqualTo(ConflictReason.NOT_FOUND);
@@ -423,7 +429,8 @@ class SessionSyncHandlerTest {
             SESSION,
             1,
             CLIENT_UPDATED_AT,
-            MAPPER.createArrayNode());
+            MAPPER.createArrayNode(),
+            null);
 
     // when
     MutationOutcome outcome = handler.apply(USER, malformed);
@@ -460,7 +467,7 @@ class SessionSyncHandlerTest {
 
     // then: permanent, so MALFORMED — the writer is never called
     assertThat(outcome.reason()).isEqualTo(ConflictReason.MALFORMED);
-    verify(service, never()).replace(any(), any(), anyInt(), any());
+    verify(service, never()).replace(any(), any(), anyInt(), any(), any());
   }
 
   /**
@@ -486,7 +493,7 @@ class SessionSyncHandlerTest {
 
     // then
     assertThat(outcome.reason()).isEqualTo(ConflictReason.MALFORMED);
-    verify(service, never()).replace(any(), any(), anyInt(), any());
+    verify(service, never()).replace(any(), any(), anyInt(), any(), any());
   }
 
   /**
@@ -517,14 +524,14 @@ class SessionSyncHandlerTest {
 
     // then
     assertThat(outcome.reason()).isEqualTo(ConflictReason.MALFORMED);
-    verify(service, never()).replace(any(), any(), anyInt(), any());
+    verify(service, never()).replace(any(), any(), anyInt(), any(), any());
   }
 
   @Test
   void should_reportMalformed_when_theWriterRefusesABusinessRule() {
     // given: BR-02 — a completed session must carry completedAt
     when(repository.findById(SESSION)).thenReturn(Optional.of(liveRow(USER, 1)));
-    when(service.replace(eq(USER), eq(SESSION), eq(1), any()))
+    when(service.replace(eq(USER), eq(SESSION), eq(1), any(), eq(null)))
         .thenThrow(new BusinessRuleException("A completed session must record when it completed"));
 
     // when
@@ -538,7 +545,7 @@ class SessionSyncHandlerTest {
   void should_reportReopenWindowClosedWithBothCopies_when_theWriterRefusesTheWindow() {
     // given: an owned live row; the writer refuses the reopen
     when(repository.findById(SESSION)).thenReturn(Optional.of(liveRow(USER, 6)));
-    when(service.replace(eq(USER), eq(SESSION), eq(6), any()))
+    when(service.replace(eq(USER), eq(SESSION), eq(6), any(), eq(null)))
         .thenThrow(new ReopenWindowClosedException());
     WorkoutSessionResponse live = mock(WorkoutSessionResponse.class);
     when(service.assembleLive(any())).thenReturn(live);
@@ -565,7 +572,7 @@ class SessionSyncHandlerTest {
     // then
     ArgumentCaptor<ReplaceSessionRequest> bound =
         ArgumentCaptor.forClass(ReplaceSessionRequest.class);
-    verify(service).replace(eq(USER), eq(SESSION), eq(2), bound.capture());
+    verify(service).replace(eq(USER), eq(SESSION), eq(2), bound.capture(), eq(null));
     assertThat(bound.getValue().reopenedAt()).isEqualTo(Instant.parse("2026-08-19T08:00:00Z"));
   }
 
@@ -580,7 +587,7 @@ class SessionSyncHandlerTest {
     // then
     ArgumentCaptor<ReplaceSessionRequest> bound =
         ArgumentCaptor.forClass(ReplaceSessionRequest.class);
-    verify(service).replace(eq(USER), eq(SESSION), eq(2), bound.capture());
+    verify(service).replace(eq(USER), eq(SESSION), eq(2), bound.capture(), eq(null));
     assertThat(bound.getValue().reopenedAt()).isEqualTo(CLIENT_UPDATED_AT);
   }
 
@@ -624,7 +631,7 @@ class SessionSyncHandlerTest {
     when(repository.findById(SESSION)).thenReturn(Optional.empty());
     DuplicateResourceException raced =
         new DuplicateResourceException("A session with that id already exists");
-    when(service.create(eq(USER), any())).thenThrow(raced);
+    when(service.create(eq(USER), any(), eq(null))).thenThrow(raced);
 
     // when / then
     assertThatThrownBy(() -> handler.apply(USER, upsert(null))).isSameAs(raced);
@@ -638,7 +645,7 @@ class SessionSyncHandlerTest {
     // a malformed request) must propagate rather than be misreported MALFORMED
     when(repository.findById(SESSION)).thenReturn(Optional.of(liveRow(USER, 1)));
     IllegalArgumentException fault = new IllegalArgumentException("not a bind failure");
-    when(service.replace(eq(USER), eq(SESSION), eq(1), any())).thenThrow(fault);
+    when(service.replace(eq(USER), eq(SESSION), eq(1), any(), eq(null))).thenThrow(fault);
 
     // when / then
     assertThatThrownBy(() -> handler.apply(USER, upsert(1))).isSameAs(fault);
@@ -766,7 +773,8 @@ class SessionSyncHandlerTest {
         SESSION,
         baseVersion,
         CLIENT_UPDATED_AT,
-        payload);
+        payload,
+        null);
   }
 
   private static Mutation upsert(Integer baseVersion) {
@@ -779,7 +787,8 @@ class SessionSyncHandlerTest {
         SESSION,
         baseVersion,
         CLIENT_UPDATED_AT,
-        node);
+        node,
+        null);
   }
 
   private static Mutation delete(Integer baseVersion) {
@@ -789,6 +798,7 @@ class SessionSyncHandlerTest {
         SESSION,
         baseVersion,
         CLIENT_UPDATED_AT,
+        null,
         null);
   }
 }

@@ -68,7 +68,13 @@ suspend fun applyConflict(
         if (own != null) {
             // The stamps are spent with the base they belonged to.
             db.outbox().put(
-                queued.copy(baseVersion = own.serverVersion, sentStamps = null, inFlightSince = null).toEntity(),
+                queued
+                    .copy(
+                        baseVersion = own.serverVersion,
+                        sentStamps = null,
+                        sentMutationIds = null,
+                        inFlightSince = null,
+                    ).toEntity(),
             )
             return@withTransaction ConflictOutcome.REBASED
         }

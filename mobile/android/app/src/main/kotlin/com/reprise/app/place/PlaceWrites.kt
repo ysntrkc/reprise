@@ -4,7 +4,7 @@ import androidx.room.withTransaction
 import com.reprise.app.data.db.MirrorEntity
 import com.reprise.app.data.db.OutboxRepository
 import com.reprise.app.data.db.RepriseDatabase
-import com.reprise.app.session.data.uuidV7
+import com.reprise.app.util.uuidV7
 import com.reprise.core.equipment.RackEntry
 import com.reprise.core.equipment.identityOf
 import com.reprise.core.equipment.mergeRack

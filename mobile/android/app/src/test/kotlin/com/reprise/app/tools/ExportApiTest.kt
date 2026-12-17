@@ -87,6 +87,38 @@ class ExportApiTest : ToolApiFixture() {
         }
 
     @Test
+    fun should_sendAJsonMultipartPart_when_previewingWithAColumnMap() =
+        runTest {
+            // Given
+            reply("""{"profile":"GENERIC","rowCount":1,"rows":[{"exerciseName":"Squat","reps":5}]}""")
+            val csv = "Training Day,Lift,Times,Private Note\n2026-12-12,Squat,5,example\n"
+            val map =
+                mapOf(
+                    "Training Day" to "performed_on",
+                    "Lift" to "exercise_name",
+                    "Times" to "reps",
+                    "Private Note" to "ignore",
+                )
+
+            // When
+            val preview = api.previewImport("training.csv", "text/csv", columnMap = map) { csv.byteInputStream() }
+
+            // Then
+            assertEquals(draft.rows, preview.rows)
+            val sent = request("POST", "/import/sessions")
+            val boundary = checkNotNull(sent.headers["Content-Type"]).substringAfter("boundary=")
+            val parts = checkNotNull(sent.body).utf8().split("--$boundary")
+            assertTrue(parts.single { it.contains("name=\"file\"") }.contains(csv))
+            assertTrue(parts.any { it.contains("name=\"timeZone\"") })
+            val columnMap = parts.single { it.contains("name=\"columnMap\"") }
+            assertTrue(columnMap.contains("Content-Type: application/json\r\n"))
+            assertEquals(
+                """{"Training Day":"performed_on","Lift":"exercise_name","Times":"reps","Private Note":"ignore"}""",
+                columnMap.substringAfter("\r\n\r\n").trimEnd('\r', '\n'),
+            )
+        }
+
+    @Test
     fun should_sendTheRowsAndDecisionsAsJson_when_confirmingImport() =
         runTest {
             // Given

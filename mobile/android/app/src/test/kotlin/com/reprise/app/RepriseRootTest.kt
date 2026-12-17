@@ -1,9 +1,15 @@
 package com.reprise.app
 
+import android.app.Activity
 import android.app.AlarmManager
 import android.content.Intent
+import android.content.pm.ActivityInfo
+import android.content.pm.ResolveInfo
 import android.net.Uri
+import android.provider.OpenableColumns
+import android.provider.Settings
 import androidx.activity.OnBackPressedDispatcher
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
@@ -68,9 +74,13 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.GraphicsMode
+import org.robolectric.fakes.RoboCursor
+import org.robolectric.shadows.ShadowBuild
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
 
 /** The whole app below the Activity: which side of sign-in it shows, and when sync is scheduled. */
@@ -114,6 +124,8 @@ class RepriseRootTest {
 
     @Before
     fun setUp() {
+        // The background-limits hint is for the Xiaomi family; the container reads this when built.
+        ShadowBuild.setManufacturer("Xiaomi")
         WorkManagerTestInitHelper.initializeTestWorkManager(
             context,
             Configuration.Builder().setExecutor(SynchronousExecutor()).build(),
@@ -160,9 +172,11 @@ class RepriseRootTest {
         }
 
     private lateinit var dispatcher: OnBackPressedDispatcher
+    private lateinit var activity: Activity
 
     private fun show() =
         compose.setContent {
+            activity = checkNotNull(LocalActivity.current)
             dispatcher = LocalOnBackPressedDispatcherOwner.current!!.onBackPressedDispatcher
             RepriseRoot(container, versionName = "0.1.0")
         }
@@ -186,6 +200,47 @@ class RepriseRootTest {
         awaitTrain()
         tab("Settings").performClick()
         compose.awaitText("WEIGHTS IN")
+    }
+
+    @Test
+    @Suppress("DEPRECATION") // ShadowContentResolver's cursor fixture for this document URI.
+    fun should_hideTheTabsOnlyWhileMappingColumns_when_aGenericImportNeedsAMap() {
+        // Given
+        signedIn()
+        val uri = Uri.parse("content://reprise.test/training.csv")
+        shadowOf(context.contentResolver).apply {
+            registerInputStreamSupplier(uri) { "Lift\nSquat\n".byteInputStream() }
+            setCursor(
+                uri,
+                RoboCursor().apply {
+                    setColumnNames(listOf(OpenableColumns.DISPLAY_NAME))
+                    setResults(arrayOf(arrayOf<Any>("training.csv")))
+                },
+            )
+        }
+        answer(
+            "/import/sessions",
+            MockResponse().setBody(
+                """{"profile":"GENERIC","needsColumnMap":true,"columns":[{"header":"Lift","samples":["Squat"],"mappedColumn":null}]}""",
+            ),
+        )
+        show()
+        openSettings()
+        compose.onNodeWithText("Export and import").performScrollTo().performClick()
+        tab("Settings").assertIsSelected()
+
+        // When
+        compose.onNodeWithText("Choose a history file").performScrollTo().performClick()
+        compose.runOnIdle {
+            val screen = shadowOf(activity)
+            screen.receiveResult(screen.nextStartedActivityForResult.intent, Activity.RESULT_OK, Intent().setData(uri))
+        }
+
+        // Then
+        compose.awaitText("Map CSV columns")
+        tab("Settings").assertDoesNotExist()
+        compose.onNodeWithText("Choose another file").performScrollTo().performClick()
+        tab("Settings").assertIsSelected()
     }
 
     @Test
@@ -442,6 +497,92 @@ class RepriseRootTest {
         val queued = runBlocking { db.outbox().allOrdered().single() }
         assertEquals("SYMPTOM_ENTRY", queued.entityType)
         assertTrue(paths.none { "symptom" in it })
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun should_openRecoveryFromTrain_when_aRecentSessionIsMirroredOffline() {
+        // Given
+        signedIn()
+        online.value = false
+        show()
+        awaitTrain()
+        compose.onNodeWithText("Recovery map").assertDoesNotExist()
+
+        // When: a completed session arrives in the local mirror while Train is open.
+        val completed = container.clock() - 2.hours
+        val day = completed.toString().take(10)
+        runBlocking {
+            db.mirror().upsert(
+                listOf(
+                    MirrorEntity(
+                        "WORKOUT_SESSION",
+                        "completed",
+                        completed.toString(),
+                        null,
+                        """{"status":"COMPLETED","performedOn":"$day","completedAt":"$completed","exercises":[]}""",
+                    ),
+                ),
+            )
+        }
+        compose.awaitText("Recovery map")
+        compose
+            .onNodeWithText("Recovery map")
+            .performScrollTo()
+            .assertHeightIsAtLeast(48.dp)
+            .performClick()
+
+        // Then
+        compose.awaitText("Muscles")
+        compose.onNodeWithText("Abdominals").assertExists()
+        tab("Stats").assertIsSelected()
+        compose.onNodeWithContentDescription("Back to Stats").performClick()
+        compose.awaitText("See which muscles are ready to train.")
+        compose.onNodeWithText("Recovery").assertHeightIsAtLeast(48.dp).performClick()
+        compose.awaitText("Muscles")
+        assertFalse(paths.any { "recovery" in it })
+    }
+
+    @Test
+    fun should_showTheBackgroundLimitsHintOnTrainAndHideItForGood_when_notNowIsTapped() {
+        // Given: background work was seen running late
+        signedIn()
+        runBlocking { container.prefs.setBackgroundThrottled() }
+        online.value = false
+        show()
+        awaitTrain()
+
+        // When
+        compose.awaitText("Background limits are holding Reprise back")
+        compose.onNodeWithText("Not now").performScrollTo().performClick()
+
+        // Then: the write goes through Room, so the card leaves a moment later
+        compose.await {
+            compose.onAllNodes(hasText("Background limits are holding Reprise back")).fetchSemanticsNodes().isEmpty()
+        }
+        assertTrue(runBlocking { container.prefs.backgroundHintDismissed.first() })
+    }
+
+    @Test
+    fun should_openThePhoneSettingsAndKeepTheHint_when_openSettingsIsTapped() {
+        // Given
+        signedIn()
+        runBlocking { container.prefs.setBackgroundThrottled() }
+        shadowOf(context.packageManager).addResolveInfoForIntent(
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)),
+            ResolveInfo().apply { activityInfo = ActivityInfo().apply { name = "Target" } },
+        )
+        online.value = false
+        show()
+        awaitTrain()
+        compose.awaitText("Background limits are holding Reprise back")
+
+        // When
+        compose.onNodeWithText("Open settings").performScrollTo().performClick()
+
+        // Then: the user may come back and tap again; only "Not now" hides it
+        assertEquals(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, shadowOf(context).nextStartedActivity.action)
+        compose.onNodeWithText("Background limits are holding Reprise back").assertExists()
     }
 
     @Test

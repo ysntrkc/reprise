@@ -1328,6 +1328,13 @@
                   },
                   "weightUnit" : {
                     "type" : "string"
+                  },
+                  "columnMap" : {
+                    "type" : "object",
+                    "additionalProperties" : {
+                      "type" : "string"
+                    },
+                    "description" : "Generic CSV only: exact file header to SUMMARY column name or 'ignore'. Replaces aliases; omitted headers are ignored."
                   }
                 },
                 "required" : [ "file" ]
@@ -1830,6 +1837,102 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/UserResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/symptoms/{id}" : {
+      "get" : {
+        "tags" : [ "symptom-controller" ],
+        "operationId" : "get_4",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SymptomEntryResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "symptom-controller" ],
+        "operationId" : "deleteSymptomEntry",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "If-Match",
+          "in" : "header",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      },
+      "patch" : {
+        "tags" : [ "symptom-controller" ],
+        "operationId" : "patchSymptomEntry",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "If-Match",
+          "in" : "header",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PatchSymptomEntryRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SymptomEntryResponse"
                 }
               }
             }
@@ -2546,33 +2649,6 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/PullResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/symptoms/{id}" : {
-      "get" : {
-        "tags" : [ "symptom-controller" ],
-        "operationId" : "get_4",
-        "parameters" : [ {
-          "name" : "id",
-          "in" : "path",
-          "required" : true,
-          "schema" : {
-            "type" : "string",
-            "format" : "uuid"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/SymptomEntryResponse"
                 }
               }
             }
@@ -4157,6 +4233,11 @@
             "type" : "object",
             "additionalProperties" : true,
             "description" : "The full post-mutation state of the row, as the client holds it. Free-form by design: the handler for each SyncEntityType binds it to that type's own DTO, so this boundary is deliberately untyped."
+          },
+          "mutationId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Client-generated UUIDv7 for this mutation payload; reused on retry"
           }
         },
         "required" : [ "clientUpdatedAt", "entityId", "entityType", "operation" ]
@@ -4203,6 +4284,11 @@
             "type" : "integer",
             "format" : "int32",
             "description" : "Server version that stored the client timestamp, when known"
+          },
+          "stampMutationId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Mutation id that wrote the client timestamp on a version mismatch, when known"
           }
         }
       },
@@ -4779,6 +4865,26 @@
           }
         }
       },
+      "ImportColumnPreview" : {
+        "type" : "object",
+        "properties" : {
+          "header" : {
+            "type" : "string"
+          },
+          "samples" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            },
+            "maxItems" : 3,
+            "minItems" : 0
+          },
+          "mappedColumn" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "header", "mappedColumn", "samples" ]
+      },
       "ImportNotice" : {
         "type" : "object",
         "properties" : {
@@ -4839,6 +4945,17 @@
             "items" : {
               "$ref" : "#/components/schemas/ImportNotice"
             }
+          },
+          "columns" : {
+            "type" : "array",
+            "description" : "Generic foreign CSV only. Headers appear in file order.",
+            "items" : {
+              "$ref" : "#/components/schemas/ImportColumnPreview"
+            }
+          },
+          "needsColumnMap" : {
+            "type" : "boolean",
+            "description" : "True if a generic CSV map lacks the date, exercise name or all measures. No rows are returned until those columns are mapped."
           }
         }
       },
@@ -5493,6 +5610,49 @@
             "maxLength" : 64,
             "minLength" : 0,
             "pattern" : ".*\\S.*"
+          }
+        }
+      },
+      "PatchSymptomEntryRequest" : {
+        "type" : "object",
+        "properties" : {
+          "occurredOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "bodyRegion" : {
+            "type" : "string"
+          },
+          "severity" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "issueId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "relatedSessionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "relatedExerciseId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "customExerciseName" : {
+            "type" : "string"
+          },
+          "clearFields" : {
+            "type" : "array",
+            "description" : "Nullable fields to clear. Omitted or null values otherwise leave fields unchanged.",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "description", "issueId", "relatedSessionId", "relatedExerciseId", "customExerciseName" ]
+            },
+            "uniqueItems" : true
           }
         }
       },

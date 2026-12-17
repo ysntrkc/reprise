@@ -4,6 +4,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -121,8 +122,9 @@ class WorkoutSessionControllerTest {
                 .content(body))
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.errors[0].field").value(field));
-    verify(workoutSessionService, never()).create(any(), any());
-    verify(workoutSessionService, never()).replace(any(), any(), any(Integer.class), any());
+    verify(workoutSessionService, never()).create(any(), any(), isNull());
+    verify(workoutSessionService, never())
+        .replace(any(), any(), any(Integer.class), any(), isNull());
   }
 
   private static Stream<Arguments> invalidPerSetPlans() {
@@ -300,7 +302,8 @@ class WorkoutSessionControllerTest {
   void should_return201WithLocationAndBody_when_creatingASession() throws Exception {
     // given
     UUID id = UuidV7.generate();
-    given(workoutSessionService.create(eq(USER), any())).willReturn(detail(id, List.of()));
+    given(workoutSessionService.create(eq(USER), any(), isNull()))
+        .willReturn(detail(id, List.of()));
 
     // when / then
     mockMvc
@@ -350,7 +353,7 @@ class WorkoutSessionControllerTest {
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
         .andExpect(jsonPath("$.errors[0].field").value("exercises[0].sets[0].repsLabel"));
-    verify(workoutSessionService, never()).create(any(), any());
+    verify(workoutSessionService, never()).create(any(), any(), isNull());
   }
 
   /**
@@ -376,7 +379,7 @@ class WorkoutSessionControllerTest {
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
         .andExpect(jsonPath("$.errors[0].field").value("exercises[0].sets"));
-    verify(workoutSessionService, never()).create(any(), any());
+    verify(workoutSessionService, never()).create(any(), any(), isNull());
   }
 
   /**
@@ -398,7 +401,7 @@ class WorkoutSessionControllerTest {
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
         .andExpect(jsonPath("$.errors[0].field").value("perceivedEffort"));
-    verify(workoutSessionService, never()).create(any(), any());
+    verify(workoutSessionService, never()).create(any(), any(), isNull());
   }
 
   /**
@@ -423,7 +426,7 @@ class WorkoutSessionControllerTest {
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
         .andExpect(jsonPath("$.errors[0].field").value("exercises[0].sets[0]"));
-    verify(workoutSessionService, never()).create(any(), any());
+    verify(workoutSessionService, never()).create(any(), any(), isNull());
   }
 
   /**
@@ -447,7 +450,7 @@ class WorkoutSessionControllerTest {
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
         .andExpect(jsonPath("$.errors[0].field").value("exercises[0].sets[0].rpe"));
-    verify(workoutSessionService, never()).create(any(), any());
+    verify(workoutSessionService, never()).create(any(), any(), isNull());
   }
 
   /**
@@ -473,7 +476,7 @@ class WorkoutSessionControllerTest {
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
         .andExpect(jsonPath("$.errors[0].field").value("exercises[0].sets[0].rir"));
-    verify(workoutSessionService, never()).create(any(), any());
+    verify(workoutSessionService, never()).create(any(), any(), isNull());
   }
 
   /**
@@ -499,7 +502,7 @@ class WorkoutSessionControllerTest {
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
         .andExpect(jsonPath("$.errors[0].field").value("exercises[0].sets[0].rpe"));
-    verify(workoutSessionService, never()).create(any(), any());
+    verify(workoutSessionService, never()).create(any(), any(), isNull());
   }
 
   @Test
@@ -635,7 +638,7 @@ class WorkoutSessionControllerTest {
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
         .andExpect(jsonPath("$.errors[0].field").value("exercises[0].sets[0].weightKg"));
-    verify(workoutSessionService, never()).create(any(), any());
+    verify(workoutSessionService, never()).create(any(), any(), isNull());
   }
 
   @Test
@@ -656,13 +659,14 @@ class WorkoutSessionControllerTest {
                 .content(body))
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.errors[0].field").value("exercises[0].sets[0].weightKg"));
-    verify(workoutSessionService, never()).replace(any(), any(), any(Integer.class), any());
+    verify(workoutSessionService, never())
+        .replace(any(), any(), any(Integer.class), any(), isNull());
   }
 
   @Test
   void should_return200_when_replacingASession() throws Exception {
     // given
-    given(workoutSessionService.replace(eq(USER), eq(SESSION), eq(0), any()))
+    given(workoutSessionService.replace(eq(USER), eq(SESSION), eq(0), any(), isNull()))
         .willReturn(detail(SESSION, List.of()));
 
     // when / then
@@ -679,7 +683,7 @@ class WorkoutSessionControllerTest {
   @Test
   void should_return422_when_theReopenWindowHasElapsedOnReplace() throws Exception {
     // given
-    given(workoutSessionService.replace(eq(USER), eq(SESSION), eq(0), any()))
+    given(workoutSessionService.replace(eq(USER), eq(SESSION), eq(0), any(), isNull()))
         .willThrow(new ReopenWindowClosedException());
 
     // when / then
@@ -705,7 +709,8 @@ class WorkoutSessionControllerTest {
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
         .andExpect(jsonPath("$.detail").value("If-Match header is required"));
-    verify(workoutSessionService, never()).replace(any(), any(), any(Integer.class), any());
+    verify(workoutSessionService, never())
+        .replace(any(), any(), any(Integer.class), any(), isNull());
   }
 
   /**
@@ -739,7 +744,8 @@ class WorkoutSessionControllerTest {
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
         .andExpect(jsonPath("$.errors[0].field").value("exercises[0].sets[0].repsLabel"));
-    verify(workoutSessionService, never()).replace(any(), any(), any(Integer.class), any());
+    verify(workoutSessionService, never())
+        .replace(any(), any(), any(Integer.class), any(), isNull());
   }
 
   @Test
@@ -758,7 +764,8 @@ class WorkoutSessionControllerTest {
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
         .andExpect(jsonPath("$.errors[0].field").value("perceivedEffort"));
-    verify(workoutSessionService, never()).replace(any(), any(), any(Integer.class), any());
+    verify(workoutSessionService, never())
+        .replace(any(), any(), any(Integer.class), any(), isNull());
   }
 
   @Test
@@ -1237,7 +1244,7 @@ class WorkoutSessionControllerTest {
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
         .andExpect(jsonPath("$.errors[0].field").value("exercises[0].sets[0].reps"));
-    verify(workoutSessionService, never()).create(any(), any());
+    verify(workoutSessionService, never()).create(any(), any(), isNull());
   }
 
   @Test
@@ -1258,7 +1265,8 @@ class WorkoutSessionControllerTest {
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
         .andExpect(jsonPath("$.errors[0].field").value("exercises[0].sets[0].reps"));
-    verify(workoutSessionService, never()).replace(any(), any(), any(Integer.class), any());
+    verify(workoutSessionService, never())
+        .replace(any(), any(), any(Integer.class), any(), isNull());
   }
 
   @Test
@@ -1276,7 +1284,7 @@ class WorkoutSessionControllerTest {
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
         .andExpect(jsonPath("$.errors[0].field").value("exercises[0].targetRestSeconds"));
-    verify(workoutSessionService, never()).create(any(), any());
+    verify(workoutSessionService, never()).create(any(), any(), isNull());
   }
 
   @Test
@@ -1298,7 +1306,8 @@ class WorkoutSessionControllerTest {
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
         .andExpect(jsonPath("$.errors[0].field").value("exercises[0].targetRestSeconds"));
-    verify(workoutSessionService, never()).replace(any(), any(), any(Integer.class), any());
+    verify(workoutSessionService, never())
+        .replace(any(), any(), any(Integer.class), any(), isNull());
   }
 
   @Test
@@ -1315,7 +1324,7 @@ class WorkoutSessionControllerTest {
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
         .andExpect(jsonPath("$.errors[0].field").value("durationSeconds"));
-    verify(workoutSessionService, never()).create(any(), any());
+    verify(workoutSessionService, never()).create(any(), any(), isNull());
   }
 
   @Test
@@ -1336,7 +1345,8 @@ class WorkoutSessionControllerTest {
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
         .andExpect(jsonPath("$.errors[0].field").value("durationSeconds"));
-    verify(workoutSessionService, never()).replace(any(), any(), any(Integer.class), any());
+    verify(workoutSessionService, never())
+        .replace(any(), any(), any(Integer.class), any(), isNull());
   }
 
   @Test

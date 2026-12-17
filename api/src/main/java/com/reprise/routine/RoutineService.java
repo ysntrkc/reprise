@@ -75,11 +75,12 @@ class RoutineService {
   // symmetry with SessionSyncHandler, so the first routine business rule this method grows must
   // not silently reintroduce the defect this noRollbackFor exists to close.
   @Transactional(noRollbackFor = {BusinessRuleException.class, FieldViolationException.class})
-  public RoutineDetailResponse create(UUID userId, CreateRoutineRequest request) {
+  public RoutineDetailResponse create(UUID userId, CreateRoutineRequest request, UUID mutationId) {
     List<RoutineExerciseFields> dense =
         RoutineEntryChecks.denseChecked(routineExerciseResolver, userId, request.exercises());
     Routine routine =
-        RoutineFieldWriter.insert(routineRepository, userId, request, placeLinkResolver);
+        RoutineFieldWriter.insert(
+            routineRepository, userId, request, placeLinkResolver, mutationId);
     List<RoutineExercise> children = RoutineExerciseReconciler.children(routine.getId(), dense);
     routineExerciseRepository.saveAll(children);
     return routineMapper.toDetail(routine, children);
@@ -108,7 +109,7 @@ class RoutineService {
     DraftRoutineRequest effective = request == null ? EMPTY_DRAFT_REQUEST : request;
     UUID routineId = effective.id() == null ? UuidV7.generate() : effective.id();
     CreateRoutineRequest composed = RoutineDraftFactory.compose(session, effective, routineId);
-    return preview ? previewCreate(userId, composed) : create(userId, composed);
+    return preview ? previewCreate(userId, composed) : create(userId, composed, null);
   }
 
   /** The create path's checks, seeding and dense order, mapped from rows that are never saved. */
@@ -130,7 +131,8 @@ class RoutineService {
    *
    * <p>Everything past the version check — the exercise rules, the forced version increment, the
    * {@code updated_at} touch — is {@link RoutineReplaceWriter#replace}'s, whose own javadoc carries
-   * the reasoning this method used to.
+   * the reasoning this method used to. {@code mutationId} is the sync push's own id for the write;
+   * REST passes {@code null}.
    */
   // noRollbackFor: requireVersion/requireIdentified/requireDistinctIds/requireVisible all throw
   // before any write, same argument as WorkoutSessionService#replace — RoutineSyncHandler needs
@@ -145,10 +147,10 @@ class RoutineService {
         PerSetTargetsUnsupportedException.class
       })
   public RoutineDetailResponse replace(
-      UUID userId, UUID routineId, int ifMatch, ReplaceRoutineRequest request) {
+      UUID userId, UUID routineId, int ifMatch, ReplaceRoutineRequest request, UUID mutationId) {
     Routine routine = require(userId, routineId);
     RoutineFieldWriter.requireVersion(routine, ifMatch);
-    return routineReplaceWriter.replace(userId, routineId, routine, request);
+    return routineReplaceWriter.replace(userId, routineId, routine, request, mutationId);
   }
 
   /**
@@ -171,7 +173,7 @@ class RoutineService {
     RoutineFieldWriter.apply(routine, request, placeLinkResolver);
     Routine flushed = routineRepository.saveAndFlush(routine);
     if (request.clientUpdatedAt() != null) {
-      routineRepository.recordClientStampVersion(flushed, versionBefore);
+      routineRepository.recordClientStamp(flushed, versionBefore, null);
     }
     return routineMapper.toDetail(
         flushed,

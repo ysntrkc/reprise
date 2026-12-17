@@ -71,7 +71,8 @@ class SymptomSyncRoundTripIT extends AbstractIntegrationTest {
             issue,
             base,
             renameStamp,
-            mapper.valueToTree(issueBody("Knee recovery")));
+            mapper.valueToTree(issueBody("Knee recovery")),
+            null);
     assertThat(push(userA, update).applied()).containsExactly(issue);
 
     // When
@@ -384,7 +385,8 @@ class SymptomSyncRoundTripIT extends AbstractIntegrationTest {
         id,
         baseVersion,
         CLIENT_TIME,
-        payload == null ? null : mapper.valueToTree(payload));
+        payload == null ? null : mapper.valueToTree(payload),
+        null);
   }
 
   private static Map<String, Object> issueBody(String title) {

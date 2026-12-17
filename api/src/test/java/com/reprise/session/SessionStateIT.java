@@ -64,7 +64,7 @@ class SessionStateIT extends AbstractIntegrationTest {
     // given
     UUID owner = insertUser(uniqueEmail("session-state-complete"));
     UUID sessionId = UuidV7.generate();
-    workoutSessionService.create(owner, minimal(sessionId));
+    workoutSessionService.create(owner, minimal(sessionId), null);
     int held = version(sessionId);
     // a reference point from the database's own clock, not Instant.now() — AmbientClockGuardTest
     // forbids reading the system clock from test code exactly as it does from production code
@@ -91,7 +91,7 @@ class SessionStateIT extends AbstractIntegrationTest {
     // given
     UUID owner = insertUser(uniqueEmail("session-state-complete-twice"));
     UUID sessionId = UuidV7.generate();
-    workoutSessionService.create(owner, minimal(sessionId));
+    workoutSessionService.create(owner, minimal(sessionId), null);
     workoutSessionService.complete(
         owner, sessionId, version(sessionId), new CompleteSessionRequest(null));
 
@@ -111,7 +111,7 @@ class SessionStateIT extends AbstractIntegrationTest {
     // given: BR-07 — a version the row has never reached is refused exactly like a stale one
     UUID owner = insertUser(uniqueEmail("session-state-complete-conflict"));
     UUID sessionId = UuidV7.generate();
-    workoutSessionService.create(owner, minimal(sessionId));
+    workoutSessionService.create(owner, minimal(sessionId), null);
 
     // when
     Throwable thrown =
@@ -149,7 +149,8 @@ class SessionStateIT extends AbstractIntegrationTest {
             null,
             null,
             null,
-            List.of(exercise(exerciseId, "Row", (short) 0, List.of(set(setId, (short) 0))))));
+            List.of(exercise(exerciseId, "Row", (short) 0, List.of(set(setId, (short) 0))))),
+        null);
 
     // when
     WorkoutSessionResponse response =
@@ -168,7 +169,7 @@ class SessionStateIT extends AbstractIntegrationTest {
     // given
     UUID owner = insertUser(uniqueEmail("session-state-reopen"));
     UUID sessionId = UuidV7.generate();
-    workoutSessionService.create(owner, minimal(sessionId));
+    workoutSessionService.create(owner, minimal(sessionId), null);
     workoutSessionService.complete(
         owner, sessionId, version(sessionId), new CompleteSessionRequest(null));
     int held = version(sessionId);
@@ -192,7 +193,7 @@ class SessionStateIT extends AbstractIntegrationTest {
     // given: never completed, so there is nothing to reopen
     UUID owner = insertUser(uniqueEmail("session-state-reopen-draft"));
     UUID sessionId = UuidV7.generate();
-    workoutSessionService.create(owner, minimal(sessionId));
+    workoutSessionService.create(owner, minimal(sessionId), null);
 
     // when
     Throwable thrown =
@@ -208,7 +209,7 @@ class SessionStateIT extends AbstractIntegrationTest {
     // for why this is done through JDBC rather than through the clock
     UUID owner = insertUser(uniqueEmail("session-state-reopen-late"));
     UUID sessionId = UuidV7.generate();
-    workoutSessionService.create(owner, minimal(sessionId));
+    workoutSessionService.create(owner, minimal(sessionId), null);
     workoutSessionService.complete(
         owner, sessionId, version(sessionId), new CompleteSessionRequest(null));
     jdbc.update(

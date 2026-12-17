@@ -109,7 +109,7 @@ class RoutineController {
       @AuthenticationPrincipal CurrentUser currentUser,
       @Valid @RequestBody CreateRoutineRequest request) {
     RoutineDetailResponse created =
-        routineService.create(CurrentUser.require(currentUser).userId(), request);
+        routineService.create(CurrentUser.require(currentUser).userId(), request, null);
     return ResponseEntity.created(URI.create("/api/v1/routines/" + created.id())).body(created);
   }
 
@@ -120,7 +120,7 @@ class RoutineController {
       @RequestHeader(value = HttpHeaders.IF_MATCH, required = false) Integer ifMatch,
       @Valid @RequestBody ReplaceRoutineRequest request) {
     return routineService.replace(
-        CurrentUser.require(currentUser).userId(), id, requireIfMatch(ifMatch), request);
+        CurrentUser.require(currentUser).userId(), id, requireIfMatch(ifMatch), request, null);
   }
 
   @PatchMapping("/{id}")

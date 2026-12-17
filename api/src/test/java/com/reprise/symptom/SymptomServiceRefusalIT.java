@@ -38,7 +38,7 @@ class SymptomServiceRefusalIT extends AbstractIntegrationTest {
     // Given
     UUID caller = fixture.user().id();
     UUID entryId = UuidV7.generate();
-    SymptomEntry created = service.createEntry(caller, defaultEntry(entryId), CLIENT_AT);
+    SymptomEntry created = service.createEntry(caller, defaultEntry(entryId), CLIENT_AT, null);
     jdbc.update("UPDATE symptom_entries SET deleted_at = ? WHERE id = ?", DELETED_AT, entryId);
     entityManager.clear();
     int version = created.getVersion();
@@ -52,10 +52,11 @@ class SymptomServiceRefusalIT extends AbstractIntegrationTest {
                 entryId,
                 version,
                 entry(entryId, "SHOULDER_RIGHT", (short) 5, "Mutated description"),
-                CLIENT_AT));
+                CLIENT_AT,
+                null));
 
     // When/Then: delete is refused with DELETED reason and server version
-    assertDeleted(version, () -> service.deleteEntry(caller, entryId, version, CLIENT_AT));
+    assertDeleted(version, () -> service.deleteEntry(caller, entryId, version, CLIENT_AT, null));
 
     // Then: nothing was written to the database
     assertThat(
@@ -87,7 +88,8 @@ class SymptomServiceRefusalIT extends AbstractIntegrationTest {
     // Given
     UUID caller = fixture.user().id();
     UUID issueId = UuidV7.generate();
-    SymptomIssue created = service.createIssue(caller, issue(issueId, "Original title"), CLIENT_AT);
+    SymptomIssue created =
+        service.createIssue(caller, issue(issueId, "Original title"), CLIENT_AT, null);
     jdbc.update("UPDATE symptom_issues SET deleted_at = ? WHERE id = ?", DELETED_AT, issueId);
     entityManager.clear();
     int version = created.getVersion();
@@ -97,10 +99,10 @@ class SymptomServiceRefusalIT extends AbstractIntegrationTest {
         version,
         () ->
             service.updateIssue(
-                caller, issueId, version, issue(issueId, "Mutated title"), CLIENT_AT));
+                caller, issueId, version, issue(issueId, "Mutated title"), CLIENT_AT, null));
 
     // When/Then: delete is refused with DELETED reason and server version
-    assertDeleted(version, () -> service.deleteIssue(caller, issueId, version, CLIENT_AT));
+    assertDeleted(version, () -> service.deleteIssue(caller, issueId, version, CLIENT_AT, null));
 
     // Then: nothing was written to the database
     assertThat(
@@ -124,7 +126,7 @@ class SymptomServiceRefusalIT extends AbstractIntegrationTest {
     // Given
     UUID caller = fixture.user().id();
     UUID entryId = UuidV7.generate();
-    SymptomEntry created = service.createEntry(caller, defaultEntry(entryId), CLIENT_AT);
+    SymptomEntry created = service.createEntry(caller, defaultEntry(entryId), CLIENT_AT, null);
     int currentVersion = created.getVersion();
     int staleVersion = currentVersion + 1;
 
@@ -137,11 +139,12 @@ class SymptomServiceRefusalIT extends AbstractIntegrationTest {
                 entryId,
                 staleVersion,
                 entry(entryId, "SHOULDER_RIGHT", (short) 5, "Mutated description"),
-                CLIENT_AT));
+                CLIENT_AT,
+                null));
 
     // When/Then: delete with stale version throws VersionConflictException
     assertVersionConflict(
-        currentVersion, () -> service.deleteEntry(caller, entryId, staleVersion, CLIENT_AT));
+        currentVersion, () -> service.deleteEntry(caller, entryId, staleVersion, CLIENT_AT, null));
 
     // Then: row remains active and unchanged in the database
     assertThat(
@@ -174,7 +177,8 @@ class SymptomServiceRefusalIT extends AbstractIntegrationTest {
     // Given
     UUID caller = fixture.user().id();
     UUID issueId = UuidV7.generate();
-    SymptomIssue created = service.createIssue(caller, issue(issueId, "Original title"), CLIENT_AT);
+    SymptomIssue created =
+        service.createIssue(caller, issue(issueId, "Original title"), CLIENT_AT, null);
     int currentVersion = created.getVersion();
     int staleVersion = currentVersion + 1;
 
@@ -183,11 +187,11 @@ class SymptomServiceRefusalIT extends AbstractIntegrationTest {
         currentVersion,
         () ->
             service.updateIssue(
-                caller, issueId, staleVersion, issue(issueId, "Mutated title"), CLIENT_AT));
+                caller, issueId, staleVersion, issue(issueId, "Mutated title"), CLIENT_AT, null));
 
     // When/Then: delete with stale version throws VersionConflictException
     assertVersionConflict(
-        currentVersion, () -> service.deleteIssue(caller, issueId, staleVersion, CLIENT_AT));
+        currentVersion, () -> service.deleteIssue(caller, issueId, staleVersion, CLIENT_AT, null));
 
     // Then: row remains active and unchanged in the database
     assertThat(

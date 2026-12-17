@@ -4,7 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -27,6 +29,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 import com.reprise.AbstractIntegrationTest;
@@ -34,6 +37,7 @@ import com.reprise.common.util.UuidV7;
 import com.reprise.fixture.AccessTokens;
 import com.reprise.security.CurrentUser;
 import com.reprise.security.JwtService;
+import com.reprise.security.crypto.EncryptedStringConverter;
 import com.reprise.user.Role;
 
 import tools.jackson.databind.JsonNode;
@@ -53,6 +57,7 @@ class SymptomRestIT extends AbstractIntegrationTest {
   @Autowired private ObjectMapper json;
   @Autowired private SymptomService service;
   @Autowired private JwtService jwtService;
+  @Autowired private EncryptedStringConverter converter;
 
   private UUID userA;
   private UUID userB;
@@ -475,6 +480,268 @@ class SymptomRestIT extends AbstractIntegrationTest {
         .isEqualTo(userA);
   }
 
+  @Test
+  void should_mergeAPartialPatchAndKeepBothTextColumnsEncrypted_when_theOwnerEdits()
+      throws Exception {
+    // Given
+    UUID id = entry(userA, "2020-03-01", "old note", null);
+    int version = version(id);
+
+    // When/Then: only the named fields change.
+    mvc.perform(
+            patch(ENTRIES + "/{id}", id)
+                .with(as(userA))
+                .header("If-Match", version)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    "{\"description\":\"ache on stairs\",\"customExerciseName\":\"step-down\"}"))
+        .andExpect(status().isOk())
+        .andExpect(header().string("Cache-Control", "no-store"))
+        .andExpect(jsonPath("$.occurredOn").value("2020-03-01"))
+        .andExpect(jsonPath("$.bodyRegion").value("KNEE_LEFT"))
+        .andExpect(jsonPath("$.severity").value(4))
+        .andExpect(jsonPath("$.description").value("ache on stairs"))
+        .andExpect(jsonPath("$.customExerciseName").value("step-down"))
+        .andExpect(jsonPath("$.version").value(version + 1));
+    var stored =
+        jdbc.queryForMap(
+            "SELECT description_encrypted, custom_exercise_name_encrypted FROM symptom_entries WHERE id = ?",
+            id);
+    assertThat(converter.convertToEntityAttribute((byte[]) stored.get("description_encrypted")))
+        .isEqualTo("ache on stairs");
+    assertThat(
+            converter.convertToEntityAttribute(
+                (byte[]) stored.get("custom_exercise_name_encrypted")))
+        .isEqualTo("step-down");
+  }
+
+  @Test
+  void should_return404WithoutChangingTheRow_when_anotherUserPatchesIt() throws Exception {
+    // Given: B has A's id and even its current version.
+    UUID id = entry(userA, "2020-03-01", "private", null);
+    String before = storedEntry(id);
+
+    // When/Then
+    mvc.perform(entryPatch(id, "{\"severity\":1}").with(as(userB)).header("If-Match", version(id)))
+        .andExpect(status().isNotFound())
+        .andExpect(jsonPath("$.serverVersion").doesNotExist())
+        .andExpect(content().string(not(containsString("private"))));
+    assertThat(storedEntry(id)).isEqualTo(before);
+  }
+
+  @Test
+  void should_validateTheMergedState_when_thePatchAddsAnExerciseToACustomName() throws Exception {
+    // Given
+    UUID id = entry(userA, "2020-03-01", "old note", null);
+    mvc.perform(
+            entryPatch(id, "{\"customExerciseName\":\"step-down\"}")
+                .with(as(userA))
+                .header("If-Match", version(id)))
+        .andExpect(status().isOk());
+
+    // When/Then: the conflict is with a field that was omitted from the patch.
+    mvc.perform(
+            entryPatch(id, "{\"relatedExerciseId\":\"%s\"}".formatted(UuidV7.generate()))
+                .with(as(userA))
+                .header("If-Match", version(id)))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.errors[0].field").value("customExerciseName"));
+  }
+
+  @Test
+  void should_rejectAFieldNamedTwice_when_aPatchSetsItAndClearsIt() throws Exception {
+    // Given
+    UUID id = entry(userA, "2020-03-01", "old note", null);
+
+    // When/Then
+    mvc.perform(
+            entryPatch(id, "{\"description\":\"new note\",\"clearFields\":[\"description\"]}")
+                .with(as(userA))
+                .header("If-Match", version(id)))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.errors[0].field").value("description"));
+  }
+
+  @Test
+  void should_return422WithoutChangingEntry_when_thePatchLinksAnotherUsersIssue() throws Exception {
+    // Given
+    UUID id = entry(userA, "2020-03-01", "old note", null);
+    UUID theirIssue = issue(userB, "B private issue", "2020-03-01", null);
+    String before = storedEntry(id);
+
+    // When/Then
+    mvc.perform(
+            entryPatch(id, "{\"issueId\":\"%s\"}".formatted(theirIssue))
+                .with(as(userA))
+                .header("If-Match", version(id)))
+        .andExpect(status().isUnprocessableEntity())
+        .andExpect(jsonPath("$.code").value("BUSINESS_RULE_VIOLATION"))
+        .andExpect(content().string(not(containsString("B private issue"))));
+    assertThat(storedEntry(id)).isEqualTo(before);
+  }
+
+  @Test
+  void should_clearAnOptionalField_when_namedInClearFields() throws Exception {
+    // Given
+    UUID id = entry(userA, "2020-03-01", "old note", null);
+
+    // When/Then
+    mvc.perform(
+            entryPatch(id, "{\"clearFields\":[\"description\"]}")
+                .with(as(userA))
+                .header("If-Match", version(id)))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.description").doesNotExist());
+    assertThat(
+            jdbc.queryForObject(
+                "SELECT description_encrypted FROM symptom_entries WHERE id = ?", byte[].class, id))
+        .isNull();
+  }
+
+  @Test
+  void should_publishATombstoneInTheChangeFeed_when_theOwnerDeletes() throws Exception {
+    // Given: the entry is already in a client's mirror.
+    UUID id = entry(userA, "2020-03-01", "old note", null);
+    var feed = get("/api/v1/sync/pull").param("types", "SYMPTOM_ENTRY").with(as(userA));
+    String initial =
+        mvc.perform(feed)
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.changes[0].id").value(id.toString()))
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+    String cursor = json.readTree(initial).get("nextCursor").asText();
+
+    // When
+    mvc.perform(delete(ENTRIES + "/{id}", id).with(as(userA)).header("If-Match", version(id)))
+        .andExpect(status().isNoContent());
+
+    // Then: the next incremental pull gets a tombstone, not the old private fields.
+    mvc.perform(feed.param("cursor", cursor))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.changes").isEmpty())
+        .andExpect(jsonPath("$.deletions[0].entityType").value("SYMPTOM_ENTRY"))
+        .andExpect(jsonPath("$.deletions[0].entityId").value(id.toString()))
+        .andExpect(jsonPath("$.deletions[0].deletedAt").exists())
+        .andExpect(content().string(not(containsString("old note"))));
+    mvc.perform(get(ENTRIES + "/{id}", id).with(as(userA))).andExpect(status().isNotFound());
+  }
+
+  @Test
+  void should_return404WithoutChangingTheRow_when_anotherUserDeletesIt() throws Exception {
+    // Given
+    UUID id = entry(userA, "2020-03-01", "private", null);
+    String before = storedEntry(id);
+
+    // When/Then
+    mvc.perform(delete(ENTRIES + "/{id}", id).with(as(userB)).header("If-Match", version(id)))
+        .andExpect(status().isNotFound())
+        .andExpect(jsonPath("$.serverVersion").doesNotExist());
+    assertThat(storedEntry(id)).isEqualTo(before);
+  }
+
+  @Test
+  void should_returnTheCurrentVersionWithoutWriting_when_aSymptomWriteIsStale() throws Exception {
+    // Given
+    UUID id = entry(userA, "2020-03-01", "old note", null);
+    int previous = version(id);
+    mvc.perform(entryPatch(id, "{\"severity\":2}").with(as(userA)).header("If-Match", previous))
+        .andExpect(status().isOk());
+    String before = storedEntry(id);
+
+    // When/Then: neither a stale edit nor a stale delete can overwrite the newer row.
+    for (var request : List.of(entryPatch(id, "{\"severity\":3}"), delete(ENTRIES + "/{id}", id))) {
+      mvc.perform(request.with(as(userA)).header("If-Match", previous))
+          .andExpect(status().isConflict())
+          .andExpect(jsonPath("$.code").value("VERSION_CONFLICT"))
+          .andExpect(jsonPath("$.serverVersion").value(previous + 1))
+          .andExpect(jsonPath("$.description").doesNotExist());
+    }
+    assertThat(storedEntry(id)).isEqualTo(before);
+  }
+
+  @Test
+  void should_return400WithoutWriting_when_thePatchNamesNoField() throws Exception {
+    // Given
+    UUID id = entry(userA, "2020-03-01", "unchanged", null);
+    String before = storedEntry(id);
+
+    // When/Then: an empty patch would bump the version and re-sync every device for nothing.
+    for (String body : List.of("{}", "{\"clearFields\":[]}")) {
+      mvc.perform(entryPatch(id, body).with(as(userA)).header("If-Match", version(id)))
+          .andExpect(status().isBadRequest());
+    }
+    assertThat(storedEntry(id)).isEqualTo(before);
+  }
+
+  @Test
+  void should_return404WithoutChangingTheRow_when_theEntryIsAlreadyDeleted() throws Exception {
+    // Given
+    UUID id = entry(userA, "2020-03-01", "gone", null);
+    mvc.perform(delete(ENTRIES + "/{id}", id).with(as(userA)).header("If-Match", version(id)))
+        .andExpect(status().isNoContent());
+    String before = storedEntry(id);
+
+    // When/Then
+    mvc.perform(entryPatch(id, "{\"severity\":2}").with(as(userA)).header("If-Match", version(id)))
+        .andExpect(status().isNotFound())
+        .andExpect(jsonPath("$.serverVersion").doesNotExist());
+    mvc.perform(delete(ENTRIES + "/{id}", id).with(as(userA)).header("If-Match", version(id)))
+        .andExpect(status().isNotFound())
+        .andExpect(jsonPath("$.serverVersion").doesNotExist());
+    assertThat(storedEntry(id)).isEqualTo(before);
+  }
+
+  @Test
+  void should_clearADevicesMutationId_when_theOwnerPatchesOrDeletesOverRest() throws Exception {
+    // Given: two entries a device last wrote with an id whose answer it never received.
+    UUID patched = entry(userA, "2020-03-01", "patched", null);
+    UUID deleted = entry(userA, "2020-03-02", "deleted", null);
+    jdbc.update(
+        "UPDATE symptom_entries SET client_mutation_id = ? WHERE id IN (?, ?)",
+        UuidV7.generate(),
+        patched,
+        deleted);
+
+    // When: an MCP or REST client edits one and deletes the other.
+    mvc.perform(
+            entryPatch(patched, "{\"severity\":2}")
+                .with(as(userA))
+                .header("If-Match", version(patched)))
+        .andExpect(status().isOk());
+    mvc.perform(
+            delete(ENTRIES + "/{id}", deleted).with(as(userA)).header("If-Match", version(deleted)))
+        .andExpect(status().isNoContent());
+
+    // Then: each stamp names the REST write and carries no id, so the device cannot take that
+    // write for its own lost push and drop it.
+    for (UUID id : List.of(patched, deleted)) {
+      assertThat(
+              jdbc.queryForMap(
+                  "SELECT version, client_stamp_version, client_mutation_id"
+                      + " FROM symptom_entries WHERE id = ?",
+                  id))
+          .containsEntry("client_stamp_version", version(id))
+          .containsEntry("client_mutation_id", null);
+    }
+  }
+
+  private String storedEntry(UUID id) {
+    return jdbc.queryForObject(
+        "SELECT to_jsonb(symptom_entries)::text FROM symptom_entries WHERE id = ?",
+        String.class,
+        id);
+  }
+
+  private int version(UUID id) {
+    return jdbc.queryForObject(
+        "SELECT version FROM symptom_entries WHERE id = ?", Integer.class, id);
+  }
+
+  private static MockHttpServletRequestBuilder entryPatch(UUID id, String body) {
+    return patch(ENTRIES + "/{id}", id).contentType(MediaType.APPLICATION_JSON).content(body);
+  }
+
   private static String body(UUID id, String description, UUID issueId) {
     return ("{\"id\":\"%s\",\"occurredOn\":\"2020-03-01\",\"bodyRegion\":\"KNEE_LEFT\","
             + "\"severity\":4,\"description\":\"%s\"%s}")
@@ -499,7 +766,8 @@ class SymptomRestIT extends AbstractIntegrationTest {
             null,
             null,
             null),
-        CLIENT_AT);
+        CLIENT_AT,
+        null);
     return id;
   }
 
@@ -517,7 +785,8 @@ class SymptomRestIT extends AbstractIntegrationTest {
             null,
             null,
             null),
-        CLIENT_AT);
+        CLIENT_AT,
+        null);
     return id;
   }
 

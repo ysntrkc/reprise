@@ -18,7 +18,7 @@ describe('Icon', () => {
 
   it('should_offerDesignSystemAndSessionIcons', () => {
     expect([...ICON_NAMES].sort()).toEqual(
-      ['check', 'exercises', 'history', 'info', 'offline', 'plates', 'settings', 'stats', 'swap', 'timer', 'train'],
+      ['balance', 'check', 'chevron', 'exercises', 'history', 'info', 'offline', 'plates', 'settings', 'stats', 'swap', 'timer', 'train', 'warn'],
     )
   })
 })

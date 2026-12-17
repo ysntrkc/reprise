@@ -21,10 +21,10 @@ import java.util.regex.Pattern;
 import com.reprise.export.ExportColumn;
 
 /**
- * Rewrites one record of a Strong or Hevy export into our own cells, before {@link RowCells} reads
- * them. Everything about those two apps -- their column names, their date spellings, a unit they do
- * not state, a zero that means "not recorded" -- stays in this class, so the rest of the import
- * only ever sees the columns, kilograms and instants it already understands.
+ * Rewrites records of known dialects into our own cells, before {@link RowCells} reads them. Their
+ * column names, date spellings, units, and absent-value conventions are translated here or in the
+ * spreadsheet dialect, so the rest of the import only ever sees the columns, kilograms and instants
+ * it already understands.
  *
  * <p>The raw cells are keyed by the file's own header, normalised as {@link ProfileDetector}
  * normalises it. A value that cannot be read is passed through as it was written, so {@link
@@ -86,6 +86,7 @@ final class ForeignDialect {
     return switch (dialect) {
       case STRONG -> STRONG_COLUMNS;
       case HEVY -> HEVY_COLUMNS;
+      case FITNESS_SHEET -> FitnessSheetDialect.COLUMNS;
       case GENERIC -> Set.of();
     };
   }
@@ -102,6 +103,7 @@ final class ForeignDialect {
     return switch (dialect) {
       case STRONG -> strong(raw, ctx);
       case HEVY -> hevy(raw, ctx.zone());
+      case FITNESS_SHEET -> FitnessSheetDialect.rewrite(raw);
       case GENERIC -> raw;
     };
   }

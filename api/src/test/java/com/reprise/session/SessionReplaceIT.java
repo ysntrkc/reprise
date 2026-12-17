@@ -129,7 +129,8 @@ class SessionReplaceIT extends AbstractIntegrationTest {
                     null,
                     "Lunges",
                     (short) 1,
-                    List.of(set(droppedSet, (short) 0, null))))));
+                    List.of(set(droppedSet, (short) 0, null))))),
+        null);
 
     // when: replacement one — kept is updated (its set too), a new exercise (with a new set) is
     // inserted, and dropped is left out of the payload entirely
@@ -154,7 +155,8 @@ class SessionReplaceIT extends AbstractIntegrationTest {
                     kept, null, "Front Squat", (short) 0, List.of(set(keptSet, (short) 0, "10"))),
                 exercise(
                     inserted, null, "Row", (short) 1, List.of(set(insertedSet, (short) 0, null)))),
-            null));
+            null),
+        null);
     entityManager.clear();
 
     // then: kept is updated in place, its set updated with it
@@ -217,7 +219,8 @@ class SessionReplaceIT extends AbstractIntegrationTest {
                     "Lunges Reprised",
                     (short) 2,
                     List.of(set(droppedSet, (short) 0, null)))),
-            null));
+            null),
+        null);
     entityManager.clear();
 
     // then: one row under each id — not two — and neither carries a tombstone any more
@@ -264,7 +267,8 @@ class SessionReplaceIT extends AbstractIntegrationTest {
             null,
             null,
             null,
-            List.of(exercise(original, null, "Sled Push", (short) 0, List.of()))));
+            List.of(exercise(original, null, "Sled Push", (short) 0, List.of()))),
+        null);
 
     // when
     Throwable thrown =
@@ -286,7 +290,8 @@ class SessionReplaceIT extends AbstractIntegrationTest {
                         null,
                         null,
                         List.of(exercise(UuidV7.generate(), theirs, null, (short) 0, List.of())),
-                        null)));
+                        null),
+                    null));
     entityManager.clear();
 
     // then: the stranger's id never reached the table
@@ -310,7 +315,7 @@ class SessionReplaceIT extends AbstractIntegrationTest {
     // given: a session already written once, so its version has moved past what the client holds
     UUID owner = insertUser(uniqueEmail("session-replace-stale"));
     UUID sessionId = UuidV7.generate();
-    workoutSessionService.create(owner, minimal(sessionId));
+    workoutSessionService.create(owner, minimal(sessionId), null);
     workoutSessionService.replace(
         owner,
         sessionId,
@@ -326,7 +331,8 @@ class SessionReplaceIT extends AbstractIntegrationTest {
             null,
             null,
             List.of(),
-            null));
+            null),
+        null);
     int current = version(sessionId);
 
     // when / then: the version on the wire is the one the client must re-read — read here from the
@@ -350,7 +356,8 @@ class SessionReplaceIT extends AbstractIntegrationTest {
                             null,
                             null,
                             List.of(),
-                            null))))
+                            null),
+                        null)))
         .extracting(VersionConflictException::serverVersion)
         .isEqualTo(current);
   }
@@ -385,7 +392,8 @@ class SessionReplaceIT extends AbstractIntegrationTest {
             null,
             null,
             null,
-            List.of()));
+            List.of()),
+        null);
     int held = version(sessionId);
 
     // when: only the exercise list differs
@@ -405,7 +413,8 @@ class SessionReplaceIT extends AbstractIntegrationTest {
                 null,
                 null,
                 List.of(exercise(UuidV7.generate(), null, "Sled Push", (short) 0, List.of())),
-                null));
+                null),
+            null);
 
     // then
     assertThat(version(sessionId)).isEqualTo(held + 1);
@@ -429,7 +438,8 @@ class SessionReplaceIT extends AbstractIntegrationTest {
                         null,
                         null,
                         List.of(),
-                        null)))
+                        null),
+                    null))
         .isInstanceOf(VersionConflictException.class);
   }
 
@@ -446,7 +456,7 @@ class SessionReplaceIT extends AbstractIntegrationTest {
     UUID owner = insertUser(uniqueEmail("session-replace-dirty"));
     UUID placeId = insertPlace(owner, "Outdoor");
     UUID sessionId = UuidV7.generate();
-    workoutSessionService.create(owner, minimal(sessionId));
+    workoutSessionService.create(owner, minimal(sessionId), null);
     int held = version(sessionId);
 
     // when: the place changes, so Hibernate has a dirty field of its own to write
@@ -466,7 +476,8 @@ class SessionReplaceIT extends AbstractIntegrationTest {
                 null,
                 null,
                 List.of(),
-                null));
+                null),
+            null);
 
     // then
     assertThat(version(sessionId)).isEqualTo(held + 2);
@@ -486,7 +497,7 @@ class SessionReplaceIT extends AbstractIntegrationTest {
     // given: completed, then backdated 72 hours — well past BR-03's 48-hour window
     UUID owner = insertUser(uniqueEmail("session-replace-put-refused"));
     UUID sessionId = UuidV7.generate();
-    workoutSessionService.create(owner, minimal(sessionId));
+    workoutSessionService.create(owner, minimal(sessionId), null);
     workoutSessionService.complete(
         owner, sessionId, version(sessionId), new CompleteSessionRequest(null));
     jdbc.update(
@@ -500,7 +511,7 @@ class SessionReplaceIT extends AbstractIntegrationTest {
         catchThrowable(
             () ->
                 workoutSessionService.replace(
-                    owner, sessionId, held, statusless(LocalDate.parse("2026-08-15"))));
+                    owner, sessionId, held, statusless(LocalDate.parse("2026-08-15")), null));
 
     // then: BR-03's refusal, and neither the version nor the status moved
     assertThat(thrown).isInstanceOf(ReopenWindowClosedException.class);
@@ -516,7 +527,7 @@ class SessionReplaceIT extends AbstractIntegrationTest {
     // given: completed, then backdated 47 hours — inside the window
     UUID owner = insertUser(uniqueEmail("session-replace-put-inside"));
     UUID sessionId = UuidV7.generate();
-    workoutSessionService.create(owner, minimal(sessionId));
+    workoutSessionService.create(owner, minimal(sessionId), null);
     workoutSessionService.complete(
         owner, sessionId, version(sessionId), new CompleteSessionRequest(null));
     jdbc.update(
@@ -527,7 +538,7 @@ class SessionReplaceIT extends AbstractIntegrationTest {
     // when
     WorkoutSessionResponse response =
         workoutSessionService.replace(
-            owner, sessionId, version(sessionId), statusless(LocalDate.parse("2026-08-15")));
+            owner, sessionId, version(sessionId), statusless(LocalDate.parse("2026-08-15")), null);
 
     // then: a full replace still means every field, including the defaulted status
     assertThat(response.status()).isEqualTo(SessionStatus.DRAFT);
@@ -564,7 +575,8 @@ class SessionReplaceIT extends AbstractIntegrationTest {
             null,
             null,
             null,
-            List.of(exercise(UuidV7.generate(), null, "Row", (short) 0, List.of()))));
+            List.of(exercise(UuidV7.generate(), null, "Row", (short) 0, List.of()))),
+        null);
 
     // when: replaced with two adjacent entries sharing a superset key, the first bodyweight
     UUID firstId = UuidV7.generate();
@@ -618,7 +630,8 @@ class SessionReplaceIT extends AbstractIntegrationTest {
                         null,
                         null,
                         List.of())),
-                null));
+                null),
+            null);
 
     // then: the stored columns carry both values
     Map<String, Object> firstRow =

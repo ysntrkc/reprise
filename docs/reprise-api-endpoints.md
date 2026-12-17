@@ -1836,9 +1836,8 @@ caller only, omitting null values and tombstones.
 ## Symptom Diary — `/api/v1/symptoms` and `/api/v1/symptom-issues`
 
 The PWA and the Android app create, edit, delete and read symptom entries and issues through
-`/api/v1/sync/push` and `/api/v1/sync/pull`. Four REST endpoints serve personal API tokens
-(`symptoms:read` and `symptoms:write`): `GET /symptoms`, `GET /symptoms/{id}`, `GET /symptom-issues`
-and `POST /symptoms`. There is no REST route to update or delete an entry, and no summary route.
+`/api/v1/sync/push` and `/api/v1/sync/pull`. The REST routes below also serve personal API tokens.
+There is no REST route to write an issue or read a symptom summary.
 
 | Method | Path | Description | Scope |
 |---|---|---|---|
@@ -1846,10 +1845,12 @@ and `POST /symptoms`. There is no REST route to update or delete an entry, and n
 | GET | `/symptoms/{id}` | Single entry | `symptoms:read` |
 | GET | `/symptom-issues` | List issues (`?cursor=&limit=`, newest `openedOn` first) | `symptoms:read` |
 | POST | `/symptoms` | Create entry | `symptoms:write` |
+| PATCH | `/symptoms/{id}` | Edit selected entry fields (`If-Match` required) | `symptoms:write` |
+| DELETE | `/symptoms/{id}` | Soft-delete entry (`If-Match` required) | `symptoms:write` |
 
 The `symptoms:*` scopes can be selected at personal API token creation in Settings (after a polite
 live-region warning that health records are being shared with the assistant holding the token). They
-reach only the four REST routes above; `/sync/**` and `GET /export/symptoms` remain `DENIED` to every
+reach only the REST routes above; `/sync/**` and `GET /export/symptoms` remain `DENIED` to every
 token, and symptom scopes are never grantable through OAuth (`GrantableScopes`). Token writes additionally
 require `app.features.mcp-write-tools: true` (`403 FEATURE_DISABLED` when off). Standard JWT authentication
 is also accepted.
@@ -1971,7 +1972,29 @@ Responses:
 - `409 DUPLICATE_RESOURCE` with detail `"The request conflicts with existing data"` if `id` already exists.
 - `422 BUSINESS_RULE_VIOLATION` with detail `"A referenced session, exercise or issue does not exist or is not visible to this account"` if a foreign or non-existent `issueId`, `relatedSessionId` or `relatedExerciseId` is referenced.
 
-In 12b’s sync payload, `description`, `customExerciseName` and issue `title` are encrypted before
+**PATCH /symptoms/{id}**
+
+`If-Match: <version>` is required. The body can include any of the editable fields from `POST` (not
+`id`). For example, `{"severity":2,"clearFields":["relatedExerciseId"]}` changes severity and clears
+the exercise link. Omitted and null values leave existing values alone, so a patch that sets no
+field and names nothing in `clearFields` changes nothing and returns `400`. Name `description`, `issueId`,
+`relatedSessionId`, `relatedExerciseId` or `customExerciseName` in `clearFields` to clear it; a field
+cannot be set and cleared together. The server merges the patch onto the current entry, then validates
+the result with the same rules as create, including the exercise id/custom name exclusivity rule.
+
+Returns `200` with the updated entry. Text fields remain encrypted at rest. Invalid fields or a
+missing/malformed `If-Match` return `400`; a reference that cannot be used returns the same generic
+`422` as create. An absent, deleted or other user's entry returns `404`. A stale `If-Match` returns
+`409 VERSION_CONFLICT` with `serverVersion`, not the entry. As for create, unauthenticated requests
+return `401`, and token writes can return `403 INSUFFICIENT_SCOPE` or `403 FEATURE_DISABLED`.
+
+**DELETE /symptoms/{id}**
+
+`If-Match: <version>` is required. Returns `204 No Content` and soft-deletes just the entry; its
+linked issue, session and exercise are unchanged. The tombstone appears under `deletions` in
+`GET /sync/pull`. The same `400` (header), `401`, `403`, `404` and `409` rules apply as for `PATCH`.
+
+In the sync payload, `description`, `customExerciseName` and issue `title` are encrypted before
 database storage and decrypted on pull. `tags` remains a database column with its default; it is not
 exposed in the REST DTOs.
 
@@ -2168,7 +2191,7 @@ sequenceDiagram
         API-->>Client: HTTP 200 (applied ids)
         Client->>Client: Remove applied mutations from outbox
     else Version mismatch
-        API-->>Client: HTTP 200 (conflicts: VERSION_MISMATCH, serverVersion, stampVersion, serverPayload)
+        API-->>Client: HTTP 200 (conflicts: VERSION_MISMATCH, serverVersion, stampVersion, stampMutationId, serverPayload)
         Client->>Client: Show retained local payload beside serverPayload
         Note over Client: User chooses the copy to keep
     end
@@ -2208,6 +2231,7 @@ routes above.
       "entityId": "018f5b10-…",
       "baseVersion": 3,
       "clientUpdatedAt": "2026-08-10T06:41:12Z",
+      "mutationId": "01994473-6000-7000-8000-000000000001",
       "payload": {
         "performedOn": "2026-08-10",
         "placeId": "018f4a7c-9b21-7c3e-a0d1-5e2f9c8b1a40",
@@ -2238,7 +2262,8 @@ routes above.
       "operation": "DELETE",
       "entityId": "018f4a7c-…",
       "baseVersion": 1,
-      "clientUpdatedAt": "2026-08-10T06:42:01Z"
+      "clientUpdatedAt": "2026-08-10T06:42:01Z",
+      "mutationId": "01994473-6000-7000-8000-000000000002"
     }
   ]
 }
@@ -2253,6 +2278,7 @@ routes above.
       "entityId": "018f4a7c-…",
       "reason": "VERSION_MISMATCH",
       "stampVersion": 4,
+      "stampMutationId": "01994473-6000-7000-8000-000000000003",
       "serverVersion": 4,
       "serverPayload": { }
     }
@@ -2266,6 +2292,11 @@ trusted the payload's own (usually absent) `id` would store the row under a fres
 reporting the client's id applied. `baseVersion: null` asserts the row is new, and an `UPSERT` that
 makes that assertion about a row which turns out to exist is refused rather than overwriting it. An
 `UPSERT` must carry a payload; a `DELETE` carries none and must carry a `baseVersion`.
+
+`mutationId` is a client-generated UUIDv7 for the queued write, distinct from `entityId` and
+`clientId`. An edit gets a new id; a retry of the same write keeps its id. The field remains
+optional for legacy clients. A stamped write stores the id with its stamp version, or clears the
+id if none was supplied (including a stamped REST `PUT`). Pull does not return these ids.
 
 Mutations are applied in the order the client sent them — a batch may legitimately create a row and
 then update it, and only the client knows which came first. Each one commits in its own transaction,
@@ -2298,7 +2329,7 @@ persistence in `places.equipment`.
 
 | `reason` | Raised when | Server copy |
 |---|---|---|
-| `VERSION_MISMATCH` | `baseVersion` is not the row's current version, or was null for a row that already exists | `serverVersion`, `serverPayload`, and `stampVersion` when known |
+| `VERSION_MISMATCH` | `baseVersion` is not the row's current version, or was null for a row that already exists | `serverVersion`, `serverPayload`, and `stampVersion` and `stampMutationId` when known |
 | `DELETED` | the target is tombstoned server-side — a push never resurrects a row silently | `serverVersion`, the tombstoned row's `serverPayload`, and `stampVersion` when known |
 | `REOPEN_WINDOW_CLOSED` | the replace would reopen a session outside BR-03's window — spec 2026-09-28 §3.1 | `serverVersion`, `serverPayload`, and `stampVersion` when known |
 | `NOT_FOUND` | the mutation names a row that never existed: a `DELETE`, or an `UPSERT` carrying a `baseVersion` | neither |
@@ -2471,13 +2502,15 @@ answer — a user with no rows has no newest change, and one who has deleted not
 `200` · `401`.
 
 **A push whose answer is lost.** The retry carries the old `baseVersion` and receives
-`VERSION_MISMATCH`. The client recognises its own earlier write when the server copy's
-`clientUpdatedAt` matches an instant it sent for that record and the top-level `stampVersion`
-equals `serverVersion`, which must be newer than the queued base. An unstamped PATCH, complete
-or reopen leaves the earlier stamp and its version in place, so a later change can leave
-`stampVersion` below `serverVersion` and require a user decision. When `stampVersion` is absent
-on an old server or row, the client falls back to requiring exactly one version past the queued
-base (0 for a create).
+`VERSION_MISMATCH`. The client recognises its own earlier write when `stampMutationId` matches an
+id it sent against this base and `stampVersion` equals `serverVersion`, which must be newer than
+the base. When `stampVersion` is absent, require exactly one version past the base (0 for create).
+An unstamped PATCH, complete or reopen leaves the stamp and its metadata in place, so a later
+change can leave `stampVersion` below `serverVersion` and require a user decision.
+
+If the server omits `stampMutationId` or returns null, `clientUpdatedAt` can identify a lost
+push only when all attempts against the queued base were legacy sends without ids. After any
+id-bearing attempt, a missing or different id is a conflict even at the same time and version.
 
 If the server holds the exact queued edit, the client drops that edit. If a newer local edit
 exists, the client rebases it to `serverVersion`. Other mismatches go to the user. A `DELETE`
@@ -2619,10 +2652,43 @@ confidence score for each unmatched exercise name (`ExerciseRepository`'s existi
 threshold 0.6 — no new matching code), and, for a foreign file, which columns were mapped and which
 were ignored.
 
+Rows group into sessions by session id first, then by start time. A row with neither groups by
+`(performed_on, place)`, never by the date alone, so two visits to different places on one day stay
+two sessions in every day-only import — `SUMMARY`, generic CSV and the Fitness spreadsheet alike.
+
+**Generic CSV column mapping.** For a foreign CSV that matches no known app dialect, `columns`
+contains `{ header, samples, mappedColumn }` in file order. `header` retains the file's exact
+spelling, including spaces, `samples` contains up to three nonblank cell values, and `mappedColumn`
+is the mapped column name or `null`. If no column maps to `performed_on`, no column maps to
+`exercise_name`, or none maps to `weight_kg`, `reps`, `set_duration_seconds` or `distance_km`, the
+preview returns `needsColumnMap: true`, `rowCount: 0` and `rows: []`.
+
+Automatic mapping gives each target to the first header that names it and reports later aliases
+as ignored. It can recognise non-id export columns outside `SUMMARY` (such as `rpm` or
+`rest_seconds`); those are not valid explicit targets, so a client must not echo every preview
+`mappedColumn` back as its `columnMap`.
+
+To override the aliases, re-upload the same file with an optional `columnMap` multipart part
+(`Content-Type: application/json`). Each key must be an exact `header` from the preview, and each
+value must be `"ignore"` or one of the `SUMMARY` column names: `performed_on`, `place`,
+`exercise_name`, `set_index`, `set_type`, `reps`, `weight_kg`, `per_side`, `rir`, `rpe`,
+`set_duration_seconds`, `distance_km`, `is_completed`, `session_note`.
+For example, for `Day,Lift,Kilos,Times`:
+
+```json
+{"Day":"performed_on","Lift":"exercise_name","Kilos":"weight_kg","Times":"reps"}
+```
+
+The map replaces the aliases: omitted headers and those mapped to `"ignore"` are not read. An
+unknown file header, an invalid target or two headers targeting the same column returns `400`
+Problem Details naming the offending headers. A valid map that still lacks a required column
+returns `needsColumnMap: true`. Strong, Hevy, Fitness Antrenman Takibi and Reprise exports ignore
+the part; they do not return `columns`. Confirm still accepts only the previewed rows and name
+decisions.
+
 **Strong and Hevy exports.** A foreign CSV whose header carries Strong's signature (`workout_name`,
 `exercise_name`, `set_order`) or Hevy's (`exercise_title`, `set_type`, `start_time`) is read as that
-app's export; any other foreign file keeps the generic name matching above. Two optional multipart
-parts say what such a file cannot:
+app's export. Two optional multipart parts say what such a file cannot:
 - `timeZone` — an IANA zone (`ZoneId.of`); the files hold wall-clock times with no zone, so a
   start becomes `performed_on` plus `started_at` in this zone. Defaults to `UTC`; an unknown zone is
   `400`, naming `timeZone`. The PWA sends the browser's own zone.
@@ -2638,6 +2704,25 @@ drop and failure sets; Hevy's `set_type` is `normal`/`warmup`/`dropset`/`failure
 `Rest Timer` rows are skipped. Sessions group by `started_at` where the file has one, so two workouts
 on one day stay two sessions. Confirm needs neither part: it takes the previewed rows, which are
 already kilograms and instants.
+
+**Fitness Antrenman Takibi spreadsheet.** Export it as UTF-8 CSV (with or without a BOM), not as
+ODS. The importer recognises `Tarih`, `Egzersiz` and `Tekrar / Süre` together. Dates use `M/D/YYYY`;
+rows group by date and `Yer`, preserving exercise order. For day-only imports without session IDs,
+different place names mean separate sessions even on the same day. On confirm a unique, exact
+match to one of the caller's undeleted place names is linked; missing or ambiguous names leave the
+session unlinked instead of creating a place.
+
+A `Set` number describes one set; `a-b` expands into sets `a` through `b`, and `-` describes one
+set without a stated number. `Tekrar / Süre` accepts reps with optional `her kol`, `her taraf`
+or `her bacak` qualifiers (saved as exercise notes), or times such as `5.5 dk`, `40 sn` and
+`2 dk 15 sn`. A range like `3-5 dk` uses the lower bound and adds a notice identifying the source
+line. `Ağırlık (kg)` accepts plain kilograms or `6+6` (6 kg per side); `Vücut ağırlığı` means no
+recorded load. `Bölge / Tür` marks `Kardiyo` as cardio and all other rows as strength. `Mesafe (km)`
+and `RPM` are read as written; a `-` in any measurement is empty. Notes in `Not` and rep qualifiers
+within an exercise block are joined with ` · `. `Gün` and `Efektif Ağırlık` appear as ignored
+columns. An invalid date, missing exercise name or malformed set number/range skips that source
+line and explains why in `problems`. A file that expands beyond the preview limit is refused with
+`400`; split it into smaller CSVs along session boundaries.
 
 **Status and completion resolution.** Imported sessions are written `COMPLETED` unless the file's
 `status` explicitly states `DRAFT`. If `completed_at` is absent on a completed session, it resolves
@@ -2886,7 +2971,7 @@ Validation rules (`400 VALIDATION_FAILED` / `InvalidRequestException`):
 - `name`: trimmed, 1–80 characters, non-blank.
 - `scopes`: non-empty set of valid scopes. Unknown scope names return `400`. Both symptom scopes
   (`symptoms:read` and `symptoms:write`) are creatable on a personal token and reach only
-  `GET/POST /api/v1/symptoms`, `GET /api/v1/symptoms/{id}` and `GET /api/v1/symptom-issues`; OAuth never grants them, and
+  `GET/POST /api/v1/symptoms`, `GET/PATCH/DELETE /api/v1/symptoms/{id}` and `GET /api/v1/symptom-issues`; OAuth never grants them, and
   `/sync/**` and `/export/symptoms` stay denied to every token.
 - `expiresInDays`: integer between 1 and 365 (defaults to 90 if omitted). Tokens must expire;
   perpetual tokens are not permitted.
@@ -2942,7 +3027,7 @@ Security rules. Any route unclassified or classified as `DENIED` returns `403 IN
 | Measurements | `measurements:write` | `POST /body-measurements`, `PUT /body-measurements/{id}`, `DELETE /body-measurements/{id}` |
 | Analytics | `analytics:read` | `GET /analytics/progression`, `GET /analytics/summary`, `GET /analytics/personal-records` |
 | Symptoms | `symptoms:read` | `GET /symptoms`, `GET /symptoms/{id}`, `GET /symptom-issues` |
-| Symptoms | `symptoms:write` | `POST /symptoms` |
+| Symptoms | `symptoms:write` | `POST /symptoms`, `PATCH /symptoms/{id}`, `DELETE /symptoms/{id}` |
 | Places | `places:read` | `GET /places` |
 | Any token | `AnyToken` | `GET /api-tokens/current` |
 | Denied | `DENIED` (`403`) | the rest of `/places/**`, `/sync/**`, `/users/**`, `/account/**`, the rest of `/api-tokens/**`, `/invites/**`, `/auth/**`, `/oauth/**`, `/notifications/**`, `/routine-shares/**`, `/routines/{id}/shares`, `GET /export/symptoms`, `GET /export/archive`, `/actuator/**`, `/error`, `/v3/api-docs/**`, `/swagger-ui/**` |

@@ -2,6 +2,7 @@ package com.reprise.importer;
 
 import java.util.List;
 
+import com.reprise.importer.dto.response.ImportColumnPreview;
 import com.reprise.importer.dto.response.ImportNotice;
 import com.reprise.importer.dto.response.ImportProblem;
 import com.reprise.session.dto.response.SessionExportRow;
@@ -12,23 +13,25 @@ import com.reprise.session.dto.response.SessionExportRow;
  *
  * <p>{@code rowLines} is aligned one-to-one with {@code rows}: the source line (CSV) or flattened
  * row position (JSON) each row was read from, in the same numbering {@link ImportProblem#line()}
- * uses. It differs from a row's index once a record has been skipped or spans several lines.
+ * uses. A spreadsheet range can produce several sets that all carry the same source line.
  *
- * <p>{@code notices} are what the reading itself has to say about the whole file, such as the unit
- * a Strong export was assumed to be in; they belong to no session, so they carry no date.
+ * <p>{@code notices} explain parser decisions, such as the unit assumed for a Strong export or the
+ * bound used for a duration range. File-wide notices carry no date.
  */
 record ParsedFile(
     DetectedProfile detected,
     List<SessionExportRow> rows,
     List<ImportProblem> problems,
     List<Integer> rowLines,
-    List<ImportNotice> notices) {
+    List<ImportNotice> notices,
+    List<ImportColumnPreview> columns) {
 
   ParsedFile {
     rows = List.copyOf(rows);
     problems = List.copyOf(problems);
     rowLines = List.copyOf(rowLines);
     notices = List.copyOf(notices);
+    columns = List.copyOf(columns);
     if (rowLines.size() != rows.size()) {
       throw new IllegalArgumentException(
           "rowLines must align one-to-one with rows: " + rowLines.size() + " vs " + rows.size());
@@ -40,6 +43,6 @@ record ParsedFile(
       List<SessionExportRow> rows,
       List<ImportProblem> problems,
       List<Integer> rowLines) {
-    this(detected, rows, problems, rowLines, List.of());
+    this(detected, rows, problems, rowLines, List.of(), List.of());
   }
 }

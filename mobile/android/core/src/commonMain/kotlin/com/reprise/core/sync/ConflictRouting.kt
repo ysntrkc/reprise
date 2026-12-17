@@ -28,6 +28,7 @@ data class PushConflict(
     val serverVersion: Int? = null,
     val serverPayload: JsonElement? = null,
     val stampVersion: Int? = null,
+    val stampMutationId: String? = null,
 )
 
 /**
@@ -64,10 +65,10 @@ data class OwnPush(
 
 /**
  * Whether a version mismatch is this device meeting its own earlier push (applied, answer lost),
- * and if so the server version that push produced. Port of `ownEarlierPush`: the server copy must
- * carry a `clientUpdatedAt` this entry already sent, compared as instants. The version must have
- * advanced past the base with no writes since the stamp. Without a stamp version, require exactly
- * one version past the base, counting a create from -1 to 0.
+ * and if so the server version that push produced. Port of `ownEarlierPush`: the server copy's
+ * mutation id must match a sent id. Only legacy-only sends can fall back to `clientUpdatedAt`.
+ * The version must have advanced past the base with no writes since the stamp. Without a stamp
+ * version, require exactly one version past the base, counting a create from -1 to 0.
  */
 fun ownEarlierPush(
     conflict: PushConflict,
@@ -78,6 +79,11 @@ fun ownEarlierPush(
     val base = queued.baseVersion ?: -1
     if (serverVersion <= base) return null
     if (serverVersion != (conflict.stampVersion ?: base + 1)) return null
+    conflict.stampMutationId?.let { id ->
+        if (id !in queued.sentMutationIds.orEmpty()) return null
+        return OwnPush(serverVersion, queued.mutationId == id)
+    }
+    if (!queued.sentMutationIds.isNullOrEmpty()) return null
     val stamp =
         ((conflict.serverPayload as? JsonObject)?.get("clientUpdatedAt") as? JsonPrimitive)
             ?.takeIf { it.isString }

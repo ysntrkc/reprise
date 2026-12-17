@@ -13,6 +13,7 @@ export type PushConflict = {
   serverVersion?: number
   serverPayload?: unknown
   stampVersion?: number | null
+  stampMutationId?: string | null
 }
 
 export type Routing = 'ask-user' | 'drop' | 'dead-letter' | 'retry'
@@ -96,10 +97,9 @@ export function routeConflict(reason: ConflictReason, operation: SyncOperation):
  * answer is lost, and the retry still carries the old `baseVersion`. Two facts on the server copy
  * tell that apart from a real conflict, and both are required.
  *
- * The stamp. `clientUpdatedAt` is written by the device that made the change, so a server copy
- * carrying a stamp this queue entry has already sent was written by this entry. Compared as
- * instants, not text: the server prints a whole second without the fraction the browser always
- * writes.
+ * The mutation id must match one this entry sent against this base. Only legacy-only sends can
+ * fall back to `clientUpdatedAt`; two devices can write at the same millisecond. Compare legacy
+ * timestamps as instants, not text: the server can omit the fraction the browser always writes.
  *
  * The version must have advanced past the base, with no writes since the stamp. An unstamped
  * PATCH leaves the old stamp standing but advances the version. Without a stamp version (an old
@@ -112,11 +112,17 @@ export function ownEarlierPush(
   conflict: PushConflict,
   queued: OutboxMutation,
 ): { serverVersion: number; isThisRecord: boolean } | null {
-  const { serverVersion, serverPayload, stampVersion } = conflict
+  const { serverVersion, serverPayload, stampVersion, stampMutationId } = conflict
   if (conflict.reason !== 'VERSION_MISMATCH') return null
   const base = queued.baseVersion ?? -1
   if (serverVersion == null || serverVersion <= base) return null
   if (serverVersion !== (stampVersion ?? base + 1)) return null
+  if (stampMutationId != null) {
+    return queued.sentMutationIds?.includes(stampMutationId)
+      ? { serverVersion, isThisRecord: queued.mutationId === stampMutationId }
+      : null
+  }
+  if (queued.sentMutationIds?.length) return null
   if (typeof serverPayload !== 'object' || serverPayload === null) return null
   const stamp = (serverPayload as Record<string, unknown>).clientUpdatedAt
   if (typeof stamp !== 'string') return null
@@ -168,12 +174,13 @@ export async function applyConflict(
     if (own) {
       // The server holds what this entry sent before, and the record has been edited since. The
       // newer record goes at the version the server really holds, and the user is asked nothing.
-      // The stamps are spent with the base they belonged to: kept, one could match a second time
+      // The attempts are spent with the base they belonged to: kept, one could match a second time
       // after a write that brought no stamp left it on the row.
       await db.outbox.put({
         ...queued,
         baseVersion: own.serverVersion,
         sentStamps: undefined,
+        sentMutationIds: undefined,
         inFlightSince: null,
       })
       return 'rebased'

@@ -15,4 +15,8 @@ public record ConflictResponse(
     Integer serverVersion,
     Object serverPayload,
     @Schema(description = "Server version that stored the client timestamp, when known")
-        Integer stampVersion) {}
+        Integer stampVersion,
+    @Schema(
+            description =
+                "Mutation id that wrote the client timestamp on a version mismatch, when known")
+        UUID stampMutationId) {}

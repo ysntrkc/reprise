@@ -16,9 +16,19 @@ import androidx.activity.result.ActivityResultRegistry
 import androidx.activity.result.ActivityResultRegistryOwner
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -69,6 +79,7 @@ class DataToolsScreenTest {
     private val requests = ConcurrentLinkedQueue<Request>()
     private val uploads = ConcurrentLinkedQueue<String>()
     private val replies = ConcurrentLinkedQueue<ResponseBody>()
+    private val replyCodes = ConcurrentLinkedQueue<Int>()
     private val pulls = AtomicInteger()
     private val documentUri = Uri.parse("content://reprise.documents/document/history")
     private lateinit var document: File
@@ -86,7 +97,7 @@ class DataToolsScreenTest {
                         .Builder()
                         .request(request)
                         .protocol(Protocol.HTTP_1_1)
-                        .code(200)
+                        .code(replyCodes.poll() ?: 200)
                         .message("OK")
                         .body(checkNotNull(replies.poll()))
                         .build()
@@ -128,6 +139,14 @@ class DataToolsScreenTest {
         }
 
     private fun click(text: String) = compose.onNodeWithText(text).performScrollTo().performClick()
+
+    private fun selectColumn(
+        header: String,
+        target: String,
+    ) {
+        compose.onNodeWithContentDescription("Reprise column for $header").performScrollTo().performClick()
+        compose.onNode(hasText(target) and hasAnyAncestor(isPopup())).performScrollTo().performClick()
+    }
 
     @Test
     fun should_offerFormatsAndProfiles_when_theResourceChanges() {
@@ -325,12 +344,165 @@ class DataToolsScreenTest {
         click("Import history")
         compose.awaitText("Created 38 · Updated 0 · Skipped 1. The sessions are in History.")
         assertEquals(1, pulls.get())
+        compose.onNodeWithText("Edit column map").assertDoesNotExist()
         assertTrue(uploads.first().contains("filename=\"strong_workouts.csv\""))
         assertTrue(uploads.first().contains(CSV))
         assertEquals(
             """{"rows":[{"exerciseName":"Bench","reps":5}],"decisions":[{"name":"Bench","action":"LINK","exerciseId":"e1"},{"name":"Press","action":"CREATE"},{"name":"Row","action":"SKIP"}]}""",
             uploads.last(),
         )
+    }
+
+    @Test
+    @Config(qualifiers = "en-rUS-w412dp-h915dp-xxhdpi")
+    fun should_showTheMapStepInsteadOfConfirmation_when_theAutoMapIsIncomplete() {
+        // Given
+        document.writeText(GENERIC_CSV)
+        picker.answer = documentUri
+        replies.add(GENERIC_PREVIEW.toResponseBody())
+        showExport()
+
+        // When
+        click("Choose a history file")
+
+        // Then
+        compose.awaitText("Map CSV columns")
+        compose.onNodeWithText("strong_workouts.csv").assertExists()
+        compose.onNodeWithText("Generic CSV · 4 columns").assertExists()
+        compose.onNodeWithText("Back squat").assertExists()
+        compose
+            .onNodeWithContentDescription("Reprise column for Day")
+            .assertHeightIsAtLeast(48.dp)
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Date"))
+        compose.onNodeWithText("Preview").assertHeightIsAtLeast(48.dp).assertIsNotEnabled()
+        compose.onNodeWithText("Import history").assertDoesNotExist()
+    }
+
+    @Test
+    @Config(qualifiers = "en-rUS-w412dp-h915dp-xxhdpi")
+    fun should_offerEditingTheAutoMap_when_theGenericFileHasAPreview() {
+        // Given
+        document.writeText(GENERIC_CSV)
+        picker.answer = documentUri
+        replies.add(MAPPED_PREVIEW.toResponseBody())
+        showExport()
+        click("Choose a history file")
+        compose.awaitText("GENERIC file · 1 rows")
+        compose.onNodeWithText("Import history").assertIsEnabled()
+
+        // When
+        click("Edit column map")
+
+        // Then
+        compose.awaitText("Map CSV columns")
+        compose.onNodeWithContentDescription("Reprise column for Lift").assertTextEquals("Exercise name")
+        compose.onNodeWithText("Ready to preview.").assertExists()
+        compose.onNodeWithText("Preview").assertIsEnabled()
+        compose.onNodeWithText("Import history").assertDoesNotExist()
+        assertEquals(1, requests.size)
+    }
+
+    @Test
+    @Config(qualifiers = "en-rUS-w412dp-h915dp-xxhdpi")
+    fun should_startFresh_when_theSameFileIsChosenAfterAbandoningTheMap() {
+        // Given
+        document.writeText(GENERIC_CSV)
+        picker.answer = documentUri
+        replies.add(GENERIC_PREVIEW.toResponseBody())
+        replies.add(GENERIC_PREVIEW.toResponseBody())
+        showExport()
+        click("Summary")
+        click("Choose a history file")
+        compose.awaitText("Map CSV columns")
+        selectColumn("Lift", "Exercise name")
+
+        // When
+        click("Choose another file")
+        compose.onNodeWithText("Map CSV columns").assertDoesNotExist()
+        compose.onNodeWithText("Summary").assertIsSelected()
+        click("Choose a history file")
+
+        // Then
+        compose.awaitText("Map CSV columns")
+        compose.onNodeWithContentDescription("Reprise column for Lift").assertTextEquals("Choose column")
+        compose.onNodeWithText("Preview").assertIsNotEnabled()
+        assertEquals(2, requests.size)
+        assertTrue(uploads.none { it.contains("name=\"columnMap\"") })
+    }
+
+    @Test
+    @Config(qualifiers = "en-rUS-w360dp-h640dp-xxhdpi")
+    fun should_revealTheNewPreview_when_theColumnMapIsAccepted() {
+        // Given
+        document.writeText(GENERIC_CSV)
+        picker.answer = documentUri
+        replies.add(GENERIC_PREVIEW.toResponseBody())
+        replies.add(MAPPED_PREVIEW.toResponseBody())
+        showExport()
+        click("Choose a history file")
+        compose.awaitText("Map CSV columns")
+
+        // When / Then: a duplicate names both headers without posting.
+        selectColumn("Lift", "Date")
+        compose
+            .onNodeWithText(
+                "Use different Reprise columns for Day and Lift. Still needed: an exercise name.",
+            ).assertExists()
+        compose.onNodeWithText("Preview").assertIsNotEnabled()
+        assertEquals(1, requests.size)
+
+        // When: correct the map and post it, with one deliberately ignored column.
+        selectColumn("Lift", "Exercise name")
+        selectColumn("Times", "Ignore")
+        compose.onNodeWithText("Preview").assertIsEnabled().performClick()
+
+        // Then: the preview doesn't write anything; it presents the new rows for confirmation.
+        compose.awaitText("GENERIC file · 1 rows")
+        compose.onNodeWithText("GENERIC file · 1 rows").assertIsDisplayed()
+        compose.onNodeWithText("Import history").assertIsEnabled()
+        compose.onNodeWithText("Map CSV columns").assertDoesNotExist()
+        assertEquals(List(2) { "/api/v1/import/sessions" }, requests.map { it.url.encodedPath })
+        assertTrue(uploads.first().contains(GENERIC_CSV))
+        assertTrue(uploads.last().contains(GENERIC_CSV))
+        assertTrue(
+            uploads.last().contains(
+                """{"Day":"performed_on","Lift":"exercise_name","Kilos":"weight_kg","Times":"ignore"}""",
+            ),
+        )
+        assertEquals(0, pulls.get())
+    }
+
+    @Test
+    @Config(qualifiers = "en-rUS-w360dp-h640dp-xxhdpi")
+    fun should_showTheRefusalWithoutLosingChoices_when_mappedPreviewFails() {
+        // Given
+        val extraColumns = (1..5).map { "Extra $it" }
+        val (header, row) = GENERIC_CSV.lines()
+        document.writeText("$header,${extraColumns.joinToString(",")}\n$row${",".repeat(extraColumns.size)}\n")
+        picker.answer = documentUri
+        val extraHints =
+            extraColumns.joinToString(",", prefix = ",") {
+                """{"header":"$it","samples":[],"mappedColumn":null}"""
+            }
+        replies.add((GENERIC_PREVIEW.substringBeforeLast("]}") + extraHints + "]}").toResponseBody())
+        showExport()
+        click("Choose a history file")
+        compose.awaitText("Map CSV columns")
+        selectColumn("Lift", "Exercise name")
+        compose.onNodeWithText("Choose another file").performScrollTo()
+        replyCodes.add(400)
+        replies.add("""{"detail":"File header was rejected"}""".toResponseBody())
+
+        // When
+        compose.onNodeWithText("Preview").performClick()
+
+        // Then
+        val error = "The file could not be previewed: File header was rejected"
+        compose.awaitText(error)
+        compose.onNodeWithText(error).assertIsDisplayed()
+        compose.onNodeWithContentDescription("Reprise column for Lift").assertTextEquals("Exercise name")
+        compose.onNodeWithText("Preview").assertIsEnabled()
+        assertEquals(2, requests.size)
     }
 
     @Test
@@ -416,6 +588,21 @@ class DataToolsScreenTest {
 
     private companion object {
         const val CSV = "exercise,reps\nSquat,5\n"
+        const val GENERIC_CSV = "Day,Lift,Kilos,Times\n2026-12-12,Back squat,80,8\n"
+        val GENERIC_PREVIEW =
+            """
+            {"profile":"GENERIC","foreign":true,"rowCount":0,"rows":[],"needsColumnMap":true,"columns":[
+              {"header":"Day","samples":["2026-12-12"],"mappedColumn":"performed_on"},
+              {"header":"Lift","samples":["Back squat"],"mappedColumn":null},
+              {"header":"Kilos","samples":["80"],"mappedColumn":"weight_kg"},
+              {"header":"Times","samples":["8"],"mappedColumn":null}]}
+            """.trimIndent()
+        val MAPPED_PREVIEW =
+            GENERIC_PREVIEW
+                .replace(
+                    "\"rowCount\":0,\"rows\":[],\"needsColumnMap\":true",
+                    "\"rowCount\":1,\"rows\":[{\"exerciseName\":\"Back squat\"}]",
+                ).replace("\"Back squat\"],\"mappedColumn\":null", "\"Back squat\"],\"mappedColumn\":\"exercise_name\"")
         val PREVIEW =
             """
             {"profile":"STRONG","rowCount":214,"foreign":true,"mappedColumns":["Date","Reps"],"ignoredColumns":["Notes"],

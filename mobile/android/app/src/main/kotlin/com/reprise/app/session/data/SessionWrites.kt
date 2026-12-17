@@ -5,6 +5,7 @@ import com.reprise.app.data.db.MirrorEntity
 import com.reprise.app.data.db.OutboxRepository
 import com.reprise.app.data.db.RepriseDatabase
 import com.reprise.app.data.sync.versionOf
+import com.reprise.app.util.uuidV7
 import com.reprise.core.parseMillis
 import com.reprise.core.session.Session
 import com.reprise.core.session.SessionStatus
@@ -19,8 +20,6 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
 import kotlin.time.Instant
-import kotlin.uuid.ExperimentalUuidApi
-import kotlin.uuid.Uuid
 
 private const val TYPE = "WORKOUT_SESSION"
 
@@ -32,9 +31,6 @@ fun canReopen(
     completedAt: String?,
     now: Instant,
 ): Boolean = completedAt != null && now.toEpochMilliseconds() - parseMillis(completedAt) <= REOPEN_WINDOW_MS
-
-@OptIn(ExperimentalUuidApi::class)
-internal fun uuidV7(): String = Uuid.generateV7().toString()
 
 /**
  * Session writes. Port of `web/src/features/session/writes.ts`; its comments carry the reasoning.

@@ -6,6 +6,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.function.Function;
 
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -15,7 +16,6 @@ import com.reprise.common.dto.CursorPage;
 import com.reprise.common.dto.CursorRequest;
 import com.reprise.common.util.CursorCodec;
 import com.reprise.common.util.CursorCodec.Position;
-import com.reprise.exception.BusinessRuleException;
 import com.reprise.exception.FieldViolationException;
 import com.reprise.exception.ResourceNotFoundException;
 import com.reprise.exception.VersionConflictException;
@@ -50,87 +50,99 @@ class SymptomService implements SymptomReader {
     validation.issue(payload);
   }
 
-  static final String UNRESOLVED_REFERENCE =
-      "A referenced session, exercise or issue does not exist or is not visible to this account";
-
-  /**
-   * The REST create (spec §5.4). A refused reference becomes a 422 that does not say which of the
-   * three failed or whether it exists for someone else (R4); a repeated id reaches the global
-   * handler as a unique violation and answers 409 (R5).
-   */
-  SymptomEntryResponse create(UUID userId, CreateSymptomEntryRequest request) {
-    try {
-      return mapper.entryResponse(createEntry(userId, request.toPayload(), clock.instant()));
-    } catch (UnresolvedSymptomReferenceException e) {
-      throw new BusinessRuleException(UNRESOLVED_REFERENCE);
-    }
-  }
-
-  SymptomEntry createEntry(UUID userId, SymptomEntryPayload payload, Instant clientUpdatedAt) {
+  SymptomEntry createEntry(
+      UUID userId, SymptomEntryPayload payload, Instant clientUpdatedAt, UUID mutationId) {
     validation.entry(payload);
     requireReferences(userId, payload);
     SymptomEntry row = new SymptomEntry();
     row.setId(payload.id());
     row.setUserId(userId);
     applyEntry(row, payload, clientUpdatedAt);
-    return saveEntry(row);
+    return saveEntry(row, mutationId);
   }
 
   SymptomEntry updateEntry(
-      UUID userId, UUID id, int ifMatch, SymptomEntryPayload payload, Instant clientUpdatedAt) {
+      UUID userId,
+      UUID id,
+      int ifMatch,
+      SymptomEntryPayload payload,
+      Instant clientUpdatedAt,
+      UUID mutationId) {
+    return replaceEntry(userId, id, ifMatch, ignored -> payload, clientUpdatedAt, mutationId);
+  }
+
+  SymptomEntry updateEntry(
+      UUID userId, UUID id, int ifMatch, Instant stamp, PatchSymptomEntryRequest patch) {
+    return replaceEntry(userId, id, ifMatch, patch::merge, stamp, null);
+  }
+
+  private SymptomEntry replaceEntry(
+      UUID userId,
+      UUID id,
+      int ifMatch,
+      Function<SymptomEntry, SymptomEntryPayload> replacement,
+      Instant clientUpdatedAt,
+      UUID mutationId) {
     SymptomEntry row = requireEntry(userId, id);
     requireVersion(row.getVersion(), ifMatch);
+    SymptomEntryPayload payload = replacement.apply(row);
     validation.entry(payload);
     requireReferences(userId, payload);
     applyEntry(row, payload, clientUpdatedAt);
-    return saveEntry(row);
+    return saveEntry(row, mutationId);
   }
 
-  void deleteEntry(UUID userId, UUID id, int ifMatch, Instant clientUpdatedAt) {
+  void deleteEntry(UUID userId, UUID id, int ifMatch, Instant clientUpdatedAt, UUID mutationId) {
     SymptomEntry row = requireEntry(userId, id);
     requireVersion(row.getVersion(), ifMatch);
     row.setDeletedAt(clock.instant());
     row.setClientUpdatedAt(clientUpdatedAt);
-    saveEntry(row);
+    saveEntry(row, mutationId);
   }
 
-  SymptomIssue createIssue(UUID userId, SymptomIssuePayload payload, Instant clientUpdatedAt) {
+  SymptomIssue createIssue(
+      UUID userId, SymptomIssuePayload payload, Instant clientUpdatedAt, UUID mutationId) {
     validation.issue(payload);
     SymptomIssue row = new SymptomIssue();
     row.setId(payload.id());
     row.setUserId(userId);
     applyIssue(row, payload, clientUpdatedAt);
-    return saveIssue(row);
+    return saveIssue(row, mutationId);
   }
 
   SymptomIssue updateIssue(
-      UUID userId, UUID id, int ifMatch, SymptomIssuePayload payload, Instant clientUpdatedAt) {
+      UUID userId,
+      UUID id,
+      int ifMatch,
+      SymptomIssuePayload payload,
+      Instant clientUpdatedAt,
+      UUID mutationId) {
     SymptomIssue row = requireIssue(userId, id);
     requireVersion(row.getVersion(), ifMatch);
     validation.issue(payload);
     applyIssue(row, payload, clientUpdatedAt);
-    return saveIssue(row);
+    return saveIssue(row, mutationId);
   }
 
-  void deleteIssue(UUID userId, UUID id, int ifMatch, Instant clientUpdatedAt) {
+  void deleteIssue(UUID userId, UUID id, int ifMatch, Instant clientUpdatedAt, UUID mutationId) {
     SymptomIssue row = requireIssue(userId, id);
     requireVersion(row.getVersion(), ifMatch);
     row.setDeletedAt(clock.instant());
     row.setClientUpdatedAt(clientUpdatedAt);
-    saveIssue(row);
+    saveIssue(row, mutationId);
   }
 
-  private SymptomEntry saveEntry(SymptomEntry row) {
+  private SymptomEntry saveEntry(SymptomEntry row, UUID mutationId) {
     Integer versionBefore = row.getVersion();
     SymptomEntry saved = entries.saveAndFlush(row);
-    entries.recordClientStampVersion(saved, versionBefore);
+    entries.recordClientStamp(saved, versionBefore, mutationId);
     return saved;
   }
 
-  private SymptomIssue saveIssue(SymptomIssue row) {
+  private SymptomIssue saveIssue(SymptomIssue row, UUID mutationId) {
     Integer versionBefore = row.getVersion();
     SymptomIssue saved = issues.saveAndFlush(row);
-    issues.recordClientStampVersion(saved, versionBefore);
+    issues.recordClientStamp(saved, versionBefore, mutationId);
     return saved;
   }
 

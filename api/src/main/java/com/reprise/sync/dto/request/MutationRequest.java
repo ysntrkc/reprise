@@ -58,4 +58,6 @@ public record MutationRequest(
                 "The full post-mutation state of the row, as the client holds it. Free-form by"
                     + " design: the handler for each SyncEntityType binds it to that type's own"
                     + " DTO, so this boundary is deliberately untyped.")
-        JsonNode payload) {}
+        JsonNode payload,
+    @Schema(description = "Client-generated UUIDv7 for this mutation payload; reused on retry")
+        UUID mutationId) {}

@@ -1,3 +1,4 @@
+import { uuidv7 } from '../lib/uuidv7'
 import type { OutboxMutation, PushableEntityType, RepriseDb } from './schema'
 
 export type MergeResult = { action: 'store'; mutation: OutboxMutation } | { action: 'drop' }
@@ -23,6 +24,7 @@ export function mergeMutation(
         ...incoming,
         inFlightSince: null,
         sentStamps: undefined,
+        sentMutationIds: undefined,
         waitingOn: undefined,
         waitingSince: undefined,
       },
@@ -66,10 +68,25 @@ export function mergeMutation(
       inFlightSince: null,
       // What earlier pushes carried is a fact about the entity's queue entry, not about this edit.
       sentStamps: pending.sentStamps,
+      sentMutationIds: pending.sentMutationIds,
+      mutationId: sameWrite(pending, incoming) ? pending.mutationId : undefined,
       waitingOn: undefined,
       waitingSince: undefined,
     },
   }
+}
+
+function sameWrite(pending: OutboxMutation, incoming: OutboxMutation): boolean {
+  return pending.operation === incoming.operation && pending.clientUpdatedAt === incoming.clientUpdatedAt &&
+    (incoming.operation === 'DELETE' || canonicalJson(pending.payload) === canonicalJson(incoming.payload))
+}
+
+/** JSON with object keys sorted, so two payloads differing only in key order compare equal, as on Android. */
+function canonicalJson(value: unknown): string {
+  return JSON.stringify(value, (_key, nested: unknown) =>
+    nested !== null && typeof nested === 'object' && !Array.isArray(nested)
+      ? Object.fromEntries(Object.entries(nested).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)))
+      : nested)
 }
 
 export async function pendingFor(
@@ -97,8 +114,9 @@ export async function enqueue(db: RepriseDb, incoming: OutboxMutation): Promise<
       return result
     }
 
-    await db.outbox.put(result.mutation)
-    return result
+    const mutation = { ...result.mutation, mutationId: result.mutation.mutationId ?? uuidv7() }
+    await db.outbox.put(mutation)
+    return { action: 'store', mutation }
   })
 }
 
@@ -117,6 +135,20 @@ function withStamp(sent: string[] | undefined, stamp: string): string[] {
   return known.includes(stamp) ? known : [...known, stamp].slice(-SENT_STAMPS_KEPT)
 }
 
+function markSent(mutation: OutboxMutation, inFlightSince: string): OutboxMutation {
+  // Keep a retry that was already sent without an id recognisable across an app upgrade.
+  const legacyRetry = mutation.sentStamps?.includes(mutation.clientUpdatedAt)
+  const mutationId = mutation.mutationId ?? (legacyRetry ? undefined : uuidv7())
+  const ids = mutation.sentMutationIds ?? []
+  return {
+    ...mutation,
+    inFlightSince,
+    mutationId,
+    sentStamps: withStamp(mutation.sentStamps, mutation.clientUpdatedAt),
+    sentMutationIds: mutationId && !ids.includes(mutationId) ? [...ids, mutationId] : mutation.sentMutationIds,
+  }
+}
+
 export async function takeBatch(
   db: RepriseDb,
   limit: number,
@@ -127,11 +159,7 @@ export async function takeBatch(
     const ready = ordered.filter((row) => row.waitingOn == null)
     const waiting = ordered.filter((row) => row.waitingOn != null)
     const queued = [...ready, ...waiting].slice(0, limit)
-    const stamped = queued.map((mutation) => ({
-      ...mutation,
-      inFlightSince,
-      sentStamps: withStamp(mutation.sentStamps, mutation.clientUpdatedAt),
-    }))
+    const stamped = queued.map((mutation) => markSent(mutation, inFlightSince))
     await db.outbox.bulkPut(stamped)
     return stamped
   })

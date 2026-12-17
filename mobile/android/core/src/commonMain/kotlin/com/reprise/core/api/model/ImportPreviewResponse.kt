@@ -15,6 +15,7 @@
 
 package com.reprise.core.api.model
 
+import com.reprise.core.api.model.ImportColumnPreview
 import com.reprise.core.api.model.ImportNotice
 import com.reprise.core.api.model.ImportProblem
 import com.reprise.core.api.model.SessionExportRow
@@ -36,6 +37,8 @@ import kotlinx.serialization.Contextual
  * @param unresolvedNames 
  * @param problems 
  * @param notices 
+ * @param columns Generic foreign CSV only. Headers appear in file order.
+ * @param needsColumnMap True if a generic CSV map lacks the date, exercise name or all measures. No rows are returned until those columns are mapped.
  */
 @Serializable
 
@@ -66,7 +69,15 @@ data class ImportPreviewResponse (
     val problems: kotlin.collections.List<ImportProblem>? = null,
 
     @SerialName(value = "notices")
-    val notices: kotlin.collections.List<ImportNotice>? = null
+    val notices: kotlin.collections.List<ImportNotice>? = null,
+
+    /* Generic foreign CSV only. Headers appear in file order. */
+    @SerialName(value = "columns")
+    val columns: kotlin.collections.List<ImportColumnPreview>? = null,
+
+    /* True if a generic CSV map lacks the date, exercise name or all measures. No rows are returned until those columns are mapped. */
+    @SerialName(value = "needsColumnMap")
+    val needsColumnMap: kotlin.Boolean? = null
 
 ) {
 

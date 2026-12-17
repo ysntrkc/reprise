@@ -425,6 +425,7 @@ export async function push(
         entityId: mutation.entityId,
         baseVersion: mutation.baseVersion,
         clientUpdatedAt: mutation.clientUpdatedAt,
+        mutationId: mutation.mutationId,
         ...(mutation.operation === 'UPSERT' ? { payload: mutation.payload } : {}),
       })),
     }),
@@ -438,9 +439,8 @@ export async function push(
   //
   // It does not eliminate the window: the gap between the server applying a mutation and this
   // client recording that it did is inherent to at-least-once delivery. What narrows it is on the
-  // other side of the retry: `takeBatch` remembers every stamp a row has sent, and `applyConflict`
-  // recognises a mismatch against this row's own earlier push instead of asking the user — for a
-  // create today, not yet for an update (`ownEarlierPush` in conflicts.ts says why).
+  // other side of the retry: `takeBatch` remembers the ids sent against the queued base, so
+  // `applyConflict` recognises the row's own earlier push instead of asking the user.
   //
   // Each row is re-read and deleted only while it still carries this push's token. The queue holds
   // at most one mutation per entity, so a save made during the round trip MERGES into the row that

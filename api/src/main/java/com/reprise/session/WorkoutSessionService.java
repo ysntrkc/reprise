@@ -70,10 +70,10 @@ class WorkoutSessionService implements SessionReader, SessionWriter {
   @Override
   // noRollbackFor: requireCompletionInvariant/the payload rules all throw before any write.
   @Transactional(noRollbackFor = {BusinessRuleException.class, FieldViolationException.class})
-  public WorkoutSessionResponse create(UUID userId, CreateSessionRequest request) {
+  public WorkoutSessionResponse create(UUID userId, CreateSessionRequest request, UUID mutationId) {
     SessionFieldWriter.requireCompletionInvariant(request);
-    return sessionWritePipeline.insert(
-        userId, request, true, sessionRoutineLinkResolver.resolve(userId, request.routineId()));
+    UUID routineId = sessionRoutineLinkResolver.resolve(userId, request.routineId());
+    return sessionWritePipeline.insert(userId, request, true, routineId, mutationId);
   }
 
   /**
@@ -92,10 +92,10 @@ class WorkoutSessionService implements SessionReader, SessionWriter {
         FieldViolationException.class
       })
   public WorkoutSessionResponse replace(
-      UUID userId, UUID sessionId, int ifMatch, ReplaceSessionRequest request) {
+      UUID userId, UUID sessionId, int ifMatch, ReplaceSessionRequest request, UUID mutationId) {
     WorkoutSession session = require(userId, sessionId);
     SessionFieldWriter.requireVersion(session, ifMatch);
-    return sessionReplaceWriter.replace(userId, sessionId, session, request);
+    return sessionReplaceWriter.replace(userId, sessionId, session, request, mutationId);
   }
 
   /**
@@ -120,7 +120,7 @@ class WorkoutSessionService implements SessionReader, SessionWriter {
     SessionFieldWriter.apply(session, request, placeLinkResolver);
     WorkoutSession flushed = workoutSessionRepository.saveAndFlush(session);
     if (request.clientUpdatedAt() != null) {
-      workoutSessionRepository.recordClientStampVersion(flushed, versionBefore);
+      workoutSessionRepository.recordClientStamp(flushed, versionBefore, null);
     }
     return SessionDetailAssembler.assemble(
         sessionExerciseRepository, exerciseSetRepository, sessionMapper, flushed, sessionId);

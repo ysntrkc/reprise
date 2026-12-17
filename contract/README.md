@@ -29,6 +29,7 @@ server applies the rule too, `api` reads the same file from its test classpath a
 | `measurement-writes.json` | field controls, draft validation and omission, same-day merge, exact kept kilograms | `web/src/features/measurement/{fields,schema,draft}.ts`, `MeasurementForm.tsx` | `core/.../measurement/{Fields,Draft}.kt` (`MeasurementWritesContractTest`) |
 | `symptom-writes.json` | symptom entry and issue validation (first message per field), the session prefill, which field each link removal clears, and the outbox order of an entry behind its issue and session | `web/src/features/symptom/{model,prefill,writes,ordering}.ts` | `core/.../symptom/{Model,Prefill,Links,Ordering}.kt` (`SymptomWritesContractTest`) |
 | `balance.json` | hard sets per week, trained and untrained muscles, canonical vocabulary and labels | `web/src/features/balance/{balance,muscles}.ts` | `core/.../balance/{Balance,Muscles}.kt` (`BalanceContractTest`) |
+| `recovery.json` | effort and muscle share, saturated session load, timed decay, state boundaries, weekly hard sets and volume, and suggestion priority | `web/src/features/recovery/recovery.ts` | `core/src/jvmMain/.../recovery/Recovery.kt` (`RecoveryTest`) |
 | `exercise-ranking.json` | the mirrored exercise read, facets from all local rows, search filters, typed-search ranking, Recent and use counts, the last time an exercise was done and its set labels, swap suggestions | `web/src/features/exercise/{catalogue,facets,filter,usage}.ts`, `session/suggest.ts` | `core/.../exercise/` |
 | `exercise-images.json` | allowed and refused exercise picture paths, encoded per segment | `web/src/features/exercise/images.ts` | `core/.../exercise/Images.kt` (`ImagesContractTest`) |
 | `exercise-writes.json` | create bodies with blanks dropped, edit bodies with `clearFields` and empty lists | `web/src/features/exercise/writes.ts` | `core/.../exercise/ExerciseBodies.kt` (`ExerciseBodiesContractTest`) |
@@ -43,6 +44,7 @@ server applies the rule too, `api` reads the same file from its test classpath a
 | `symptom-reminder.json` | the FocusView note: which entry reminds for an exercise (13-day window, open issues, newest entry, others counted) and its wording | `web/src/features/symptom/reminder.ts` | `core/.../symptom/Reminder.kt` (`SymptomReminderContractTest`) |
 | `reminder-schedule.json` | the Settings row's schedule text, the day picker's toggle (the last day cannot go) and the zone's city | `web/src/features/reminder/schedule.ts` | `core/.../reminder/Schedule.kt` (`ReminderScheduleContractTest`) |
 | `account-tools.json` | invite status and link, the Create token form's scope rows and symptom warning, and the export path, formats and fallback filename | `web/src/features/{invite/status,apitoken/scopes,export/download}.ts` | `core/.../tools/{Invites,Scopes,Export}.kt` (`AccountToolsContractTest`) |
+| `import-column-map.json` | generic CSV targets, initial suggestions, readiness requirements, duplicate targets and request mapping | `web/src/features/export/columnMap.ts` | `core/.../tools/ImportColumnMap.kt` (`ImportColumnMapContractTest`) |
 
 Conventions:
 
@@ -51,7 +53,9 @@ Conventions:
   "not recognised"). In `equipment.json` a plate with no `count` is unlimited (JSON has no
   `Infinity`), and a ladder too long to list is pinned by `expectedLength`, `expectedHead` and
   `expectedTail`.
-- Rows are usually `{ id, data }`. Balance records full rows because the session tombstone is row metadata.
+- Rows are usually `{ id, data }`. Balance and recovery carry `deletedAt` on the row when a case
+  needs to represent a tombstone. A recovery case's `now` without an offset is read in the device's
+  local zone, to exercise the date-only fallback without assuming UTC.
 - Android's test tasks declare this folder as an input (`core/build.gradle.kts`): the build cache
   would otherwise reuse a pass from before a case changed.
 - Names sort as `localeCompare` does, by ICU's root collation: `core` takes the collator as a

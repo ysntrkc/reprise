@@ -281,7 +281,8 @@ class PlaceLinkOwnershipIT extends AbstractIntegrationTest {
             id,
             baseVersion,
             Instant.parse("2026-09-20T10:00:00Z"),
-            mapper.readTree(body));
+            mapper.readTree(body),
+            null);
     return sync.push(caller, new PushRequest(UuidV7.generate(), List.of(mutation)));
   }
 

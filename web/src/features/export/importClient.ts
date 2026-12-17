@@ -16,6 +16,16 @@ export type ImportSuggestion = {
   confidence: number
 }
 
+/** One header of a generic CSV: a few sample cells and the column the server mapped it to, if any. */
+export type ImportColumn = {
+  header: string
+  samples: string[]
+  mappedColumn: string | null
+}
+
+/** Exact file header to one of the SUMMARY column names, or `ignore`. */
+export type ColumnMap = Record<string, string>
+
 export type ImportPreviewResponse = {
   profile: string
   foreign: boolean
@@ -27,6 +37,10 @@ export type ImportPreviewResponse = {
   problems: { line: number; message: string }[]
   /** Absent from an older server. A notice about the whole file, not one day, has no date. */
   notices?: { performedOn?: string | null; message: string }[]
+  /** A generic foreign CSV only; absent otherwise and from an older server. */
+  columns?: ImportColumn[]
+  /** True when no rows were returned because the date, exercise name or every measure is unmapped. */
+  needsColumnMap?: boolean
 }
 
 export type ImportDecision =
@@ -39,13 +53,21 @@ export type ImportResultResponse = {
   skipped: number
 }
 
-export async function preview(api: ApiClient, file: File): Promise<ImportPreviewResponse> {
+export async function preview(
+  api: ApiClient,
+  file: File,
+  columnMap?: ColumnMap,
+): Promise<ImportPreviewResponse> {
   requireOnline(NEEDS_CONNECTION)
   const body = new FormData()
   body.append('file', file)
   // Strong and Hevy write wall-clock times with no zone; the server reads them in this one.
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
   if (timeZone) body.append('timeZone', timeZone)
+  // Replaces the server's alias table for this file; the other profiles ignore it.
+  if (columnMap !== undefined) {
+    body.append('columnMap', new Blob([JSON.stringify(columnMap)], { type: 'application/json' }))
+  }
   return api.request('/import/sessions', { method: 'POST', body })
 }
 

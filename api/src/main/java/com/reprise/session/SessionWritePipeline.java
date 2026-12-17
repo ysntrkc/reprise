@@ -71,7 +71,11 @@ class SessionWritePipeline {
    * its {@code created_at}, for a row nobody has edited yet.
    */
   WorkoutSessionResponse insert(
-      UUID userId, CreateSessionRequest request, boolean checkVisibility, UUID routineId) {
+      UUID userId,
+      CreateSessionRequest request,
+      boolean checkVisibility,
+      UUID routineId,
+      UUID mutationId) {
     List<SessionExerciseFields> entries = request.exercises();
     SessionPayloadRules.requireIdentified(entries);
     SessionPayloadRules.requireDistinctIds(entries);
@@ -85,7 +89,7 @@ class SessionWritePipeline {
         sessionExerciseResolver.inDenseOrderWithSets(seeded);
     WorkoutSession session =
         SessionFieldWriter.insert(
-            workoutSessionRepository, userId, request, routineId, placeLinkResolver);
+            workoutSessionRepository, userId, request, routineId, placeLinkResolver, mutationId);
     List<SessionExercise> children =
         sessionExerciseReconciler.reconcile(
             session.getId(), denseWithSets, clock.instant(), exercises);

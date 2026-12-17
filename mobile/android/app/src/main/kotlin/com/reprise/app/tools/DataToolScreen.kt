@@ -29,6 +29,7 @@ internal fun DataToolScreen(
     onBack: () -> Unit,
     belowTopBar: @Composable () -> Unit = {},
     scroll: ScrollState = rememberScrollState(),
+    footer: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(Modifier.fillMaxSize()) {
@@ -44,10 +45,12 @@ internal fun DataToolScreen(
         Column(
             Modifier
                 .fillMaxWidth()
+                .then(if (footer == null) Modifier else Modifier.weight(1f))
                 .verticalScroll(scroll)
                 .padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
             content = content,
         )
+        footer?.invoke()
     }
 }

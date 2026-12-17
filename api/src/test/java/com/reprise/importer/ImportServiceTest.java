@@ -34,6 +34,7 @@ import com.reprise.fixture.ExportRowFixture;
 import com.reprise.importer.dto.response.ImportNotice;
 import com.reprise.importer.dto.response.ImportPreviewResponse;
 import com.reprise.importer.dto.response.UnresolvedName;
+import com.reprise.place.PlaceLinkResolver;
 import com.reprise.session.SessionImportWriter;
 import com.reprise.session.dto.request.CreateSessionRequest;
 import com.reprise.session.dto.response.SessionExportRow;
@@ -66,13 +67,14 @@ class ImportServiceTest {
     validatorFactory = Validation.buildDefaultValidatorFactory();
     service =
         new ImportService(
-            mock(CsvSessionParser.class),
+            new CsvSessionParser(new ProfileDetector()),
             jsonParser,
             suggester,
             visibility,
             mock(ImportOwnershipGuard.class),
             sessionImportWriter,
             mock(CustomExerciseCreator.class),
+            mock(PlaceLinkResolver.class),
             validatorFactory.getValidator(),
             Clock.fixed(Instant.parse("2026-09-01T10:00:00Z"), ZoneOffset.UTC));
   }
@@ -80,6 +82,19 @@ class ImportServiceTest {
   @AfterEach
   void tearDown() {
     validatorFactory.close();
+  }
+
+  @Test
+  void should_returnNoRows_when_genericHeadersDoNotMapToTheMinimum() {
+    // Given
+    byte[] csv =
+        "Day, Lift, Kilos, Times\n2026-09-28,Bench,60,8\n".getBytes(StandardCharsets.UTF_8);
+
+    // When
+    ImportPreviewResponse preview = service.preview(USER, csv);
+
+    // Then
+    assertThat(preview.rows()).isEmpty();
   }
 
   @Test

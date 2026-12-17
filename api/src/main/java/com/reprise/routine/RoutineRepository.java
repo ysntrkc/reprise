@@ -95,11 +95,15 @@ interface RoutineRepository extends JpaRepository<Routine, UUID>, ClientStampedR
    */
   @Modifying
   @Query(
-      "UPDATE Routine r SET r.updatedAt = :updatedAt, r.clientStampVersion = :stampVersion WHERE r.id = :id")
+      """
+      UPDATE Routine r SET r.updatedAt = :updatedAt, r.clientStampVersion = :stampVersion,
+          r.clientMutationId = :mutationId WHERE r.id = :id
+      """)
   void touchUpdatedAt(
       @Param("id") UUID id,
       @Param("updatedAt") Instant updatedAt,
-      @Param("stampVersion") Integer stampVersion);
+      @Param("stampVersion") Integer stampVersion,
+      @Param("mutationId") UUID mutationId);
 
   /**
    * One page of the change feed for one user: everything updated strictly after the cursor

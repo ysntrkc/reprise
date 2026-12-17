@@ -2,6 +2,7 @@ import { useWeightUnit } from '../features/units/UnitProvider'
 import { Link } from 'react-router'
 import { StaleNotice, StatsFallback, UnsyncedNotice } from '../components/stats/StatsNotices'
 import EmptyState from '../components/ui/EmptyState'
+import Icon from '../components/ui/Icon'
 import { TOUCH_MIN_CLASS } from '../components/ui/touch'
 import { formatIsoDay } from '../features/stats/dates'
 import { formatRecordValue } from '../features/stats/format'
@@ -38,13 +39,15 @@ export default function StatsPage() {
       <h1 className="mb-4 font-condensed text-[31px] font-bold">Stats</h1>
       <nav aria-label="Stats areas" className="-mx-5 mb-6 border-t border-line">
         {([
-          ['/stats/balance', 'Muscle balance', 'Hard sets per muscle, per week'],
+          ['/stats/balance', 'Muscle balance', 'Hard sets per muscle, per week', 'balance'],
+          ['/stats/recovery', 'Recovery', 'See which muscles are ready to train.', 'stats'],
           ['/stats/measurements', 'Body measurements', 'Weight, body fat and tape'],
           ['/stats/symptoms', 'Symptom diary', 'Pain and niggles · private'],
-        ] as const).map(([to, label, description]) => (
+        ] as const).map(([to, label, description, icon]) => (
           <Link key={to} to={to} aria-label={label} aria-describedby={`stats-detail-${to.split('/').at(-1)}`} className={STATS_LINK_CLASS}>
-            <span><span className="block text-base font-semibold">{label}</span><span id={`stats-detail-${to.split('/').at(-1)}`} className="block text-[13px] text-ink-dim">{description}</span></span>
-            <span aria-hidden="true" className="text-xl text-ink-mute">›</span>
+            {icon && <Icon name={icon} className="size-5 shrink-0 text-ink-dim" />}
+            <span className="flex-1"><span className="block text-base font-semibold">{label}</span><span id={`stats-detail-${to.split('/').at(-1)}`} className="block text-[13px] text-ink-dim">{description}</span></span>
+            <Icon name="chevron" className="size-4 shrink-0 -rotate-90 text-ink-dim" />
           </Link>
         ))}
       </nav>

@@ -135,7 +135,8 @@ class RoutineLockOrderIT extends AbstractIntegrationTest {
             null,
             List.of(
                 entry(UuidV7.generate(), "Sled Push", (short) 0),
-                entry(UuidV7.generate(), "Farmer Carry", (short) 1))));
+                entry(UuidV7.generate(), "Farmer Carry", (short) 1))),
+        null);
     int held = version(routineId);
     statements.reset();
 
@@ -181,7 +182,8 @@ class RoutineLockOrderIT extends AbstractIntegrationTest {
             "Back and biceps",
             placeId,
             null,
-            List.of(entry(dropped, "Chin Up", (short) 0))));
+            List.of(entry(dropped, "Chin Up", (short) 0))),
+        null);
     int held = version(routineId);
     statements.reset();
 
@@ -197,7 +199,8 @@ class RoutineLockOrderIT extends AbstractIntegrationTest {
             false,
             null,
             List.of(entry(UuidV7.generate(), "Face Pull", (short) 0)),
-            null));
+            null),
+        null);
 
     // then
     assertRoutineLockedFirst(statements.issued());

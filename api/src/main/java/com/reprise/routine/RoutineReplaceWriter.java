@@ -89,7 +89,11 @@ class RoutineReplaceWriter {
   private final RoutineExerciseRepository routineExerciseRepository;
 
   RoutineDetailResponse replace(
-      UUID userId, UUID routineId, Routine routine, ReplaceRoutineRequest request) {
+      UUID userId,
+      UUID routineId,
+      Routine routine,
+      ReplaceRoutineRequest request,
+      UUID mutationId) {
     List<RoutineExerciseFields> entries = request.exercises();
     RoutineExerciseReconciler.requireIdentified(entries);
     RoutineExerciseReconciler.requireDistinctIds(entries);
@@ -107,7 +111,8 @@ class RoutineReplaceWriter {
     Routine flushed = routineRepository.saveAndFlush(routine);
     Instant touchedAt = clock.instant().truncatedTo(ChronoUnit.MICROS);
     Integer stampVersion = request.clientUpdatedAt() == null ? null : flushed.getVersion();
-    routineRepository.touchUpdatedAt(routineId, touchedAt, stampVersion);
+    routineRepository.touchUpdatedAt(
+        routineId, touchedAt, stampVersion, stampVersion == null ? null : mutationId);
     entityManager.detach(flushed);
     flushed.setUpdatedAt(touchedAt);
     flushed.setClientStampVersion(stampVersion);

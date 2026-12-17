@@ -10,7 +10,8 @@ import com.reprise.analytics.MetricType;
 import com.reprise.session.dto.response.SetEntry;
 
 /**
- * Volume load for the session: the sum of weight × reps over its working sets.
+ * Volume load for the session: the sum of weight × reps over its working sets. A load of zero or
+ * less contributes zero.
  *
  * <p><b>The one metric that doubles a per-side load.</b> Volume is an aggregate of work moved,
  * where doubling is unambiguously correct; top-set weight is an identity, where it is not (spec
@@ -52,7 +53,8 @@ public class TotalVolumeMetric implements ProgressionMetric {
   }
 
   private BigDecimal volumeOf(SetEntry set) {
-    BigDecimal load = set.perSide() ? set.weightKg().multiply(PER_SIDE_FACTOR) : set.weightKg();
-    return load.multiply(BigDecimal.valueOf(set.reps()));
+    BigDecimal load = set.weightKg().max(BigDecimal.ZERO);
+    BigDecimal effectiveLoad = set.perSide() ? load.multiply(PER_SIDE_FACTOR) : load;
+    return effectiveLoad.multiply(BigDecimal.valueOf(set.reps()));
   }
 }

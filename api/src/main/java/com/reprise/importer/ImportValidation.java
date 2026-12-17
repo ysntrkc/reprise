@@ -30,7 +30,7 @@ final class ImportValidation {
   private record PositionedRow(SessionExportRow row, int line) {}
 
   static List<ImportProblem> of(ParsedFile parsed, Validator validator) {
-    Map<String, List<PositionedRow>> groups = new LinkedHashMap<>();
+    Map<ImportGrouping.SessionKey, List<PositionedRow>> groups = new LinkedHashMap<>();
     for (int i = 0; i < parsed.rows().size(); i++) {
       SessionExportRow row = parsed.rows().get(i);
       groups
@@ -46,7 +46,8 @@ final class ImportValidation {
       List<PositionedRow> positioned, Validator validator) {
     List<ResolvedRow> group =
         positioned.stream().map(p -> new ResolvedRow(p.row(), p.row().exerciseId())).toList();
-    CreateSessionRequest request = ImportWriteBuilder.create(group.get(0).row().sessionId(), group);
+    CreateSessionRequest request =
+        ImportWriteBuilder.create(group.get(0).row().sessionId(), null, group);
     Map<String, Integer> origins = originsFor(positioned);
     return validator.validate(request).stream()
         .sorted(

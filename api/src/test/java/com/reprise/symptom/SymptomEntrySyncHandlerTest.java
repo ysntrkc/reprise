@@ -69,7 +69,8 @@ class SymptomEntrySyncHandlerTest {
 
     assertThat(outcome).isEqualTo(MutationOutcome.applied());
     verify(service).validateEntry(argThat(p -> ID.equals(p.id()) && p.version() == null));
-    verify(service).createEntry(eq(USER), argThat(p -> ID.equals(p.id())), eq(CLIENT_TIME));
+    verify(service)
+        .createEntry(eq(USER), argThat(p -> ID.equals(p.id())), eq(CLIENT_TIME), eq(null));
   }
 
   @Test
@@ -106,7 +107,8 @@ class SymptomEntrySyncHandlerTest {
             ID,
             null,
             CLIENT_TIME,
-            MAPPER.valueToTree(map));
+            MAPPER.valueToTree(map),
+            null);
 
     // When
     MutationOutcome outcome = handler.apply(USER, mutation);
@@ -114,7 +116,7 @@ class SymptomEntrySyncHandlerTest {
     // Then
     assertThat(outcome).isEqualTo(MutationOutcome.applied());
     ArgumentCaptor<SymptomEntryPayload> captor = ArgumentCaptor.forClass(SymptomEntryPayload.class);
-    verify(service).createEntry(eq(USER), captor.capture(), eq(CLIENT_TIME));
+    verify(service).createEntry(eq(USER), captor.capture(), eq(CLIENT_TIME), eq(null));
     SymptomEntryPayload p = captor.getValue();
     assertThat(p.id()).isEqualTo(ID);
     assertThat(p.occurredOn()).isEqualTo(LocalDate.of(2026, 9, 20));
@@ -140,7 +142,7 @@ class SymptomEntrySyncHandlerTest {
     assertThat(outcome.reason()).isEqualTo(ConflictReason.VERSION_MISMATCH);
     assertThat(outcome.serverVersion()).isEqualTo(3);
     assertThat(outcome.serverPayload()).isEqualTo(SYMPTOM_MAPPER.entry(row));
-    verify(service, never()).createEntry(any(), any(), any());
+    verify(service, never()).createEntry(any(), any(), any(), any());
   }
 
   @Test
@@ -153,7 +155,7 @@ class SymptomEntrySyncHandlerTest {
     assertThat(outcome.reason()).isEqualTo(ConflictReason.DELETED);
     assertThat(outcome.serverVersion()).isEqualTo(2);
     assertThat(outcome.serverPayload()).isEqualTo(SYMPTOM_MAPPER.entry(row));
-    verify(service, never()).createEntry(any(), any(), any());
+    verify(service, never()).createEntry(any(), any(), any(), any());
   }
 
   @Test
@@ -171,7 +173,7 @@ class SymptomEntrySyncHandlerTest {
     assertThat(outcome.reason()).isEqualTo(ConflictReason.DELETED);
     assertThat(outcome.serverVersion()).isEqualTo(2);
     assertThat(outcome.serverPayload()).isInstanceOf(SymptomEntryPayload.class);
-    verify(service, never()).deleteEntry(any(), any(), anyInt(), any());
+    verify(service, never()).deleteEntry(any(), any(), anyInt(), any(), any());
   }
 
   @Test
@@ -197,7 +199,7 @@ class SymptomEntrySyncHandlerTest {
     assertThat(outcome.reason()).isEqualTo(ConflictReason.VERSION_MISMATCH);
     assertThat(outcome.serverVersion()).isZero();
     assertThat(outcome.serverPayload()).isEqualTo(SYMPTOM_MAPPER.entry(row));
-    verify(service, never()).deleteEntry(any(), any(), anyInt(), any());
+    verify(service, never()).deleteEntry(any(), any(), anyInt(), any(), any());
   }
 
   @Test
@@ -214,7 +216,7 @@ class SymptomEntrySyncHandlerTest {
 
     // Then
     assertThat(outcome.reason()).isEqualTo(ConflictReason.MALFORMED);
-    verify(service, never()).updateEntry(any(), any(), anyInt(), any(), any());
+    verify(service, never()).updateEntry(any(), any(), anyInt(), any(), any(), any());
   }
 
   @Test
@@ -222,14 +224,15 @@ class SymptomEntrySyncHandlerTest {
     when(repository.ownerMatches(USER, ID)).thenReturn(Optional.empty());
     doThrow(new UnresolvedSymptomReferenceException())
         .when(service)
-        .createEntry(eq(USER), any(SymptomEntryPayload.class), eq(CLIENT_TIME));
+        .createEntry(eq(USER), any(SymptomEntryPayload.class), eq(CLIENT_TIME), eq(null));
 
     MutationOutcome outcome = handler.apply(USER, upsert(null, null, LINK));
     assertThat(outcome.reason()).isEqualTo(ConflictReason.UNRESOLVED_REFERENCE);
     assertThat(outcome.serverVersion()).isNull();
     assertThat(outcome.serverPayload()).isNull();
     verify(service).validateEntry(any(SymptomEntryPayload.class));
-    verify(service).createEntry(eq(USER), any(SymptomEntryPayload.class), eq(CLIENT_TIME));
+    verify(service)
+        .createEntry(eq(USER), any(SymptomEntryPayload.class), eq(CLIENT_TIME), eq(null));
   }
 
   @Test
@@ -239,7 +242,7 @@ class SymptomEntrySyncHandlerTest {
 
     MutationOutcome outcome = handler.apply(USER, upsert(null, null, LINK));
     assertThat(outcome.reason()).isEqualTo(ConflictReason.MALFORMED);
-    verify(service, never()).createEntry(any(), any(), any());
+    verify(service, never()).createEntry(any(), any(), any(), any());
   }
 
   @Test
@@ -248,7 +251,7 @@ class SymptomEntrySyncHandlerTest {
     when(repository.findByIdAndUserId(ID, USER)).thenReturn(Optional.of(row(1, null)));
     doThrow(new SymptomWriteRefusalException(ConflictReason.DELETED, 1))
         .when(service)
-        .updateEntry(eq(USER), eq(ID), eq(1), any(), eq(CLIENT_TIME));
+        .updateEntry(eq(USER), eq(ID), eq(1), any(), eq(CLIENT_TIME), eq(null));
 
     MutationOutcome refusal = handler.apply(USER, upsert(1, null, LINK));
     assertThat(refusal.reason()).isEqualTo(ConflictReason.DELETED);
@@ -263,7 +266,7 @@ class SymptomEntrySyncHandlerTest {
     when(repository.findByIdAndUserId(ID, USER)).thenReturn(Optional.of(row));
     doThrow(new VersionConflictException("stale", 5))
         .when(service)
-        .updateEntry(eq(USER), eq(ID), eq(1), any(), eq(CLIENT_TIME));
+        .updateEntry(eq(USER), eq(ID), eq(1), any(), eq(CLIENT_TIME), eq(null));
 
     MutationOutcome outcome = handler.apply(USER, upsert(1, null, LINK));
     assertThat(outcome.reason()).isEqualTo(ConflictReason.VERSION_MISMATCH);
@@ -299,7 +302,7 @@ class SymptomEntrySyncHandlerTest {
   void should_reportMalformed_when_upsertPayloadIsMissingOrMalformed() {
     Mutation missing =
         new Mutation(
-            SyncEntityType.SYMPTOM_ENTRY, SyncOperation.UPSERT, ID, null, CLIENT_TIME, null);
+            SyncEntityType.SYMPTOM_ENTRY, SyncOperation.UPSERT, ID, null, CLIENT_TIME, null, null);
     assertThat(handler.apply(USER, missing).reason()).isEqualTo(ConflictReason.MALFORMED);
 
     Mutation bad =
@@ -309,7 +312,8 @@ class SymptomEntrySyncHandlerTest {
             ID,
             null,
             CLIENT_TIME,
-            MAPPER.valueToTree("not-an-object"));
+            MAPPER.valueToTree("not-an-object"),
+            null);
     assertThat(handler.apply(USER, bad).reason()).isEqualTo(ConflictReason.MALFORMED);
   }
 
@@ -345,11 +349,12 @@ class SymptomEntrySyncHandlerTest {
         ID,
         version,
         CLIENT_TIME,
-        MAPPER.valueToTree(map));
+        MAPPER.valueToTree(map),
+        null);
   }
 
   private static Mutation delete(Integer version) {
     return new Mutation(
-        SyncEntityType.SYMPTOM_ENTRY, SyncOperation.DELETE, ID, version, CLIENT_TIME, null);
+        SyncEntityType.SYMPTOM_ENTRY, SyncOperation.DELETE, ID, version, CLIENT_TIME, null, null);
   }
 }

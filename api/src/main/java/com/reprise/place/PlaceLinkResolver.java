@@ -1,6 +1,8 @@
 package com.reprise.place;
 
+import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Component;
 
@@ -31,5 +33,17 @@ public class PlaceLinkResolver {
       throw new PlaceLinkException();
     }
     return placeId;
+  }
+
+  /** Historical imports may link an exact owner-scoped name, but never choose among duplicates. */
+  public Map<String, UUID> uniqueNames(UUID ownerId) {
+    return places.findArchiveRoots(ownerId).stream()
+        .collect(Collectors.groupingBy(Place::getName))
+        .entrySet()
+        .stream()
+        .filter(entry -> entry.getValue().size() == 1)
+        .collect(
+            Collectors.toUnmodifiableMap(
+                Map.Entry::getKey, entry -> entry.getValue().getFirst().getId()));
   }
 }

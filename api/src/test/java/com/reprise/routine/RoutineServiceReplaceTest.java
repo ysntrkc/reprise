@@ -140,7 +140,8 @@ class RoutineServiceReplaceTest {
     when(routineExerciseRepository.findByRoutineIdAndDeletedAtIsNullOrderByOrderIndexAsc(ROUTINE))
         .thenReturn(List.of(source));
     Throwable refusal =
-        catchThrowable(() -> service.replace(USER, ROUTINE, STORED_VERSION, request(List.of())));
+        catchThrowable(
+            () -> service.replace(USER, ROUTINE, STORED_VERSION, request(List.of()), null));
     assertThat(refusal).isInstanceOf(RepriseException.class);
     assertThat(((RepriseException) refusal).errorCode().name())
         .isEqualTo("PER_SET_TARGETS_UNSUPPORTED");
@@ -160,7 +161,8 @@ class RoutineServiceReplaceTest {
 
     // when
     Throwable thrown =
-        catchThrowable(() -> service.replace(USER, ROUTINE, STORED_VERSION, request(List.of())));
+        catchThrowable(
+            () -> service.replace(USER, ROUTINE, STORED_VERSION, request(List.of()), null));
 
     // then
     assertThat(thrown).isInstanceOf(ResourceNotFoundException.class);
@@ -175,7 +177,7 @@ class RoutineServiceReplaceTest {
     when(routineRepository.findById(ROUTINE)).thenReturn(Optional.of(deleted));
 
     // when / then
-    assertThat(catchThrowable(() -> service.replace(USER, ROUTINE, 0, request(List.of()))))
+    assertThat(catchThrowable(() -> service.replace(USER, ROUTINE, 0, request(List.of()), null)))
         .isInstanceOf(ResourceNotFoundException.class);
     assertNothingWritten();
   }
@@ -186,7 +188,7 @@ class RoutineServiceReplaceTest {
     when(routineRepository.findById(ROUTINE)).thenReturn(Optional.empty());
 
     // when / then
-    assertThat(catchThrowable(() -> service.replace(USER, ROUTINE, 0, request(List.of()))))
+    assertThat(catchThrowable(() -> service.replace(USER, ROUTINE, 0, request(List.of()), null)))
         .isInstanceOf(ResourceNotFoundException.class);
     assertNothingWritten();
   }
@@ -205,7 +207,11 @@ class RoutineServiceReplaceTest {
         catchThrowable(
             () ->
                 service.replace(
-                    USER, ROUTINE, STORED_VERSION, request(List.of(entry(FIRST, null, null)))));
+                    USER,
+                    ROUTINE,
+                    STORED_VERSION,
+                    request(List.of(entry(FIRST, null, null))),
+                    null));
 
     // then
     assertThat(thrown).isInstanceOf(ResourceNotFoundException.class);
@@ -222,7 +228,7 @@ class RoutineServiceReplaceTest {
     // when
     Throwable thrown =
         catchThrowable(
-            () -> service.replace(USER, ROUTINE, STORED_VERSION - 1, request(List.of())));
+            () -> service.replace(USER, ROUTINE, STORED_VERSION - 1, request(List.of()), null));
 
     // then: 409 carrying the version the client must re-read, which is the only thing that lets it
     // recover without guessing
@@ -240,7 +246,7 @@ class RoutineServiceReplaceTest {
     // when / then
     assertThat(
             catchThrowable(
-                () -> service.replace(USER, ROUTINE, STORED_VERSION + 1, request(List.of()))))
+                () -> service.replace(USER, ROUTINE, STORED_VERSION + 1, request(List.of()), null)))
         .isInstanceOf(VersionConflictException.class);
     assertNothingWritten();
   }
@@ -255,7 +261,11 @@ class RoutineServiceReplaceTest {
         catchThrowable(
             () ->
                 service.replace(
-                    USER, ROUTINE, STORED_VERSION - 1, request(List.of(entry(FIRST, null, null)))));
+                    USER,
+                    ROUTINE,
+                    STORED_VERSION - 1,
+                    request(List.of(entry(FIRST, null, null))),
+                    null));
 
     // then: the conflict wins. A client whose version is stale has to re-read anyway, and the
     // payload it sends afterwards may not be the one being judged here.
@@ -279,7 +289,8 @@ class RoutineServiceReplaceTest {
                     USER,
                     ROUTINE,
                     STORED_VERSION,
-                    request(List.of(entry(FIRST, SQUAT, null), entry(SECOND, null, null)))));
+                    request(List.of(entry(FIRST, SQUAT, null), entry(SECOND, null, null))),
+                    null));
 
     // then
     assertThat(thrown)
@@ -303,7 +314,8 @@ class RoutineServiceReplaceTest {
                     USER,
                     ROUTINE,
                     STORED_VERSION,
-                    request(List.of(entry(FIRST, SQUAT, null), entry(FIRST, BENCH, null)))));
+                    request(List.of(entry(FIRST, SQUAT, null), entry(FIRST, BENCH, null))),
+                    null));
 
     // then: 400 naming the repeat, and nothing written
     assertThat(thrown).isInstanceOf(InvalidRequestException.class);
@@ -321,7 +333,7 @@ class RoutineServiceReplaceTest {
     catchThrowable(
         () ->
             service.replace(
-                USER, ROUTINE, STORED_VERSION, request(List.of(entry(FIRST, null, null)))));
+                USER, ROUTINE, STORED_VERSION, request(List.of(entry(FIRST, null, null))), null));
 
     // then
     verifyNoInteractions(routineExerciseResolver);
@@ -346,7 +358,8 @@ class RoutineServiceReplaceTest {
 
     // when
     Throwable thrown =
-        catchThrowable(() -> service.replace(USER, ROUTINE, STORED_VERSION, request(entries)));
+        catchThrowable(
+            () -> service.replace(USER, ROUTINE, STORED_VERSION, request(entries), null));
 
     // then: refused before the visibility query, the reconciler, or any repository write
     assertThat(thrown).isInstanceOf(PlaceLinkException.class);
@@ -372,7 +385,7 @@ class RoutineServiceReplaceTest {
     when(routineExerciseResolver.inDenseOrder(entries)).thenReturn(entries);
 
     // when
-    service.replace(USER, ROUTINE, STORED_VERSION, request(entries));
+    service.replace(USER, ROUTINE, STORED_VERSION, request(entries), null);
 
     // then
     // The lock is in this chain rather than only asserted to have happened: it has to precede the
@@ -402,7 +415,8 @@ class RoutineServiceReplaceTest {
 
     // when
     Throwable thrown =
-        catchThrowable(() -> service.replace(USER, ROUTINE, STORED_VERSION, request(entries)));
+        catchThrowable(
+            () -> service.replace(USER, ROUTINE, STORED_VERSION, request(entries), null));
 
     // then: nothing was written. This assertion comes first on purpose — it is the one that names
     // the harm. A service that never asks the resolver produces no exception at all, and an
@@ -428,7 +442,7 @@ class RoutineServiceReplaceTest {
     when(routineExerciseResolver.inDenseOrder(sent)).thenReturn(dense);
 
     // when
-    service.replace(USER, ROUTINE, STORED_VERSION, request(sent));
+    service.replace(USER, ROUTINE, STORED_VERSION, request(sent), null);
 
     // then
     verify(routineExerciseReconciler).reconcile(ROUTINE, dense);
@@ -447,7 +461,8 @@ class RoutineServiceReplaceTest {
         ROUTINE,
         STORED_VERSION,
         new ReplaceRoutineRequest(
-            "Pull Day", "Back and biceps", PLACE, true, CLIENT_UPDATED_AT, List.of(), null));
+            "Pull Day", "Back and biceps", PLACE, true, CLIENT_UPDATED_AT, List.of(), null),
+        null);
 
     // then: the client's own mutation time is stored as sent — it is what conflict resolution will
     // compare, and a server instant substituted here would resolve every later conflict backwards
@@ -469,7 +484,8 @@ class RoutineServiceReplaceTest {
         USER,
         ROUTINE,
         STORED_VERSION,
-        new ReplaceRoutineRequest("Pull Day", null, null, null, null, List.of(), null));
+        new ReplaceRoutineRequest("Pull Day", null, null, null, null, List.of(), null),
+        null);
 
     // then
     verify(routine).setDescription(null);
@@ -488,7 +504,8 @@ class RoutineServiceReplaceTest {
         USER,
         ROUTINE,
         STORED_VERSION,
-        new ReplaceRoutineRequest("Pull Day", null, null, null, null, List.of(), null));
+        new ReplaceRoutineRequest("Pull Day", null, null, null, null, List.of(), null),
+        null);
 
     // then
     verify(routine).setArchived(false);
@@ -503,7 +520,7 @@ class RoutineServiceReplaceTest {
     Routine routine = stored(STORED_VERSION);
 
     // when
-    service.replace(USER, ROUTINE, STORED_VERSION, request(List.of()));
+    service.replace(USER, ROUTINE, STORED_VERSION, request(List.of()), null);
 
     // then
     verify(entityManager).lock(routine, LockModeType.PESSIMISTIC_FORCE_INCREMENT);
@@ -527,7 +544,7 @@ class RoutineServiceReplaceTest {
     when(routineMapper.toDetail(flushed, children)).thenReturn(expected);
 
     // when / then
-    assertThat(service.replace(USER, ROUTINE, STORED_VERSION, request(List.of())))
+    assertThat(service.replace(USER, ROUTINE, STORED_VERSION, request(List.of()), null))
         .isSameAs(expected);
   }
 

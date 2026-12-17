@@ -98,7 +98,8 @@ class SessionDeleteIT extends AbstractIntegrationTest {
             null,
             List.of(
                 exercise(first, "Squat", (short) 0, List.of(set(firstSet, (short) 0))),
-                exercise(second, "Row", (short) 1, List.of(set(secondSet, (short) 0))))));
+                exercise(second, "Row", (short) 1, List.of(set(secondSet, (short) 0))))),
+        null);
 
     // when
     workoutSessionService.delete(owner, sessionId, version(sessionId));
@@ -165,7 +166,8 @@ class SessionDeleteIT extends AbstractIntegrationTest {
             null,
             List.of(
                 exercise(kept, "Squat", (short) 0, List.of(set(keptSet, (short) 0))),
-                exercise(dropped, "Lunges", (short) 1, List.of(set(droppedSet, (short) 0))))));
+                exercise(dropped, "Lunges", (short) 1, List.of(set(droppedSet, (short) 0))))),
+        null);
     workoutSessionService.replace(
         owner,
         sessionId,
@@ -181,7 +183,8 @@ class SessionDeleteIT extends AbstractIntegrationTest {
             null,
             null,
             List.of(exercise(kept, "Squat", (short) 0, List.of(set(keptSet, (short) 0)))),
-            null));
+            null),
+        null);
     entityManager.clear();
     Instant droppedExerciseAt = deletedAt("session_exercises", dropped);
     Instant droppedSetAt = deletedAt("exercise_sets", droppedSet);
@@ -207,7 +210,7 @@ class SessionDeleteIT extends AbstractIntegrationTest {
     // given: the tombstone is what makes a deleted session a 404 everywhere
     UUID owner = insertUser(uniqueEmail("session-delete-gone"));
     UUID sessionId = UuidV7.generate();
-    workoutSessionService.create(owner, minimal(sessionId));
+    workoutSessionService.create(owner, minimal(sessionId), null);
 
     // when
     workoutSessionService.delete(owner, sessionId, version(sessionId));
@@ -242,7 +245,8 @@ class SessionDeleteIT extends AbstractIntegrationTest {
             null,
             null,
             null,
-            List.of(exercise(exerciseId, "Squat", (short) 0, List.of()))));
+            List.of(exercise(exerciseId, "Squat", (short) 0, List.of()))),
+        null);
     workoutSessionService.replace(
         owner,
         sessionId,
@@ -258,7 +262,8 @@ class SessionDeleteIT extends AbstractIntegrationTest {
             null,
             null,
             List.of(exercise(exerciseId, "Squat", (short) 0, List.of())),
-            null));
+            null),
+        null);
     int current = version(sessionId);
 
     // when / then: the version on the wire is read from the row, not a constant, so a service

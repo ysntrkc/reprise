@@ -23,7 +23,7 @@ export function bestWorkingSet(session: SessionDraft, exerciseId: string): SetDr
 function volume(sets: SetDraft[]): number | null {
   const eligible = working(sets).filter((s) => s.weightKg != null && s.reps != null)
   return eligible.length === 0 ? null : Math.round(eligible.reduce((sum, s) =>
-    sum + s.weightKg! * s.reps! * (s.perSide ? 2 : 1), 0) * 100) / 100
+    sum + Math.max(0, s.weightKg!) * s.reps! * (s.perSide ? 2 : 1), 0) * 100) / 100
 }
 
 function change(current: SetDraft, previous: SetDraft | null, unit: WeightUnit): string {

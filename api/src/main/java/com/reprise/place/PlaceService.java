@@ -53,27 +53,22 @@ class PlaceService implements PlaceSeeder {
   }
 
   /**
-   * A new place, owned by the caller. {@code request.id()} is client-supplied and simply persisted
-   * — unlike {@code PlaceSyncHandler}'s create branch, there is no existing-row ownership check
-   * here, matching {@code RoutineService#create}: an id collision surfaces as {@code
-   * DataIntegrityViolationException} at the database and {@code GlobalExceptionHandler} translates
-   * it generically, the same path a colliding routine id already takes.
-   */
-  @Transactional(noRollbackFor = InvalidRequestException.class)
-  PlaceResponse create(UUID userId, CreatePlaceRequest request) {
-    return create(userId, request, null, false);
-  }
-
-  /**
-   * {@code PlaceSyncHandler}'s entry point onto the same creation rules {@link #create(UUID,
-   * CreatePlaceRequest)} enforces, plus the two fields that path never carries.
+   * A new place, owned by the caller, through {@code POST /api/v1/places} and the sync push. {@code
+   * request.id()} is client-supplied and simply persisted — unlike {@code PlaceSyncHandler}'s
+   * create branch, there is no existing-row ownership check here, matching {@code
+   * RoutineService#create}: an id collision surfaces as {@code DataIntegrityViolationException} at
+   * the database and {@code GlobalExceptionHandler} translates it generically, the same path a
+   * colliding routine id already takes.
+   *
+   * <p>The last three parameters are what the sync push adds; REST passes {@code null}, {@code
+   * false} and {@code null}.
    *
    * <p>{@code clientUpdatedAt}: {@link CreatePlaceRequest}'s own javadoc explains why it has no
    * such component — a request that reaches {@code POST /api/v1/places} was never queued, so there
    * is nothing to substitute. A place named while genuinely offline arrives through the sync push
    * instead, and that mutation's own {@code clientUpdatedAt} has to land on the row somewhere —
    * this parameter is where, rather than forcing a field onto a record built for a caller that
-   * never has one.
+   * never has one. {@code mutationId} is the same kind of field: only a queued mutation has one.
    *
    * <p>{@code archived}: {@link CreatePlaceRequest} does not accept it either, and for a REST
    * caller that is right — a place created through the UI is always active, the same rule {@code
@@ -86,14 +81,18 @@ class PlaceService implements PlaceSeeder {
    * exactly the one the sync contract cannot.
    *
    * <p>{@code request.mode()} and {@code request.equipment()} are applied when present, exactly as
-   * {@link #update(UUID, UUID, int, UpdatePlaceRequest, Instant)} applies them on an existing row —
-   * but unlike that tri-state rule, there is no "leave unchanged" meaning on a brand-new {@link
-   * Place}: absent simply leaves the freshly constructed entity at its own default ({@code
+   * {@link #update(UUID, UUID, int, UpdatePlaceRequest, Instant, UUID)} applies them on an existing
+   * row — but unlike that tri-state rule, there is no "leave unchanged" meaning on a brand-new
+   * {@link Place}: absent simply leaves the freshly constructed entity at its own default ({@code
    * PlaceMode.INFERRED}, no equipment), which is exactly what skipping the write already achieves.
    */
   @Transactional(noRollbackFor = InvalidRequestException.class)
   PlaceResponse create(
-      UUID userId, CreatePlaceRequest request, Instant clientUpdatedAt, boolean archived) {
+      UUID userId,
+      CreatePlaceRequest request,
+      Instant clientUpdatedAt,
+      boolean archived,
+      UUID mutationId) {
     validateCommands(
         request.nativeEquipmentVersion(), request.equipment(), request.removeNativeEquipment());
     if (request.removeNativeEquipment() != null && !request.removeNativeEquipment().isEmpty()) {
@@ -110,7 +109,7 @@ class PlaceService implements PlaceSeeder {
     if (request.equipment() != null) {
       place.setEquipment(request.equipment());
     }
-    return save(place, clientUpdatedAt);
+    return save(place, clientUpdatedAt, mutationId);
   }
 
   /**
@@ -128,34 +127,29 @@ class PlaceService implements PlaceSeeder {
    * alone, so a rename cannot wipe an unmentioned rack. With equipment present the mode follows the
    * final replacement (non-empty DESCRIBED, empty INFERRED), and a native entry leaves only through
    * an explicit validated {@code removeNativeEquipment} key (sub-project 46b).
+   *
+   * <p>{@code clientUpdatedAt} and {@code mutationId} are what a sync push adds — see {@link
+   * #create(UUID, CreatePlaceRequest, Instant, boolean, UUID)} for why the stamp is a parameter
+   * rather than a component on {@link UpdatePlaceRequest} itself. REST passes {@code null} for
+   * both, which leaves the row's existing stamp untouched.
    */
-  // Malformed commands also throw before setters and must not poison a recovered sync transaction.
   // noRollbackFor: require() throws before any write, so ResourceNotFoundException needs nothing
-  // named here. VersionConflictException is different — PlaceSyncHandler calls the five-argument
-  // overload below directly (a proxied call, not a self-invocation, so its own noRollbackFor is
-  // what governs), catches that exception and returns a normal MutationOutcome rather than letting
-  // it escape. A caught-and-recovered exception still marks MutationApplier's REQUIRES_NEW
-  // transaction rollback-only unless named here, so the commit at MutationApplier's return would
-  // throw UnexpectedRollbackException regardless of what the handler returns — RoutineService
-  // #replace's own noRollbackFor carries the identical argument. Named on this four-argument
-  // overload too, even though no caller of it today needs the recovery, so the two overloads do not
-  // silently diverge on the one property that matters most.
-  @Transactional(noRollbackFor = {VersionConflictException.class, InvalidRequestException.class})
-  PlaceResponse update(UUID userId, UUID placeId, int ifMatch, UpdatePlaceRequest request) {
-    return update(userId, placeId, ifMatch, request, null);
-  }
-
-  /**
-   * {@code PlaceSyncHandler}'s entry point onto the same update rules {@link #update(UUID, UUID,
-   * int, UpdatePlaceRequest)} enforces, plus {@code clientUpdatedAt} — see {@link #create(UUID,
-   * CreatePlaceRequest, Instant, boolean)}'s javadoc for why that field is a parameter here rather
-   * than a component on {@link UpdatePlaceRequest} itself. {@code null} leaves the row's existing
-   * value untouched, exactly as the four-argument overload above already does by never mentioning
-   * the column.
-   */
+  // named here. VersionConflictException is different — PlaceSyncHandler calls this method
+  // directly (a proxied call, not a self-invocation, so its own noRollbackFor is what governs),
+  // catches that exception and returns a normal MutationOutcome rather than letting it escape. A
+  // caught-and-recovered exception still marks MutationApplier's REQUIRES_NEW transaction
+  // rollback-only unless named here, so the commit at MutationApplier's return would throw
+  // UnexpectedRollbackException regardless of what the handler returns — RoutineService#replace's
+  // own noRollbackFor carries the identical argument. Malformed commands also throw before setters
+  // and must not poison a recovered sync transaction.
   @Transactional(noRollbackFor = {VersionConflictException.class, InvalidRequestException.class})
   PlaceResponse update(
-      UUID userId, UUID placeId, int ifMatch, UpdatePlaceRequest request, Instant clientUpdatedAt) {
+      UUID userId,
+      UUID placeId,
+      int ifMatch,
+      UpdatePlaceRequest request,
+      Instant clientUpdatedAt,
+      UUID mutationId) {
     Place place = require(userId, placeId);
     if (!place.getVersion().equals(ifMatch)) {
       throw new VersionConflictException(
@@ -177,15 +171,15 @@ class PlaceService implements PlaceSeeder {
     if (clientUpdatedAt != null) {
       place.setClientUpdatedAt(clientUpdatedAt);
     }
-    return save(place, clientUpdatedAt);
+    return save(place, clientUpdatedAt, mutationId);
   }
 
-  private PlaceResponse save(Place place, Instant clientUpdatedAt) {
+  private PlaceResponse save(Place place, Instant clientUpdatedAt, UUID mutationId) {
     Integer versionBefore = place.getVersion();
     Place saved = repository.save(place);
     if (clientUpdatedAt != null) {
       repository.flush();
-      repository.recordClientStampVersion(saved, versionBefore);
+      repository.recordClientStamp(saved, versionBefore, mutationId);
     }
     return mapper.toResponse(saved);
   }

@@ -612,6 +612,22 @@ export interface paths {
         patch: operations["updateMe"];
         trace?: never;
     };
+    "/api/v1/symptoms/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_4"];
+        put?: never;
+        post?: never;
+        delete: operations["deleteSymptomEntry"];
+        options?: never;
+        head?: never;
+        patch: operations["patchSymptomEntry"];
+        trace?: never;
+    };
     "/api/v1/places/{id}": {
         parameters: {
             query?: never;
@@ -1132,22 +1148,6 @@ export interface paths {
             cookie?: never;
         };
         get: operations["pull"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/symptoms/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["get_4"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1872,6 +1872,11 @@ export interface components {
             payload?: {
                 [key: string]: unknown;
             };
+            /**
+             * Format: uuid
+             * @description Client-generated UUIDv7 for this mutation payload; reused on retry
+             */
+            mutationId?: string;
         };
         PushRequest: {
             /** Format: uuid */
@@ -1893,6 +1898,11 @@ export interface components {
              * @description Server version that stored the client timestamp, when known
              */
             stampVersion?: number;
+            /**
+             * Format: uuid
+             * @description Mutation id that wrote the client timestamp on a version mismatch, when known
+             */
+            stampMutationId?: string;
         };
         PushResponse: {
             applied?: string[];
@@ -2090,6 +2100,11 @@ export interface components {
             name?: string;
             confidence?: number;
         };
+        ImportColumnPreview: {
+            header: string;
+            samples: string[];
+            mappedColumn: string | null;
+        };
         ImportNotice: {
             /** Format: date */
             performedOn?: string;
@@ -2106,6 +2121,10 @@ export interface components {
             unresolvedNames?: components["schemas"]["UnresolvedName"][];
             problems?: components["schemas"]["ImportProblem"][];
             notices?: components["schemas"]["ImportNotice"][];
+            /** @description Generic foreign CSV only. Headers appear in file order. */
+            columns?: components["schemas"]["ImportColumnPreview"][];
+            /** @description True if a generic CSV map lacks the date, exercise name or all measures. No rows are returned until those columns are mapped. */
+            needsColumnMap?: boolean;
         };
         ImportProblem: {
             /** Format: int32 */
@@ -2331,6 +2350,23 @@ export interface components {
             /** @enum {string} */
             unitSystem?: "METRIC" | "IMPERIAL";
             timezone?: string;
+        };
+        PatchSymptomEntryRequest: {
+            /** Format: date */
+            occurredOn?: string;
+            bodyRegion?: string;
+            /** Format: int32 */
+            severity?: number;
+            description?: string;
+            /** Format: uuid */
+            issueId?: string;
+            /** Format: uuid */
+            relatedSessionId?: string;
+            /** Format: uuid */
+            relatedExerciseId?: string;
+            customExerciseName?: string;
+            /** @description Nullable fields to clear. Omitted or null values otherwise leave fields unchanged. */
+            clearFields?: ("description" | "issueId" | "relatedSessionId" | "relatedExerciseId" | "customExerciseName")[];
         };
         PatchRoutineRequest: {
             name?: string;
@@ -3809,6 +3845,10 @@ export interface operations {
                     file: string;
                     timeZone?: string;
                     weightUnit?: string;
+                    /** @description Generic CSV only: exact file header to SUMMARY column name or 'ignore'. Replaces aliases; omitted headers are ignored. */
+                    columnMap?: {
+                        [key: string]: string;
+                    };
                 };
             };
         };
@@ -4226,6 +4266,78 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["UserResponse"];
+                };
+            };
+        };
+    };
+    get_4: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SymptomEntryResponse"];
+                };
+            };
+        };
+    };
+    deleteSymptomEntry: {
+        parameters: {
+            query?: never;
+            header: {
+                "If-Match": number;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    patchSymptomEntry: {
+        parameters: {
+            query?: never;
+            header: {
+                "If-Match": number;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PatchSymptomEntryRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SymptomEntryResponse"];
                 };
             };
         };
@@ -4957,28 +5069,6 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["PullResponse"];
-                };
-            };
-        };
-    };
-    get_4: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["SymptomEntryResponse"];
                 };
             };
         };

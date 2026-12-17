@@ -203,7 +203,15 @@ private suspend fun reopenClosed(
     val id = conflict.entityId
     if (pending?.operation == SyncOperation.DELETE) {
         // The stamps belong to the base they were sent against.
-        db.outbox().put(pending.copy(baseVersion = serverVersion, sentStamps = null, inFlightSince = null).toEntity())
+        db.outbox().put(
+            pending
+                .copy(
+                    baseVersion = serverVersion,
+                    sentStamps = null,
+                    sentMutationIds = null,
+                    inFlightSince = null,
+                ).toEntity(),
+        )
         return
     }
     if (!keepMine) {

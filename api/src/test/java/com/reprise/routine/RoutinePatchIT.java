@@ -91,7 +91,9 @@ class RoutinePatchIT extends AbstractIntegrationTest {
     UUID owner = insertUser(email);
     UUID id = UuidV7.generate();
     routineService.create(
-        owner, new CreateRoutineRequest(id, "Before", null, null, CLIENT_UPDATED_AT, List.of()));
+        owner,
+        new CreateRoutineRequest(id, "Before", null, null, CLIENT_UPDATED_AT, List.of()),
+        null);
     int stampedVersion = version(id);
     assertThat(jdbc.queryForMap("SELECT * FROM routines WHERE id = ?", id))
         .containsEntry("client_updated_at", Timestamp.from(CLIENT_UPDATED_AT))
@@ -125,7 +127,7 @@ class RoutinePatchIT extends AbstractIntegrationTest {
     String email = uniqueEmail("routine-stamp-echo");
     UUID owner = insertUser(email);
     UUID id = UuidV7.generate();
-    routineService.create(owner, minimal(id, "Before"));
+    routineService.create(owner, minimal(id, "Before"), null);
     var token =
         new UsernamePasswordAuthenticationToken(
             new CurrentUser(owner, email, Role.USER), null, List.of());
@@ -170,7 +172,8 @@ class RoutinePatchIT extends AbstractIntegrationTest {
     routineService.create(
         owner,
         new CreateRoutineRequest(
-            routineId, "Push Day", "Chest and triceps", placeId, CLIENT_UPDATED_AT, List.of()));
+            routineId, "Push Day", "Chest and triceps", placeId, CLIENT_UPDATED_AT, List.of()),
+        null);
 
     int stampedVersion = version(routineId);
 
@@ -204,7 +207,7 @@ class RoutinePatchIT extends AbstractIntegrationTest {
     // and there is no other route back: PUT would take the exercise list with it.
     UUID owner = insertUser("routine-patch-unarchive@example.com");
     UUID routineId = UuidV7.generate();
-    routineService.create(owner, minimal(routineId, "Winter Block"));
+    routineService.create(owner, minimal(routineId, "Winter Block"), null);
     routineService.patch(
         owner,
         routineId,
@@ -247,7 +250,8 @@ class RoutinePatchIT extends AbstractIntegrationTest {
             null,
             null,
             null,
-            List.of(entry(first, "Chin Up", (short) 0), entry(second, "Face Pull", (short) 1))));
+            List.of(entry(first, "Chin Up", (short) 0), entry(second, "Face Pull", (short) 1))),
+        null);
     List<Map<String, Object>> before = children(routineId);
 
     // when
@@ -280,7 +284,7 @@ class RoutinePatchIT extends AbstractIntegrationTest {
     // given
     UUID owner = insertUser("routine-patch-version@example.com");
     UUID routineId = UuidV7.generate();
-    routineService.create(owner, minimal(routineId, "Before"));
+    routineService.create(owner, minimal(routineId, "Before"), null);
     int held = version(routineId);
 
     // when
@@ -310,7 +314,7 @@ class RoutinePatchIT extends AbstractIntegrationTest {
     // given: a routine, and a patch naming its name — the value it already has
     UUID owner = insertUser("routine-patch-noop@example.com");
     UUID routineId = UuidV7.generate();
-    routineService.create(owner, minimal(routineId, "Same Name"));
+    routineService.create(owner, minimal(routineId, "Same Name"), null);
     int held = version(routineId);
 
     // when

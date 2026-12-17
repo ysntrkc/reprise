@@ -127,7 +127,8 @@ class SessionSyncHandler implements SyncHandler {
     }
     ReplaceSessionRequest bound =
         bind(mutation, ReplaceSessionRequest.class, SessionSyncEnvelope::applyEnvelope);
-    sessions.replace(userId, mutation.entityId(), mutation.baseVersion(), bound);
+    sessions.replace(
+        userId, mutation.entityId(), mutation.baseVersion(), bound, mutation.mutationId());
     return MutationOutcome.applied();
   }
 
@@ -145,7 +146,7 @@ class SessionSyncHandler implements SyncHandler {
   private MutationOutcome create(UUID userId, Mutation mutation) {
     CreateSessionRequest bound =
         bind(mutation, CreateSessionRequest.class, SessionSyncEnvelope::applyEnvelope);
-    sessions.create(userId, bound);
+    sessions.create(userId, bound, mutation.mutationId());
     return MutationOutcome.applied();
   }
 
@@ -207,14 +208,19 @@ class SessionSyncHandler implements SyncHandler {
               ConflictReason.DELETED,
               row.getVersion(),
               sessions.assembleIncludingTombstoned(row),
-              row.getClientStampVersion()));
+              row.getClientStampVersion(),
+              null));
     }
     return Optional.empty();
   }
 
   private MutationOutcome liveConflict(ConflictReason reason, WorkoutSession row) {
     return MutationOutcome.conflict(
-        reason, row.getVersion(), sessions.assembleLive(row), row.getClientStampVersion());
+        reason,
+        row.getVersion(),
+        sessions.assembleLive(row),
+        row.getClientStampVersion(),
+        row.getClientMutationId());
   }
 
   private void requirePayload(Mutation mutation) {

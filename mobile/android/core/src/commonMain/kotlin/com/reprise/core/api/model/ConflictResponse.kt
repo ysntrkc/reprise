@@ -29,6 +29,7 @@ import kotlinx.serialization.Contextual
  * @param serverVersion 
  * @param serverPayload 
  * @param stampVersion Server version that stored the client timestamp, when known
+ * @param stampMutationId Mutation id that wrote the client timestamp on a version mismatch, when known
  */
 @Serializable
 
@@ -51,7 +52,11 @@ data class ConflictResponse (
 
     /* Server version that stored the client timestamp, when known */
     @SerialName(value = "stampVersion")
-    val stampVersion: kotlin.Int? = null
+    val stampVersion: kotlin.Int? = null,
+
+    /* Mutation id that wrote the client timestamp on a version mismatch, when known */
+    @SerialName(value = "stampMutationId")
+    val stampMutationId: kotlin.String? = null
 
 ) {
 

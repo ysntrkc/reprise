@@ -10,11 +10,12 @@ catalogue, track body measurements, keep a symptom diary, and analyse progressio
 primary surface is a mobile-first PWA used in the gym, frequently without a network connection;
 the backend is a Spring Boot REST API. A separate MCP server exposes the same API to AI
 assistants. A native Android app (`mobile/android/`) is a third client of the same REST contract
-and offline protocol, and covers the same screens as the PWA: sign-in and recovery, the mirror,
-outbox, sync and conflicts; Today, the session, rest, History, places and racks; routines,
-exercises and sharing; the Stats tab, muscle balance and body measurements; the symptom diary,
-reminders, API tokens, assistants, invites, export and import, your data and account deletion. It
-ships as a signed APK from GitHub Releases.
+and offline protocol, and covers the same screens as the PWA: sign-in and password recovery, the
+mirror, outbox, sync and conflicts; Today, the session, rest, History, places and racks; routines,
+exercises and sharing; the Stats tab, muscle balance, muscle recovery and body measurements; the
+symptom diary, reminders, API tokens, assistants, invites, export and import, your data and account
+deletion. Only Android adds the Background limits row under Reminders and the HyperOS hint on
+Train, both about the phone's own settings. It ships as a signed APK from GitHub Releases.
 
 Small, invite-only user base. Correctness, data durability and offline behaviour matter far more
 than throughput.
@@ -67,7 +68,11 @@ rather than a compile error. What each declared starter is for, and what the upg
   (Compose + Material 3, Room mirror and outbox, OkHttp, WorkManager sync, Keystore-encrypted
   tokens in DataStore). One hand-written `AppContainer`, no Hilt. No Play Services or Firebase.
 - The rules both clients port are pinned by shared cases in `contract/`, read by `web` and `core`
-  tests alike.
+  tests alike. To change one, change its cases first and watch both Vitest and `:core:jvmTest`
+  fail before fixing both ports; the [index](contract/README.md) maps each file to its readers.
+- Muscle recovery is computed on the device from the mirror and its clock
+  (`web/src/features/recovery/`, `core`'s `jvmMain` `recovery/`, `com.reprise.app.recovery`); no
+  endpoint or MCP tool serves it.
 - Distributed as a signed APK from GitHub Releases (`android-v*` tags), not the Play Store; the
   app checks `releases/latest` at most daily and installs through `PackageInstaller` only on the
   user's tap. Architecture and the rules shared with the PWA:
@@ -137,6 +142,8 @@ com.reprise
 ├── analytics/         # progression metrics, personal records (derived on read) and training
 │                      #   summary (volume and consistency are folded into the summary)
 ├── export/            # CSV / JSON / PDF generation and full data archive
+├── importer/          # session import: preview (writes nothing), then confirm; profile and dialect
+│                      #   detection (Reprise, Strong, Hevy, fitness sheet, generic CSV + columnMap)
 ├── sync/              # change feed, push endpoint, conflict resolution
 ├── account/           # deletion request/cancel, purge service/job and AccountPurger port
 ├── apitoken/          # personal API tokens: management, digest-only storage; published ports
@@ -161,7 +168,9 @@ Only patterns with a real driver in this project. Full map with rationale:
   Specifications; never raw JDBC in services.
 - **Strategy** — `ProgressionMetric` has several interchangeable implementations
   (`TopSetWeightMetric`, `EstimatedOneRepMaxMetric`, `TotalVolumeMetric`, `DurationMetric`,
-  `DistanceMetric`).
+  `DistanceMetric`). `TotalVolumeMetric` and both clients' session totals apply BR-14 per set: a
+  zero or negative load (bodyweight, assistance) adds zero, and the set still counts as a working
+  set — never clamp the sum, never drop the set.
   Export uses a generic `CsvEncoder`, resource-specific JSON renderers and exhaustive
   `ExportFormat` switches instead: CSV shares its flat shape, while session JSON is hierarchical
   and measurement JSON is flat.
@@ -215,7 +224,9 @@ Worked examples with code: [Specification §2](docs/reprise-specification.md#2-s
 - Constructor injection only. No `@Autowired` on fields. Use Lombok `@RequiredArgsConstructor`.
 - DTOs are Java `record`s. Entities are classes with `@Entity`.
 - **Never expose entities from controllers.** Map to DTOs in the service layer.
-- Methods stay under ~30 lines; classes under ~300. Cyclomatic complexity ≤ 10 (Checkstyle).
+- Checkstyle fails a Java file over 300 lines (comments and blank lines count), a method over 30
+  non-blank lines and cyclomatic complexity above 10. Split by responsibility; never delete
+  rationale comments to get under the file limit.
 - No `null` returns from services — use `Optional` or throw a domain exception.
 - All timestamps are `Instant` in UTC. Dates without time are `LocalDate`. Never `java.util.Date`.
 - Inject `Clock`; never call `Instant.now()` directly, so tests can freeze time.
@@ -234,7 +245,7 @@ Complete inventory with examples: [API Endpoints](docs/reprise-api-endpoints.md)
 - `GET` list, `GET /{id}` single, `POST` create, `PUT` full replace, `PATCH` partial,
   `DELETE` soft delete.
 - Status codes: 200 OK, 201 Created (+ `Location`), 204 No Content, 400 validation,
-  401 unauthenticated, 403 unauthorised, 404 not found, 409 conflict (sync/version),
+  401 unauthenticated, 403 unauthorised, 404 not found, 409 conflict (stale version),
   422 business-rule violation, 429 rate limit.
 - Errors follow **RFC 9457 Problem Details** with an added `errors` array for field violations and
   a `traceId`. One `@RestControllerAdvice` handles all of them.
@@ -243,10 +254,12 @@ Complete inventory with examples: [API Endpoints](docs/reprise-api-endpoints.md)
 - Client-generated **UUIDv7** primary keys arrive in the request body; the server accepts them so
   offline-created records keep their identity after sync.
 - Every mutable resource carries `version` (integer) and `updatedAt`. Writes send
-  `If-Match: <version>`; a mismatch returns 409 carrying `serverVersion` and not the server's copy
-  of the record — the client re-`GET`s it, which it must do anyway to obtain the fields it did not
-  send. **Sync is the one place both copies arrive inline**, because there the server copy is
-  already loaded and the client has to show the user both without a round trip.
+  `If-Match: <version>`; a stale one returns 409 carrying `serverVersion` and not the server's copy
+  of the record, and a write that loses a race after the check returns 409 with no version at all.
+  Either way the client re-`GET`s, which it must do anyway to obtain the fields it did not send.
+  **Sync is different:** `POST /sync/push` carries a `baseVersion` per mutation and answers `200`;
+  a mismatch is a `VERSION_MISMATCH` entry in `conflicts[]` with the server copy as
+  `serverPayload`, shown beside the payload the client kept.
 
 ## Database
 
@@ -254,22 +267,29 @@ Full schema, indexes and state machines: [Database Schema](docs/reprise-database
 
 - PostgreSQL 18, Flyway migrations in `src/main/resources/db/migration`, named
   `V{n}__{snake_case_description}.sql`. Migrations are append-only; never edit a released one.
+  Each new migration also bumps the literal applied-migration count in `SchemaMigrationIT` and adds
+  an assertion there for its schema change; Flyway applying cleanly does not pass that test.
 - Tables and columns `snake_case`, tables plural (`workout_sessions`, `exercise_sets`).
 - Primary keys `UUID` (v7, generated client-side or by the service, never by the DB).
 - Every table with a surrogate `id uuid` primary key has `created_at` and `updated_at`
-  (`timestamptz`). The one join table keyed on a composite (`api_token_scopes`) has neither and can
-  never be a `BaseEntity` subclass. Tables the client syncs additionally carry `deleted_at`
-  (soft-delete tombstone), `version` and `client_updated_at` (the client's own mutation time, used
-  in conflict resolution) — but per-table listings in the schema document are authoritative over its
-  "Common Columns" summary, so check before assuming. `id`/`created_at`/`updated_at` live on
-  `BaseEntity`; `version` and `deleted_at` on `SyncableEntity`.
-  **`client_updated_at` belongs to the five roots the client mutates offline:** `routines`,
-  `workout_sessions`, `places`, `symptom_entries` and `symptom_issues`. Each root declares it;
-  `SyncableEntity` never does — mapped there, it fails schema validation on the other five. `SyncableEntity` has ten subclasses (`Routine`, `WorkoutSession`,
+  (`timestamptz`). The composite-keyed scope join tables (`api_token_scopes`, `oauth_grant_scopes`)
+  have neither and can never be `BaseEntity` subclasses. Tables the client syncs additionally carry
+  `deleted_at` (soft-delete tombstone) and `version` — but per-table listings in the schema document
+  are authoritative over its "Common Columns" summary, so check before assuming.
+  `id`/`created_at`/`updated_at` live on `BaseEntity`; `version` and `deleted_at` on `SyncableEntity`.
+  **The client stamp belongs to the five roots the client mutates offline:** `routines`,
+  `workout_sessions`, `places`, `symptom_entries` and `symptom_issues` each declare
+  `client_updated_at` (the client's own mutation time), `client_stamp_version` (V33) and the
+  nullable `client_mutation_id` (V34). `SyncableEntity` never does — mapped there, they fail schema
+  validation on the other five. `SyncableEntity` has ten subclasses (`Routine`, `WorkoutSession`,
   `Place`, `Exercise`, `RoutineExercise`, `SessionExercise`, `ExerciseSet`, `BodyMeasurement`,
-  `SymptomEntry`, `SymptomIssue`); five map this column and five do not (`exercises`,
+  `SymptomEntry`, `SymptomIssue`); five map these columns and five do not (`exercises`,
   `routine_exercises`, `session_exercises`, `exercise_sets`, `body_measurements`). The inherited
   `version` and `deleted_at` mapping does not make body measurements a feed type.
+  A write that records a stamp sets its version and mutation id together through
+  `ClientStampedRepository#recordClientStamp`, and a stamp without an id **clears** the old id: kept
+  (a `COALESCE`), it would make another write look like this device's lost push. An unstamped PATCH
+  leaves the old stamp in place while the version moves on, which is what the stamp version detects.
 - **`refresh_tokens` and `password_reset_tokens` have an `id` and `created_at` but no
   `updated_at`** — both hold a row that is written once and then spent, never edited. `BaseEntity`
   maps `updatedAt` as `nullable = false`, so extending it fails `ddl-auto: validate` at startup;
@@ -344,21 +364,22 @@ as "do not test" — for those, no test means no production code either way.
   `src/features/equipment/**` (wrong weight arithmetic is silent and prescribes a physical load),
   `src/features/units/**` (a wrong conversion prescribes a physical load),
   `src/features/progression/**` (a wrong step prescribes a physical load),
-  `src/features/balance/**`, `src/features/stats/**`, `src/features/measurement/**`,
+  `src/features/balance/**`, `src/features/stats/**`, `src/features/recovery/**`,
+  `src/features/measurement/**`,
   `src/features/apitoken/**` (credential reveal and revoke flow),
   `src/features/invite/**` (admin invite creation and revoke flow),
   `src/features/reminder/**` (Web Push subscription and schedule),
   `src/features/share/**` (sharing and accept-as-copy),
   `src/features/assistants/**` (consent and revoke),
   `src/features/auth/**` (credential and recovery flow) and
-  `src/features/symptom/**` — 21 paths in `web/vite.config.ts` — a wrong unit, rounding or chart value is silent, and looks
+  `src/features/symptom/**` — 22 paths in `web/vite.config.ts` — a wrong unit, rounding or chart value is silent, and looks
   like data —
   the spine is held to the same bar as `api`'s `service` packages,
   the rest to the project floor.
 - Android: JUnit 5 on the plain JVM in `core` (every ported rule runs its `contract/` cases);
   JUnit 4 + Robolectric + Compose UI tests and MockWebServer in `app`. Kover gates 80 % lines
-  overall, 85 % on `core` and 85 % on the spine (`com.reprise.app.data`, `.auth`, `.conflict`, `.session`, `.place`,
-  `.settings`, `.routine`, `.exercise`, `.share`, `.stats`, `.measurement`, `.reminder`, `.tools`, `.symptom`).
+  overall, 85 % on `core` and 85 % on the spine as one combined figure (`com.reprise.app.data`, `.auth`, `.conflict`, `.session`, `.place`,
+  `.settings`, `.routine`, `.exercise`, `.share`, `.stats`, `.recovery`, `.measurement`, `.reminder`, `.tools`, `.symptom`).
   Android Lint runs with warnings as errors, ktlint through Spotless. The sign-in, offline →
   reconnect → sync and conflict journeys are instrumented tests against a local API on the
   emulator, not in CI, like `npm run test:e2e`; how to run them:
@@ -379,7 +400,7 @@ cd web && npm run dev           # Vite dev server on :5173
 cd web && npm run lint          # eslint
 cd web && npm run typecheck     # tsc --noEmit ×3: app, sw.ts under its worker lib, e2e project
 cd web && npm run test          # vitest run, no coverage — use test:coverage for the real gate
-cd web && npm run test:coverage # the gate CI enforces: 80 % lines overall, 85 % on src/db, src/api
+cd web && npm run test:coverage # the gate CI enforces: 80 % lines overall, 85 % on each path listed under Testing
 cd web && npm run build         # production PWA bundle
 cd web && npm run test:e2e      # Playwright, Chromium + WebKit iPhone; needs a live Postgres + api on :8080, not run by default
 
@@ -396,6 +417,11 @@ cd mobile/android && scripts/check-api-models-current.sh        # the generated 
 A change to `docs/openapi.json` regenerates all three clients in the same commit — CI checks each
 for drift: `npm run generate:types --prefix web`, `npm run generate:types --prefix mcp`, and
 `./gradlew :core:openApiGenerate` in `mobile/android` (which `check-api-models-current.sh` runs).
+
+`OpenApiSnapshotIT` rewrites a stale `docs/openapi.json` and then fails: review the diff (an
+unrelated `operationId` renumbering included) before rerunning. The drift checks compare against
+git — `check:types-current` with `git diff`, `check-api-models-current.sh` with `git status`,
+staged and untracked files included — so run them on a committed tree.
 
 ## Environment Variables
 
@@ -449,12 +475,16 @@ Docker secret files).
    time-ordered.
 
 2. **Optimistic concurrency, last-write-wins with an explicit conflict channel.** Entities carry
-   `version`. A conflicting write returns 409 rather than overwriting; the sync endpoint returns
-   both copies with it, so the client can show the user each version and let them choose.
-   Silent overwrites are unacceptable for training history. A device recognises its own lost push
-   when the server copy's `clientUpdatedAt` is a stamp it sent and `stampVersion` equals
-   `serverVersion` above the queued base, with the one-version rule as the fallback when
-   `stampVersion` is absent. Protocol:
+   `version`. A conflicting write is refused rather than applied — a REST write with 409, a sync
+   push with a conflict entry carrying both copies — so the client can show the user each version
+   and let them choose.
+   Silent overwrites are unacceptable for training history. A retry keeps its `mutationId`; a new
+   edit gets a new one. A device recognises its own lost push only on `VERSION_MISMATCH`, when
+   `serverVersion` is above the queued base and equals `stampVersion` (exactly one past the base
+   when `stampVersion` is absent) and `stampMutationId` is one this queue entry sent on that base.
+   `clientUpdatedAt` stands in only when the server has no id and no send on that base carried
+   one. An exact match is dropped as already applied; a match on an earlier edit rebases the newer
+   edit onto `serverVersion`. Protocol:
    [API Endpoints — Synchronisation](docs/reprise-api-endpoints.md#synchronisation--apiv1sync).
 
 3. **Soft deletes with tombstones.** A delete performed offline must propagate; a hard delete would
@@ -474,6 +504,9 @@ Docker secret files).
 
 6. **Symptom access is a separate API-token scope, disabled by default.** Sending health records to
    a third-party model must be a deliberate act, not a side effect of connecting an assistant.
+   `symptoms:read` and `symptoms:write` exist on personal tokens only — OAuth never grants them
+   (`chk_oauth_grant_scopes_scope`) — and the MCP server registers its symptom edit and delete
+   tools only with both, because their previews read the entry ([MCP Server](docs/reprise-mcp-server.md)).
 
 7. **Shared routines carry structure only.** A shared routine transfers exercises, order and target
    sets/reps, times, rest and notes, plus the routine's name and description — never weights,

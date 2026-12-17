@@ -60,14 +60,18 @@ export type OutboxMutation = {
   /**
    * Every `clientUpdatedAt` a push has carried for this record, oldest first, written only by
    * `takeBatch`. A push can be applied and its answer lost; the retry then meets a server copy
-   * that is this device's own earlier write, and this is how `applyConflict` recognises it instead
-   * of asking the user to choose between two copies from the same hand. Kept across merges, gone
-   * with the row once a push is acknowledged.
+   * that is this device's own earlier write. `applyConflict` recognises it by `sentMutationIds`;
+   * these stamps are the fallback only for attempts sent before mutation ids existed. Kept across
+   * merges, gone with the row once a push is acknowledged.
    *
    * Optional and unindexed, for the same reason as `inFlightSince`: no `version()` bump, no
    * migration.
    */
   sentStamps?: string[]
+  /** UUIDv7 of this payload; absent on legacy rows. Unindexed, so no Dexie schema bump. */
+  mutationId?: string
+  /** Ids sent against this base, retained across merges and cleared on rebase. */
+  sentMutationIds?: string[]
   waitingOn?: 'UNRESOLVED_REFERENCE'
   waitingSince?: string
 }

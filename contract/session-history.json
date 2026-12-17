@@ -70,6 +70,20 @@
     {"name":"toHistory #41","rows":[{"id":"existing","version":0,"data":{"name":"Existing","archived":true}}],"expected":{"entries":[],"unreadable":1}}
   ],
   "sessionTotals": [
+    {
+      "name": "an assisted set counts without reducing headline volume",
+      "session": {
+        "performedOn": "2026-10-21", "status": "COMPLETED", "durationSeconds": 3480,
+        "exercises": [{
+          "id": "entry", "exerciseId": "pull-up", "orderIndex": 0, "kind": "STRENGTH", "bodyweight": true,
+          "sets": [
+            {"id":"assisted","setIndex":0,"setType":"WORKING","reps":8,"weightKg":-20,"perSide":false,"completed":true},
+            {"id":"weighted","setIndex":1,"setType":"WORKING","reps":8,"weightKg":40,"perSide":false,"completed":true}
+          ]
+        }]
+      },
+      "expected": {"sets":2,"tonnageKg":320}
+    },
     {"name":"sessionTotals #1","session":{"performedOn":"2026-10-21","placeId":null,"status":"COMPLETED","startedAt":"2026-10-21T18:02:00Z","completedAt":"2026-10-21T19:00:00Z","durationSeconds":null,"perceivedEffort":null,"note":null,"routineId":"lower","exercises":[{"id":"entry","exerciseId":"squat","customName":null,"orderIndex":0,"kind":"STRENGTH","bodyweight":false,"supersetGroup":null,"targetSets":null,"targetReps":null,"targetSetReps":null,"targetWeightKg":null,"targetDurationSeconds":null,"targetRestSeconds":null,"note":null,"sets":[{"id":"set","setIndex":0,"setType":"WORKING","reps":6,"repsLabel":null,"weightKg":80,"perSide":false,"durationSeconds":null,"distanceKm":null,"rpm":null,"rir":null,"rpe":null,"restSeconds":null,"completed":true,"note":null},{"id":"set","setIndex":0,"setType":"DROP","reps":8,"repsLabel":null,"weightKg":60,"perSide":false,"durationSeconds":null,"distanceKm":null,"rpm":null,"rir":null,"rpe":null,"restSeconds":null,"completed":true,"note":null},{"id":"set","setIndex":0,"setType":"WARMUP","reps":6,"repsLabel":null,"weightKg":500,"perSide":false,"durationSeconds":null,"distanceKm":null,"rpm":null,"rir":null,"rpe":null,"restSeconds":null,"completed":true,"note":null},{"id":"set","setIndex":0,"setType":"WORKING","reps":6,"repsLabel":null,"weightKg":80,"perSide":false,"durationSeconds":null,"distanceKm":null,"rpm":null,"rir":null,"rpe":null,"restSeconds":null,"completed":false,"note":null}]}]},"expected":{"sets":2,"tonnageKg":960}},
     {"name":"sessionTotals #2","session":{"performedOn":"2026-10-21","placeId":null,"status":"COMPLETED","startedAt":"2026-10-21T18:02:00Z","completedAt":"2026-10-21T19:00:00Z","durationSeconds":null,"perceivedEffort":null,"note":null,"routineId":"lower","exercises":[{"id":"entry","exerciseId":"squat","customName":null,"orderIndex":0,"kind":"STRENGTH","bodyweight":false,"supersetGroup":null,"targetSets":null,"targetReps":null,"targetSetReps":null,"targetWeightKg":null,"targetDurationSeconds":null,"targetRestSeconds":null,"note":null,"sets":[{"id":"set","setIndex":0,"setType":"WORKING","reps":6,"repsLabel":null,"weightKg":80,"perSide":false,"durationSeconds":null,"distanceKm":null,"rpm":null,"rir":null,"rpe":null,"restSeconds":null,"completed":true,"note":null}]}]},"expected":{"sets":1,"tonnageKg":480}},
     {"name":"sessionTotals #3","session":{"performedOn":"2026-10-21","placeId":null,"status":"COMPLETED","startedAt":"2026-10-21T18:02:00Z","completedAt":"2026-10-21T19:00:00Z","durationSeconds":null,"perceivedEffort":null,"note":null,"routineId":"lower","exercises":[{"id":"entry","exerciseId":"squat","customName":null,"orderIndex":0,"kind":"HOLD","bodyweight":false,"supersetGroup":null,"targetSets":null,"targetReps":null,"targetSetReps":null,"targetWeightKg":null,"targetDurationSeconds":null,"targetRestSeconds":null,"note":null,"sets":[{"id":"set","setIndex":0,"setType":"WORKING","reps":null,"repsLabel":null,"weightKg":null,"perSide":false,"durationSeconds":65,"distanceKm":null,"rpm":null,"rir":null,"rpe":null,"restSeconds":null,"completed":true,"note":null}]}]},"expected":{"sets":1,"tonnageKg":0}},

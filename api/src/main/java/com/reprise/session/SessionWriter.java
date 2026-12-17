@@ -24,10 +24,10 @@ import com.reprise.session.dto.response.WorkoutSessionResponse;
  */
 interface SessionWriter {
 
-  WorkoutSessionResponse create(UUID userId, CreateSessionRequest request);
+  WorkoutSessionResponse create(UUID userId, CreateSessionRequest request, UUID mutationId);
 
   WorkoutSessionResponse replace(
-      UUID userId, UUID sessionId, int ifMatch, ReplaceSessionRequest request);
+      UUID userId, UUID sessionId, int ifMatch, ReplaceSessionRequest request, UUID mutationId);
 
   WorkoutSessionResponse patch(
       UUID userId, UUID sessionId, int ifMatch, PatchSessionRequest request);

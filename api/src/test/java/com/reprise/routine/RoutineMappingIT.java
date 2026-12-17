@@ -66,7 +66,7 @@ class RoutineMappingIT extends AbstractIntegrationTest {
         """
                 .formatted(id),
             CreateRoutineRequest.class);
-    var saved = routineService.create(owner, request);
+    var saved = routineService.create(owner, request, null);
     UUID child = saved.exercises().getFirst().id();
     entityManager.clear();
     assertThat(
@@ -97,7 +97,7 @@ class RoutineMappingIT extends AbstractIntegrationTest {
         """
                 .formatted(child),
             ReplaceRoutineRequest.class);
-    routineService.replace(owner, id, saved.version(), replacement);
+    routineService.replace(owner, id, saved.version(), replacement, null);
     assertThat(
             jdbc.queryForMap(
                     "SELECT target_set_reps,target_set_weights_kg FROM routine_exercises WHERE id=?",

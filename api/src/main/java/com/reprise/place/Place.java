@@ -53,6 +53,9 @@ public class Place extends SyncableEntity implements ClientStamped {
   @Column(name = "client_stamp_version", insertable = false, updatable = false)
   private Integer clientStampVersion;
 
+  @Column(name = "client_mutation_id", insertable = false, updatable = false)
+  private UUID clientMutationId;
+
   @Enumerated(EnumType.STRING)
   @Column(name = "mode", nullable = false, length = 10)
   private PlaceMode mode = PlaceMode.INFERRED;

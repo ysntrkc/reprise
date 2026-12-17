@@ -49,7 +49,7 @@ class SessionRootTouchedIT extends AbstractIntegrationTest {
     UUID userId = insertUser(uniqueEmail("root-touched"));
     UUID exerciseId = insertExercise("Bench Press");
     WorkoutSessionResponse created =
-        workoutSessionService.create(userId, sessionWithReps(exerciseId, (short) 10));
+        workoutSessionService.create(userId, sessionWithReps(exerciseId, (short) 10), null);
     Instant before = updatedAtOf(created.id());
 
     // when: a replace changes nothing but that set's reps
@@ -58,7 +58,8 @@ class SessionRootTouchedIT extends AbstractIntegrationTest {
             userId,
             created.id(),
             created.version(),
-            replaceWithReps(created, exerciseId, (short) 12));
+            replaceWithReps(created, exerciseId, (short) 12),
+            null);
 
     // then: the root row was written, so the feed will emit it
     assertThat(updatedAtOf(created.id())).isAfter(before);

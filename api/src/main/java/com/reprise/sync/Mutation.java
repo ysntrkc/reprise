@@ -20,4 +20,5 @@ public record Mutation(
     UUID entityId,
     Integer baseVersion,
     Instant clientUpdatedAt,
-    JsonNode payload) {}
+    JsonNode payload,
+    UUID mutationId) {}

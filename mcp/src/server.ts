@@ -13,13 +13,20 @@ import { registerCreateRoutine, registerCreateRoutineFromSession } from './tools
 import { registerCompleteWorkoutSession, registerCreateSessionFromRoutine, registerCreateWorkoutSession } from './tools/writeSessions.js'
 import { registerListSymptoms } from './tools/symptoms.js'
 import { registerLogSymptom } from './tools/logSymptom.js'
+import { registerDeleteSymptom, registerUpdateSymptom } from './tools/editSymptoms.js'
 import { registerCreateCustomExercise } from './tools/createExercise.js'
 import { registerDeleteCustomExercise, registerUpdateCustomExercise } from './tools/editExercise.js'
 import { registerPrompts } from './prompts.js'
 
 /**
  * Registers a tool family only when the token holds its scope. Session writes need `sessions:write`;
- * completing, updating, deleting and editing the sets of a session (edit_session_sets) read it first, so they need `sessions:read` too. `routines:write` registers create_routine and create_routine_from_session; update_routine and delete_routine also need `routines:read` (update reads at confirm, because PUT needs the whole list). `symptoms:read` registers list_symptoms; `symptoms:write` registers log_symptom, whose `exerciseName` needs `exercises:read`; a symptom scope only ever arrives on a personal token, since OAuth never grants one. `exercises:write` registers create_custom_exercise, whose duplicate warning needs `exercises:read`; update_custom_exercise and delete_custom_exercise also need `exercises:read` (their previews read).
+ * completing, updating, deleting and editing sets also need `sessions:read`. `routines:write`
+ * registers create_routine and create_routine_from_session; update_routine and delete_routine
+ * also need `routines:read`. `symptoms:read` registers list_symptoms; `symptoms:write` registers
+ * log_symptom, whose `exerciseName` needs `exercises:read`. Updating and deleting a symptom need
+ * both symptom scopes, which are personal-token only. `exercises:write` registers
+ * create_custom_exercise, whose duplicate warning needs `exercises:read`; update_custom_exercise
+ * and delete_custom_exercise need `exercises:read` to preview.
  * Prompts: plan_next_session needs routines:read and sessions:read; log_from_notes needs sessions:write.
  */
 export function buildServer(client: RepriseClient, scopes: ReadonlySet<string>): McpServer {
@@ -54,7 +61,13 @@ export function buildServer(client: RepriseClient, scopes: ReadonlySet<string>):
     }
   }
   if (scopes.has('measurements:write')) registerLogBodyMeasurement(server, client)
-  if (scopes.has('symptoms:write')) registerLogSymptom(server, client, scopes.has('exercises:read'))
+  if (scopes.has('symptoms:write')) {
+    registerLogSymptom(server, client, scopes.has('exercises:read'))
+    if (scopes.has('symptoms:read')) {
+      registerUpdateSymptom(server, client)
+      registerDeleteSymptom(server, client)
+    }
+  }
   registerPrompts(server, scopes)
   return server
 }

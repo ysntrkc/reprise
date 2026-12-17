@@ -6,7 +6,7 @@
 
 - Talks to the REST API (`/api/v1`), never directly to PostgreSQL; authorization and validation stay in one place.
 - Supports two transports: local stdio via Node from a checkout, and stateless remote Streamable HTTP at `/mcp`.
-- Twelve read tools across all read scopes, fifteen write tools across write scopes, and three workflow prompts are built.
+- Twelve read tools across all read scopes, seventeen write tools across write scopes, and three workflow prompts are built.
 - Scopes are discovered dynamically via `GET /api-tokens/current`; unheld tools are completely omitted from the tool list.
 - All write tools default to `dryRun: true`; the intended flow is a preview, then a second call with `dryRun: false` and the previewed id or version (see [Rules Common to Write Tools](#rules-common-to-write-tools) for the creation tools that write on an explicit first `dryRun: false`).
 - Writes are never retried automatically; soft deletes only; deletes cannot be undone via MCP.
@@ -55,7 +55,7 @@ dependency-inversion argument in [Specification §2.5](reprise-specification.md#
 
 ## What Is Built
 
-Twelve read tools, fifteen write tools, and three prompts are built across two transports: local
+Twelve read tools, seventeen write tools, and three prompts are built across two transports: local
 stdio, run from a checkout, and remote Streamable HTTP, hosted as a container at
 `https://app.reprise.fyi/mcp`, which discovers scopes per caller (see
 [Remote Setup](#remote-setup--streamable-http)). The read tools span exercises, sessions, routines,
@@ -131,7 +131,7 @@ sequenceDiagram
 ```
 
 The table lists every tool the design names. **Built:** twelve read tools (across every `:read` scope,
-including `symptoms:read`) and fifteen write tools across `exercises:write`, `sessions:write`,
+including `symptoms:read`) and seventeen write tools across `exercises:write`, `sessions:write`,
 `routines:write`, `measurements:write` and `symptoms:write` (marked below); `places:read` enables no tool of its
 own but adds by-name input to session and routine tools. Three prompts are built (`plan_next_session`,
 `log_from_notes`, `review_training_period`).
@@ -149,7 +149,7 @@ own but adds by-name input to session and routine tools. Three prompts are built
 | `measurements:write` | `log_body_measurement` (built) |
 | `places:read` | none by itself; built: adds a free-text `place`, resolved through `GET /places`, to `list_workout_sessions`, `create_workout_session`, `create_session_from_routine`, `update_workout_session`, `create_routine` and `update_routine` in place of `placeId` (`GET /places` is the only route a token may call under this scope) |
 | `symptoms:read` | `list_symptoms` (built, personal tokens only) |
-| `symptoms:write` | `log_symptom` (built, personal tokens only) |
+| `symptoms:write` | `log_symptom`; `update_symptom` and `delete_symptom` also need `symptoms:read` for previews (built, personal tokens only) |
 
 **A tool whose scope is absent is not listed at all.** Not listing it, rather than returning an
 error, is deliberate: a model cannot insist on or steer the user toward a capability it never sees.
@@ -157,7 +157,8 @@ error, is deliberate: a model cannot insist on or steer the user toward a capabi
 > [!IMPORTANT]
 > Symptom scopes (`symptoms:read`, `symptoms:write`) are creatable on a personal API token in Settings
 > (after a warning that health records will be sent to the assistant holding the token) and reach only
-> the REST routes (`GET/POST /api/v1/symptoms` and `GET /api/v1/symptom-issues`). OAuth never grants them
+> the REST routes (`GET/POST /api/v1/symptoms`, `GET/PATCH/DELETE /api/v1/symptoms/{id}` and
+> `GET /api/v1/symptom-issues`). OAuth never grants them
 > (`GrantableScopes`). `/sync/**` and `/export/symptoms` stay denied to every token. The documented
 > Key Decision 6 release gate still binds any future opening of sync to tokens: token-authenticated access
 > to `GET /sync/pull` and `POST /sync/push` must not ship until a token without `symptoms:read` receives
@@ -286,7 +287,7 @@ hard sets per muscle per week, not-trained canonical muscles, unattributed sets,
 
 ### Write
 
-**Fifteen write tools built.** Each built write tool is registered only when the
+**Seventeen write tools built.** Each built write tool is registered only when the
 token holds its scopes, and answers `403 FEATURE_DISABLED` while `app.features.mcp-write-tools` is off
 (enabled in production, sub-project 35). Every result is text only.
 
@@ -304,6 +305,8 @@ token holds its scopes, and answers `403 FEATURE_DISABLED` while `app.features.m
 | `delete_routine` | `routines:write` **and** `routines:read` | — | `GET /routines/{id}` (preview), then `DELETE /routines/{id}` with `If-Match` |
 | `log_body_measurement` | `measurements:write` | — | `POST /body-measurements` |
 | `log_symptom` | `symptoms:write` | `exercises:read` adds `exerciseName` | `POST /symptoms` |
+| `update_symptom` | `symptoms:write` **and** `symptoms:read` | — | `GET /symptoms/{id}` (preview), then `PATCH /symptoms/{id}` with `If-Match` |
+| `delete_symptom` | `symptoms:write` **and** `symptoms:read` | — | `GET /symptoms/{id}` (preview), then `DELETE /symptoms/{id}` with `If-Match` |
 | `create_custom_exercise` | `exercises:write` | `exercises:read` adds the duplicate-name warning | `POST /exercises` |
 | `update_custom_exercise` | `exercises:write` **and** `exercises:read` | — | `GET /exercises/{id}` (preview), then `PATCH /exercises/{id}` with `If-Match` |
 | `delete_custom_exercise` | `exercises:write` **and** `exercises:read` | — | `GET /exercises/{id}` (preview), then `DELETE /exercises/{id}` with `If-Match` |
@@ -593,6 +596,25 @@ place of `exerciseName`. Confirm sends one `POST /symptoms`, never retried. A re
 `409` "may have been saved, check before retrying" message pointing at `list_symptoms`. Registered only
 when the token holds `symptoms:write` (personal tokens only); requires `app.features.mcp-write-tools: true`.
 
+**`update_symptom`** — Edit one symptom entry by `id`. Provide at least one field to change
+(`occurredOn`, `bodyRegion`, `severity`, `description`, `issueId`, `relatedSessionId`,
+`relatedExerciseId` or `customExerciseName`) or clear. `clearFields` removes optional text and links;
+setting and clearing the same field in one call is refused. Exercise links are specified by id.
+The default preview reads and shows the current entry and proposed changes. Confirm with the same
+arguments, `dryRun: false` and the preview's `expectedVersion`. The tool issues one `PATCH` with
+`If-Match: expectedVersion`, no read beforehand and no retry.
+
+**`delete_symptom`** — Soft-delete one entry by `id`; its linked issue is not deleted. The default
+preview shows the current entry and what deletion will remove. Confirm with `dryRun: false` and
+the preview's `expectedVersion`. The tool issues one `DELETE` with `If-Match: expectedVersion`, no
+read beforehand and no retry. The entry disappears from the app after sync and cannot be restored
+using this tool.
+
+Both edit tools need `symptoms:read` for the preview and `symptoms:write` for the confirm. They are
+not listed unless both scopes are held and token writes are enabled. If the version is stale, the
+tool reports that nothing was written and asks for a new preview; it may read the current version
+but never retries the write.
+
 **`create_custom_exercise`** — Create one of the user's own exercises, for an exercise the catalogue
 does not have; it can then be used by id in sessions and routines. Input is `name` (required, 1–160
 characters after trim), optional `defaultKind` (`STRENGTH` [default], `CARDIO` or `HOLD`), optional
@@ -667,7 +689,7 @@ This call deleted nothing; if an earlier confirm timed out, the exercise may alr
 
 ### Rules Common to Write Tools
 
-**Built for the fifteen tools above.**
+**Built for the seventeen tools above.**
 
 1. **Every write tool takes `dryRun`, and it defaults to `true`.** Preview first is the intended
    workflow, and the tool descriptions instruct it: a write happens only on a call with
@@ -683,7 +705,8 @@ This call deleted nothing; if an earlier confirm timed out, the exercise may alr
    `log_symptom` and `create_custom_exercise` compose the preview client-side from the exact payload they would send;
    for sessions, routines and measurements, previews label fields the server fills in (version, timestamps, dense indexes) as set on write, whereas `create_custom_exercise` previews name, kind, equipment and id without server-filled metadata.
    `complete_workout_session`, `update_workout_session`, `delete_workout_session`, `edit_session_sets`, `update_routine`,
-   `delete_routine`, `update_custom_exercise` and `delete_custom_exercise` preview with a read of the record. That asymmetry is deliberate rather than an
+   `delete_routine`, `update_custom_exercise`, `delete_custom_exercise`, `update_symptom` and
+   `delete_symptom` preview with a read of the record. That asymmetry is deliberate rather than an
    oversight: a client-composed preview can drift from what the server would actually store, which
    is the cost being carried. A write result is therefore formatted from the server's **response**, never from
    the submitted payload, and shows the id, status (or name and version for routines; name, id, kind, equipment and version for `create_custom_exercise`; "Updated <name> (id <id>), <kind>. Version <n>." plus the next-sync line for `update_custom_exercise`), date (for sessions, measurements and symptoms), a compact
@@ -702,16 +725,15 @@ This call deleted nothing; if an earlier confirm timed out, the exercise may alr
    `create_session_from_routine` and `create_routine_from_session` send the id in both the dry run and the
    confirm, which the API allows because a `dryRun` does not check the id. (The existing-record tools —
    `complete_workout_session`, `update_workout_session`, `delete_workout_session`, `edit_session_sets`,
-   `update_routine`, `delete_routine`, `update_custom_exercise` and `delete_custom_exercise` — use the expected-version handoff below instead.)
-4. **Confirming changes to an existing record.** `complete_workout_session`, `update_workout_session`,
-   `delete_workout_session`, `edit_session_sets`, `update_routine`, `delete_routine`, `update_custom_exercise` and
-   `delete_custom_exercise` modify or remove an existing record.
+   `update_routine`, `delete_routine`, `update_custom_exercise`, `delete_custom_exercise`,
+   `update_symptom` and `delete_symptom` — use the expected-version handoff below instead.)
+4. **Confirming changes to an existing record.** These tools modify or remove an existing record.
    Their preview reads the record and ends with the exact confirm call: the same arguments plus
    `dryRun: false` and `expectedVersion: <n>`, bound to the version read. A confirm call **requires**
    `expectedVersion` (enforced by schema and handler before any request); a confirm without it is refused.
    A preview whose record has no version reports that it cannot be changed safely and writes nothing.
    For `complete_workout_session`, `update_workout_session`, `delete_workout_session`, `delete_routine`,
-   `update_custom_exercise` and `delete_custom_exercise`,
+   `update_custom_exercise`, `delete_custom_exercise`, `update_symptom` and `delete_symptom`,
    the confirm sends `expectedVersion` as `If-Match` with no read in between. For `update_routine`,
    because `PUT` replaces the full exercise list, confirm reads `GET /routines/{id}` first and verifies
    its version matches `expectedVersion` before sending `PUT /routines/{id}` under `If-Match: expectedVersion`
@@ -730,15 +752,13 @@ This call deleted nothing; if an earlier confirm timed out, the exercise may alr
 6. > [!WARNING]
    > **Writes are never retried** — not on a `5xx`, a network error, or a `429`. Whether a timed-out
    > write was applied is unknown, and a retry could create a duplicate record. The one retry in the
-   > client is a `GET` retry on a `5xx`. A confirmed `complete_workout_session`, `update_workout_session`,
-   > `delete_workout_session`, `edit_session_sets`, `update_routine`, `delete_routine`, `update_custom_exercise` or
-   > `delete_custom_exercise` that meets `409 VERSION_CONFLICT`
-   > makes one further diagnostic read to say what the record is now, and then stops.
+   > client is a `GET` retry on a `5xx`. An existing-record write that meets `409 VERSION_CONFLICT`
+   > makes a diagnostic read to say what
+   > the record is now, and then stops.
 7. > [!CAUTION]
    > **Soft deletes only:** Permanent deletion is not possible over MCP.
-   > `delete_workout_session`, `delete_routine` and `delete_custom_exercise` preview what will
-   > be removed and explicitly warn that nothing in Reprise can restore it.
-8. There is no bulk write — one session or routine per call. The blast radius of a misunderstood
+   > Delete tools preview what will be removed and cannot restore the record themselves.
+8. There is no bulk write — one record per call. The blast radius of a misunderstood
    request stays small.
 
 ### Place Resolution
@@ -895,8 +915,10 @@ with the scopes you mean to use. Read scopes are enough to look things up. To le
 training or manage routines, add `sessions:write` (and `sessions:read` to complete, update or delete
 a session), `routines:write` (and `routines:read` to update or delete a routine), `measurements:write`,
 and `exercises:read` and `places:read` if it should say exercise and place names rather than ids.
-Writes also need the operator switch `app.features.mcp-write-tools` on the server. `symptoms:*`
-scopes enable `list_symptoms` and `log_symptom` for personal tokens only; sync stays closed to tokens.
+Writes also need the operator switch `app.features.mcp-write-tools` on the server. The `symptoms:*`
+scopes exist on personal tokens only: `symptoms:read` enables `list_symptoms`, `symptoms:write`
+enables `log_symptom`, and `update_symptom` and `delete_symptom` need both, because their previews
+read the entry first. Sync stays closed to tokens.
 
 ### Remote Setup — Streamable HTTP
 
@@ -1032,7 +1054,8 @@ import { McpServer } from '@modelcontextprotocol/server'
  * Registers a tool family only when the token holds its scope. Session writes need `sessions:write`;
  * completing, updating, deleting and editing sets of a session read it first, so they need `sessions:read` too.
  * `routines:write` registers routine creation; updating and deleting also need `routines:read`.
- * `symptoms:read` registers `list_symptoms`; `symptoms:write` registers `log_symptom` (personal tokens only).
+ * `symptoms:read` registers `list_symptoms`; `symptoms:write` registers `log_symptom`; updating and
+ * deleting a symptom need both symptom scopes, which are personal-token only.
  * `exercises:write` registers `create_custom_exercise`, whose duplicate warning needs `exercises:read`;
  * `update_custom_exercise` and `delete_custom_exercise` also need `exercises:read` (their previews read).
  * Prompts: plan_next_session needs routines:read and sessions:read; log_from_notes needs sessions:write.
@@ -1071,7 +1094,13 @@ export function buildServer(client: RepriseClient, scopes: ReadonlySet<string>):
     }
   }
   if (scopes.has('measurements:write')) registerLogBodyMeasurement(server, client)
-  if (scopes.has('symptoms:write')) registerLogSymptom(server, client, scopes.has('exercises:read'))
+  if (scopes.has('symptoms:write')) {
+    registerLogSymptom(server, client, scopes.has('exercises:read'))
+    if (scopes.has('symptoms:read')) {
+      registerUpdateSymptom(server, client)
+      registerDeleteSymptom(server, client)
+    }
+  }
   registerPrompts(server, scopes)
   return server
 }
@@ -1148,10 +1177,8 @@ generic unexpected error.
 
 Write tools never retry automatically: whether a timed-out write was applied server-side is unknown,
 and retrying could create a duplicate record. The `409` branches above apply to the built write
-tools. On `409 VERSION_CONFLICT`, `complete_workout_session`, `update_workout_session`,
-`delete_workout_session`, `edit_session_sets`, `update_routine`, `delete_routine`, `update_custom_exercise` and `delete_custom_exercise`
-make one diagnostic read to report the current status and version, never retry,
-and never substitute the new version automatically.
+tools. On `409 VERSION_CONFLICT`, existing-record write tools make a diagnostic read to report
+the current state, never retry, and never substitute the new version automatically.
 
 ---
 
@@ -1162,7 +1189,7 @@ and never substitute the new version automatically.
 - [ ] The token has an expiry date.
 - [ ] In remote mode, HTTPS only via Caddy at `/mcp`.
 - [ ] The hosted server holds no token (`REPRISE_API_TOKEN` is refused in HTTP mode).
-- [ ] You know how to turn off the `app.features.mcp-write-tools` flag (it guards every token write, including the fifteen write tools; it is off by default).
+- [ ] You know how to turn off the `app.features.mcp-write-tools` flag (it guards every token write; it is off by default).
 - [ ] A write tool is only ever confirmed with the id or expectedVersion its preview returned: create tools reuse the previewed id (a fresh id creates a second record), while update, delete and complete require expectedVersion to ensure only the previewed version changes.
 - [ ] Unused tokens have been revoked (`DELETE /api-tokens/{id}`).
 - [ ] Connected assistants and OAuth grants have been reviewed in Settings → AI assistants (`/settings/assistants`) and revoked when no longer needed (`DELETE /oauth/grants/{id}`).
@@ -1201,11 +1228,11 @@ waits in the app after its next sync and is filled in from the phone at the gym.
 
 - Built so far, over stdio from a checkout and over stateless Streamable HTTP at
   `https://app.reprise.fyi/mcp` (sub-project 28; bearer per request, scopes discovered per
-  caller and cached for 60 s or until the token expires, whichever is sooner): twelve read tools (sub-projects 19, 32 and 35, including `list_symptoms` and `get_training_summary`) and fifteen write tools
-  (sub-projects 21, 24, 30, 31, 32, 33 and 34) — `create_workout_session`, `create_session_from_routine`,
+  caller and cached for 60 s or until the token expires, whichever is sooner): twelve read tools (sub-projects 19, 32 and 35, including `list_symptoms` and `get_training_summary`) and seventeen write tools
+  (sub-projects 21, 24, 30, 31, 32, 33, 34 and 61) — `create_workout_session`, `create_session_from_routine`,
   `complete_workout_session`, `update_workout_session`, `delete_workout_session`,
   `log_body_measurement`, `create_routine`, `update_routine`, `delete_routine`,
-  `create_routine_from_session`, `edit_session_sets`, `log_symptom`, `create_custom_exercise`,
+  `create_routine_from_session`, `edit_session_sets`, `log_symptom`, `update_symptom`, `delete_symptom`, `create_custom_exercise`,
   `update_custom_exercise` and `delete_custom_exercise`. `edit_session_sets` addresses sets by
   `exercise`/`set` position and sends one `PUT` carrying every untouched field and the read's
   status and completion time, confirmed against the previewed version. `create_routine` and `update_routine`

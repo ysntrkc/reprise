@@ -22,6 +22,8 @@ import com.reprise.importer.dto.response.ImportResultResponse;
 import com.reprise.security.CurrentUser;
 import com.reprise.user.UserProfileReader;
 
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 
 /**
@@ -51,14 +53,21 @@ class ImportController {
       @AuthenticationPrincipal CurrentUser currentUser,
       @RequestPart("file") MultipartFile file,
       @RequestPart(name = "timeZone", required = false) String timeZone,
-      @RequestPart(name = "weightUnit", required = false) String weightUnit) {
+      @RequestPart(name = "weightUnit", required = false) String weightUnit,
+      @Parameter(
+              description =
+                  "Generic CSV only: exact file header to SUMMARY column name or 'ignore'."
+                      + " Replaces aliases; omitted headers are ignored.",
+              schema = @Schema(type = "object", additionalPropertiesSchema = String.class))
+          @RequestPart(name = "columnMap", required = false)
+          byte[] columnMap) {
     if (file == null || file.isEmpty()) {
       throw new InvalidRequestException("file is required");
     }
     UUID userId = CurrentUser.require(currentUser).userId();
     ImportContext context =
         ImportContext.from(timeZone, weightUnit, profiles.profile(userId).unitSystem());
-    return importService.preview(userId, bytesOf(file), context);
+    return importService.preview(userId, bytesOf(file), context, columnMap);
   }
 
   /**

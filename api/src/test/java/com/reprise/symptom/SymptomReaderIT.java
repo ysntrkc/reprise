@@ -56,7 +56,8 @@ class SymptomReaderIT extends AbstractIntegrationTest {
                     null,
                     null,
                     null),
-                CLIENT_AT)
+                CLIENT_AT,
+                null)
             .getId();
     UUID bIssue =
         service
@@ -72,7 +73,8 @@ class SymptomReaderIT extends AbstractIntegrationTest {
                     null,
                     null,
                     null),
-                CLIENT_AT)
+                CLIENT_AT,
+                null)
             .getId();
 
     // A early: on start endpoint 2026-09-01
@@ -92,7 +94,8 @@ class SymptomReaderIT extends AbstractIntegrationTest {
             null,
             null,
             null),
-        CLIENT_AT);
+        CLIENT_AT,
+        null);
 
     // A late: on end endpoint 2026-09-30
     service.createEntry(
@@ -111,7 +114,8 @@ class SymptomReaderIT extends AbstractIntegrationTest {
             null,
             null,
             null),
-        CLIENT_AT);
+        CLIENT_AT,
+        null);
 
     // A outside: outside range (2026-08-31)
     service.createEntry(
@@ -130,7 +134,8 @@ class SymptomReaderIT extends AbstractIntegrationTest {
             null,
             null,
             null),
-        CLIENT_AT);
+        CLIENT_AT,
+        null);
 
     // A tombstone: deleted entry within range (2026-09-15)
     UUID aTombstoneId = UuidV7.generate();
@@ -151,8 +156,9 @@ class SymptomReaderIT extends AbstractIntegrationTest {
                 null,
                 null,
                 null),
-            CLIENT_AT);
-    service.deleteEntry(a, aTombstoneId, aTombstone.getVersion(), CLIENT_AT);
+            CLIENT_AT,
+            null);
+    service.deleteEntry(a, aTombstoneId, aTombstone.getVersion(), CLIENT_AT, null);
 
     // B entry: within range (2026-09-15)
     UUID bEntryId = UuidV7.generate();
@@ -172,7 +178,8 @@ class SymptomReaderIT extends AbstractIntegrationTest {
             null,
             null,
             null),
-        CLIENT_AT);
+        CLIENT_AT,
+        null);
 
     // When
     List<SymptomExportEntry> rows =
@@ -210,7 +217,8 @@ class SymptomReaderIT extends AbstractIntegrationTest {
                 null,
                 null,
                 null),
-            CLIENT_AT);
+            CLIENT_AT,
+            null);
 
     UUID entryId = UuidV7.generate();
     service.createEntry(
@@ -229,9 +237,10 @@ class SymptomReaderIT extends AbstractIntegrationTest {
             null,
             null,
             null),
-        CLIENT_AT);
+        CLIENT_AT,
+        null);
 
-    service.deleteIssue(caller, issueId, issue.getVersion(), CLIENT_AT);
+    service.deleteIssue(caller, issueId, issue.getVersion(), CLIENT_AT, null);
 
     UUID secondIssueId =
         service
@@ -247,7 +256,8 @@ class SymptomReaderIT extends AbstractIntegrationTest {
                     null,
                     null,
                     null),
-                CLIENT_AT)
+                CLIENT_AT,
+                null)
             .getId();
 
     // When
@@ -284,7 +294,8 @@ class SymptomReaderIT extends AbstractIntegrationTest {
             null,
             null,
             null),
-        CLIENT_AT);
+        CLIENT_AT,
+        null);
 
     service.createEntry(
         second,
@@ -302,7 +313,8 @@ class SymptomReaderIT extends AbstractIntegrationTest {
             null,
             null,
             null),
-        CLIENT_AT);
+        CLIENT_AT,
+        null);
 
     jdbc.update(
         "UPDATE symptom_entries SET description_encrypted = ? WHERE id = ?",
@@ -334,7 +346,8 @@ class SymptomReaderIT extends AbstractIntegrationTest {
                     null,
                     null,
                     null),
-                CLIENT_AT)
+                CLIENT_AT,
+                null)
             .getId();
 
     service.createIssue(
@@ -349,7 +362,8 @@ class SymptomReaderIT extends AbstractIntegrationTest {
             null,
             null,
             null),
-        CLIENT_AT);
+        CLIENT_AT,
+        null);
 
     jdbc.update(
         "UPDATE symptom_issues SET title_encrypted = ? WHERE id = ?", new byte[] {1, 1}, issueId);
@@ -383,7 +397,8 @@ class SymptomReaderIT extends AbstractIntegrationTest {
             null,
             null,
             null),
-        CLIENT_AT);
+        CLIENT_AT,
+        null);
 
     UUID deletedId = UuidV7.generate();
     SymptomEntry deletedEntry =
@@ -403,8 +418,9 @@ class SymptomReaderIT extends AbstractIntegrationTest {
                 null,
                 null,
                 null),
-            CLIENT_AT);
-    service.deleteEntry(caller, deletedId, deletedEntry.getVersion(), CLIENT_AT);
+            CLIENT_AT,
+            null);
+    service.deleteEntry(caller, deletedId, deletedEntry.getVersion(), CLIENT_AT, null);
 
     UUID secondEntryId = UuidV7.generate();
     service.createEntry(
@@ -423,7 +439,8 @@ class SymptomReaderIT extends AbstractIntegrationTest {
             null,
             null,
             null),
-        CLIENT_AT);
+        CLIENT_AT,
+        null);
 
     // When
     List<SymptomExportEntry> entries = reader.exportEntries(caller, null, null);
@@ -457,7 +474,8 @@ class SymptomReaderIT extends AbstractIntegrationTest {
             null,
             null,
             null),
-        CLIENT_AT);
+        CLIENT_AT,
+        null);
     service.createEntry(
         caller,
         new SymptomEntryPayload(
@@ -474,7 +492,8 @@ class SymptomReaderIT extends AbstractIntegrationTest {
             null,
             null,
             null),
-        CLIENT_AT);
+        CLIENT_AT,
+        null);
     service.createEntry(
         caller,
         new SymptomEntryPayload(
@@ -491,7 +510,8 @@ class SymptomReaderIT extends AbstractIntegrationTest {
             null,
             null,
             null),
-        CLIENT_AT);
+        CLIENT_AT,
+        null);
 
     service.createEntry(
         second,
@@ -509,7 +529,8 @@ class SymptomReaderIT extends AbstractIntegrationTest {
             null,
             null,
             null),
-        CLIENT_AT);
+        CLIENT_AT,
+        null);
 
     // When: from only
     List<SymptomExportEntry> fromOnly =

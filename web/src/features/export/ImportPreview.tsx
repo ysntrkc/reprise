@@ -1,13 +1,16 @@
-import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import type { ApiClient } from '../../api/client'
 import { api } from '../../api/instance'
 import Button from '../../components/ui/Button'
 import { TOUCH_MIN_CLASS } from '../../components/ui/touch'
 import { db } from '../../db/schema'
 import { pullAfterWrite } from '../../db/sync'
+import ColumnMapStep from './ColumnMapStep'
 import {
   confirm as confirmImport,
   preview as previewImport,
+  type ColumnMap,
+  type ImportColumn,
   type ImportDecision,
   type ImportPreviewResponse,
   type ImportResultResponse,
@@ -43,6 +46,28 @@ export default function ImportPreview({ apiClient = api, onReadyChange }: Props)
   const [previewing, setPreviewing] = useState(false)
   const [importing, setImporting] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  // The file stays in hand so the map step can post it again; non-null `mapping` is the map step.
+  const [file, setFile] = useState<File | null>(null)
+  const [mapping, setMapping] = useState<ImportColumn[] | null>(null)
+  const fileInput = useRef<HTMLInputElement>(null)
+  // A mapped preview replaces the map and its focused Preview button; focus follows to the summary.
+  const summary = useRef<HTMLParagraphElement>(null)
+  const focusSummary = useRef(false)
+  useEffect(() => {
+    if (preview === null || !focusSummary.current) return
+    focusSummary.current = false
+    summary.current?.focus()
+  }, [preview])
+
+  const showPreview = (next: ImportPreviewResponse) => {
+    if (next.needsColumnMap === true && (next.columns?.length ?? 0) > 0) {
+      setMapping(next.columns ?? [])
+      return
+    }
+    setMapping(null)
+    setPreview(next)
+    setDecisions(next.unresolvedNames.map(() => undefined))
+  }
 
   const chooseFile = async (event: ChangeEvent<HTMLInputElement>) => {
     // Captured before the await: the branch below clears it so that re-choosing the SAME file
@@ -54,13 +79,13 @@ export default function ImportPreview({ apiClient = api, onReadyChange }: Props)
     setDecisions([])
     setResult(null)
     setError(null)
+    setMapping(null)
+    setFile(file ?? null)
     if (file === undefined) return
 
     setPreviewing(true)
     try {
-      const next = await previewImport(apiClient, file)
-      setPreview(next)
-      setDecisions(next.unresolvedNames.map(() => undefined))
+      showPreview(await previewImport(apiClient, file))
     } catch (cause) {
       setError(`The file could not be previewed: ${errorMessage(cause)}`)
       input.value = ''
@@ -69,9 +94,43 @@ export default function ImportPreview({ apiClient = api, onReadyChange }: Props)
     }
   }
 
-  const chooseDecision = (index: number, decision: ImportDecision) => {
-    setDecisions((current) => current.map((value, at) => (at === index ? decision : value)))
+  /** Posts the chosen file again with the user's column map; a refusal leaves the map open. */
+  const previewWithMap = async (map: ColumnMap) => {
+    if (file === null) return
+    setError(null)
+    setPreviewing(true)
+    try {
+      const next = await previewImport(apiClient, file, map)
+      focusSummary.current = true
+      showPreview(next)
+    } catch (cause) {
+      setError(`The file could not be previewed: ${errorMessage(cause)}`)
+    } finally {
+      setPreviewing(false)
+    }
+  }
+
+  const editMap = () => {
+    setMapping(preview?.columns ?? [])
+    setPreview(null)
+    setDecisions([])
     setResult(null)
+    setError(null)
+  }
+
+  const abandonMap = () => {
+    setMapping(null)
+    setFile(null)
+    setError(null)
+    // Emptied for the same reason as a failed preview: re-choosing this file must fire a change.
+    if (fileInput.current !== null) fileInput.current.value = ''
+  }
+
+  // A finished import is final: foreign rows carry no session ids, so confirming the same preview
+  // again would create every session a second time. A new import starts from the file picker.
+  const chooseDecision = (index: number, decision: ImportDecision) => {
+    if (result !== null) return
+    setDecisions((current) => current.map((value, at) => (at === index ? decision : value)))
   }
 
   const downloadTemplate = async (format: SessionTemplateFormat) => {
@@ -141,6 +200,7 @@ export default function ImportPreview({ apiClient = api, onReadyChange }: Props)
       <label className="flex flex-col gap-1 text-xs text-ink-dim">
         History file
         <input
+          ref={fileInput}
           type="file"
           accept=".csv,.json"
           disabled={previewing || importing}
@@ -151,10 +211,25 @@ export default function ImportPreview({ apiClient = api, onReadyChange }: Props)
 
       {previewing && <p className="mt-2 text-xs text-ink-dim">Previewing…</p>}
 
+      {mapping !== null && file !== null && (
+        <ColumnMapStep
+          fileName={file.name}
+          columns={mapping}
+          busy={previewing}
+          onPreview={(map) => void previewWithMap(map)}
+          onCancel={abandonMap}
+        />
+      )}
+
       {preview !== null && (
         <form onSubmit={(event) => void submit(event)} className="mt-3 flex flex-col gap-3">
           <div className="text-sm text-ink">
-            <p>{preview.profile} file · {preview.rowCount} rows</p>
+            <p ref={summary} tabIndex={-1}>{preview.profile} file · {preview.rowCount} rows</p>
+            {(preview.columns?.length ?? 0) > 0 && result === null && (
+              <Button variant="secondary" onClick={editMap} disabled={importing} className="mt-2">
+                Edit column map
+              </Button>
+            )}
             {preview.foreign && (
               <div className="mt-1 text-xs text-ink-dim">
                 <p>Mapped columns: {preview.mappedColumns.join(', ') || 'None'}</p>
@@ -260,7 +335,7 @@ export default function ImportPreview({ apiClient = api, onReadyChange }: Props)
             size={ready ? 'lg' : 'md'}
             variant={ready ? 'primary' : 'secondary'}
             type="submit"
-            disabled={importing || hasUnansweredNames || !hasRows}
+            disabled={importing || hasUnansweredNames || !hasRows || result !== null}
             className="w-full"
           >
             {importing ? 'Importing…' : 'Import history'}

@@ -87,7 +87,8 @@ class SessionReadIT extends AbstractIntegrationTest {
                     squatId,
                     "Back Squat",
                     (short) 2,
-                    List.of(set(squatSetTwoId, (short) 9), set(squatSetOneId, (short) 1))))));
+                    List.of(set(squatSetTwoId, (short) 9), set(squatSetOneId, (short) 1))))),
+        null);
 
     // when
     WorkoutSessionResponse response = workoutSessionService.get(owner, sessionId);
@@ -115,7 +116,7 @@ class SessionReadIT extends AbstractIntegrationTest {
     // given: a session created with no exercises at all
     UUID owner = insertUser("session-read-empty@example.com");
     UUID sessionId = UuidV7.generate();
-    workoutSessionService.create(owner, minimal(sessionId));
+    workoutSessionService.create(owner, minimal(sessionId), null);
 
     // when
     WorkoutSessionResponse response = workoutSessionService.get(owner, sessionId);
@@ -139,7 +140,7 @@ class SessionReadIT extends AbstractIntegrationTest {
     // given: a session that exists but has been soft-deleted
     UUID owner = insertUser("session-read-tombstoned@example.com");
     UUID sessionId = UuidV7.generate();
-    workoutSessionService.create(owner, minimal(sessionId));
+    workoutSessionService.create(owner, minimal(sessionId), null);
     jdbc.update(
         "UPDATE workout_sessions SET deleted_at = ? WHERE id = ?",
         Timestamp.from(clock.instant()),
@@ -156,7 +157,7 @@ class SessionReadIT extends AbstractIntegrationTest {
     UUID owner = insertUser("session-read-owner@example.com");
     UUID stranger = insertUser("session-read-stranger@example.com");
     UUID sessionId = UuidV7.generate();
-    workoutSessionService.create(owner, minimal(sessionId));
+    workoutSessionService.create(owner, minimal(sessionId), null);
 
     // when / then: 404, not 403 — the stranger has no business knowing this session exists
     assertThatThrownBy(() -> workoutSessionService.get(stranger, sessionId))

@@ -144,6 +144,7 @@ class SyncControllerTest {
                         ConflictReason.FORBIDDEN,
                         null,
                         null,
+                        null,
                         null)),
                 NOW));
 
@@ -350,7 +351,7 @@ class SyncControllerTest {
             .mapToObj(
                 i ->
                     new MutationRequest(
-                        type, SyncOperation.UPSERT, UuidV7.generate(), 1, NOW, null))
+                        type, SyncOperation.UPSERT, UuidV7.generate(), 1, NOW, null, null))
             .toList();
     return new PushRequest(UuidV7.generate(), mutations);
   }

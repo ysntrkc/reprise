@@ -28,6 +28,7 @@ import StatsPage from './routes/StatsPage'
 import StatsExercisePage from './routes/StatsExercisePage'
 import MeasurementsPage from './routes/MeasurementsPage'
 import BalancePage from './features/balance/BalancePage'
+import RecoveryPage from './features/recovery/RecoveryPage'
 import SymptomDiaryPage from './routes/SymptomDiaryPage'
 import SymptomEditorPage from './routes/SymptomEditorPage'
 import SettingsPage from './routes/SettingsPage'
@@ -83,6 +84,7 @@ export function AuthenticatedRoutes() {
       <Route path="/stats/symptoms/new" element={<SymptomEditorPage />} />
       <Route path="/stats/symptoms/:id" element={<SymptomEditorPage />} />
       <Route path="/stats/balance" element={<BalancePage />} />
+      <Route path="/stats/recovery" element={<RecoveryPage />} />
       <Route path="/stats/:exerciseId" element={<StatsExercisePage />} />
       {/* Identity and sync status; Task 12 adds sign-out here. Before the catch-all. */}
       <Route path="/settings" element={<SettingsPage />} />

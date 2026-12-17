@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { screen, waitFor } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { db, SYNC_META_KEY } from '../db/schema'
@@ -229,6 +229,70 @@ it('should_keepTrainAvailableOfflineWithIncomingSharesAbsent', async () => {
   expect(screen.queryByRole('region', { name: 'Shared with you' })).not.toBeInTheDocument()
   expect(request).not.toHaveBeenCalled()
 })
+it('should_showRecoveryBetweenTheNextRoutineAndRoutineList_when_aRecentSessionIsMirroredOffline', async () => {
+  // given
+  Object.defineProperty(navigator, 'onLine', { value: false, configurable: true })
+  window.dispatchEvent(new Event('offline'))
+  const stamp = new Date(Date.now() - 3_600_000).toISOString()
+  const row = { version: 0, updatedAt: stamp, deletedAt: null, clientUpdatedAt: null }
+  await db.routines.bulkPut([
+    { ...row, id: 'push', data: { name: 'Push Day' } },
+    { ...row, id: 'pull', data: { name: 'Pull Day' } },
+  ])
+  await db.exercises.put({ ...row, id: 'press', data: { primaryMuscles: ['chest'], secondaryMuscles: ['triceps'] } })
+  await db.workoutSessions.put({
+    ...row, id: 'session', data: {
+      status: 'COMPLETED', performedOn: stamp.slice(0, 10), completedAt: stamp, routineId: 'push',
+      exercises: [{
+        id: 'entry', orderIndex: 0, exerciseId: 'press', kind: 'STRENGTH', bodyweight: false,
+        sets: Array.from({ length: 4 }, (_, setIndex) => ({
+          id: `s${setIndex}`, setIndex, setType: 'WORKING', completed: true, perSide: false, rir: 1,
+        })),
+      }],
+    },
+  })
+
+  // when
+  renderPage()
+
+  // then
+  const recovery = await screen.findByRole('region', { name: 'Recovery' })
+  const next = screen.getByRole('button', { name: /Next routine Pull Day/ })
+  const routines = screen.getByRole('heading', { name: 'Routines' })
+  expect(next.compareDocumentPosition(recovery) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  expect(recovery.compareDocumentPosition(routines) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  expect(screen.getAllByRole('button', { name: /Pull Day/ })).toHaveLength(1)
+  expect(within(recovery).getByRole('list', { name: 'Recovered' }).children).toHaveLength(4)
+  expect(within(recovery).getByText(/Train today:/).parentElement).toHaveTextContent('Train today: Abdominals, Abductors, Adductors')
+  expect(within(recovery).getByText(/not trained lately/)).toHaveTextContent('Abdominals, Abductors, Adductors: not trained lately')
+  expect(within(recovery).getByText('Still recovering: Chest, Triceps')).toBeVisible()
+  expect(within(recovery).getByRole('link', { name: 'Recovery map' })).toHaveAttribute('href', '/stats/recovery')
+  expect(request).not.toHaveBeenCalled()
+})
+
+it('should_hideRecovery_when_theLastCompletedSessionFallsOutside28Days', async () => {
+  // given: an old session, with a recent draft that must not count
+  const recent = new Date(Date.now() - 86_400_000).toISOString()
+  const old = new Date(Date.now() - 29 * 86_400_000).toISOString()
+  const row = { version: 0, updatedAt: recent, deletedAt: null, clientUpdatedAt: null }
+  await db.workoutSessions.bulkPut([
+    { ...row, id: 'old', data: { status: 'COMPLETED', performedOn: old.slice(0, 10), completedAt: old } },
+    { ...row, id: 'draft', data: { status: 'DRAFT', performedOn: recent.slice(0, 10) } },
+  ])
+  renderPage()
+  // when: a recent completion arrives, then the mirror corrects its date back to the old one
+  await act(async () => {
+    await db.workoutSessions.put({ ...row, id: 'draft', data: { status: 'COMPLETED', performedOn: recent.slice(0, 10), completedAt: recent } })
+  })
+  const recovery = await screen.findByRole('region', { name: 'Recovery' })
+  await act(async () => {
+    await db.workoutSessions.put({ ...row, id: 'draft', data: { status: 'COMPLETED', performedOn: old.slice(0, 10), completedAt: old } })
+  })
+  // then: the mirror still has sessions, but none justify showing the card
+  await waitFor(() => expect(recovery).not.toBeInTheDocument())
+  expect(screen.getByRole('heading', { name: 'Today' })).toBeVisible()
+})
+
 it('should_renderIncomingSharesAboveTheRoutinesHeading', async () => {
   request.mockResolvedValue({ items: [{ id: 's1', routineName: 'Shared Push', sharedBy: { displayName: 'Alex' }, exerciseCount: 3 }] })
   await db.workoutSessions.put({ id: 'live', version: 0, updatedAt: 'a', deletedAt: null, clientUpdatedAt: null, data: { performedOn: '2026-10-14', status: 'DRAFT', exercises: [] } })

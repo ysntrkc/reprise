@@ -81,7 +81,8 @@ class LastValuesCrossProductIT extends AbstractIntegrationTest {
                 null,
                 null,
                 null,
-                exercises))
+                exercises),
+            null)
         .id();
   }
 

@@ -40,7 +40,12 @@ class PlaceServiceTest {
     // javadoc explains why a request that reaches this endpoint was never queued
 
     // when
-    service.create(OWNER, new CreatePlaceRequest(PLACE_ID, "Iron Vault", null, null, null, null));
+    service.create(
+        OWNER,
+        new CreatePlaceRequest(PLACE_ID, "Iron Vault", null, null, null, null),
+        null,
+        false,
+        null);
 
     // then
     verify(repository)
@@ -56,8 +61,7 @@ class PlaceServiceTest {
 
   @Test
   void should_writeClientUpdatedAt_when_createdThroughTheSyncPushPath() {
-    // given: PlaceSyncHandler passes the mutation's own clientUpdatedAt through the four-argument
-    // overload — the row was named while genuinely offline
+    // given: PlaceSyncHandler passes the mutation's clientUpdatedAt — the row was named offline.
     Instant clientTime = Instant.parse("2026-09-05T06:00:00Z");
 
     // when
@@ -65,7 +69,8 @@ class PlaceServiceTest {
         OWNER,
         new CreatePlaceRequest(PLACE_ID, "Iron Vault", null, null, null, null),
         clientTime,
-        false);
+        false,
+        null);
 
     // then
     verify(repository)
@@ -87,7 +92,8 @@ class PlaceServiceTest {
         OWNER,
         new CreatePlaceRequest(PLACE_ID, "Iron Vault", null, null, null, null),
         clientTime,
-        true);
+        true,
+        null);
 
     // then
     verify(repository)
@@ -112,7 +118,10 @@ class PlaceServiceTest {
     // when
     service.create(
         OWNER,
-        new CreatePlaceRequest(PLACE_ID, "Iron Vault", "DESCRIBED", List.of(rack), null, null));
+        new CreatePlaceRequest(PLACE_ID, "Iron Vault", "DESCRIBED", List.of(rack), null, null),
+        null,
+        false,
+        null);
 
     // then
     verify(repository)
@@ -127,7 +136,12 @@ class PlaceServiceTest {
   @Test
   void should_leaveTheEntityDefault_when_theRequestOmitsModeAndEquipment() {
     // when
-    service.create(OWNER, new CreatePlaceRequest(PLACE_ID, "Iron Vault", null, null, null, null));
+    service.create(
+        OWNER,
+        new CreatePlaceRequest(PLACE_ID, "Iron Vault", null, null, null, null),
+        null,
+        false,
+        null);
 
     // then
     verify(repository)
@@ -147,7 +161,8 @@ class PlaceServiceTest {
                     + "\",\"name\":\"Gym\",\"equipment\":[],"
                     + "\"nativeEquipmentVersion\":1,\"removeNativeEquipment\":[{\"kind\":\"BARBELL\",\"unit\":\"lb\"}]}",
                 CreatePlaceRequest.class);
-    org.assertj.core.api.Assertions.assertThatThrownBy(() -> service.create(OWNER, request))
+    org.assertj.core.api.Assertions.assertThatThrownBy(
+            () -> service.create(OWNER, request, null, false, null))
         .isInstanceOf(com.reprise.exception.InvalidRequestException.class);
     org.mockito.Mockito.verify(repository, org.mockito.Mockito.never())
         .save(org.mockito.ArgumentMatchers.any());

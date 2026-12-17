@@ -70,9 +70,22 @@ class RepriseApplication :
         super.onCreate()
         registerActivityLifecycleCallbacks(
             object : ActivityLifecycleCallbacks {
-                override fun onActivityStarted(activity: Activity) = Foreground.started()
+                override fun onActivityStarted(activity: Activity) {
+                    val cameToFront = !Foreground.visible
+                    Foreground.started()
+                    if (cameToFront) scope.launch { container.backgroundLimits.appForegrounded(container.clock()) }
+                }
 
-                override fun onActivityStopped(activity: Activity) = Foreground.stopped()
+                override fun onActivityStopped(activity: Activity) {
+                    Foreground.stopped()
+                    if (!Foreground.visible) {
+                        scope.launch {
+                            container.backgroundLimits.appBackgrounded(
+                                container.clock(),
+                            )
+                        }
+                    }
+                }
 
                 override fun onActivityCreated(
                     activity: Activity,
@@ -108,5 +121,12 @@ class RepriseApplication :
     }
 
     override val workManagerConfiguration: Configuration
-        get() = Configuration.Builder().setWorkerFactory(SyncWorkerFactory { container.engine }).build()
+        get() =
+            Configuration
+                .Builder()
+                .setWorkerFactory(
+                    SyncWorkerFactory(
+                        { container.engine },
+                    ) { container.backgroundLimits.periodicSyncRan(container.clock()) },
+                ).build()
 }

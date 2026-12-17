@@ -33,6 +33,7 @@ import java.time.temporal.TemporalAdjusters
 import java.util.TimeZone
 import java.util.concurrent.TimeUnit
 import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 import kotlin.time.toJavaInstant
 
@@ -225,6 +226,47 @@ class ReminderSchedulerTest {
             scheduler.onScheduleRead(null)
             assertNull(dao.observe("reminderSchedule").first())
             assertTrue(alarms.scheduledAlarms.isEmpty())
+        }
+
+    @Test
+    fun should_flagBackgroundLimits_when_theAlarmFiresMoreThanTenMinutesLate() =
+        runBlocking {
+            // Given: an alarm armed for Monday 18:00 Istanbul, delivered 11 minutes after it
+            prefs.setReminderNotify(true)
+            prefs.setReminderSchedule(schedule)
+            val due = Instant.fromEpochMilliseconds(nextMonday())
+            var now = due - 1.days
+            val limits = BackgroundLimits(prefs, "Xiaomi")
+            val timed = ReminderScheduler(app, prefs, limits) { now }
+            timed.reschedule()
+            assertFalse(limits.showHint.first())
+
+            // When
+            now = due + 11.minutes
+            timed.onAlarm()
+
+            // Then
+            assertTrue(limits.showHint.first())
+        }
+
+    @Test
+    fun should_notFlagBackgroundLimits_when_theAlarmFiresOnTime() =
+        runBlocking {
+            // Given
+            prefs.setReminderNotify(true)
+            prefs.setReminderSchedule(schedule)
+            val due = Instant.fromEpochMilliseconds(nextMonday())
+            var now = due - 1.days
+            val limits = BackgroundLimits(prefs, "Xiaomi")
+            val timed = ReminderScheduler(app, prefs, limits) { now }
+            timed.reschedule()
+
+            // When
+            now = due + 2.minutes
+            timed.onAlarm()
+
+            // Then
+            assertFalse(limits.showHint.first())
         }
 
     private fun nextMonday(): Long {

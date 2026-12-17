@@ -112,7 +112,8 @@ class RoutineReplaceIT extends AbstractIntegrationTest {
             null,
             List.of(
                 entry(kept, null, "Sled Push", (short) 0),
-                entry(dropped, null, "Farmer Carry", (short) 1))));
+                entry(dropped, null, "Farmer Carry", (short) 1))),
+        null);
 
     // when: a replacement naming only one of them
     routineService.replace(
@@ -126,7 +127,8 @@ class RoutineReplaceIT extends AbstractIntegrationTest {
             null,
             null,
             List.of(entry(kept, null, "Sled Push", (short) 0)),
-            null));
+            null),
+        null);
     entityManager.clear();
 
     // then: two rows still, one of them tombstoned. A hard delete would be resurrected by the next
@@ -176,7 +178,8 @@ class RoutineReplaceIT extends AbstractIntegrationTest {
             List.of(
                 entry(first, null, "Sled Push", (short) 0),
                 entry(second, null, "Farmer Carry", (short) 1),
-                entry(third, null, "Battle Ropes", (short) 2))));
+                entry(third, null, "Battle Ropes", (short) 2))),
+        null);
 
     // when: a replacement naming none of them
     routineService.replace(
@@ -184,7 +187,8 @@ class RoutineReplaceIT extends AbstractIntegrationTest {
         routineId,
         version(routineId),
         new ReplaceRoutineRequest(
-            "Push Day", null, insertPlace(owner, "Gym"), null, null, List.of(), null));
+            "Push Day", null, insertPlace(owner, "Gym"), null, null, List.of(), null),
+        null);
     entityManager.clear();
 
     // then: every dropped child carries the very same instant, not three separate clock reads
@@ -217,7 +221,8 @@ class RoutineReplaceIT extends AbstractIntegrationTest {
             null,
             List.of(
                 entry(kept, null, "Chin Up", (short) 0),
-                entry(revived, null, "Face Pull", (short) 1))));
+                entry(revived, null, "Face Pull", (short) 1))),
+        null);
     routineService.replace(
         owner,
         routineId,
@@ -229,7 +234,8 @@ class RoutineReplaceIT extends AbstractIntegrationTest {
             null,
             null,
             List.of(entry(kept, null, "Chin Up", (short) 0)),
-            null));
+            null),
+        null);
 
     // when: the client sends that id again, now naming a catalogue exercise
     routineService.replace(
@@ -245,7 +251,8 @@ class RoutineReplaceIT extends AbstractIntegrationTest {
             List.of(
                 entry(kept, null, "Chin Up", (short) 0),
                 entry(revived, catalogue, null, (short) 1)),
-            null));
+            null),
+        null);
     entityManager.clear();
 
     // then: one row under that id, not two. Two rows carrying one client id would leave the sync
@@ -285,7 +292,8 @@ class RoutineReplaceIT extends AbstractIntegrationTest {
             null,
             null,
             null,
-            List.of(entry(original, null, "Sled Push", (short) 0))));
+            List.of(entry(original, null, "Sled Push", (short) 0))),
+        null);
 
     // when
     Throwable thrown =
@@ -303,7 +311,8 @@ class RoutineReplaceIT extends AbstractIntegrationTest {
                         null,
                         null,
                         List.of(entry(UuidV7.generate(), theirs, null, (short) 0)),
-                        null)));
+                        null),
+                    null));
     entityManager.clear();
 
     // then: the stranger's id never reached the table. This is asserted before the refusal itself
@@ -329,12 +338,13 @@ class RoutineReplaceIT extends AbstractIntegrationTest {
     // given: a routine already written once, so its version has moved past what the client holds
     UUID owner = insertUser("routine-replace-stale@example.com");
     UUID routineId = UuidV7.generate();
-    routineService.create(owner, minimal(routineId, "Mobility"));
+    routineService.create(owner, minimal(routineId, "Mobility"), null);
     routineService.replace(
         owner,
         routineId,
         version(routineId),
-        new ReplaceRoutineRequest("Mobility II", null, null, null, null, List.of(), null));
+        new ReplaceRoutineRequest("Mobility II", null, null, null, null, List.of(), null),
+        null);
     int current = version(routineId);
 
     // when / then: the version on the wire is the one the client must re-read, and it is read here
@@ -349,7 +359,8 @@ class RoutineReplaceIT extends AbstractIntegrationTest {
                         routineId,
                         current - 1,
                         new ReplaceRoutineRequest(
-                            "Mobility III", null, null, null, null, List.of(), null))))
+                            "Mobility III", null, null, null, null, List.of(), null),
+                        null)))
         .extracting(VersionConflictException::serverVersion)
         .isEqualTo(current);
   }
@@ -379,9 +390,10 @@ class RoutineReplaceIT extends AbstractIntegrationTest {
             null,
             null,
             null,
-            List.of(entry(theirChild, null, "Their Lift", (short) 0))));
+            List.of(entry(theirChild, null, "Their Lift", (short) 0))),
+        null);
     UUID routineId = UuidV7.generate();
-    routineService.create(owner, minimal(routineId, "My Day"));
+    routineService.create(owner, minimal(routineId, "My Day"), null);
 
     // when
     assertThatThrownBy(
@@ -397,7 +409,8 @@ class RoutineReplaceIT extends AbstractIntegrationTest {
                         null,
                         null,
                         List.of(entry(theirChild, null, "Mine Now", (short) 0)),
-                        null)))
+                        null),
+                    null))
         .isInstanceOf(DataIntegrityViolationException.class);
     entityManager.clear();
 
@@ -429,7 +442,8 @@ class RoutineReplaceIT extends AbstractIntegrationTest {
     routineService.create(
         owner,
         new CreateRoutineRequest(
-            routineId, "Same Name", "Same description", placeId, null, List.of()));
+            routineId, "Same Name", "Same description", placeId, null, List.of()),
+        null);
     int held = version(routineId);
 
     // when: only the exercise list differs
@@ -445,7 +459,8 @@ class RoutineReplaceIT extends AbstractIntegrationTest {
                 false,
                 null,
                 List.of(entry(UuidV7.generate(), null, "Sled Push", (short) 0)),
-                null));
+                null),
+            null);
 
     // then
     assertThat(version(routineId)).isEqualTo(held + 1);
@@ -459,7 +474,8 @@ class RoutineReplaceIT extends AbstractIntegrationTest {
                     routineId,
                     held,
                     new ReplaceRoutineRequest(
-                        "Same Name", "Same description", placeId, false, null, List.of(), null)))
+                        "Same Name", "Same description", placeId, false, null, List.of(), null),
+                    null))
         .isInstanceOf(VersionConflictException.class);
   }
 
@@ -476,7 +492,7 @@ class RoutineReplaceIT extends AbstractIntegrationTest {
     // given
     UUID owner = insertUser("routine-replace-dirty@example.com");
     UUID routineId = UuidV7.generate();
-    routineService.create(owner, minimal(routineId, "Before"));
+    routineService.create(owner, minimal(routineId, "Before"), null);
     int held = version(routineId);
 
     // when: the name changes, so Hibernate has a dirty field of its own to write
@@ -485,7 +501,8 @@ class RoutineReplaceIT extends AbstractIntegrationTest {
             owner,
             routineId,
             held,
-            new ReplaceRoutineRequest("After", null, null, null, null, List.of(), null));
+            new ReplaceRoutineRequest("After", null, null, null, null, List.of(), null),
+            null);
 
     // then
     assertThat(version(routineId)).isEqualTo(held + 2);

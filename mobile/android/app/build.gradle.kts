@@ -171,6 +171,7 @@ kover {
                         "com.reprise.app.exercise",
                         "com.reprise.app.share",
                         "com.reprise.app.stats",
+                        "com.reprise.app.recovery",
                         "com.reprise.app.measurement",
                         "com.reprise.app.reminder",
                         "com.reprise.app.tools",

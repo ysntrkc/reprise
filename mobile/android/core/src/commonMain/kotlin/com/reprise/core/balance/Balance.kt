@@ -34,9 +34,9 @@ data class Balance(
 
 private val COUNTED_TYPES = setOf("WORKING", "DROP", "FAILURE")
 
-private data class Entry(
+internal data class HardSetEntry(
     val exerciseId: String?,
-    val hardSets: Int,
+    val sets: List<JsonObject>,
 )
 
 /** Hard sets per week over the selected span of local calendar days, including today. */
@@ -52,9 +52,13 @@ fun computeBalance(
     var sessionsCounted = 0
     val todayDay = dayNumber(today)
     for (row in sessions) {
-        val entries = row.entriesIn(todayDay, window) ?: continue
+        val date = row.completedSessionDate() ?: continue
+        val offset = todayDay - dayNumber(date)
+        if (offset < 0 || offset >= window.days) continue
+        val entries = row.hardSetEntries() ?: continue
         sessionsCounted++
-        for ((exerciseId, count) in entries) {
+        for ((exerciseId, sets) in entries) {
+            val count = sets.size
             if (count == 0) continue
             val weights = exerciseId?.let(exercisesById::get)?.data?.muscleWeights()
             if (weights.isNullOrEmpty()) {
@@ -78,23 +82,21 @@ fun computeBalance(
     )
 }
 
-private fun MirrorRow.entriesIn(
-    todayDay: Long,
-    window: BalanceWindow,
-): List<Entry>? =
+internal fun MirrorRow.completedSessionDate(): CalendarDate? =
     lenient {
         if (deletedAt != null || data.requiredString("status") != "COMPLETED") return null
-        val date = parseIsoDate(data.requiredString("performedOn")) ?: return null
-        val offset = todayDay - dayNumber(date)
-        if (offset < 0 || offset >= window.days) return null
+        parseIsoDate(data.requiredString("performedOn"))
+    }
 
+internal fun MirrorRow.hardSetEntries(): List<HardSetEntry>? =
+    lenient {
         // Validate every nested entry and set before counting any part of the session.
         data.objects("exercises").map { entry ->
             val exerciseId = entry.string("exerciseId")
             val kind = entry.string("kind")
             val deleted = entry.string("deletedAt") != null
-            val count = entry.objects("sets").count { it.isHardSet() }
-            Entry(exerciseId, if (deleted || kind == "CARDIO") 0 else count)
+            val sets = entry.objects("sets").filter { it.isHardSet() }
+            HardSetEntry(exerciseId, if (deleted || kind == "CARDIO") emptyList() else sets)
         }
     }
 
@@ -105,7 +107,7 @@ private fun JsonObject.isHardSet(): Boolean {
     return !deleted && completed != false && type in COUNTED_TYPES
 }
 
-private fun JsonObject.muscleWeights(): Map<String, Double>? =
+internal fun JsonObject.muscleWeights(): Map<String, Double>? =
     lenient {
         val secondary = strings("secondaryMuscles").orEmpty()
         val primary = strings("primaryMuscles").orEmpty()

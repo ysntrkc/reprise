@@ -108,11 +108,15 @@ interface WorkoutSessionRepository
    */
   @Modifying
   @Query(
-      "UPDATE WorkoutSession s SET s.updatedAt = :updatedAt, s.clientStampVersion = :stampVersion WHERE s.id = :id")
+      """
+      UPDATE WorkoutSession s SET s.updatedAt = :updatedAt, s.clientStampVersion = :stampVersion,
+          s.clientMutationId = :mutationId WHERE s.id = :id
+      """)
   void touchUpdatedAt(
       @Param("id") UUID id,
       @Param("updatedAt") Instant updatedAt,
-      @Param("stampVersion") Integer stampVersion);
+      @Param("stampVersion") Integer stampVersion,
+      @Param("mutationId") UUID mutationId);
 
   /**
    * Moves {@code updated_at} to {@code at} on the caller's sessions stamped at or after {@code

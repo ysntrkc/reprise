@@ -218,7 +218,8 @@ random UUIDs cause on the primary-key index.
 | `version` | integer | Synced tables | Optimistic locking |
 | `deleted_at` | timestamptz | Synced tables | Tombstone; kept until an age-based purge exists (planned at 90 days, no job yet) |
 | `client_updated_at` | timestamptz | Synced aggregate roots only (`routines`, `workout_sessions`, `places`, `symptom_entries`, `symptom_issues`) | Client-side mutation time, used in conflict resolution; child rows sync with their aggregate. `body_measurements` maps `version`/`deleted_at` but has no client mutation time or change-feed membership. |
-| `client_stamp_version` | integer | The same five roots | The row version that stored the current `client_updated_at` (V33); lets a device recognise its own lost push |
+| `client_stamp_version` | integer | The same five roots | The row version that stored the current `client_updated_at` (V33); shows whether a later unstamped write has moved the row on |
+| `client_mutation_id` | uuid | The same five roots | Nullable id of the write that stored the stamp (V34, no backfill); a stamped write without an id clears it. The version proves freshness, this id proves authorship |
 
 ### 3.2 Relationships
 
@@ -281,7 +282,7 @@ authorisation summary:
 | `/routines/{id}/shares`, `/routine-shares` | 9 | Yes | — (DENIED) |
 | `/workout-sessions` | 10 | Yes | `sessions:read`, `sessions:write` (`from-routine` included) |
 | `/body-measurements` | 6 | Yes | `measurements:read`, `measurements:write` |
-| `/symptoms`, `/symptom-issues` | 4 | Yes | `symptoms:read`, `symptoms:write`; edits and issue writes use JWT sync |
+| `/symptoms`, `/symptom-issues` | 6 | Yes | Personal tokens only: `symptoms:read` for entry list/detail and the issue list, `symptoms:write` for entry `POST`/`PATCH`/`DELETE`; issue writes use JWT sync |
 | `/analytics` | 3 | Yes | `analytics:read` |
 | `/sync` | 3 | Yes | — (DENIED) |
 | `/export`, `/import` | 7 | Yes | `sessions:read`, `sessions:write`, `measurements:read` (`/export/symptoms` and `/export/archive` DENIED) |
@@ -315,9 +316,11 @@ the loser afterwards, so nothing at that layer knows the winning version. **`ser
 guaranteed.** Populating it requires the conflicting record, which only an endpoint owning that
 aggregate can supply — the cross-cutting
 `VersionConflictException` carries the version alone. Endpoints that return it say so explicitly;
-everywhere else a client re-`GET`s the resource after a `409`. Both copies arrive inline on the sync
-endpoint, where showing the user both versions of a training record is the whole point of
-[Key Decision 2](../CLAUDE.md). The example above shows the richest form, not the guaranteed one.
+everywhere else a client re-`GET`s the resource after a `409`. Sync is different: a version
+mismatch there is a per-mutation conflict inside the push's `200`, carrying the server copy as
+`serverPayload`, while the client keeps its own queued payload, so both versions of a training
+record can be shown side by side ([Key Decision 2](../CLAUDE.md)). Not every conflict reason
+carries a server copy. The example above shows the richest form, not the guaranteed one.
 
 | Code | HTTP | Meaning |
 |---|---|---|
@@ -601,7 +604,17 @@ session loads stays short. Each entry is the rule for one area of `web/src`.
   holds — and PDF hides the profile control rather than sending a combination the API answers 400
   to. The import side (`importClient.ts`, `ImportPreview.tsx`) uploads a file, shows what it would
   do, and writes only when the user confirms; its rows are opaque to the client, because no preview
-  is stored server-side and the confirm re-validates every row it is handed. Sessions ARE mirrored,
+  is stored server-side and the confirm re-validates every row it is handed. A generic CSV the
+  aliases cannot read (`needsColumnMap`), or one the user chooses to re-map (**Edit column map** on
+  the preview), opens `ColumnMapStep` first: one picker per header with its samples, started from
+  the server's own mapping (`columnMap.ts` holds the rules and the target list, which is the SUMMARY
+  profile's columns). Preview stays off until a date, an exercise name and one measure are mapped,
+  each column once; a duplicate marks both pickers and is never sent. Preview posts the same file
+  again with `columnMap` as a JSON part (`importClient.preview`), and a server refusal shows through
+  the ordinary problem path with the choices kept. Focus moves to the map's title when it opens and
+  to the preview's summary when a mapped preview replaces it. A finished import is final, as on
+  Android: foreign rows carry no session id, so **Import history** and **Edit column map** stay off
+  once the result shows, and a new import starts from the file picker. Sessions ARE mirrored,
   so `ImportPreview` awaits `pullAfterWrite` after a successful confirm, exactly as the
   custom-exercise call sites do — the same division holds here: the client module calls no sync
   function, the call site does.
@@ -638,20 +651,22 @@ session loads stays short. Each entry is the rule for one area of `web/src`.
   reads decrypted rows through `SymptomReader`, builds the whole CSV, JSON or PDF before writing a
   byte, and sends `Cache-Control: no-store` on every response, errors included.
   A personal API token with `symptoms:read`/`symptoms:write` reaches the diary through
-  `GET/POST /api/v1/symptoms` and `GET /api/v1/symptom-issues` (sub-project 32); sync stays closed
-  to tokens.
+  `GET /api/v1/symptoms[/{id}]`, `GET /api/v1/symptom-issues` and entry `POST`, `PATCH` and
+  `DELETE` on `/api/v1/symptoms` ([§4.2](#42-endpoint-inventory)); issue writes and sync stay
+  closed to tokens.
 - **`features/share/` (sub-project 47) is server-only:** REST through `ApiClient`, TanStack
   Query in the per-user `QueryScope`, never Dexie or the outbox. The two accept call sites,
   `SharedWithYou` on Train and `SharePage` at `/share/:token`, await `pullAfterWrite` and navigate
   to the copied routine even if the pull fails. `/share/:token` hides the tab bar; a signed-out
   visitor goes to `/login?share=<token>` and returns after sign-in (`LoginReturn`, R9; a valid
   `?consent=` wins). The raw link is shown once and held only in component state.
-- **Sync retries** (`db/conflicts.ts`): on `VERSION_MISMATCH`, `ownEarlierPush` matches the
-  server copy's `clientUpdatedAt` against an instant the queue entry sent. It requires
-  `stampVersion` to equal `serverVersion` above the queued base. If `stampVersion` is absent or
-  null, the fallback requires exactly one version above the base (version 0 for a create).
-  A match drops the already-applied edit or rebases a newer queued edit to `serverVersion`.
-  Other version mismatches follow the usual conflict routing.
+- **Sync retries** (`db/conflicts.ts`): a new payload gets a UUIDv7 (`mutationId`); retries keep it.
+  On `VERSION_MISMATCH`, `ownEarlierPush` matches `stampMutationId` against `sentMutationIds`
+  for the queued base. It requires `stampVersion` to equal `serverVersion` above the base, or
+  exactly one version above the base (0 for a create) if no stamp version is known. Only a
+  legacy-only send may fall back to matching `clientUpdatedAt` when the server has no id.
+  A match drops the same payload or rebases a newer edit to `serverVersion`, clearing the attempt
+  history; an id mismatch or a missing id after an id-bearing send is a conflict.
 - `features/session` composes a workout session entirely client-side (`compose.ts`,
   orchestrated by `features/session/start.ts` and `useStartSession`; `/sessions/new` redirects
   to Today / `/routines`), because the PWA composes offline and cannot reach `POST
@@ -736,6 +751,34 @@ session loads stays short. Each entry is the rule for one area of `web/src`.
   `useBalance.ts`, and the page at `/stats/balance` (declared before `/stats/:exerciseId`, linked from
   Stats). Not trained is judged against the 17 canonical muscles in `muscles.ts`, never the mirrored
   catalogue's names. No endpoint and no MCP tool.
+- `features/recovery/` (sub-project 61c) uses the same mirror, eligible sets and 17 muscles as
+  balance. The pure rule takes the device clock; `useRecovery.ts` reads the session, exercise and
+  sync metadata tables together, with no endpoint or MCP tool, and re-reads the clock every minute
+  so an open screen ages without a write, as Android's does.
+  - Today shows up to four Recovered chips, the rule's suggestions with a "not trained lately"
+    note where applicable, and a link to the map. It hides the card if no session was completed in
+    the past 28 days. When the card is present, the first routine in Today's existing order is
+    featured above it; the remaining routines follow below.
+  - `/stats/recovery` sits beside Muscle balance. Both sides of the patterned body map and the
+    alphabetical list share a selection. Activating a region by touch or keyboard scrolls to its
+    list row and focuses it. State and selection are also conveyed by text and controls. Volume
+    follows the user's weight unit on screen; the rule continues to use kg.
+  - Per set, a primary gets share 1 and a secondary 0.5. Effort is 1 at RIR ≤ 1, 0.8 above 1
+    and below 4, and 0.5 from 4 onwards. RIR takes precedence over `10 − RPE`, and effort defaults
+    to 0.8 when both are missing.
+  - For each muscle the session starts at `1 − exp(−sum(share × effort)/6)` and decays by
+    `2^(−hours/half-life)`. Half-life is 48 h for chest, lats, middle back, lower back,
+    quadriceps, hamstrings and glutes, and 36 h for the rest. Sum sessions from the past 7 × 24 h
+    and cap at 1. Fatigue below 0.25 is Recovered, from 0.25 to below 0.6 is Recovering, and from
+    0.6 is Fatigued.
+  - Both mirrors carry the nullable `completedAt` instant in the workout payload. Recovery uses
+    it as stored, including a completion time estimated by import. Without it, the fallback is
+    the end of `performedOn` in the device's zone (age zero for a completed date-only session
+    today). Future completions and malformed timestamps do not count.
+  - Detail rows carry the age of the latest eligible set's session, even outside the 28-day
+    window, and 7-day volume (`max(0, kg) × reps × per-side factor × share`). Up to three
+    Recovered muscles are suggested: those without eligible sets in 28 × 24 h first, then fewest
+    weighted hard sets in 7 × 24 h, then canonical order. Both rolling windows include their cutoff.
 - `features/units/` converts on screen only (1 kg = 2.20462262 lb, shown to 0.1 lb, typed lb stored
   to 0.01 kg through integer grams, round-trip exact); every stored, synced, exported or MCP weight
   stays kilograms; the preference is the account's `users.unit_system` read from `GET /users/me`,
@@ -838,7 +881,9 @@ cases are mapped in [`contract/README.md`](../contract/README.md).
   `core` port. Names sort by ICU's root collation, which `core` takes as a parameter.
 - **Same identity rule.** Signing in as anyone other than the mirror's last user wipes every table
   first, as `web/src/features/auth/api.ts` does.
-- **Same conflict channel.** `core`'s `ownEarlierPush` uses §8's `stampVersion` rule and fallback.
+- **Same conflict channel.** `core`'s `ownEarlierPush` uses §8's mutation-id and version rules,
+  including the legacy-only fallback. Room stores the current id and sent ids in the outbox;
+  migration 2 → 3 preserves the old queue and its timestamp history.
   Conflicts requiring a decision land in the conflicts table, and a bottom sheet that neither
   back nor a swipe dismisses asks "Keep mine" or "Keep theirs", with the PWA's wording for each
   reason (Key Decision 2).
@@ -856,6 +901,10 @@ logging parts of Settings.
   previews the routine with `core`'s prescriptions and their reason line, and a guard asks before
   a second session is started while one is open. Empty and routine starts use the device's local
   date for `performedOn` and a UTC timestamp for `startedAt`.
+- **Train recovery** (`session/today`): When a completed session is in the last 28 days, Train
+  shows a Recovery card below the first routine in its existing order ("Next routine"). The card
+  shows up to four recovered muscles, up to three suggestions with a separate "not trained lately"
+  line where applicable, and a shortcut to the Recovery map in Stats.
 - **The session** (`session/screen`) has two views. **Focus**, where a session opens, logs one
   exercise at a time: the weight sheet with its plate loader, the set sheet, the warm-up preview,
   the live record line. **List** shows every block with the day, the place and the note, and
@@ -952,13 +1001,13 @@ The rules these screens rely on:
 
 ### 9.3 Stats and body
 
-- **The Stats tab** (`stats`): the fifth tab in the navigation bar, between Exercises and Settings.
-  Presents navigation rows to the two areas (Muscle balance, Body measurements), the unsynced sessions
+- **The Stats tab** (`stats`): between Exercises and Settings in the navigation bar. Presents
+  navigation rows to Muscle balance, Recovery, Body measurements and Symptom diary, the unsynced sessions
   notice ("1 session on this device isn't synced yet and isn't counted.", or "n sessions … aren't
   counted."), and the records board
   (`boardRows`, newest records first, with their two headline records). Each board row opens that
   exercise's stats. Empty, offline, error ("Couldn't refresh · as of …", Retry) and unreachable
-  states. No symptom diary row before 55e.
+  states.
 - **Exercise stats** (`stats`): range selector (3M, 1Y, All, Custom), metric selector (only metrics
   with a record, shown when there are two or more), hero with selected value, date and delta/trend,
   the line chart, the sessions table (newest first, selected point highlighted; tapping a date
@@ -980,6 +1029,11 @@ The rules these screens rely on:
   trained muscle in primary colour), "Not trained n of 17", unattributed sets line, and sync stamp
   ("From this phone's data, last synced …" or "…, not yet synced"). Works completely offline,
   computing balance from mirrored `WORKOUT_SESSION` and `EXERCISE` rows in Room.
+- **Recovery** (`recovery`): The front and back maps use solid, striped and dotted regions with
+  labelled actions. Selecting a region scrolls to its row. All 17 muscles are listed alphabetically
+  with their state, hours since last trained, and seven-day volume and hard sets. Both Train and Stats
+  read Room only, including retired catalogue entries for historical attribution, and refresh as the
+  mirror changes or the device clock advances while the screen is observed.
 - **Body measurements** (`measurement`): trend view (field chips for the eight measurement fields,
   hero for ≥ 2 points, shared `LineChart`), measurement list (newest first, 50 per page, date badge,
   unit-converted weights, note, "Load older measurements" pagination). Reached from the Stats tab.
@@ -999,6 +1053,7 @@ The rules these screens rely on:
   - `chart-geometry.json`: tick generation, padded domains, chart layout, label positioning, nearest-point selection (`stats/Geometry.kt`).
   - `stats-view.json`: mapping fetch state, held data and connectivity to `StatsView` (`stats/StatsView.kt`).
   - `balance.json`: hard sets per week, trained and untrained muscle classification, 17 canonical muscles (`balance/{Balance,Muscles}.kt`).
+  - `recovery.json`: recovery estimates, rolling windows, volume and suggestion order (`jvmMain/.../recovery/Recovery.kt`); reads the same mirrored workout and exercise documents as balance.
   - `measurement-writes.json`: draft schema validation, field ranges/steps, same-day merge (`typedOverExisting`), kept exact kilograms (`measurement/{Draft,Fields}.kt`).
 - **Stats and measurements are REST with in-memory caching:** `GET /analytics/personal-records`,
   `GET /analytics/progression`, `GET /body-measurements`, `GET /body-measurements/series`. `StatsCache`
@@ -1051,6 +1106,8 @@ The rules these screens rely on:
   controls. With phone notifications on, the list explains how to stop duplicate delivery.
   The app reads browsers separately from the schedule. An empty or failed read or going offline
   hides the list while the alarm continues to follow its saved schedule.
+  A **Background limits** row ("Autostart and battery settings") is always present and opens the
+  phone's settings (see the HyperOS hint below).
 - **API tokens** (`com.reprise.app.tools`): Token list with Revoke and confirmation dialog. Create token:
   name, expiry, per-resource scopes, and the symptom warning. The created token is shown once (R6) with
   Copy (marked sensitive on Android 13+ via `EXTRA_IS_SENSITIVE`) and Android share sheet.
@@ -1063,9 +1120,14 @@ The rules these screens rely on:
 - **Export and import** (`com.reprise.app.tools`): Export sessions, measurements or symptoms as CSV, JSON
   or PDF (measurements have no PDF, sessions offer Summary or Full profile, optional date range).
   Files save through the Storage Access Framework (`CreateDocument`, R7). Session CSV and JSON templates
-  download the same way. Import history selects CSV or JSON via SAF (`OpenDocument`), displays preview
-  (rows, mapped and ignored columns, problems, Link/Create/Skip decisions for unresolved names), imports
-  and triggers a sync pull.
+  download the same way. Import history selects CSV or JSON via SAF (`OpenDocument`). A generic CSV
+  missing its date, exercise name or every measure opens **Map CSV columns** with sample values and the
+  server's suggestions. The map takes the full screen without the app's tab bar. A generic CSV with a
+  preview can also reopen the map before confirmation. **Preview** is enabled
+  only when the minimum columns are present and no target is used twice; it reopens the same document
+  and uploads it with the JSON `columnMap` part. Refusals keep the user's choices. The existing preview
+  shows rows, mapped and ignored columns, problems, and Link/Create/Skip decisions for unresolved
+  names. Only confirmation imports rows and triggers a sync pull.
 - **Your data and account deletion** (`com.reprise.app.tools`): "Download all
   my data" downloads the full archive through SAF. "Delete my account" requires password and shows the
   30-day warning. When deletion is requested, the pending-deletion banner sits under the top bar of every
@@ -1079,6 +1141,7 @@ The rules these screens rely on:
   - `symptom-reminder.json`: FocusView exercise note candidate selection and wording (`symptom/Reminder.kt`).
   - `reminder-schedule.json`: reminder schedule description, day toggle, city from time zone (`reminder/Schedule.kt`).
   - `account-tools.json`: invite status and link, token scope groups and symptom warning, export path, formats and fallback filename (`tools/{Invites,Scopes,Export}.kt`).
+  - `import-column-map.json`: allowed targets, initial suggestions, required columns, duplicate targets and request mapping (`tools/ImportColumnMap.kt`).
 - **Symptom writes are offline through the outbox:** `SymptomWrites` validates the draft, then writes
   the mirror row and outbox mutation together in one Room transaction (`withTransaction`), ordering
   entries behind their new issues or unsent sessions via `symptomQueuedAt`. Deletion queues an outbox
@@ -1090,6 +1153,22 @@ The rules these screens rely on:
   posting the notification on the "Reminders" channel (title "Time to train", body "Open Reprise to start
   your next session", tap opens Today) and scheduling the next alarm. A boot receiver
   (`RECEIVE_BOOT_COMPLETED`, package update, time zone change) reschedules the alarm.
+- **The HyperOS hint** (`reminder/BackgroundLimits.kt`, Android only): Xiaomi, Redmi and POCO phones
+  stop background work until the user allows Autostart and "No restrictions". Late work suggests
+  this but does not prove it: a long stretch offline or in Doze delays sync too. Room `prefs` holds
+  three device-only epoch-millis marks (every write skipped on other makers): the last periodic sync
+  run (`SyncWorker` notes a run that carries no `KEY_FULL` input, even if it then fails), when the
+  app last left the foreground and when the reminder alarm was set to fire; beside them sit a
+  latched "throttled" flag and the dismissal flag. Coming to the front flags it when more than 3 × 15 min passed since the later of the
+  first two (only while signed in: sign-out cancels sync); an alarm delivered more than 10 min after its
+  time flags it too. While the flag is set and the hint is not dismissed, Train shows a card below
+  Recovery: **Open settings** tries the MIUI autostart activity, then
+  `ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS`, then the app details page, each only if
+  `resolveActivity` finds it (the manifest `<queries>` name all three), and a step that resolves but
+  refuses to start (`SecurityException` on some HyperOS builds) falls through to the next; **Not now**
+  hides it for good (`background.hintDismissed`). Sign-out wipes these values with the rest of
+  `prefs`. Robolectric tests cover manufacturer × lateness × dismissal and the fallback chain; no
+  device check runs in CI.
 - **SAF downloads with fallbackFilename and delete-on-failure:** Export and archive downloads stream in
   8 KiB chunks from `ApiClient.download` directly into the `Uri` returned by `CreateDocument`, without
   buffering the entire body in memory. The system picker opens before the network request, offering

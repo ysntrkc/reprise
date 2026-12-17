@@ -91,7 +91,8 @@ class RoutineBodyweightSeedIT extends AbstractIntegrationTest {
     return routineService.create(
         owner,
         new CreateRoutineRequest(
-            UuidV7.generate(), "Seeded Routine", null, null, null, List.of(entries)));
+            UuidV7.generate(), "Seeded Routine", null, null, null, List.of(entries)),
+        null);
   }
 
   private static RoutineExerciseFields entry(
@@ -192,7 +193,9 @@ class RoutineBodyweightSeedIT extends AbstractIntegrationTest {
     UUID dips = insertCatalogueExercise("Bench Dips", "body only");
     UUID routineId = UuidV7.generate();
     routineService.create(
-        owner, new CreateRoutineRequest(routineId, "Seeded Routine", null, null, null, List.of()));
+        owner,
+        new CreateRoutineRequest(routineId, "Seeded Routine", null, null, null, List.of()),
+        null);
     UUID entryId = UuidV7.generate();
 
     // when
@@ -207,7 +210,8 @@ class RoutineBodyweightSeedIT extends AbstractIntegrationTest {
             null,
             null,
             List.of(entry(entryId, dips, null, null)),
-            null));
+            null),
+        null);
 
     // then
     assertThat(storedFlag(entryId)).isTrue();
@@ -252,7 +256,8 @@ class RoutineBodyweightSeedIT extends AbstractIntegrationTest {
             null,
             null,
             null,
-            List.of(entry(entryId, pullUp, null, false))));
+            List.of(entry(entryId, pullUp, null, false))),
+        null);
     assertThat(storedFlag(entryId)).isFalse();
 
     // when: the same entry is replaced by a PUT that omits the field entirely
@@ -267,7 +272,8 @@ class RoutineBodyweightSeedIT extends AbstractIntegrationTest {
             null,
             null,
             List.of(entry(entryId, pullUp, null, null)),
-            null));
+            null),
+        null);
 
     // then: full-replace semantics re-seed it from the catalogue — the client's earlier false does
     // not survive because a PUT with no previous state to compare against cannot distinguish it

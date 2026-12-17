@@ -70,6 +70,8 @@ class PushTest {
             assertEquals(JsonNull, create["baseVersion"])
             assertEquals("UPSERT", create["operation"]!!.jsonPrimitive.content)
             assertNotNull(create["payload"])
+            assertNotNull(create["mutationId"])
+            assertNotNull(delete["mutationId"])
             assertFalse(delete.containsKey("payload"))
             assertEquals("2026-08-26T10:00:00Z", delete["clientUpdatedAt"]!!.jsonPrimitive.content)
         }

@@ -5,6 +5,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.intOrNull
@@ -44,6 +45,7 @@ class ConflictRoutingTest {
                     serverVersion = refusal["serverVersion"]?.jsonPrimitive?.int,
                     serverPayload = refusal["serverPayload"],
                     stampVersion = refusal["stampVersion"]?.jsonPrimitive?.intOrNull,
+                    stampMutationId = refusal["stampMutationId"]?.jsonPrimitive?.contentOrNull,
                 )
             val queued = case.getValue("queued") as JsonObject
             val mutation =
@@ -55,6 +57,8 @@ class ConflictRoutingTest {
                     clientUpdatedAt = queued.getValue("clientUpdatedAt").jsonPrimitive.content,
                     queuedAt = "2026-08-26T10:00:00Z",
                     sentStamps = queued["sentStamps"]?.jsonArray?.map { it.jsonPrimitive.content },
+                    mutationId = queued["mutationId"]?.jsonPrimitive?.contentOrNull,
+                    sentMutationIds = queued["sentMutationIds"]?.jsonArray?.map { it.jsonPrimitive.content },
                 )
 
             // When

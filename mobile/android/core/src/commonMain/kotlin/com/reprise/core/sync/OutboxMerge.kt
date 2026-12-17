@@ -13,7 +13,13 @@ fun mergeMutation(
 ): MergeResult {
     if (pending == null) {
         return MergeResult.Store(
-            incoming.copy(inFlightSince = null, sentStamps = null, waitingOn = null, waitingSince = null),
+            incoming.copy(
+                inFlightSince = null,
+                sentStamps = null,
+                sentMutationIds = null,
+                waitingOn = null,
+                waitingSince = null,
+            ),
         )
     }
     // A row created offline and deleted before it synced never reached the server, unless its create
@@ -29,8 +35,17 @@ fun mergeMutation(
             queuedAt = pending.queuedAt,
             inFlightSince = null,
             sentStamps = pending.sentStamps,
+            sentMutationIds = pending.sentMutationIds,
+            mutationId = pending.mutationId.takeIf { sameWrite(pending, incoming) },
             waitingOn = null,
             waitingSince = null,
         ),
     )
 }
+
+private fun sameWrite(
+    pending: OutboxMutation,
+    incoming: OutboxMutation,
+): Boolean =
+    pending.operation == incoming.operation && pending.clientUpdatedAt == incoming.clientUpdatedAt &&
+        (incoming.operation == SyncOperation.DELETE || pending.payload == incoming.payload)

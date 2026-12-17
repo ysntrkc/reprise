@@ -66,7 +66,9 @@ class PlaceServiceUpdateTest {
                     OWNER,
                     PLACE_ID,
                     0,
-                    new UpdatePlaceRequest("Iron Vault", null, null, null, null, null)))
+                    new UpdatePlaceRequest("Iron Vault", null, null, null, null, null),
+                    null,
+                    null))
         .isInstanceOf(ResourceNotFoundException.class);
   }
 
@@ -92,7 +94,9 @@ class PlaceServiceUpdateTest {
                     OWNER,
                     PLACE_ID,
                     0,
-                    new UpdatePlaceRequest("Renamed Gym", null, null, null, null, null)))
+                    new UpdatePlaceRequest("Renamed Gym", null, null, null, null, null),
+                    null,
+                    null))
         .isInstanceOf(ResourceNotFoundException.class);
   }
 
@@ -110,7 +114,12 @@ class PlaceServiceUpdateTest {
 
     // when
     service.update(
-        OWNER, PLACE_ID, 0, new UpdatePlaceRequest("Renamed Gym", null, null, null, null, null));
+        OWNER,
+        PLACE_ID,
+        0,
+        new UpdatePlaceRequest("Renamed Gym", null, null, null, null, null),
+        null,
+        null);
 
     // then: written onto the entity that will be flushed, not a fresh copy
     assertThat(place.getName()).isEqualTo("Renamed Gym");
@@ -137,7 +146,12 @@ class PlaceServiceUpdateTest {
 
     // when: a rename-only patch, mode and equipment both absent
     service.update(
-        OWNER, PLACE_ID, 0, new UpdatePlaceRequest("Renamed Gym", null, null, null, null, null));
+        OWNER,
+        PLACE_ID,
+        0,
+        new UpdatePlaceRequest("Renamed Gym", null, null, null, null, null),
+        null,
+        null);
 
     // then: the rack survives the rename
     assertThat(place.getMode()).isEqualTo(PlaceMode.DESCRIBED);
@@ -154,7 +168,12 @@ class PlaceServiceUpdateTest {
 
     // when: a rename-only patch
     service.update(
-        OWNER, PLACE_ID, 0, new UpdatePlaceRequest("Renamed Gym", null, null, null, null, null));
+        OWNER,
+        PLACE_ID,
+        0,
+        new UpdatePlaceRequest("Renamed Gym", null, null, null, null, null),
+        null,
+        null);
 
     // then: absent equipment leaves the mode untouched, not derived from the stored list
     assertThat(place.getMode()).isEqualTo(PlaceMode.DESCRIBED);
@@ -182,7 +201,12 @@ class PlaceServiceUpdateTest {
 
     // when: a mode-only patch
     service.update(
-        OWNER, PLACE_ID, 0, new UpdatePlaceRequest("Old Gym", null, "INFERRED", null, null, null));
+        OWNER,
+        PLACE_ID,
+        0,
+        new UpdatePlaceRequest("Old Gym", null, "INFERRED", null, null, null),
+        null,
+        null);
 
     // then
     assertThat(place.getMode()).isEqualTo(PlaceMode.INFERRED);
@@ -205,7 +229,9 @@ class PlaceServiceUpdateTest {
         OWNER,
         PLACE_ID,
         0,
-        new UpdatePlaceRequest("Old Gym", null, "DESCRIBED", List.of(rack), null, null));
+        new UpdatePlaceRequest("Old Gym", null, "DESCRIBED", List.of(rack), null, null),
+        null,
+        null);
 
     // then
     assertThat(place.getMode()).isEqualTo(PlaceMode.DESCRIBED);
@@ -253,7 +279,12 @@ class PlaceServiceUpdateTest {
 
     // when
     service.update(
-        OWNER, PLACE_ID, 0, new UpdatePlaceRequest("Renamed", null, null, List.of(kg), null, null));
+        OWNER,
+        PLACE_ID,
+        0,
+        new UpdatePlaceRequest("Renamed", null, null, List.of(kg), null, null),
+        null,
+        null);
 
     // then: the native entry is appended after the incoming ones
     assertThat(place.getEquipment()).containsExactly(kg, pounds);
@@ -265,7 +296,12 @@ class PlaceServiceUpdateTest {
     Place place = describedPlace(legacyRack("CABLE"), pounds);
 
     service.update(
-        OWNER, PLACE_ID, 0, new UpdatePlaceRequest("Old Gym", null, null, List.of(), null, null));
+        OWNER,
+        PLACE_ID,
+        0,
+        new UpdatePlaceRequest("Old Gym", null, null, List.of(), null, null),
+        null,
+        null);
 
     assertThat(place.getEquipment()).containsExactly(pounds);
   }
@@ -279,7 +315,9 @@ class PlaceServiceUpdateTest {
         OWNER,
         PLACE_ID,
         0,
-        new UpdatePlaceRequest("Old Gym", null, null, List.of(pounds), null, null));
+        new UpdatePlaceRequest("Old Gym", null, null, List.of(pounds), null, null),
+        null,
+        null);
 
     assertThat(place.getEquipment()).containsExactly(pounds);
   }
@@ -327,7 +365,9 @@ class PlaceServiceUpdateTest {
         OWNER,
         PLACE_ID,
         0,
-        new UpdatePlaceRequest("Old Gym", null, null, List.of(incoming), null, null));
+        new UpdatePlaceRequest("Old Gym", null, null, List.of(incoming), null, null),
+        null,
+        null);
 
     assertThat(place.getEquipment()).hasSize(1);
   }
@@ -342,7 +382,9 @@ class PlaceServiceUpdateTest {
         OWNER,
         PLACE_ID,
         0,
-        new UpdatePlaceRequest("Old Gym", null, null, List.of(kgBarbell), null, null));
+        new UpdatePlaceRequest("Old Gym", null, null, List.of(kgBarbell), null, null),
+        null,
+        null);
 
     assertThat(place.getEquipment()).containsExactly(kgBarbell, pounds);
   }
@@ -353,7 +395,12 @@ class PlaceServiceUpdateTest {
     Place place = describedPlace(pounds);
 
     service.update(
-        OWNER, PLACE_ID, 0, new UpdatePlaceRequest("Renamed", null, null, null, null, null));
+        OWNER,
+        PLACE_ID,
+        0,
+        new UpdatePlaceRequest("Renamed", null, null, null, null, null),
+        null,
+        null);
 
     assertThat(place.getEquipment()).containsExactly(pounds);
   }
@@ -364,7 +411,12 @@ class PlaceServiceUpdateTest {
     Place place = describedPlace(kg);
 
     service.update(
-        OWNER, PLACE_ID, 0, new UpdatePlaceRequest("Old Gym", null, null, List.of(), null, null));
+        OWNER,
+        PLACE_ID,
+        0,
+        new UpdatePlaceRequest("Old Gym", null, null, List.of(), null, null),
+        null,
+        null);
 
     assertThat(place.getEquipment()).isEmpty();
   }
@@ -382,7 +434,9 @@ class PlaceServiceUpdateTest {
         OWNER,
         PLACE_ID,
         0,
-        command("\"mode\":\"INFERRED\",\"equipment\":[],\"nativeEquipmentVersion\":1"));
+        command("\"mode\":\"INFERRED\",\"equipment\":[],\"nativeEquipmentVersion\":1"),
+        null,
+        null);
     assertThat(place.getEquipment()).hasSize(1);
     assertThat(place.getMode()).isEqualTo(PlaceMode.DESCRIBED);
   }
@@ -397,7 +451,9 @@ class PlaceServiceUpdateTest {
         0,
         command(
             "\"equipment\":[],\"nativeEquipmentVersion\":1,"
-                + "\"removeNativeEquipment\":[{\"kind\":\"BARBELL\",\"unit\":\"lb\"}]"));
+                + "\"removeNativeEquipment\":[{\"kind\":\"BARBELL\",\"unit\":\"lb\"}]"),
+        null,
+        null);
     assertThat(place.getEquipment()).containsExactly(other);
     assertThat(place.getMode()).isEqualTo(PlaceMode.DESCRIBED);
   }
@@ -411,7 +467,9 @@ class PlaceServiceUpdateTest {
         0,
         command(
             "\"mode\":\"DESCRIBED\",\"equipment\":[],\"nativeEquipmentVersion\":1,"
-                + "\"removeNativeEquipment\":[{\"kind\":\"BARBELL\",\"unit\":\"lb\"}]"));
+                + "\"removeNativeEquipment\":[{\"kind\":\"BARBELL\",\"unit\":\"lb\"}]"),
+        null,
+        null);
     assertThat(place.getEquipment()).isEmpty();
     assertThat(place.getMode()).isEqualTo(PlaceMode.INFERRED);
   }
@@ -430,7 +488,7 @@ class PlaceServiceUpdateTest {
       })
   void should_refuseMalformedCommandsBeforeAnySetter(String fields) {
     Place place = describedPlace(poundRack("BARBELL"));
-    assertThatThrownBy(() -> service.update(OWNER, PLACE_ID, 0, command(fields)))
+    assertThatThrownBy(() -> service.update(OWNER, PLACE_ID, 0, command(fields), null, null))
         .isInstanceOf(com.reprise.exception.InvalidRequestException.class);
     assertThat(place.getName()).isEqualTo("Old Gym");
     assertThat(place.isArchived()).isFalse();
@@ -445,7 +503,12 @@ class PlaceServiceUpdateTest {
     assertThatThrownBy(
             () ->
                 service.update(
-                    OWNER, PLACE_ID, 99, command("\"equipment\":[],\"nativeEquipmentVersion\":2")))
+                    OWNER,
+                    PLACE_ID,
+                    99,
+                    command("\"equipment\":[],\"nativeEquipmentVersion\":2"),
+                    null,
+                    null))
         .isInstanceOf(com.reprise.exception.VersionConflictException.class);
     assertThat(place.getName()).isEqualTo("Old Gym");
     assertThat(place.isArchived()).isFalse();

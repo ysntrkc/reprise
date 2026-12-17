@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -124,7 +125,7 @@ class RoutineControllerTest {
   void should_return201WithLocationAndBody_when_creatingARoutine() throws Exception {
     // given
     UUID id = UuidV7.generate();
-    given(routineService.create(eq(USER), any())).willReturn(detail(id, List.of()));
+    given(routineService.create(eq(USER), any(), isNull())).willReturn(detail(id, List.of()));
 
     // when / then
     mockMvc
@@ -164,7 +165,7 @@ class RoutineControllerTest {
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
         .andExpect(jsonPath("$.errors[0].field").value("exercises[0].customName"));
-    verify(routineService, never()).create(any(), any());
+    verify(routineService, never()).create(any(), any(), isNull());
   }
 
   /**
@@ -189,7 +190,7 @@ class RoutineControllerTest {
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
         .andExpect(jsonPath("$.errors[0].field").value("exercises[0].targetSets"));
-    verify(routineService, never()).create(any(), any());
+    verify(routineService, never()).create(any(), any(), isNull());
   }
 
   @ParameterizedTest
@@ -209,7 +210,7 @@ class RoutineControllerTest {
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
         .andExpect(jsonPath("$.errors[0].field").value("exercises[0].targetDurationSeconds"));
-    verify(routineService, never()).create(any(), any());
+    verify(routineService, never()).create(any(), any(), isNull());
   }
 
   /**
@@ -235,7 +236,7 @@ class RoutineControllerTest {
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
         .andExpect(jsonPath("$.errors[0].field").value("exercises[0].targetSets"));
-    verify(routineService, never()).create(any(), any());
+    verify(routineService, never()).create(any(), any(), isNull());
   }
 
   @Test
@@ -369,7 +370,7 @@ class RoutineControllerTest {
   @Test
   void should_return200_when_replacingARoutine() throws Exception {
     // given
-    given(routineService.replace(eq(USER), eq(ROUTINE), eq(0), any()))
+    given(routineService.replace(eq(USER), eq(ROUTINE), eq(0), any(), isNull()))
         .willReturn(detail(ROUTINE, List.of()));
 
     // when / then
@@ -394,7 +395,7 @@ class RoutineControllerTest {
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
         .andExpect(jsonPath("$.detail").value("If-Match header is required"));
-    verify(routineService, never()).replace(any(), any(), any(Integer.class), any());
+    verify(routineService, never()).replace(any(), any(), any(Integer.class), any(), isNull());
   }
 
   /**
@@ -423,7 +424,7 @@ class RoutineControllerTest {
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
         .andExpect(jsonPath("$.errors[0].field").value("name"));
-    verify(routineService, never()).replace(any(), any(), any(Integer.class), any());
+    verify(routineService, never()).replace(any(), any(), any(Integer.class), any(), isNull());
   }
 
   @Test
@@ -695,7 +696,7 @@ class RoutineControllerTest {
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
         .andExpect(jsonPath("$.errors[0].field").value("exercises[0].targetRestSeconds"));
-    verify(routineService, never()).create(any(), any());
+    verify(routineService, never()).create(any(), any(), isNull());
   }
 
   @Test
@@ -717,14 +718,14 @@ class RoutineControllerTest {
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
         .andExpect(jsonPath("$.errors[0].field").value("exercises[0].targetRestSeconds"));
-    verify(routineService, never()).replace(any(), any(), any(Integer.class), any());
+    verify(routineService, never()).replace(any(), any(), any(Integer.class), any(), isNull());
   }
 
   @Test
   void should_createAndKeepTheZeros_when_targetRestSecondsAndTargetSetsAreZero() throws Exception {
     // Given
     UUID id = UuidV7.generate();
-    given(routineService.create(eq(USER), any())).willReturn(detail(id, List.of()));
+    given(routineService.create(eq(USER), any(), isNull())).willReturn(detail(id, List.of()));
     String body =
         ("{\"id\":\"%s\",\"name\":\"Push Day\",\"exercises\":"
                 + "[{\"id\":\"%s\",\"exerciseId\":\"%s\",\"orderIndex\":0,"
@@ -739,7 +740,7 @@ class RoutineControllerTest {
     // Then
     ArgumentCaptor<com.reprise.routine.dto.request.CreateRoutineRequest> captured =
         ArgumentCaptor.forClass(com.reprise.routine.dto.request.CreateRoutineRequest.class);
-    verify(routineService).create(eq(USER), captured.capture());
+    verify(routineService).create(eq(USER), captured.capture(), isNull());
     assertThat(captured.getValue().exercises())
         .singleElement()
         .satisfies(
@@ -752,7 +753,7 @@ class RoutineControllerTest {
   @Test
   void should_replaceAndKeepTheZero_when_targetRestSecondsIsZeroOrAbsent() throws Exception {
     // Given
-    given(routineService.replace(eq(USER), eq(ROUTINE), eq(0), any()))
+    given(routineService.replace(eq(USER), eq(ROUTINE), eq(0), any(), isNull()))
         .willReturn(detail(ROUTINE, List.of()));
     String body =
         ("{\"name\":\"Push Day\",\"exercises\":"
@@ -773,7 +774,7 @@ class RoutineControllerTest {
     // Then
     ArgumentCaptor<com.reprise.routine.dto.request.ReplaceRoutineRequest> captured =
         ArgumentCaptor.forClass(com.reprise.routine.dto.request.ReplaceRoutineRequest.class);
-    verify(routineService).replace(eq(USER), eq(ROUTINE), eq(0), captured.capture());
+    verify(routineService).replace(eq(USER), eq(ROUTINE), eq(0), captured.capture(), isNull());
     assertThat(captured.getValue().exercises().get(0).targetRestSeconds()).isEqualTo((short) 0);
     assertThat(captured.getValue().exercises().get(1).targetRestSeconds()).isNull();
   }

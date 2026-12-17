@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
@@ -25,6 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -49,6 +51,8 @@ internal fun ExportImportScreen(
     val connected by online.collectAsStateWithLifecycle(initialValue = false)
     val history = viewModel(key = "history-download") { DocumentDownloadViewModel() }
     val templates = viewModel(key = "template-download") { DocumentDownloadViewModel() }
+    val formState = rememberSaveableStateHolder()
+    val scroll = rememberScrollState()
     val enabled = connected && !history.busy && !templates.busy && !model.busy
     val resolver = LocalContext.current.applicationContext.contentResolver
     val open =
@@ -56,9 +60,14 @@ internal fun ExportImportScreen(
             if (uri != null) model.chooseFile(resolver, uri)
         }
 
-    DataToolScreen("Export and import", onBack, belowTopBar) {
+    if (model.columnsToMap.isNotEmpty()) {
+        ImportColumnMapStep(model, connected, onBack, belowTopBar)
+        return
+    }
+
+    DataToolScreen("Export and import", onBack, belowTopBar, scroll = scroll) {
         if (!connected) ToolCaption(FILES_OFFLINE)
-        ExportForm(model, history, enabled)
+        formState.SaveableStateProvider("export-form") { ExportForm(model, history, enabled) }
         history.error?.let { ToolNotice(it) }
         HorizontalDivider()
         ToolHeading("Import training history")

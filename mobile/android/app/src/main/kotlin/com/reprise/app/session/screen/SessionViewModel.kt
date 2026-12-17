@@ -8,8 +8,8 @@ import androidx.lifecycle.viewModelScope
 import com.reprise.app.session.data.MirrorReads
 import com.reprise.app.session.data.MirroredPlace
 import com.reprise.app.session.data.canReopen
-import com.reprise.app.session.data.uuidV7
 import com.reprise.app.settings.Preferences
+import com.reprise.app.util.uuidV7
 import com.reprise.core.MirrorRow
 import com.reprise.core.equipment.ExerciseKey
 import com.reprise.core.equipment.Observed

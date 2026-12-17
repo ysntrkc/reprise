@@ -241,7 +241,8 @@ class SessionFromRoutineIT extends AbstractIntegrationTest {
                             null,
                             restSeconds,
                             null,
-                            null))))));
+                            null))))),
+        null);
   }
 
   @Test
@@ -555,7 +556,8 @@ class SessionFromRoutineIT extends AbstractIntegrationTest {
                             null,
                             (short) 75,
                             true,
-                            null))))));
+                            null))))),
+        null);
     UUID routineId = createRoutine(user);
     addRoutineExercise(routineId, exerciseId, 0);
     addCustomRoutineExerciseWithTargets(routineId, "Curl variation", 1, "8-12", 45);

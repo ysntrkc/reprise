@@ -20,6 +20,8 @@ import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
@@ -86,8 +88,10 @@ class SessionPatchIT extends AbstractIntegrationTest {
     return id;
   }
 
-  @Test
-  void should_clearTheStampAndItsVersion_when_aDirectPutOmitsTheStamp() throws Exception {
+  @ParameterizedTest
+  @ValueSource(booleans = {false, true})
+  void should_clearTheMutationId_when_aDirectPutReplacesAPreviouslyStampedRow(boolean stamped)
+      throws Exception {
     // Given
     String email = uniqueEmail("session-stamp-put");
     UUID owner = insertUser(email);
@@ -106,13 +110,18 @@ class SessionPatchIT extends AbstractIntegrationTest {
             null,
             null,
             CLIENT_UPDATED_AT,
-            List.of()));
+            List.of()),
+        null);
     int stampedVersion = version(id);
-    assertThat(jdbc.queryForMap("SELECT * FROM workout_sessions WHERE id = ?", id))
-        .containsEntry("client_updated_at", Timestamp.from(CLIENT_UPDATED_AT))
-        .containsEntry("client_stamp_version", stampedVersion);
+    UUID mutationId = UuidV7.generate();
+    jdbc.update("UPDATE workout_sessions SET client_mutation_id = ? WHERE id = ?", mutationId, id);
 
     // When
+    String replacement =
+        stamped
+            ? "{\"performedOn\":\"2026-08-16\",\"clientUpdatedAt\":\"%s\"}"
+                .formatted(CLIENT_UPDATED_AT)
+            : "{\"performedOn\":\"2026-08-16\"}";
     var token =
         new UsernamePasswordAuthenticationToken(
             new CurrentUser(owner, email, Role.USER), null, List.of());
@@ -122,16 +131,14 @@ class SessionPatchIT extends AbstractIntegrationTest {
                 .with(authentication(token))
                 .header("If-Match", String.valueOf(stampedVersion))
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(
-                    """
-                {"performedOn":"2026-08-16"}
-                """))
+                .content(replacement))
         .andExpect(status().isOk());
 
     // Then
     assertThat(jdbc.queryForMap("SELECT * FROM workout_sessions WHERE id = ?", id))
-        .containsEntry("client_updated_at", null)
-        .containsEntry("client_stamp_version", null);
+        .containsEntry("client_updated_at", stamped ? Timestamp.from(CLIENT_UPDATED_AT) : null)
+        .containsEntry("client_stamp_version", stamped ? version(id) : null)
+        .containsEntry("client_mutation_id", null);
   }
 
   @Test
@@ -140,7 +147,7 @@ class SessionPatchIT extends AbstractIntegrationTest {
     String email = uniqueEmail("session-stamp-echo");
     UUID owner = insertUser(email);
     UUID id = UuidV7.generate();
-    workoutSessionService.create(owner, minimal(id));
+    workoutSessionService.create(owner, minimal(id), null);
     var token =
         new UsernamePasswordAuthenticationToken(
             new CurrentUser(owner, email, Role.USER), null, List.of());
@@ -155,6 +162,8 @@ class SessionPatchIT extends AbstractIntegrationTest {
                         .formatted(CLIENT_UPDATED_AT)))
         .andExpect(status().isOk());
     int stampedVersion = version(id);
+    UUID mutationId = UuidV7.generate();
+    jdbc.update("UPDATE workout_sessions SET client_mutation_id = ? WHERE id = ?", mutationId, id);
     workoutSessionService.patch(
         owner,
         id,
@@ -176,7 +185,8 @@ class SessionPatchIT extends AbstractIntegrationTest {
     assertThat(jdbc.queryForMap("SELECT * FROM workout_sessions WHERE id = ?", id))
         .containsEntry("version", moved)
         .containsEntry("client_updated_at", Timestamp.from(CLIENT_UPDATED_AT))
-        .containsEntry("client_stamp_version", stampedVersion);
+        .containsEntry("client_stamp_version", stampedVersion)
+        .containsEntry("client_mutation_id", mutationId);
   }
 
   @Test
@@ -198,7 +208,8 @@ class SessionPatchIT extends AbstractIntegrationTest {
             null,
             null,
             CLIENT_UPDATED_AT,
-            List.of()));
+            List.of()),
+        null);
     int stampedVersion = version(id);
 
     // When / Then: both transitions advance the row while keeping the original stamp.
@@ -237,7 +248,8 @@ class SessionPatchIT extends AbstractIntegrationTest {
             "Felt strong",
             null,
             CLIENT_UPDATED_AT,
-            List.of()));
+            List.of()),
+        null);
 
     int stampedVersion = version(sessionId);
 
@@ -296,7 +308,8 @@ class SessionPatchIT extends AbstractIntegrationTest {
             null,
             List.of(
                 exercise(first, "Chin Up", (short) 0, List.of(set(firstSet, (short) 0))),
-                exercise(second, "Face Pull", (short) 1, List.of()))));
+                exercise(second, "Face Pull", (short) 1, List.of()))),
+        null);
     List<Map<String, Object>> exercisesBefore = exercises(sessionId);
     List<Map<String, Object>> setsBefore = sets(firstSet);
 
@@ -333,7 +346,7 @@ class SessionPatchIT extends AbstractIntegrationTest {
     // given
     UUID owner = insertUser(uniqueEmail("session-patch-version"));
     UUID sessionId = UuidV7.generate();
-    workoutSessionService.create(owner, minimal(sessionId));
+    workoutSessionService.create(owner, minimal(sessionId), null);
     int held = version(sessionId);
 
     // when
@@ -376,7 +389,8 @@ class SessionPatchIT extends AbstractIntegrationTest {
             "Same note",
             null,
             null,
-            List.of()));
+            List.of()),
+        null);
     int held = version(sessionId);
 
     // when
@@ -431,7 +445,8 @@ class SessionPatchIT extends AbstractIntegrationTest {
             "Felt strong",
             null,
             CLIENT_UPDATED_AT,
-            List.of()));
+            List.of()),
+        null);
 
     // when
     workoutSessionService.patch(
@@ -458,7 +473,7 @@ class SessionPatchIT extends AbstractIntegrationTest {
     // given: a session whose note is already null
     UUID owner = insertUser(uniqueEmail("session-patch-clear-noop"));
     UUID sessionId = UuidV7.generate();
-    workoutSessionService.create(owner, minimal(sessionId));
+    workoutSessionService.create(owner, minimal(sessionId), null);
     int held = version(sessionId);
 
     // when
@@ -489,7 +504,8 @@ class SessionPatchIT extends AbstractIntegrationTest {
             "Old note",
             null,
             null,
-            List.of()));
+            List.of()),
+        null);
 
     // when
     workoutSessionService.patch(owner, sessionId, version(sessionId), clearing(NOTE_ONLY));
@@ -522,7 +538,8 @@ class SessionPatchIT extends AbstractIntegrationTest {
             "Mine",
             null,
             null,
-            List.of()));
+            List.of()),
+        null);
     int held = version(sessionId);
 
     // when / then

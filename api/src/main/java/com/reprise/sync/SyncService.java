@@ -66,7 +66,8 @@ class SyncService {
                 outcome.reason(),
                 outcome.serverVersion(),
                 outcome.serverPayload(),
-                outcome.stampVersion()));
+                outcome.stampVersion(),
+                outcome.stampMutationId()));
       }
     }
     return new PushResponse(List.copyOf(applied), List.copyOf(conflicts), clock.instant());
@@ -164,6 +165,7 @@ class SyncService {
         request.entityId(),
         request.baseVersion(),
         request.clientUpdatedAt(),
-        request.payload());
+        request.payload(),
+        request.mutationId());
   }
 }

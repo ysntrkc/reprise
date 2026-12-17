@@ -54,7 +54,7 @@ class RoutineRootTouchedIT extends AbstractIntegrationTest {
     UUID userId = insertUser(uniqueEmail("routine-root-touched"));
     UUID exerciseId = insertExercise("Overhead Press");
     RoutineDetailResponse created =
-        routineService.create(userId, routineWithTargetReps(exerciseId, "10"));
+        routineService.create(userId, routineWithTargetReps(exerciseId, "10"), null);
     Instant before = updatedAtOf(created.id());
 
     // when: a replace changes nothing but that entry's targetReps
@@ -63,7 +63,8 @@ class RoutineRootTouchedIT extends AbstractIntegrationTest {
             userId,
             created.id(),
             created.version(),
-            replaceWithTargetReps(created, exerciseId, "12"));
+            replaceWithTargetReps(created, exerciseId, "12"),
+            null);
 
     // then: the root row was written, so the feed will emit it
     assertThat(updatedAtOf(created.id())).isAfter(before);

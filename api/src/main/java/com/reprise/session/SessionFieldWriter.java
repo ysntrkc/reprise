@@ -195,12 +195,13 @@ final class SessionFieldWriter {
       UUID userId,
       CreateSessionRequest request,
       UUID routineId,
-      PlaceLinkResolver places) {
+      PlaceLinkResolver places,
+      UUID mutationId) {
     try {
       WorkoutSession row =
           workoutSessionRepository.saveAndFlush(newSession(userId, request, routineId, places));
       if (request.clientUpdatedAt() != null) {
-        workoutSessionRepository.recordClientStampVersion(row, null);
+        workoutSessionRepository.recordClientStamp(row, null, mutationId);
       }
       return row;
     } catch (DataIntegrityViolationException e) {

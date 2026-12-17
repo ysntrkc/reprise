@@ -9,7 +9,7 @@
 - Repository tests use `@SpringBootTest` + Testcontainers PostgreSQL with `@Transactional` rollback; `@DataJpaTest` and H2 are forbidden.
 - Controller tests use `@WebMvcTest` with MockMvc and `@MockitoBean`.
 - JaCoCo enforces line coverage in CI: 90% on `session`, `sync`, `analytics`; 85% on service packages; 80% overall.
-- Frontend tests (Vitest) enforce 80% lines overall and 85% on 21 critical paths (DB, API, theme, equipment, stats, etc.).
+- Frontend tests (Vitest) enforce 80% lines overall and 85% on 22 critical paths (DB, API, theme, equipment, stats, etc.).
 - E2E tests (Playwright) verify the offline routine lifecycle and routine sharing across browser contexts.
 - MCP tests run in-memory with fake `fetch` and SDK test harnesses, without network access or live API dependencies. Android tests run on the JVM (Robolectric) with an 80 % / 85 % Kover gate; its journeys run on the emulator.
 
@@ -234,7 +234,10 @@ Covered flows:
    [Database Schema — Cleanup Jobs](reprise-database-schema.md#retention-and-cleanup-jobs)).
    `AccountPurgeIT` also seeds reusable links and acceptance rows: purging the sharer removes both,
    while purging the acceptor removes their acceptance and preserves the sharer's link.
-7. **API token scopes** — a token without `symptoms:read` receives `403` from the symptom endpoints.
+7. **API token scopes** — a personal token without `symptoms:read` receives `403` on diary reads,
+   and one without `symptoms:write` on entry writes. A write-only token may still edit and delete
+   entries over REST, but the MCP server registers its edit and delete tools only with both scopes;
+   a blanket "no read, no symptom route" test would turn that least-privilege write into a failure.
 8. **Body measurements** — every API integration test for this resource extends
    `AbstractIntegrationTest`; run the full integration suite with `./mvnw verify`, or compile and
    execute it with `./mvnw -pl api test-compile failsafe:integration-test` (bare
@@ -333,9 +336,9 @@ Lombok-generated code, DTO records, `RepriseApplication.main`.
 | Component | Testing Library | `RoutineEditorPage`, `RoutinesPage`, `OfflineIndicator`, `ConflictBanner` selection flow, `LoginPage`/`RegisterPage` deliberately left to Playwright |
 | E2E | Playwright | offline journey: sign in → create a routine offline → close and reopen the tab, still offline → reconnect → sync drains → a second browser context sees the row → that same server copy downloads as a `SUMMARY` CSV, carrying its attachment name and the fourteen-column header |
 
-`web`'s coverage gate is 80 % lines overall, 85 % on 21 critical paths in `web/vite.config.ts` (`src/db/**`,
+`web`'s coverage gate is 80 % lines overall, 85 % on 22 critical paths in `web/vite.config.ts` (`src/db/**`,
 `src/api/**`, `src/theme/**`, and `src/features/` subdirectories: `session`, `exercise`, `place`,
-`routine`, `sync`, `equipment`, `units`, `progression`, `stats`, `balance`, `measurement`, `apitoken`,
+`routine`, `sync`, `equipment`, `units`, `progression`, `stats`, `balance`, `recovery`, `measurement`, `apitoken`,
 `invite`, `reminder`, `assistants`, `auth`, `share`, `symptom`).
 Running the journeys locally needs Postgres and the API on `:8080` with test-sized rate budgets and
 the preview origin allowed: start the API with `APP_AUTH_CLIENT_ATTEMPTS=300`,
@@ -346,6 +349,10 @@ job in `.github/workflows/ci.yml` has the complete environment).
 Every journey runs twice, on `chromium` and on `webkit-iphone` (WebKit, `devices['iPhone 15']`). Network loss is `context.setOffline(true)`; WebKit cannot navigate under it, so reopening uses `gotoOffline` (API cut only) there, and `offline-shell.spec.ts` kills its own preview server to prove the worker serves a never-visited URL on both engines. iOS checks: `ios-touch` (synthetic TouchEvents), `ios-layout` (CDP safe-area inset on Chromium; a 393×323 auth viewport on WebKit), `ios-emulation`.
 The most critical scenario: mutations in the queue must survive the browser tab being closed and reopened while offline. Module layout:
 [Folder Structure — web/](reprise-folder-structure.md#web--react-pwa).
+
+The Stats journey (`web/e2e/stats.spec.ts`) opens Recovery for the first time after disconnecting.
+It follows the Today card and checks that keyboard activation of a back-map region focuses and
+selects its muscle row. Recovery needs the synced mirror, not a previously opened detail screen.
 
 The routine-sharing journey (`web/e2e/routine-share.spec.ts`, sub-project 47) uses two accounts:
 A syncs a routine and creates a reusable seven-day link; B opens it signed out in a separate browser
@@ -450,11 +457,14 @@ pinned by the cases in [`contract/`](../contract/README.md).
 **Gate** (`./gradlew check koverVerify`, the command CI runs): Kover holds 80 % lines over
 `core` and `app` together, 85 % on `core`, and 85 % on the spine variant (`com.reprise.app.data`,
 `.auth`, `.conflict`, `.session`, `.place`, `.settings`, `.routine`, `.exercise`, `.share`,
-`.stats`, `.measurement`, `.reminder`, `.tools` and `.symptom`). Room's generated `*_Impl` classes are excluded, and so is `KeystoreCipher`,
-which only a device can run and its own device test covers. Android Lint runs with warnings
+`.stats`, `.recovery`, `.measurement`, `.reminder`, `.tools` and `.symptom`). Room's generated
+`*_Impl` classes are excluded, and so is `KeystoreCipher`, which only a device can run and its own
+device test covers. Android Lint runs with warnings
 as errors; ktlint runs through Spotless with a 120-column limit. Robolectric waits use wall-clock
 helpers (`AuthRig.await`, `awaitText`), for the same reason `web`'s tests wait for the outcome
-rather than the click.
+rather than the click. Code that has to run under Robolectric avoids native-only AndroidX helpers:
+`androidx.graphics.path`'s `PathHitTester` fails there with `UnsatisfiedLinkError`, so the recovery
+map hit-tests through `android.graphics.Region` and its test runs under `GraphicsMode.NATIVE`.
 
 **Journeys** (`app/src/androidTest/.../journey/`, not in CI):
 

@@ -86,7 +86,7 @@ class RoutineServiceCreateTest {
             List.of(entry(FIRST, SQUAT, null, (short) 0), entry(SECOND, null, null, (short) 1)));
 
     // when
-    Throwable thrown = catchThrowable(() -> service.create(USER, request));
+    Throwable thrown = catchThrowable(() -> service.create(USER, request, null));
 
     // then: a 400 naming the offending index, and nothing written
     assertThat(thrown)
@@ -111,7 +111,7 @@ class RoutineServiceCreateTest {
                 entry(FIFTH, null, null, (short) 4)));
 
     // when
-    Throwable thrown = catchThrowable(() -> service.create(USER, request));
+    Throwable thrown = catchThrowable(() -> service.create(USER, request, null));
 
     // then
     assertThat(fieldsOf(thrown)).containsExactly("exercises[1]", "exercises[3]", "exercises[4]");
@@ -125,7 +125,7 @@ class RoutineServiceCreateTest {
     stubWriteThrough(List.of(both));
 
     // when
-    service.create(USER, request(List.of(both)));
+    service.create(USER, request(List.of(both)), null);
 
     // then
     verify(routineExerciseRepository).saveAll(childrenCaptor.capture());
@@ -147,7 +147,7 @@ class RoutineServiceCreateTest {
             List.of(entry(FIRST, SQUAT, null, (short) 0), entry(SECOND, null, null, (short) 1)));
 
     // when
-    catchThrowable(() -> service.create(USER, request));
+    catchThrowable(() -> service.create(USER, request, null));
 
     // then
     verifyNoInteractions(resolver);
@@ -169,7 +169,7 @@ class RoutineServiceCreateTest {
             List.of(entry(FIRST, SQUAT, null, (short) 0), entry(FIRST, BENCH, null, (short) 1)));
 
     // when
-    Throwable thrown = catchThrowable(() -> service.create(USER, request));
+    Throwable thrown = catchThrowable(() -> service.create(USER, request, null));
 
     // then: 400 naming the repeat, and nothing written
     assertThat(thrown).isInstanceOf(InvalidRequestException.class);
@@ -190,7 +190,7 @@ class RoutineServiceCreateTest {
     stubWriteThrough(entries);
 
     // when
-    service.create(USER, request(entries));
+    service.create(USER, request(entries), null);
 
     // then: the caller's own id and the entries as sent, before either table is touched
     InOrder ordered = inOrder(resolver, routineRepository, routineExerciseRepository);
@@ -208,7 +208,7 @@ class RoutineServiceCreateTest {
         .requireVisible(USER, entries);
 
     // when
-    Throwable thrown = catchThrowable(() -> service.create(USER, request(entries)));
+    Throwable thrown = catchThrowable(() -> service.create(USER, request(entries), null));
 
     // then: the refusal propagates and no half-written routine is left behind
     assertThat(thrown).isInstanceOf(InvalidRequestException.class);
@@ -226,7 +226,7 @@ class RoutineServiceCreateTest {
     ArgumentCaptor<Routine> saved = ArgumentCaptor.forClass(Routine.class);
 
     // when
-    service.create(USER, request(List.of()));
+    service.create(USER, request(List.of()), null);
 
     // then: the client's id survives the boundary, the owner is the caller and never the payload,
     // and a new routine is active rather than archived
@@ -250,7 +250,7 @@ class RoutineServiceCreateTest {
     ArgumentCaptor<Routine> saved = ArgumentCaptor.forClass(Routine.class);
 
     // when
-    service.create(USER, request(List.of()));
+    service.create(USER, request(List.of()), null);
 
     // then
     verify(routineRepository).saveAndFlush(saved.capture());
@@ -277,7 +277,7 @@ class RoutineServiceCreateTest {
     when(resolver.inDenseOrder(sent)).thenReturn(dense);
 
     // when
-    service.create(USER, request(sent));
+    service.create(USER, request(sent), null);
 
     // then: the stored rows, not the response — the response is built by a mocked mapper here, so
     // a service that returned the right order while storing another would pass on that alone
@@ -314,7 +314,7 @@ class RoutineServiceCreateTest {
     stubWriteThrough(List.of(fields));
 
     // when
-    service.create(USER, request(List.of(fields)));
+    service.create(USER, request(List.of(fields)), null);
 
     // then
     verify(routineExerciseRepository).saveAll(childrenCaptor.capture());
@@ -337,7 +337,7 @@ class RoutineServiceCreateTest {
     stubWriteThrough(List.of(noKind));
 
     // when
-    service.create(USER, request(List.of(noKind)));
+    service.create(USER, request(List.of(noKind)), null);
 
     // then
     verify(routineExerciseRepository).saveAll(childrenCaptor.capture());
@@ -351,7 +351,7 @@ class RoutineServiceCreateTest {
     stubWriteThrough(List.of());
 
     // when
-    service.create(USER, request(List.of()));
+    service.create(USER, request(List.of()), null);
 
     // then
     verify(routineRepository).saveAndFlush(any(Routine.class));
@@ -378,7 +378,7 @@ class RoutineServiceCreateTest {
     when(routineMapper.toDetail(any(Routine.class), anyList())).thenReturn(expected);
 
     // when / then
-    assertThat(service.create(USER, request(List.of()))).isSameAs(expected);
+    assertThat(service.create(USER, request(List.of()), null)).isSameAs(expected);
   }
 
   // ------------------------------------------------------------- duplicate id
@@ -391,7 +391,7 @@ class RoutineServiceCreateTest {
         .thenThrow(violationOf("routines_pkey"));
 
     // when / then
-    assertThat(catchThrowable(() -> service.create(USER, request(List.of()))))
+    assertThat(catchThrowable(() -> service.create(USER, request(List.of()), null)))
         .isInstanceOf(DuplicateResourceException.class);
   }
 
@@ -403,7 +403,7 @@ class RoutineServiceCreateTest {
         .thenThrow(violationOf("fk_routines_owner"));
 
     // when / then
-    assertThat(catchThrowable(() -> service.create(USER, request(List.of()))))
+    assertThat(catchThrowable(() -> service.create(USER, request(List.of()), null)))
         .isInstanceOf(DataIntegrityViolationException.class)
         .isNotInstanceOf(DuplicateResourceException.class);
   }

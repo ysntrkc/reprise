@@ -19,10 +19,14 @@ data class OutboxMutation(
     val queuedAt: String,
     /** Token of the push carrying this record; cleared by any user write that replaces it. */
     val inFlightSince: String? = null,
-    /** Every `clientUpdatedAt` a push has carried for this record, oldest first. */
+    /** Legacy timestamp history for retries that were sent without an id. */
     val sentStamps: List<String>? = null,
     val waitingOn: String? = null,
     val waitingSince: String? = null,
+    /** UUIDv7 of this payload; absent on legacy rows. */
+    val mutationId: String? = null,
+    /** Ids sent against this base, retained across merges and cleared on rebase. */
+    val sentMutationIds: List<String>? = null,
 )
 
 sealed interface MergeResult {

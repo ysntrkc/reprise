@@ -345,7 +345,8 @@ class RoutineFromSessionIT extends AbstractIntegrationTest {
                         null,
                         null,
                         null,
-                        null))));
+                        null))),
+            null);
     assertThat(direct.exercises())
         .singleElement()
         .satisfies(e -> assertThat(e.bodyweight()).isTrue());

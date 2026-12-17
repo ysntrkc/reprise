@@ -91,7 +91,8 @@ class SessionBodyweightSeedIT extends AbstractIntegrationTest {
             null,
             null,
             null,
-            List.of(entries)));
+            List.of(entries)),
+        null);
   }
 
   private static SessionExerciseFields entry(
@@ -204,7 +205,8 @@ class SessionBodyweightSeedIT extends AbstractIntegrationTest {
             null,
             null,
             null,
-            List.of()));
+            List.of()),
+        null);
     UUID entryId = UuidV7.generate();
 
     // when
@@ -223,7 +225,8 @@ class SessionBodyweightSeedIT extends AbstractIntegrationTest {
             null,
             null,
             List.of(entry(entryId, dips, null, null)),
-            null));
+            null),
+        null);
 
     // then
     assertThat(storedFlag(entryId)).isTrue();

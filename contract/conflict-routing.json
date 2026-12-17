@@ -87,6 +87,110 @@
   ],
   "ownEarlierPush": [
     {
+      "name": "another device's id conflicts even at the same millisecond and version",
+      "conflict": {
+        "reason": "VERSION_MISMATCH",
+        "serverVersion": 3,
+        "stampVersion": 3,
+        "stampMutationId": "01994473-6000-7000-8000-000000000002",
+        "serverPayload": { "name": "theirs", "clientUpdatedAt": "2026-08-26T10:00:00Z" }
+      },
+      "queued": {
+        "baseVersion": 2,
+        "clientUpdatedAt": "2026-08-26T10:00:00.000Z",
+        "mutationId": "01994473-6000-7000-8000-000000000001",
+        "sentMutationIds": ["01994473-6000-7000-8000-000000000001"],
+        "sentStamps": ["2026-08-26T10:00:00.000Z"]
+      },
+      "expected": null
+    },
+    {
+      "name": "the current sent id is recognised without relying on a timestamp",
+      "conflict": {
+        "reason": "VERSION_MISMATCH",
+        "serverVersion": 4,
+        "stampVersion": 4,
+        "stampMutationId": "01994473-6000-7000-8000-000000000001"
+      },
+      "queued": {
+        "baseVersion": 2,
+        "clientUpdatedAt": "2026-08-26T10:00:00.000Z",
+        "mutationId": "01994473-6000-7000-8000-000000000001",
+        "sentMutationIds": ["01994473-6000-7000-8000-000000000001"]
+      },
+      "expected": { "serverVersion": 4, "isThisRecord": true }
+    },
+    {
+      "name": "an earlier sent id rebases a newer edit even at the same millisecond",
+      "conflict": {
+        "reason": "VERSION_MISMATCH",
+        "serverVersion": 3,
+        "stampVersion": 3,
+        "stampMutationId": "01994473-6000-7000-8000-000000000001",
+        "serverPayload": { "clientUpdatedAt": "2026-08-26T10:00:00Z" }
+      },
+      "queued": {
+        "baseVersion": 2,
+        "clientUpdatedAt": "2026-08-26T10:00:00.000Z",
+        "mutationId": "01994473-6000-7000-8000-000000000002",
+        "sentMutationIds": ["01994473-6000-7000-8000-000000000001", "01994473-6000-7000-8000-000000000002"],
+        "sentStamps": ["2026-08-26T10:00:00.000Z"]
+      },
+      "expected": { "serverVersion": 3, "isThisRecord": false }
+    },
+    {
+      "name": "a null server id permits the timestamp fallback for a legacy-only send",
+      "conflict": {
+        "reason": "VERSION_MISMATCH",
+        "serverVersion": 3,
+        "stampVersion": 3,
+        "stampMutationId": null,
+        "serverPayload": { "clientUpdatedAt": "2026-08-26T10:00:00Z" }
+      },
+      "queued": {
+        "baseVersion": 2,
+        "clientUpdatedAt": "2026-08-26T10:00:00.000Z",
+        "sentMutationIds": [],
+        "sentStamps": ["2026-08-26T10:00:00.000Z"]
+      },
+      "expected": { "serverVersion": 3, "isThisRecord": true }
+    },
+    {
+      "name": "an absent server id conflicts after any id-bearing attempt despite a matching timestamp",
+      "conflict": {
+        "reason": "VERSION_MISMATCH",
+        "serverVersion": 3,
+        "stampVersion": 3,
+        "serverPayload": { "clientUpdatedAt": "2026-08-26T10:00:00Z" }
+      },
+      "queued": {
+        "baseVersion": 2,
+        "clientUpdatedAt": "2026-08-26T10:00:00.000Z",
+        "mutationId": "01994473-6000-7000-8000-000000000002",
+        "sentMutationIds": ["01994473-6000-7000-8000-000000000001"],
+        "sentStamps": ["2026-08-26T10:00:00.000Z"]
+      },
+      "expected": null
+    },
+    {
+      "name": "a row sent before the upgrade and edited after it asks the user rather than guess from its stamp",
+      "conflict": {
+        "reason": "VERSION_MISMATCH",
+        "serverVersion": 3,
+        "stampVersion": 3,
+        "stampMutationId": null,
+        "serverPayload": { "clientUpdatedAt": "2026-08-26T10:00:00Z" }
+      },
+      "queued": {
+        "baseVersion": 2,
+        "clientUpdatedAt": "2026-08-26T10:02:00.000Z",
+        "mutationId": "01994473-6000-7000-8000-000000000002",
+        "sentMutationIds": ["01994473-6000-7000-8000-000000000002"],
+        "sentStamps": ["2026-08-26T10:00:00.000Z", "2026-08-26T10:02:00.000Z"]
+      },
+      "expected": null
+    },
+    {
       "name": "rebases when the server holds a stamp this entry sent, one write past the base",
       "conflict": {
         "reason": "VERSION_MISMATCH",

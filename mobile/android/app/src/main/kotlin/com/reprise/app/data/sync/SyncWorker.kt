@@ -17,8 +17,26 @@ class SyncWorker(
     context: Context,
     params: WorkerParameters,
     private val engine: SyncEngine,
+    /** Told when the periodic request ran, even if the run then fails: the system let it start. */
+    private val onPeriodicRun: suspend () -> Unit = {},
 ) : CoroutineWorker(context, params) {
-    override suspend fun doWork(): Result =
+    override suspend fun doWork(): Result {
+        // "Sync now" and sign-in always carry [SyncScheduler.KEY_FULL]; the periodic request never does.
+        if (!inputData.keyValueMap.containsKey(SyncScheduler.KEY_FULL)) noteQuietly()
+        return run()
+    }
+
+    private suspend fun noteQuietly() {
+        try {
+            onPeriodicRun()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            // A note about lateness must never fail the sync it describes.
+        }
+    }
+
+    private suspend fun run(): Result =
         try {
             // Null means another run holds the mutex; that run does this work.
             engine.run(full = inputData.getBoolean(SyncScheduler.KEY_FULL, false))
@@ -39,11 +57,18 @@ class SyncWorker(
 /** Builds [SyncWorker] with the app's engine; WorkManager's default factory cannot pass one in. */
 class SyncWorkerFactory(
     private val engine: () -> SyncEngine,
+    private val onPeriodicRun: suspend () -> Unit = {},
 ) : WorkerFactory() {
     override fun createWorker(
         appContext: Context,
         workerClassName: String,
         workerParameters: WorkerParameters,
     ): ListenableWorker? =
-        if (workerClassName == SyncWorker::class.java.name) SyncWorker(appContext, workerParameters, engine()) else null
+        if (workerClassName ==
+            SyncWorker::class.java.name
+        ) {
+            SyncWorker(appContext, workerParameters, engine(), onPeriodicRun)
+        } else {
+            null
+        }
 }

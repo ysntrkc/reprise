@@ -1,6 +1,7 @@
 package com.reprise.app.data.db
 
 import androidx.room.withTransaction
+import com.reprise.app.util.uuidV7
 import com.reprise.core.sync.MergeResult
 import com.reprise.core.sync.OutboxMutation
 import com.reprise.core.sync.mergeMutation
@@ -31,18 +32,19 @@ class OutboxRepository(
     suspend fun enqueue(incoming: OutboxMutation): MergeResult =
         db.withTransaction {
             val pending = pendingFor(incoming.entityType, incoming.entityId)
-            val result = mergeMutation(pending, incoming)
-            when (result) {
+            when (val result = mergeMutation(pending, incoming)) {
                 MergeResult.Drop -> {
                     db.outbox().delete(incoming.entityType, incoming.entityId)
                     db.mirror().delete(incoming.entityType, incoming.entityId)
+                    result
                 }
 
                 is MergeResult.Store -> {
-                    db.outbox().put(result.mutation.toEntity())
+                    val mutation = result.mutation.copy(mutationId = result.mutation.mutationId ?: uuidV7())
+                    db.outbox().put(mutation.toEntity())
+                    MergeResult.Store(mutation)
                 }
             }
-            result
         }
 
     /**
@@ -65,13 +67,26 @@ class OutboxRepository(
                     .sortedWith(compareBy(nullsLast<Instant>()) { it.second })
                     .map { it.first }
             val queued = (ordered.filter { it.waitingOn == null } + ordered.filter { it.waitingOn != null }).take(limit)
-            val stamped =
-                queued.map {
-                    it.copy(inFlightSince = inFlightSince, sentStamps = withStamp(it.sentStamps, it.clientUpdatedAt))
-                }
+            val stamped = queued.map { markSent(it, inFlightSince) }
             db.outbox().putAll(stamped.map { it.toEntity() })
             stamped
         }
+
+    private fun markSent(
+        mutation: OutboxMutation,
+        inFlightSince: String,
+    ): OutboxMutation {
+        // Keep a retry already sent without an id recognisable across an app upgrade.
+        val legacyRetry = mutation.clientUpdatedAt in mutation.sentStamps.orEmpty()
+        val id = mutation.mutationId ?: if (legacyRetry) null else uuidV7()
+        val ids = mutation.sentMutationIds.orEmpty()
+        return mutation.copy(
+            inFlightSince = inFlightSince,
+            mutationId = id,
+            sentStamps = withStamp(mutation.sentStamps, mutation.clientUpdatedAt),
+            sentMutationIds = if (id != null && id !in ids) ids + id else mutation.sentMutationIds,
+        )
+    }
 
     private fun withStamp(
         sent: List<String>?,

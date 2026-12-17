@@ -310,3 +310,16 @@ it('should_announceAreaDescriptions_when_statsLoads', () => {
   expect(screen.getByRole('link', { name: 'Body measurements' })).toHaveAccessibleDescription('Weight, body fat and tape')
   expect(screen.getByRole('link', { name: 'Symptom diary' })).toHaveAccessibleDescription('Pain and niggles · private')
 })
+
+it('should_offerRecoveryBesideMuscleBalance_when_openingStats', () => {
+  // Given/When
+  fetchRecords.mockResolvedValue([])
+  renderBoard()
+
+  // Then
+  const balance = screen.getByRole('link', { name: 'Muscle balance' })
+  const recovery = screen.getByRole('link', { name: 'Recovery' })
+  expect(balance.nextElementSibling).toBe(recovery)
+  expect(recovery).toHaveAttribute('href', '/stats/recovery')
+  expect(recovery).toHaveAccessibleDescription('See which muscles are ready to train.')
+})
