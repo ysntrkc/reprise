@@ -453,13 +453,9 @@ Full table with descriptions and defaults: [Environment](docs/reprise-environmen
 
 Token lifetimes are deliberately absent from this table: `app.jwt.access-ttl` and
 `app.jwt.refresh-ttl` are set in `application.yml`, and no `JWT_ACCESS_TTL` or `JWT_REFRESH_TTL`
-variable is read — an earlier version of this table named both, and nothing bound either. They are
-not immutable, though: `JwtProperties` binds through `@ConfigurationProperties`, so
-`APP_JWT_ACCESS_TTL` in the environment outranks the file by relaxed binding. It is not the only
-spelling that reaches the property — `APP_JWT_ACCESSTTL`, a `-D` argument and `SPRING_APPLICATION_JSON`
-all bind too — but every one of them names `app.jwt.access-ttl` itself, and that is the point: how
-long a stolen token stays usable is a product decision, so widening it stays a deliberate act
-against the property rather than a short knob set in passing.
+variable is read. `JwtProperties` binds through `@ConfigurationProperties`, so relaxed binding
+(`APP_JWT_ACCESS_TTL`, a `-D` argument, `SPRING_APPLICATION_JSON`) can still override the file. How
+long a stolen token stays usable is a product decision, so widen it only as a deliberate act.
 
 Never commit secrets. Local development reads `.env` (git-ignored); production secrets arrive
 through `/opt/reprise/.env.prod` (mode `0600`), written over SSH by `.github/workflows/deploy.yml`
