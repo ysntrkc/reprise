@@ -65,6 +65,9 @@
     },
     "workbox-build": {
       "glob": "^14.0.9"
+    },
+    "jsdom": {
+      "parse5": "^8.1.1"
     }
   }
 }
