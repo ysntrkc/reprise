@@ -6,6 +6,10 @@
 # ~185 MB that nothing could ever reuse. `.github/workflows/ci.yml` caches `deps` alone; see
 # "Actions storage budget" in docs/reprise-cicd.md for what that cost when it did not.
 FROM maven:3.9-eclipse-temurin-25 AS deps
+# Maven Central answers 429 to a runner whose shared address is over its limit. Maven retries
+# that, but its default of 3 gives up after 30 seconds, which failed `build` twice in a row. The
+# wait grows by 5 seconds each time, so 10 retries hold on for about four and a half minutes.
+ENV MAVEN_ARGS="-Daether.connector.http.retryHandler.count=10"
 WORKDIR /src
 COPY pom.xml ./
 COPY api/pom.xml api/
