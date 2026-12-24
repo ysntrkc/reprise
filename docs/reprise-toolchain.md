@@ -5,7 +5,7 @@
 ## At a glance
 
 - Use JDK 25; Maven enforces the major and runs the quality gate.
-- The Boot parent is 4.1.1, with explicit Jackson and Tomcat security patch overrides.
+- The Boot parent is 4.1.4 and manages Jackson and Tomcat; no security patch overrides are pinned.
 - Boot 4 auto-configuration needs the right modular dependency even when compilation succeeds.
 - Application Jackson imports use tools.jackson; jjwt still requires Jackson 2 at runtime.
 - PostgreSQL 18 volumes mount at /var/lib/postgresql; keys are generated outside the database.
@@ -17,13 +17,13 @@
 - [Settled — the language server had bound the project to JDK 21](#settled--the-language-server-had-bound-the-project-to-jdk-21)
 - [Settled — `LIKE ... ESCAPE` uses `!`, not a backslash](#settled--like--escape-uses--not-a-backslash)
 - [Settled — checkstyle's `validate` binding is not a lifecycle error](#settled--checkstyles-validate-binding-is-not-a-lifecycle-error)
-- [Settled — the build is on Spring Boot 4.1.1](#settled--the-build-is-on-spring-boot-411)
+- [Settled — the build is on Spring Boot 4.1.4](#settled--the-build-is-on-spring-boot-414)
 - [Settled — twenty-three null-analysis entries the upgrade switched on](#settled--twenty-three-null-analysis-entries-the-upgrade-switched-on)
 - [Settled — the database is on PostgreSQL 18](#settled--the-database-is-on-postgresql-18)
 - [Settled — the Android toolchain lives under `~/Android/Sdk`](#settled--the-android-toolchain-lives-under-androidsdk)
 - [References](#references)
 
-Reprise builds with JDK 25 and Spring Boot 4.1.1. Maven runs the quality gate; the Java language
+Reprise builds with JDK 25 and Spring Boot 4.1.4. Maven runs the quality gate; the Java language
 server supplies editor diagnostics. Use this document when an IDE warning or a missing
 Boot auto-configuration needs checking.
 
@@ -64,12 +64,12 @@ silences the marker.
 > This suppresses unmapped executions for every plugin, including future ones. Maven's
 > `./mvnw verify` remains the gate. Clean the Java language-server workspace to clear old markers.
 
-## Settled — the build is on Spring Boot 4.1.1
+## Settled — the build is on Spring Boot 4.1.4
 
-The root POM pins Spring Boot 4.1.1, springdoc 3.1.0, MapStruct 1.6.3 and jjwt 0.13.0.
-Jackson overrides pin 3.1.7 and 2.21.7; Tomcat is overridden to 11.0.25. These security patch
-pins must be reviewed when moving the Boot parent. Hibernate, Flyway, Testcontainers and the
-PostgreSQL driver use the parent BOM rather than separate project pins.
+The root POM pins Spring Boot 4.1.4, springdoc 3.1.0, MapStruct 1.6.3 and jjwt 0.13.0.
+Jackson, Tomcat, Hibernate, Flyway, Testcontainers and the PostgreSQL driver use the parent BOM
+rather than separate project pins. If a security scan needs a patch before the parent manages it,
+override that version in the root POM and drop the override once the parent catches up.
 
 ### How it was done, and why in that order
 
@@ -98,8 +98,7 @@ Application imports use `tools.jackson`; annotations retain `com.fasterxml.jacks
 messages. Boot injects the application mapper; this project defines no replacement mapper bean.
 
 Both Jackson generations are intentional: jjwt 0.13.0 still uses Jackson 2 at runtime, while
-application code uses Jackson 3. Both generations have BOM-managed dependencies, with the
-security patch overrides above.
+application code uses Jackson 3. Both generations are managed by the parent BOM.
 
 ### 2. Starters and dependencies
 
