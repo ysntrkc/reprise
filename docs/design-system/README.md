@@ -65,7 +65,7 @@ Motion only ever answers something the user did: a press, a swipe between exerci
 
 ## Logo and iconography
 
-- The mark is a barbell seen side-on, with near-black plates on a `signal` square (`assets/Logos/reprise-mark.svg`). Next to it, set "Reprise" in `display` 700. There's no drawn wordmark. The PWA icons are `app-icon-192.png`, `app-icon-512.png` and `app-icon-maskable-512.png`. Their background is Night's `bg`, so set `theme_color` and `background_color` to `#0b0b0c`.
+- The mark is a barbell seen side-on, with near-black plates on a `signal` square (`assets/Logos/reprise-mark.svg`). Next to it, set "Reprise" in `display` 700. There's no drawn wordmark. The PWA icons are `app-icon-192.png`, `app-icon-512.png` and `app-icon-maskable-512.png`. The PWA serves copies of them from `web/public/icons/`, and the Android launcher icon draws the same mark as an adaptive icon. Their background is `signal`; the manifest's `theme_color` and `background_color` stay Night's `bg`, `#0b0b0c`.
 - Icons (`assets/Icons/`) are line icons on a 24px grid with a 2px square-capped stroke. In code, inline them with `stroke="currentColor"` (the bundle's `Icon` does this). Tabs use them at 20px, `text-muted` when inactive and `text` when active.
 - Tab icons: `train`, `history`, `exercises`, `stats`, `settings`. Session icons: `check`, `plates`, `timer`. Status: `offline`, always shown with its word.
 - Don't use emoji, and never colour an icon with a plate colour.
