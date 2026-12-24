@@ -10,6 +10,9 @@ only when you tap.
 
 ## [Unreleased]
 
+- **One icon everywhere**: the Android launcher and the installed web app now show the barbell on
+  orange that the website and the browser tab already use. Android also gets a themed icon.
+
 ## [0.7.0] — 2026-12-16
 
 Muscle recovery, import from any CSV, and a fix for two phones editing at the same moment.

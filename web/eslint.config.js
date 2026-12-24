@@ -12,9 +12,6 @@ export default tseslint.config(
       'playwright-report',
       'src/api/types.ts',
       'eslint.config.js',
-      // A throwaway placeholder-generation script (C7), not application code — the same
-      // reasoning that keeps this config file itself out of type-aware linting.
-      'scripts/generate-icons.mjs',
     ],
   },
   js.configs.recommended,
