@@ -10,13 +10,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -27,6 +25,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.reprise.app.ui.Overline
+import com.reprise.app.ui.RepriseBottomSheet
 import com.reprise.core.session.ExerciseSet
 import com.reprise.core.session.SET_NOTE_MAX
 import com.reprise.core.session.SetType
@@ -69,9 +68,8 @@ fun SetSheet(
     onClose: () -> Unit,
 ) {
     var note by remember { mutableStateOf(set.note.orEmpty()) }
-    ModalBottomSheet(
+    RepriseBottomSheet(
         onDismissRequest = onClose,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     ) {
         Column(
             verticalArrangement = Arrangement.spacedBy(16.dp),

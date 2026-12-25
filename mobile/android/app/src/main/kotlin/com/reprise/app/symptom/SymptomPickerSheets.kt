@@ -19,9 +19,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -31,6 +29,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.reprise.app.ui.RepriseBottomSheet
 import com.reprise.core.MirrorRow
 import com.reprise.core.symptom.BODY_REGIONS
 import com.reprise.core.symptom.regionLabel
@@ -81,9 +80,8 @@ internal fun SymptomPickerSheet(
     onSelect: (String?) -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
-    ModalBottomSheet(
+    RepriseBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     ) {
         Row(
             Modifier.fillMaxWidth().padding(start = 24.dp, end = 16.dp),

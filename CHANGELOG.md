@@ -10,6 +10,10 @@ only when you tap.
 
 ## [Unreleased]
 
+- **Bottom sheets stay still** (Android): a sheet almost as tall as the screen, such as a long
+  routine's preview, no longer keeps bouncing after you swipe it up. Every sheet now stops below the
+  status bar.
+
 ## [0.7.1] — 2026-12-25
 
 One icon on every surface.

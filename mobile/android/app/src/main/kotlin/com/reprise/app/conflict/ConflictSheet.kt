@@ -22,7 +22,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.ModalBottomSheetProperties
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
@@ -47,6 +46,7 @@ import com.reprise.app.data.db.ConflictEntity
 import com.reprise.app.data.db.OutboxEntity
 import com.reprise.app.data.db.RepriseDatabase
 import com.reprise.app.settings.Preferences
+import com.reprise.app.ui.RepriseBottomSheet
 import com.reprise.core.session.parseMirroredSession
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -266,7 +266,7 @@ fun ConflictSheet(viewModel: ConflictViewModel) {
             it !=
                 SheetValue.Hidden
         })
-    ModalBottomSheet(
+    RepriseBottomSheet(
         onDismissRequest = {},
         sheetState = sheet,
         properties = ModalBottomSheetProperties(shouldDismissOnBackPress = false),

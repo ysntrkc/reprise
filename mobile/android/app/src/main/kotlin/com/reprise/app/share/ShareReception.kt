@@ -22,7 +22,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -45,6 +44,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.reprise.app.ui.Overline
+import com.reprise.app.ui.RepriseBottomSheet
 import com.reprise.core.api.model.SharedRoutineEntry
 import com.reprise.core.api.model.SharedRoutinePayload
 import com.reprise.core.routine.RoutineEntry
@@ -98,7 +98,7 @@ private fun IncomingSheet(
     onAdd: () -> Unit,
 ) {
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true, confirmValueChange = { !viewModel.busy })
-    ModalBottomSheet(onDismissRequest = viewModel::close, sheetState = sheet) {
+    RepriseBottomSheet(onDismissRequest = viewModel::close, sheetState = sheet) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 val sender = viewModel.preview?.sharedBy?.displayName
@@ -180,9 +180,8 @@ private fun PasteSheet(viewModel: IncomingShareViewModel) {
         text = it
         viewModel.clearRefusal()
     }
-    ModalBottomSheet(
+    RepriseBottomSheet(
         onDismissRequest = viewModel::close,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     ) {
         Column(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
