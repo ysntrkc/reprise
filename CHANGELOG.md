@@ -10,6 +10,10 @@ only when you tap.
 
 ## [Unreleased]
 
+## [0.7.2] — 2026-12-26
+
+Bottom sheets no longer bounce.
+
 - **Bottom sheets stay still** (Android): a sheet almost as tall as the screen, such as a long
   routine's preview, no longer keeps bouncing after you swipe it up. Every sheet now stops below the
   status bar.
@@ -100,7 +104,8 @@ The first Android release.
 - **Sync** with the server and the PWA; when two devices changed the same thing, you choose which
   copy to keep.
 
-[Unreleased]: https://github.com/ysntrkc/reprise/compare/android-v0.7.1...HEAD
+[Unreleased]: https://github.com/ysntrkc/reprise/compare/android-v0.7.2...HEAD
+[0.7.2]: https://github.com/ysntrkc/reprise/releases/tag/android-v0.7.2
 [0.7.1]: https://github.com/ysntrkc/reprise/releases/tag/android-v0.7.1
 [0.7.0]: https://github.com/ysntrkc/reprise/releases/tag/android-v0.7.0
 [0.6.0]: https://github.com/ysntrkc/reprise/releases/tag/android-v0.6.0
