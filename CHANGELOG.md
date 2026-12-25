@@ -10,6 +10,10 @@ only when you tap.
 
 ## [Unreleased]
 
+## [0.7.1] — 2026-12-25
+
+One icon on every surface.
+
 - **One icon everywhere**: the Android launcher and the installed web app now show the barbell on
   orange that the website and the browser tab already use. Android also gets a themed icon.
 

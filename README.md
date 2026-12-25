@@ -22,7 +22,12 @@ Log sets, reps, weight and cardio with no signal; everything syncs when the conn
 and when two devices changed the same thing, you choose which copy to keep. **Hosted accounts at
 [app.reprise.fyi](https://app.reprise.fyi) are invite-only**; anyone can run their own instance.
 
-## Latest Android release: 0.7.0
+## Latest Android release: 0.7.1
+
+- **One icon everywhere.** The launcher shows the barbell on orange that the web app and the website
+  use, with a themed icon.
+
+New in 0.7.0:
 
 - **Recovery map.** Train shows which muscles have recovered and what to train today; Stats ▸
   Recovery colours a front and back body map by state, worked out offline on the phone.
