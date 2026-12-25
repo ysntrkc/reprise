@@ -589,8 +589,8 @@ jobs:
       # which OS packages and dependencies the change brings in — and that answer is identical
       # in both images, because both come from this Dockerfile and these POMs. `main` never
       # reaches this path: it has the published image, and scans those exact bytes.
+      # Always: the scan reads .github/trivyignore.yaml, and the rebuild below needs the sources.
       - uses: actions/checkout@v7
-        if: steps.artifact.outcome == 'failure' && github.ref != 'refs/heads/main'
       - uses: docker/setup-buildx-action@v4
         if: steps.artifact.outcome == 'failure' && github.ref != 'refs/heads/main'
       - name: Rebuild the image to scan
@@ -642,6 +642,7 @@ jobs:
           input: /tmp/api-image.tar
           severity: HIGH,CRITICAL
           exit-code: '1'
+          trivyignores: .github/trivyignore.yaml
       # That tarball exists to hand one image from `build` to this job and has no reader
       # afterwards, but a saved api image is ~200 MB and `retention-days: 1` is the shortest
       # life GitHub offers — a single busy day of runs outweighs the repository's entire 2 GB

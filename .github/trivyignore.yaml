@@ -1,0 +1,11 @@
+# Findings the api image scan (`scan` in ci.yml) leaves out. Each entry names one package version,
+# says why the finding cannot be reached here, and expires, after which the scan fails on it again.
+vulnerabilities:
+  - id: CVE-2026-142242
+    purls:
+      - pkg:maven/io.jsonwebtoken/jjwt-impl@0.13.0
+    # 90 days from 2026-12-25. Remove sooner if jjwt publishes a fixed release.
+    expired_at: 2027-03-25
+    statement: >-
+      Unbounded decompression of encrypted tokens (JWE). JwtService configures no decryption key,
+      so every JWE is refused before decompression, and it accepts no compressed token at all.
