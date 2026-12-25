@@ -15,7 +15,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -35,6 +34,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import com.reprise.app.ui.Overline
+import com.reprise.app.ui.RepriseBottomSheet
 import com.reprise.app.ui.SheetHeader
 import com.reprise.core.exercise.CatalogueExercise
 import com.reprise.core.jsString
@@ -70,7 +70,7 @@ internal fun RoutineFromSessionSheet(
     val exerciseName: (RoutineEntry) -> String = { entry ->
         entry.exerciseId?.let { catalogue[it]?.name ?: it } ?: entry.customName ?: "Exercise"
     }
-    ModalBottomSheet(onDismissRequest = viewModel::close, sheetState = sheet) {
+    RepriseBottomSheet(onDismissRequest = viewModel::close, sheetState = sheet) {
         Column(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),

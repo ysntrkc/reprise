@@ -29,7 +29,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
@@ -66,6 +65,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.rememberViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.reprise.app.session.screen.DayPicker
+import com.reprise.app.ui.RepriseBottomSheet
 import com.reprise.core.formatIsoDay
 import com.reprise.core.parseIsoDate
 import com.reprise.core.symptom.SymptomPrefill
@@ -117,7 +117,7 @@ internal fun RecordSymptomSheet(
     val saving = draft?.saving == true
     val dismiss = { if (model.draft.value?.saving != true) onClose() }
     val title = "Record symptom"
-    ModalBottomSheet(
+    RepriseBottomSheet(
         onDismissRequest = dismiss,
         sheetState =
             rememberModalBottomSheetState(

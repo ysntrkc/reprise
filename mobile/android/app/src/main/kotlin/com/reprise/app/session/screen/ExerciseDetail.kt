@@ -13,14 +13,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -35,6 +33,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.reprise.app.exercise.ExercisePictures
+import com.reprise.app.ui.RepriseBottomSheet
 import com.reprise.core.exercise.CatalogueExercise
 import com.reprise.core.session.LoggingKind
 import com.reprise.core.session.SessionExercise
@@ -67,9 +66,8 @@ fun DetailSheet(
     val colors = MaterialTheme.colorScheme
     // Typing lives here: the write is async and would otherwise snatch the text back.
     var cue by remember(exercise.id) { mutableStateOf(exercise.note.orEmpty()) }
-    ModalBottomSheet(
+    RepriseBottomSheet(
         onDismissRequest = onClose,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     ) {
         Column(
             verticalArrangement = Arrangement.spacedBy(16.dp),

@@ -40,11 +40,9 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -66,6 +64,7 @@ import androidx.compose.ui.unit.dp
 import com.reprise.app.session.screen.DayPicker
 import com.reprise.app.session.screen.PickerSheet
 import com.reprise.app.ui.Overline
+import com.reprise.app.ui.RepriseBottomSheet
 import com.reprise.core.session.ExerciseChoice
 import com.reprise.core.session.ExerciseFilter
 import com.reprise.core.session.SessionCriteria
@@ -301,9 +300,8 @@ private fun FilterSheet(
 ) {
     var menu by remember { mutableStateOf(false) }
     var picking by remember { mutableStateOf<FilterKind?>(null) }
-    ModalBottomSheet(
+    RepriseBottomSheet(
         onDismissRequest = onClose,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     ) {
         Column(
             verticalArrangement = Arrangement.spacedBy(20.dp),

@@ -592,6 +592,7 @@ mobile/android/
         │   ├── conflict/                   # resolution, wording, the conflict sheet, the dead-letter notice
         │   ├── update/                     # update check, download, PackageInstaller
         │   ├── ui/BlockReorder.kt          # hold-then-drag reordering (routine editor, session Edit)
+        │   ├── ui/RepriseBottomSheet.kt    # the modal bottom sheet every screen uses
         │   └── ui/theme/                   # Material 3 theme, dynamic colour
         ├── debug/                          # cleartext to the local API, ACCESS_LOCAL_NETWORK
         ├── test/                           # Robolectric, MockWebServer (the JVM gate)

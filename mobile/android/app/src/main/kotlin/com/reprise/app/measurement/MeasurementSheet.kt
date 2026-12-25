@@ -26,7 +26,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SheetValue
@@ -49,6 +48,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.reprise.app.session.screen.DayPicker
+import com.reprise.app.ui.RepriseBottomSheet
 import com.reprise.core.formatIsoDay
 import com.reprise.core.measurement.MeasurementField
 import com.reprise.core.units.WeightUnit
@@ -68,7 +68,7 @@ internal fun MeasurementSheet(
             it != SheetValue.Hidden || !editor.busy
         })
     val title = if (editor.editing == null) "Add measurement" else "Edit measurement"
-    ModalBottomSheet(
+    RepriseBottomSheet(
         onDismissRequest = onClose,
         sheetState = state,
         sheetGesturesEnabled = !editor.busy,

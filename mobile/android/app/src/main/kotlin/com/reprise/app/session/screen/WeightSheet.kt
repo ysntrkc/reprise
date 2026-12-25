@@ -27,11 +27,9 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -55,6 +53,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.reprise.app.ui.Overline
+import com.reprise.app.ui.RepriseBottomSheet
 import com.reprise.core.equipment.BAR_OPTIONS
 import com.reprise.core.equipment.BAR_OPTIONS_LB
 import com.reprise.core.equipment.Chip
@@ -131,9 +130,8 @@ fun WeightSheet(
     val dumbbell = focus.rack?.kind == "LOADABLE_DUMBBELL" || focus.rack?.kind == "FIXED_DUMBBELL"
     val loader =
         target.kind == LoggingKind.STRENGTH && !target.bodyweight && (draft ?: 0.0) > 0 && !dumbbell && !focus.rackOff
-    ModalBottomSheet(
+    RepriseBottomSheet(
         onDismissRequest = onClose,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     ) {
         Column(
             verticalArrangement = Arrangement.spacedBy(14.dp),

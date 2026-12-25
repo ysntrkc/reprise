@@ -891,6 +891,10 @@ cases are mapped in [`contract/README.md`](../contract/README.md).
   calls `POST /auth/logout`, which the PWA does not.
 - **Distribution** is a signed APK from GitHub Releases, verified against the release's SHA-256
   line before install ([CI/CD — Android Release](reprise-cicd.md#android-release)).
+- **Bottom sheets** all go through `ui/RepriseBottomSheet.kt`, never Material's `ModalBottomSheet`
+  directly. Material's own status-bar padding follows the sheet's position, so a sheet almost as
+  tall as the screen bounces without end after an upward fling; the wrapper bounds the sheet below
+  the status bar instead.
 
 ### 9.1 Gym logging
 

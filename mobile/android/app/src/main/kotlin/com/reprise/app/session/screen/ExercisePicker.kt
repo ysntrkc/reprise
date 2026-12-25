@@ -23,12 +23,10 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -43,6 +41,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.reprise.app.session.data.NAME_ORDER
 import com.reprise.app.ui.Overline
+import com.reprise.app.ui.RepriseBottomSheet
 import com.reprise.core.exercise.CatalogueExercise
 import com.reprise.core.exercise.ExerciseCriteria
 import com.reprise.core.exercise.ExerciseUsage
@@ -142,9 +141,8 @@ fun PickerSheet(
     }
     val pickRow = { e: CatalogueExercise -> pick(ExerciseChoice.Catalogue(e.id, e.name, e.defaultKind)) }
     val done = { e: CatalogueExercise -> usage.sessions[e.id]?.let { PickTrailing("Done $it×", null) } }
-    ModalBottomSheet(
+    RepriseBottomSheet(
         onDismissRequest = onClose,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     ) {
         LazyColumn(
             contentPadding = PaddingValues(start = 24.dp, end = 24.dp, bottom = 24.dp),
