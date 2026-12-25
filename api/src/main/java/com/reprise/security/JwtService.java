@@ -100,6 +100,11 @@ public class JwtService {
               .verifyWith(key)
               .requireIssuer(properties.issuer())
               .clock(() -> Date.from(clock.instant()))
+              // No compressed tokens: jjwt inflates a payload with no size limit
+              // (CVE-2026-142242), and no token issued here is ever compressed.
+              .zip()
+              .clear()
+              .and()
               .build()
               .parseSignedClaims(token);
       // verifyWith supplies a key, not an algorithm: jjwt verifies with whichever HMAC variant

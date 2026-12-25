@@ -227,6 +227,24 @@ class JwtServiceTest {
   }
 
   @Test
+  void should_rejectToken_when_itsPayloadIsCompressed() {
+    // given: authentic in every other respect, so only the zip header can be what refuses it.
+    // jjwt inflates such a payload with no size limit (CVE-2026-142242), and nothing here ever
+    // issues one.
+    String compressed =
+        signedByUs(
+            tokenFromUs()
+                .subject(USER_ID.toString())
+                .claim("role", Role.ADMIN.name())
+                .compressWith(Jwts.ZIP.DEF),
+            Jwts.SIG.HS512);
+
+    // when / then
+    assertThatThrownBy(() -> serviceAt(NOW).parse(compressed))
+        .isInstanceOf(UnauthenticatedException.class);
+  }
+
+  @Test
   void should_rejectToken_when_theRoleClaimIsMissing() {
     // given: correctly signed and correctly issued, but carrying no role — the shape any other
     // token signed with this key arrives in, such as a refresh token presented as a Bearer token.
