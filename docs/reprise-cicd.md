@@ -248,6 +248,10 @@ is not byte-reproducible. That trade is confined to pull requests, where nothing
 question Trivy answers — which OS packages and dependencies the change brings in — has the same
 answer in both images. `main` never takes it.
 
+A finding with no fixed release that cannot be reached here can be listed in
+`.github/trivyignore.yaml`, which only this scan reads. Each entry names one package version, says
+why, and carries an `expired_at` date, after which the scan fails on it again.
+
 Trivy's action is pinned to a release rather than `@master`, which is a mutable ref that could
 change what CI runs with no change in this repository. The same reasoning pins every other
 third-party action here.
