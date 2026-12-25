@@ -137,6 +137,8 @@ class ShareSheetTest {
         compose.onNodeWithText("Revoke").performClick()
         compose.await { compose.onAllNodes(hasText("Revoked", substring = true)).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("Revoke").assertDoesNotExist()
+        // The row reads Revoked before the refresh is sent, so wait for that request too.
+        compose.await { rig.requests.size == 3 }
         assertEquals("GET", rig.request().method)
         val revoke = rig.request()
         assertEquals("DELETE", revoke.method)
