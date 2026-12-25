@@ -22,7 +22,12 @@ Log sets, reps, weight and cardio with no signal; everything syncs when the conn
 and when two devices changed the same thing, you choose which copy to keep. **Hosted accounts at
 [app.reprise.fyi](https://app.reprise.fyi) are invite-only**; anyone can run their own instance.
 
-## Latest Android release: 0.7.1
+## Latest Android release: 0.7.2
+
+- **Bottom sheets stay still.** A sheet almost as tall as the screen, such as a long routine's
+  preview, no longer keeps bouncing after you swipe it up.
+
+New in 0.7.1:
 
 - **One icon everywhere.** The launcher shows the barbell on orange that the web app and the website
   use, with a themed icon.
