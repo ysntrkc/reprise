@@ -96,6 +96,7 @@ The first Android release.
 - **Sync** with the server and the PWA; when two devices changed the same thing, you choose which
   copy to keep.
 
-[Unreleased]: https://github.com/ysntrkc/reprise/compare/android-v0.7.0...HEAD
+[Unreleased]: https://github.com/ysntrkc/reprise/compare/android-v0.7.1...HEAD
+[0.7.1]: https://github.com/ysntrkc/reprise/releases/tag/android-v0.7.1
 [0.7.0]: https://github.com/ysntrkc/reprise/releases/tag/android-v0.7.0
 [0.6.0]: https://github.com/ysntrkc/reprise/releases/tag/android-v0.6.0
