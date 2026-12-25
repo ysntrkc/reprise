@@ -10,6 +10,10 @@ only when you tap.
 
 ## [Unreleased]
 
+## [0.7.1] — 2026-12-25
+
+One icon on every surface.
+
 - **One icon everywhere**: the Android launcher and the installed web app now show the barbell on
   orange that the website and the browser tab already use. Android also gets a themed icon.
 
@@ -92,6 +96,7 @@ The first Android release.
 - **Sync** with the server and the PWA; when two devices changed the same thing, you choose which
   copy to keep.
 
-[Unreleased]: https://github.com/ysntrkc/reprise/compare/android-v0.7.0...HEAD
+[Unreleased]: https://github.com/ysntrkc/reprise/compare/android-v0.7.1...HEAD
+[0.7.1]: https://github.com/ysntrkc/reprise/releases/tag/android-v0.7.1
 [0.7.0]: https://github.com/ysntrkc/reprise/releases/tag/android-v0.7.0
 [0.6.0]: https://github.com/ysntrkc/reprise/releases/tag/android-v0.6.0
