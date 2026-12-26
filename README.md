@@ -141,7 +141,8 @@ flowchart LR
 2. Open it and allow your browser or file manager to install apps when Android asks.
 3. Sign in, or create an account with an invite code.
 
-The app checks for a newer release at most once a day and installs it only when you tap, after
+The app checks for a newer release when you open it, at most once a day, or at once when you tap the
+version line at the bottom of Settings. It installs the release only when you tap, after
 checking the APK against the SHA-256 in the release notes. **The official APK talks to
 `app.reprise.fyi`**: the server address is compiled into the release build, so using the app with
 your own instance means building it yourself (`mobile/android/`, see the

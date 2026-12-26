@@ -243,6 +243,19 @@ class SettingsScreenTest {
     }
 
     @Test
+    fun should_checkForAnUpdate_when_theVersionLineIsTappedWhileUpToDate() {
+        // Given
+        var checked = 0
+        show(versionSuffix = "· up to date · check again", onVersionTap = { checked++ })
+
+        // When
+        compose.onNodeWithText("Version 0.1.0 · up to date · check again").performScrollTo().performClick()
+
+        // Then
+        assertEquals(1, checked)
+    }
+
+    @Test
     fun should_changeTheAccountsUnit_when_poundsIsChosenOnline() {
         // Given
         show()

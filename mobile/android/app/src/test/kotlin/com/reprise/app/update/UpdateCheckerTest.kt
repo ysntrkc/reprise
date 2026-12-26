@@ -46,7 +46,10 @@ class UpdateCheckerTest {
         """{"tag_name":"$tag","body":"$body","assets":$assets}""",
     )
 
-    private fun check(current: String = "0.1.0") = runBlocking { checker(current).check() }
+    private fun check(
+        current: String = "0.1.0",
+        byHand: Boolean = false,
+    ) = runBlocking { checker(current).check(byHand) }
 
     @Test
     fun should_offerTheRelease_when_aNewerTagIsPublished() {
@@ -126,6 +129,19 @@ class UpdateCheckerTest {
 
         // Then
         assertEquals(UpdateStatus.UpToDate, check())
+        assertEquals(2, server.requestCount)
+    }
+
+    @Test
+    fun should_askGitHubAgain_when_theUserChecksWithinTheDay() {
+        // Given: "up to date" an hour before 0.2.0 was published
+        server.enqueue(release(tag = "android-v0.1.0"))
+        assertEquals(UpdateStatus.UpToDate, check())
+        now += 1.hours
+        server.enqueue(release())
+
+        // When / Then: the user's own check does not wait for the day to pass
+        assertTrue(check(byHand = true) is UpdateStatus.Available)
         assertEquals(2, server.requestCount)
     }
 

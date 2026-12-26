@@ -10,6 +10,10 @@ only when you tap.
 
 ## [Unreleased]
 
+- **Updates show up on time** (Android): the app now looks for a new version whenever you come back
+  to it, still at most once a day. Before, it looked only on a fresh start, which could be days apart.
+- **Check for updates yourself** (Android): tap the version line at the bottom of Settings.
+
 ## [0.7.2] — 2026-12-26
 
 Bottom sheets no longer bounce.
