@@ -991,7 +991,7 @@ class RepriseRootTest {
         openSettings()
 
         // Then
-        compose.awaitText("Version 0.1.0 · up to date")
+        compose.awaitText("Version 0.1.0 · up to date · check again")
     }
 
     @Test
