@@ -22,7 +22,13 @@ Log sets, reps, weight and cardio with no signal; everything syncs when the conn
 and when two devices changed the same thing, you choose which copy to keep. **Hosted accounts at
 [app.reprise.fyi](https://app.reprise.fyi) are invite-only**; anyone can run their own instance.
 
-## Latest Android release: 0.7.2
+## Latest Android release: 0.7.3
+
+- **Updates show up on time.** The app looks for a new version whenever you come back to it, still
+  at most once a day.
+- **Check for updates yourself.** Tap the version line at the bottom of Settings.
+
+New in 0.7.2:
 
 - **Bottom sheets stay still.** A sheet almost as tall as the screen, such as a long routine's
   preview, no longer keeps bouncing after you swipe it up.

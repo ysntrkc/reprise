@@ -10,6 +10,10 @@ only when you tap.
 
 ## [Unreleased]
 
+## [0.7.3] — 2026-12-26
+
+Updates show up on time, and you can check for them yourself.
+
 - **Updates show up on time** (Android): the app now looks for a new version whenever you come back
   to it, still at most once a day. Before, it looked only on a fresh start, which could be days apart.
 - **Check for updates yourself** (Android): tap the version line at the bottom of Settings.
@@ -108,7 +112,8 @@ The first Android release.
 - **Sync** with the server and the PWA; when two devices changed the same thing, you choose which
   copy to keep.
 
-[Unreleased]: https://github.com/ysntrkc/reprise/compare/android-v0.7.2...HEAD
+[Unreleased]: https://github.com/ysntrkc/reprise/compare/android-v0.7.3...HEAD
+[0.7.3]: https://github.com/ysntrkc/reprise/releases/tag/android-v0.7.3
 [0.7.2]: https://github.com/ysntrkc/reprise/releases/tag/android-v0.7.2
 [0.7.1]: https://github.com/ysntrkc/reprise/releases/tag/android-v0.7.1
 [0.7.0]: https://github.com/ysntrkc/reprise/releases/tag/android-v0.7.0
