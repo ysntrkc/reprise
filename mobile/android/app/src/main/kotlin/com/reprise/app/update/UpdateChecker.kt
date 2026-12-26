@@ -68,7 +68,7 @@ private fun updateClient(): OkHttpClient =
         .build()
 
 /**
- * Asks GitHub for the latest release at most once a day and offers it when its tag is newer than
+ * Asks GitHub for the latest release at most once a day, or at once when the user asks, and offers it when its tag is newer than
  * this build's `versionName`. A release is offered only with an APK and a SHA-256 to verify it by;
  * [download] deletes anything that does not match.
  */
@@ -79,14 +79,14 @@ class UpdateChecker(
     private val now: () -> Instant,
     private val http: OkHttpClient = updateClient(),
 ) {
-    suspend fun check(): UpdateStatus {
+    suspend fun check(byHand: Boolean = false): UpdateStatus {
         val last = store.lastCheckedAt()
-        if (last != null && now() - last < CHECK_EVERY) return stillNewer(store.status())
+        if (last != null && !byHand && now() - last < CHECK_EVERY) return stillNewer(store.status())
         val status =
             try {
                 fetch()
             } catch (_: IOException) {
-                // Not a check: the next start tries again.
+                // Not a check: the next time the app opens tries again.
                 return UpdateStatus.Unknown
             }
         store.record(now(), status)

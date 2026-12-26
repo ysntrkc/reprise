@@ -1050,7 +1050,8 @@ and application id; Android refuses to update an installed app with an APK signe
 
 4. Delete `reprise-release.jks` and `reprise-release.jks.b64` from the machine.
 
-**How the app finds an update.** At most once a day the app asks
+**How the app finds an update.** When the app comes to the front, at most once a day, and whenever
+the user taps the version line in Settings, it asks
 `https://api.github.com/repos/ysntrkc/reprise/releases/latest`, unauthenticated. A newer
 `android-v*` release with an `.apk` asset and a `SHA-256:` line in its body is offered; the APK is
 downloaded only when the user taps, checked against that digest, and installed through

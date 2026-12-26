@@ -442,7 +442,7 @@ private fun SignedIn(
                         viewModel = settings,
                         versionName = versionName,
                         versionSuffix = update?.versionSuffix,
-                        onVersionTap = update?.let { it::reopen },
+                        onVersionTap = update?.let { it::versionTapped },
                         onChangePassword = {
                             auth.openChangePassword()
                             nav.navigate(CHANGE_PASSWORD)

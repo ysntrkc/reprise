@@ -162,7 +162,7 @@ class AppContainer(
 
 /** What the update dialog needs, built by [RepriseApplication]. */
 class Updates(
-    val check: suspend () -> UpdateStatus,
+    val check: suspend (byHand: Boolean) -> UpdateStatus,
     val download: suspend (Release, File) -> File,
     val installer: Installer,
     val directory: File,

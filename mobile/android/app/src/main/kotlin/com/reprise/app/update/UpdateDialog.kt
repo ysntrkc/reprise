@@ -23,9 +23,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.io.File
 import java.io.IOException
 import java.util.Locale
@@ -34,9 +37,13 @@ const val CHECKSUM_FAILED = "The download did not match its checksum, so it was 
 const val DOWNLOAD_FAILED = "Could not download the update. Check your connection and try again."
 const val INSTALL_FAILED = "Android could not install the update. Nothing was installed; try again later."
 
-/** Checks once on start and offers a newer release (frame 08). */
+/**
+ * Offers a newer release (frame 08). It checks each time the app comes to the front, not once per
+ * start: since Android 12, Back leaves the process running, so a start can be days away. The
+ * checker's daily limit decides whether that reaches GitHub.
+ */
 class UpdateViewModel(
-    check: suspend () -> UpdateStatus,
+    private val check: suspend (byHand: Boolean) -> UpdateStatus,
     private val download: suspend (Release, File) -> File,
     private val installer: Installer,
     private val directory: File,
@@ -44,7 +51,7 @@ class UpdateViewModel(
     var status by mutableStateOf<UpdateStatus>(UpdateStatus.Unknown)
         private set
 
-    /** The release the dialog offers; null once dismissed for this run. */
+    /** The release the dialog offers; null once dismissed, and not offered again in this run. */
     var offering by mutableStateOf<Release?>(null)
         private set
     var downloading by mutableStateOf(false)
@@ -52,28 +59,63 @@ class UpdateViewModel(
     var error by mutableStateOf<String?>(null)
         private set
 
-    /** After "Version 0.1.0" on home; null while nothing is known. */
-    val versionSuffix: String?
-        get() =
-            when (val current = status) {
-                UpdateStatus.Unknown -> null
-                UpdateStatus.UpToDate -> "· up to date"
-                is UpdateStatus.Available -> "· ${current.release.version} available"
-            }
+    private val oneAtATime = Mutex()
+    private var dismissed: Release? = null
+    private var checkingByHand by mutableStateOf(false)
+    private var checkByHandFailed by mutableStateOf(false)
 
-    init {
+    /** After "Version 0.1.0" in Settings. */
+    val versionSuffix: String
+        get() {
+            val current = status
+            return when {
+                checkingByHand -> "· checking…"
+                current is UpdateStatus.Available -> "· ${current.release.version} available"
+                checkByHandFailed -> "· could not check, tap to try again"
+                current == UpdateStatus.UpToDate -> "· up to date · check again"
+                else -> "· check for updates"
+            }
+        }
+
+    /** The app came to the front. */
+    fun refresh() {
+        viewModelScope.launch { ask(byHand = false) }
+    }
+
+    /** Settings' version line: reopens a known offer, otherwise checks now. */
+    fun versionTapped() {
+        val known = status
+        if (known is UpdateStatus.Available) {
+            offering = known.release
+            return
+        }
+        if (checkingByHand) return
+        checkingByHand = true
         viewModelScope.launch {
-            status = check()
-            offering = (status as? UpdateStatus.Available)?.release
+            try {
+                ask(byHand = true)
+            } finally {
+                checkingByHand = false
+            }
         }
     }
 
-    /** Home's "available" line reopens the offer. */
-    fun reopen() {
-        offering = (status as? UpdateStatus.Available)?.release
-    }
+    private suspend fun ask(byHand: Boolean) =
+        oneAtATime.withLock {
+            val answer = check(byHand)
+            if (answer == UpdateStatus.Unknown) {
+                // No answer does not undo an earlier one.
+                if (byHand) checkByHandFailed = true
+                return@withLock
+            }
+            checkByHandFailed = false
+            status = answer
+            val release = (answer as? UpdateStatus.Available)?.release
+            if (!downloading && release != null && (byHand || release != dismissed)) offering = release
+        }
 
     fun later() {
+        dismissed = offering
         offering = null
     }
 
@@ -108,6 +150,10 @@ class UpdateViewModel(
 
 @Composable
 fun UpdateDialog(viewModel: UpdateViewModel) {
+    LifecycleStartEffect(viewModel) {
+        viewModel.refresh()
+        onStopOrDispose {}
+    }
     val release = viewModel.offering ?: return
     val colors = MaterialTheme.colorScheme
     val megabytes = String.format(Locale.UK, "%.1f MB", release.apkBytes / 1_000_000.0)

@@ -79,9 +79,9 @@ fun SettingsScreen(
     onSignedOut: () -> Unit,
     /** A More row was tapped; the root decides where each one goes. */
     onOpen: (MoreRow) -> Unit = {},
-    /** "· up to date" or "· 0.2.0 available" once the update check knows. */
+    /** What the update check knows, such as "· 0.2.0 available". */
     versionSuffix: String? = null,
-    /** Reopens the update offer. */
+    /** Reopens the update offer, or checks for one now. */
     onVersionTap: (() -> Unit)? = null,
     belowTopBar: @Composable () -> Unit = {},
 ) {
@@ -114,7 +114,7 @@ fun SettingsScreen(
             AccountRows(
                 viewModel,
                 listOfNotNull("Version $versionName", versionSuffix).joinToString(" "),
-                onVersionTap.takeIf { versionSuffix?.endsWith("available") == true },
+                onVersionTap,
                 onChangePassword,
                 onSignedOut,
             )
