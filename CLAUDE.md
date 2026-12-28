@@ -137,7 +137,7 @@ com.reprise
 │                      #   RoutineShareAcceptor, SharedRoutineReader, RoutineShareController
 ├── session/           # workout sessions, session exercises, sets, last values, drafting a
 │                      #   session from a routine; publishes SessionReader
-├── measurement/       # server-backed body-measurement CRUD, field series and export rows
+├── measurement/       # body-measurement CRUD, sync handler, field series and export rows
 ├── symptom/           # symptom diary (field-level encrypted)
 ├── analytics/         # progression metrics, personal records (derived on read) and training
 │                      #   summary (volume and consistency are folded into the summary)
@@ -277,15 +277,15 @@ Full schema, indexes and state machines: [Database Schema](docs/reprise-database
   `deleted_at` (soft-delete tombstone) and `version` — but per-table listings in the schema document
   are authoritative over its "Common Columns" summary, so check before assuming.
   `id`/`created_at`/`updated_at` live on `BaseEntity`; `version` and `deleted_at` on `SyncableEntity`.
-  **The client stamp belongs to the five roots the client mutates offline:** `routines`,
-  `workout_sessions`, `places`, `symptom_entries` and `symptom_issues` each declare
-  `client_updated_at` (the client's own mutation time), `client_stamp_version` (V33) and the
-  nullable `client_mutation_id` (V34). `SyncableEntity` never does — mapped there, they fail schema
-  validation on the other five. `SyncableEntity` has ten subclasses (`Routine`, `WorkoutSession`,
-  `Place`, `Exercise`, `RoutineExercise`, `SessionExercise`, `ExerciseSet`, `BodyMeasurement`,
-  `SymptomEntry`, `SymptomIssue`); five map these columns and five do not (`exercises`,
-  `routine_exercises`, `session_exercises`, `exercise_sets`, `body_measurements`). The inherited
-  `version` and `deleted_at` mapping does not make body measurements a feed type.
+  **The client stamp belongs to the six roots the client mutates offline:** `routines`,
+  `workout_sessions`, `places`, `symptom_entries`, `symptom_issues` and `body_measurements` each
+  declare `client_updated_at` (the client's own mutation time), `client_stamp_version` (V33; V35 for
+  `body_measurements`) and the nullable `client_mutation_id` (V34; V35). `SyncableEntity` never
+  does — mapped there, they fail schema validation on the other four. `SyncableEntity` has ten
+  subclasses (`Routine`, `WorkoutSession`, `Place`, `Exercise`, `RoutineExercise`,
+  `SessionExercise`, `ExerciseSet`, `BodyMeasurement`, `SymptomEntry`, `SymptomIssue`); six map
+  these columns and four do not (`exercises`, `routine_exercises`, `session_exercises`,
+  `exercise_sets`). All six are pushable feed types; `exercises` is pull-only.
   A write that records a stamp sets its version and mutation id together through
   `ClientStampedRepository#recordClientStamp`, and a stamp without an id **clears** the old id: kept
   (a `COALESCE`), it would make another write look like this device's lost push. An unstamped PATCH
@@ -440,6 +440,7 @@ Full table with descriptions and defaults: [Environment](docs/reprise-environmen
 | `FIELD_ENCRYPTION_KEY` | AES-256 key for symptom text, base64 | *(secret)* |
 | `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` / `VAPID_SUBJECT` | Web Push VAPID key pair (base64url P-256 point and 32-byte scalar) and `https:`/`mailto:` subject (`VapidProperties`, `app.push.*`). `deploy/compose.prod.yml` sets `VAPID_SUBJECT: https://${REPRISE_DOMAIN}`; leaving both keys blank disables Web Push reminders (`403 FEATURE_DISABLED` on the push routes; the Android app's local reminder still works) | *(secret)* / `https://app.reprise.fyi` |
 | `CORS_ALLOWED_ORIGINS` | Comma-separated origins | `https://app.reprise.fyi` |
+| `OTLP_METRICS_URL` / `OTLP_METRICS_AUTH` | Grafana Cloud OTLP endpoint (`…/otlp/v1/metrics`) and base64 `<instance id>:<token>`; `deploy.yml` sets `OTLP_METRICS_ENABLED` from the URL, so blank keeps metrics export off | *(secret)* |
 | `EXERCISE_CATALOGUE_URL` | free-exercise-db JSON source | `https://raw.githubusercontent.com/...` |
 | `WGER_CATALOGUE_URL` | wger JSON source | `https://wger.de/api/v2/exerciseinfo/?limit=100` |
 | `EXERCISE_CATALOGUE_REFRESH_CRON` | Catalogue refresh schedule | `0 0 4 * * SUN` |

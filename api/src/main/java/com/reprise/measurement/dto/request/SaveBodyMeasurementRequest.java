@@ -17,12 +17,12 @@ import jakarta.validation.groups.Default;
  *
  * <p><b>{@code id} is required only in the {@link Create} group.</b> A create carries its
  * client-generated UUIDv7 in the body, as every resource here does, so a retried {@code POST} names
- * the same row. Measurements are never created offline or synced — the client refuses the write
- * with no connection, and there is no outbox entry or change-feed type for them. A {@code PUT}
- * already takes identity from its path, so requiring the field there would make the client repeat
- * itself and give the two sources a chance to disagree. {@code Create} extends {@link Default} so
- * that validating against it still runs every unqualified constraint below — annotate the create
- * parameter with that one group and nothing else is lost.
+ * the same row; a measurement created offline reaches {@code POST /sync/push} instead, whose
+ * handler binds this same record and puts the envelope's id in it. A {@code PUT} already takes
+ * identity from its path, so requiring the field there would make the client repeat itself and give
+ * the two sources a chance to disagree. {@code Create} extends {@link Default} so that validating
+ * against it still runs every unqualified constraint below — annotate the create parameter with
+ * that one group and nothing else is lost.
  *
  * <p><b>Every numeric field carries {@link Digits} as well as its range.</b> The range alone stops
  * an implausible value; {@code @Digits} stops a plausible one PostgreSQL would silently round.

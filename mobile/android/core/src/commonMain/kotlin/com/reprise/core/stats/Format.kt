@@ -103,9 +103,23 @@ private fun signOf(value: Double): String =
 fun formatEstimate(
     kg: Double,
     weightUnit: WeightUnit,
+): String = "${formatNumber(estimateFigure(kg, weightUnit))} ${weightUnit.label}"
+
+private fun estimateFigure(
+    kg: Double,
+    weightUnit: WeightUnit,
+): Double = if (weightUnit == WeightUnit.KG) jsRound(kg * 2) / 2 else jsRound(kg * LB_PER_KG)
+
+/** Two estimates as one range, each end rounded as [formatEstimate] rounds; one figure when they meet. */
+fun formatEstimateRange(
+    lowKg: Double,
+    highKg: Double,
+    weightUnit: WeightUnit,
 ): String {
-    val displayed = if (weightUnit == WeightUnit.KG) jsRound(kg * 2) / 2 else jsRound(kg * LB_PER_KG)
-    return "${formatNumber(displayed)} ${weightUnit.label}"
+    val low = estimateFigure(lowKg, weightUnit)
+    val high = estimateFigure(highKg, weightUnit)
+    val figures = if (low == high) formatNumber(low) else "${formatNumber(low)}–${formatNumber(high)}"
+    return "$figures ${weightUnit.label}"
 }
 
 fun formatPercent(value: Double): String = "${signOf(value)}${formatDecimal(abs(value), 1)} %"

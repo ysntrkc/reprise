@@ -5,6 +5,11 @@
     {"name": "Keep a whole kilogram", "value": 100, "weightUnit": "kg", "expected": "100 kg"},
     {"name": "Round to a whole pound", "value": 116.67, "weightUnit": "lb", "expected": "257 lb"}
   ],
+  "formatEstimateRange": [
+    {"name": "Round each end to half a kilogram", "low": 113.4, "high": 126, "weightUnit": "kg", "expected": "113.5–126 kg"},
+    {"name": "Round each end to a whole pound", "low": 105, "high": 116.67, "weightUnit": "lb", "expected": "231–257 lb"},
+    {"name": "Write one figure when both ends round alike", "low": 100.1, "high": 100.2, "weightUnit": "kg", "expected": "100 kg"}
+  ],
   "formatPercent": [
     {"name": "Round a positive percentage to one decimal", "value": 13.89, "expected": "+13.9 %"},
     {"name": "Write a true minus sign", "value": -3.2, "expected": "−3.2 %"},

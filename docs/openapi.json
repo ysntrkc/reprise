@@ -4210,7 +4210,7 @@
         "properties" : {
           "entityType" : {
             "type" : "string",
-            "enum" : [ "WORKOUT_SESSION", "ROUTINE", "EXERCISE", "PLACE", "SYMPTOM_ENTRY", "SYMPTOM_ISSUE" ]
+            "enum" : [ "WORKOUT_SESSION", "ROUTINE", "EXERCISE", "PLACE", "SYMPTOM_ENTRY", "SYMPTOM_ISSUE", "BODY_MEASUREMENT" ]
           },
           "operation" : {
             "type" : "string",
@@ -4265,7 +4265,7 @@
         "properties" : {
           "entityType" : {
             "type" : "string",
-            "enum" : [ "WORKOUT_SESSION", "ROUTINE", "EXERCISE", "PLACE", "SYMPTOM_ENTRY", "SYMPTOM_ISSUE" ]
+            "enum" : [ "WORKOUT_SESSION", "ROUTINE", "EXERCISE", "PLACE", "SYMPTOM_ENTRY", "SYMPTOM_ISSUE", "BODY_MEASUREMENT" ]
           },
           "entityId" : {
             "type" : "string",
@@ -4273,7 +4273,7 @@
           },
           "reason" : {
             "type" : "string",
-            "enum" : [ "VERSION_MISMATCH", "DELETED", "NOT_FOUND", "FORBIDDEN", "APPLY_FAILED", "MALFORMED", "REOPEN_WINDOW_CLOSED", "UNRESOLVED_REFERENCE" ]
+            "enum" : [ "VERSION_MISMATCH", "DELETED", "NOT_FOUND", "FORBIDDEN", "APPLY_FAILED", "MALFORMED", "REOPEN_WINDOW_CLOSED", "UNRESOLVED_REFERENCE", "DATE_TAKEN" ]
           },
           "serverVersion" : {
             "type" : "integer",
@@ -5936,7 +5936,7 @@
         "properties" : {
           "entityType" : {
             "type" : "string",
-            "enum" : [ "WORKOUT_SESSION", "ROUTINE", "EXERCISE", "PLACE", "SYMPTOM_ENTRY", "SYMPTOM_ISSUE" ]
+            "enum" : [ "WORKOUT_SESSION", "ROUTINE", "EXERCISE", "PLACE", "SYMPTOM_ENTRY", "SYMPTOM_ISSUE", "BODY_MEASUREMENT" ]
           }
         }
       },
@@ -5945,7 +5945,7 @@
         "properties" : {
           "entityType" : {
             "type" : "string",
-            "enum" : [ "WORKOUT_SESSION", "ROUTINE", "EXERCISE", "PLACE", "SYMPTOM_ENTRY", "SYMPTOM_ISSUE" ]
+            "enum" : [ "WORKOUT_SESSION", "ROUTINE", "EXERCISE", "PLACE", "SYMPTOM_ENTRY", "SYMPTOM_ISSUE", "BODY_MEASUREMENT" ]
           },
           "entityId" : {
             "type" : "string",
@@ -5986,7 +5986,7 @@
             "type" : "array",
             "items" : {
               "type" : "string",
-              "enum" : [ "WORKOUT_SESSION", "ROUTINE", "EXERCISE", "PLACE", "SYMPTOM_ENTRY", "SYMPTOM_ISSUE" ]
+              "enum" : [ "WORKOUT_SESSION", "ROUTINE", "EXERCISE", "PLACE", "SYMPTOM_ENTRY", "SYMPTOM_ISSUE", "BODY_MEASUREMENT" ]
             }
           }
         }

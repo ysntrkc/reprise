@@ -1,6 +1,7 @@
 package com.reprise.measurement;
 
 import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
@@ -83,28 +84,54 @@ public class BodyMeasurementService {
 
   @Transactional
   public BodyMeasurementResponse create(UUID userId, SaveBodyMeasurementRequest request) {
+    return create(userId, request, null, null);
+  }
+
+  /**
+   * The sync push's create. {@code clientUpdatedAt} and {@code mutationId} are recorded as the
+   * client stamp; a REST write passes neither, which clears any earlier stamp ({@link #write}).
+   */
+  @Transactional
+  BodyMeasurementResponse create(
+      UUID userId, SaveBodyMeasurementRequest request, Instant clientUpdatedAt, UUID mutationId) {
     BodyMeasurement measurement = new BodyMeasurement();
     measurement.setId(request.id());
     measurement.setUserId(userId);
     mapper.update(request, measurement);
-    return write(measurement);
+    return write(measurement, clientUpdatedAt, mutationId);
   }
 
   @Transactional
   public BodyMeasurementResponse update(
       UUID userId, UUID id, int ifMatch, SaveBodyMeasurementRequest request) {
+    return update(userId, id, ifMatch, request, null, null);
+  }
+
+  @Transactional
+  BodyMeasurementResponse update(
+      UUID userId,
+      UUID id,
+      int ifMatch,
+      SaveBodyMeasurementRequest request,
+      Instant clientUpdatedAt,
+      UUID mutationId) {
     BodyMeasurement measurement = require(userId, id);
     requireVersion(measurement, ifMatch);
     mapper.update(request, measurement);
-    return write(measurement);
+    return write(measurement, clientUpdatedAt, mutationId);
   }
 
   @Transactional
   public void delete(UUID userId, UUID id, int ifMatch) {
+    delete(userId, id, ifMatch, null, null);
+  }
+
+  @Transactional
+  void delete(UUID userId, UUID id, int ifMatch, Instant clientUpdatedAt, UUID mutationId) {
     BodyMeasurement measurement = require(userId, id);
     requireVersion(measurement, ifMatch);
     measurement.setDeletedAt(clock.instant());
-    repository.saveAndFlush(measurement);
+    write(measurement, clientUpdatedAt, mutationId);
   }
 
   private BodyMeasurement require(UUID userId, UUID id) {
@@ -120,9 +147,28 @@ public class BodyMeasurementService {
     }
   }
 
-  private BodyMeasurementResponse write(BodyMeasurement measurement) {
+  /**
+   * Saves the row and keeps its client stamp honest. A stamped write records its version and
+   * mutation id; an unstamped one (every REST write) is a full replacement and clears an earlier
+   * stamp, as a direct session or routine {@code PUT} does, so a device's lost push can never be
+   * mistaken for it.
+   */
+  private BodyMeasurementResponse write(
+      BodyMeasurement measurement, Instant clientUpdatedAt, UUID mutationId) {
+    Integer versionBefore = measurement.getVersion();
+    measurement.setClientUpdatedAt(clientUpdatedAt);
+    BodyMeasurement saved = saveAndFlush(measurement);
+    if (clientUpdatedAt != null) {
+      repository.recordClientStamp(saved, versionBefore, mutationId);
+    } else if (saved.getClientStampVersion() != null) {
+      repository.clearClientStamp(saved.getId());
+    }
+    return mapper.toResponse(saved);
+  }
+
+  private BodyMeasurement saveAndFlush(BodyMeasurement measurement) {
     try {
-      return mapper.toResponse(repository.saveAndFlush(measurement));
+      return repository.saveAndFlush(measurement);
     } catch (DataIntegrityViolationException exception) {
       if (isUserDateCollision(exception)) {
         throw new DuplicateResourceException("A measurement already exists for that date");

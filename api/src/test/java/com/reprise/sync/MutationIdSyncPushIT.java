@@ -200,6 +200,14 @@ class MutationIdSyncPushIT extends AbstractIntegrationTest {
       MockHttpServletRequestBuilder request(UUID id) {
         return patch("/api/v1/places/{id}", id).content("{\"name\":\"Patched place\"}");
       }
+    },
+    // The measurement PUT is an unstamped replacement, so it clears both stamp columns.
+    MEASUREMENT_PUT(Root.MEASUREMENT, false) {
+      @Override
+      MockHttpServletRequestBuilder request(UUID id) {
+        return put("/api/v1/body-measurements/{id}", id)
+            .content("{\"measuredOn\":\"2026-08-26\",\"weightKg\":82}");
+      }
     };
 
     private final Root root;
@@ -238,7 +246,12 @@ class MutationIdSyncPushIT extends AbstractIntegrationTest {
         SyncEntityType.SYMPTOM_ISSUE,
         "symptom_issues",
         Map.of("openedOn", "2026-08-26", "title", "Issue"),
-        Map.of("openedOn", "2026-08-26", "title", "Renamed issue"));
+        Map.of("openedOn", "2026-08-26", "title", "Renamed issue")),
+    MEASUREMENT(
+        SyncEntityType.BODY_MEASUREMENT,
+        "body_measurements",
+        Map.of("measuredOn", "2026-08-26", "weightKg", 80),
+        Map.of("measuredOn", "2026-08-26", "weightKg", 81));
 
     private final SyncEntityType type;
     private final String table;

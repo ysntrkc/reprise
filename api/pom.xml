@@ -87,6 +87,17 @@
       <groupId>io.micrometer</groupId>
       <artifactId>micrometer-registry-prometheus</artifactId>
     </dependency>
+    <!-- OTLP push to a hosted backend (the host has no room for a collector). Boot 4.1 needs both:
+         the registry alone registers nothing. Not spring-boot-starter-opentelemetry, which adds
+         tracing. -->
+    <dependency>
+      <groupId>io.micrometer</groupId>
+      <artifactId>micrometer-registry-otlp</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-opentelemetry</artifactId>
+    </dependency>
 
     <!-- Caffeine backs two unrelated things: AuthRateLimiter's expiring windows, which use the
          library directly and predate any cache abstraction, and — since the catalogue's filter

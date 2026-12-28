@@ -22,6 +22,7 @@ const GLYPHS = {
     </>
   ),
   chevron: <><path d="M5 9l7 7 7-7" /></>,
+  clock: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
   info: <><circle cx="12" cy="12" r="9" /><path d="M12 11v6M12 7v1" /></>,
   swap: <><path d="M4 8h16l-4-4M20 16H4l4 4" /></>,
   warn: <><path d="M12 3L2 20h20L12 3Z" /><path d="M12 9v5M12 16.4v.6" /></>,

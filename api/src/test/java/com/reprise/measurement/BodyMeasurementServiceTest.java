@@ -287,6 +287,61 @@ class BodyMeasurementServiceTest {
     verify(repository, never()).saveAndFlush(any());
   }
 
+  @Test
+  void should_recordTheClientStampAndMutationId_when_aSyncCreateCarriesThem() {
+    // Given
+    UUID mutationId = UUID.fromString("0199a1b2-c3d4-7000-8000-0000000000ff");
+    when(repository.saveAndFlush(any())).thenAnswer(invocation -> invocation.getArgument(0));
+    ArgumentCaptor<BodyMeasurement> saved = ArgumentCaptor.forClass(BodyMeasurement.class);
+
+    // When
+    service.create(USER, request(ID, LocalDate.of(2026, 9, 22), "70.25"), NOW, mutationId);
+
+    // Then: an insert has no version before it, so the stamp names the version the flush wrote.
+    verify(repository).saveAndFlush(saved.capture());
+    assertThat(saved.getValue().getClientUpdatedAt()).isEqualTo(NOW);
+    verify(repository).recordClientStamp(saved.getValue(), null, mutationId);
+    verify(repository, never()).clearClientStamp(any());
+  }
+
+  @Test
+  void should_recordTheStampOnTheTombstone_when_aSyncDeleteCarriesOne() {
+    // Given
+    UUID mutationId = UUID.fromString("0199a1b2-c3d4-7000-8000-0000000000fe");
+    BodyMeasurement measurement = spy(measurement(ID, USER, LocalDate.of(2026, 9, 22)));
+    when(measurement.getVersion()).thenReturn(4);
+    when(repository.findByIdAndUserId(ID, USER)).thenReturn(Optional.of(measurement));
+    when(clock.instant()).thenReturn(NOW);
+    when(repository.saveAndFlush(measurement)).thenReturn(measurement);
+
+    // When
+    service.delete(USER, ID, 4, NOW.minusSeconds(30), mutationId);
+
+    // Then
+    assertThat(measurement.getDeletedAt()).isEqualTo(NOW);
+    assertThat(measurement.getClientUpdatedAt()).isEqualTo(NOW.minusSeconds(30));
+    verify(repository).recordClientStamp(measurement, 4, mutationId);
+  }
+
+  @Test
+  void should_clearAnEarlierStamp_when_aRestReplaceCarriesNone() {
+    // Given: the row was last written by a sync push, which left its stamp behind.
+    BodyMeasurement measurement = spy(measurement(ID, USER, LocalDate.of(2026, 9, 22)));
+    measurement.setClientUpdatedAt(NOW.minusSeconds(60));
+    measurement.setClientStampVersion(2);
+    when(measurement.getVersion()).thenReturn(2);
+    when(repository.findByIdAndUserId(ID, USER)).thenReturn(Optional.of(measurement));
+    when(repository.saveAndFlush(measurement)).thenReturn(measurement);
+
+    // When
+    service.update(USER, ID, 2, request(null, LocalDate.of(2026, 9, 22), "71.00"));
+
+    // Then: an unstamped replacement clears all three columns, as a direct session PUT does.
+    assertThat(measurement.getClientUpdatedAt()).isNull();
+    verify(repository).clearClientStamp(ID);
+    verify(repository, never()).recordClientStamp(any(), any(), any());
+  }
+
   private static BodyMeasurement measurement(UUID id, UUID userId, LocalDate date) {
     BodyMeasurement measurement = new BodyMeasurement();
     measurement.setId(id);

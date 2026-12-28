@@ -1,15 +1,15 @@
 package com.reprise.sync;
 
 /**
- * Why a mutation was not applied. {@code VERSION_MISMATCH}, {@code DELETED} and {@code NOT_FOUND}
- * are disagreements: the server understood the mutation and declined it, and the client's job is to
- * show a person two versions and let them choose. {@code FORBIDDEN} and {@code MALFORMED} are
- * permanent refusals with nobody to ask — the client should drop the mutation and report it, not
- * retry it. {@link #APPLY_FAILED} and {@link #UNRESOLVED_REFERENCE} mean retry: the former names an
- * unexpected server-side fault; the latter names a session, exercise or issue link that has not
- * resolved for this user. Both retain the mutation in the client's outbox rather than failing the
- * whole request: spec §3.1's argument that one bad mutation must not cost a client the other 499
- * applies to a fault exactly as it does to an ordinary conflict.
+ * Why a mutation was not applied. {@code VERSION_MISMATCH}, {@code DELETED}, {@code NOT_FOUND} and
+ * {@link #DATE_TAKEN} are disagreements: the server understood the mutation and declined it, and
+ * the client's job is to show a person two versions and let them choose. {@code FORBIDDEN} and
+ * {@code MALFORMED} are permanent refusals with nobody to ask — the client should drop the mutation
+ * and report it, not retry it. {@link #APPLY_FAILED} and {@link #UNRESOLVED_REFERENCE} mean retry:
+ * the former names an unexpected server-side fault; the latter names a session, exercise or issue
+ * link that has not resolved for this user. Both retain the mutation in the client's outbox rather
+ * than failing the whole request: spec §3.1's argument that one bad mutation must not cost a client
+ * the other 499 applies to a fault exactly as it does to an ordinary conflict.
  *
  * <p>The partition is the point. A client that cannot tell a permanent refusal from a transient
  * fault either bothers a user with something unresolvable ({@code APPLY_FAILED} treated as a
@@ -68,5 +68,19 @@ public enum ConflictReason {
    * reason covers both cases so the refusal does not reveal whether the id exists. The client
    * retries and offers a link repair; no server copy is returned.
    */
-  UNRESOLVED_REFERENCE
+  UNRESOLVED_REFERENCE,
+  /**
+   * BR-04: a pushed body measurement would be a second live row for a date another live row of the
+   * same user already holds — a create, or a replace that moves the date. Carries that other row as
+   * {@code serverPayload} (its own {@code id}, {@code version} and fields) and its version as
+   * {@code serverVersion}, so the client can show both and let the user keep one: keeping the
+   * pushed values replaces the other row at that version, keeping the other drops the push. Not
+   * {@link #MALFORMED}: the offline row exists nowhere but the device, and dead-lettering it would
+   * be the data loss Key Decision 1 forbids.
+   *
+   * <p>A push that loses the date to a concurrent write after the handler's check reports {@link
+   * #APPLY_FAILED} instead: the unique index refuses it after Postgres has aborted the transaction,
+   * so the other row cannot be read there. The retry meets the check and answers this reason.
+   */
+  DATE_TAKEN
 }

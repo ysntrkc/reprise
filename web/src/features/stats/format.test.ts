@@ -5,6 +5,7 @@ import {
   chartSummary,
   formatDuration,
   formatEstimate,
+  formatEstimateRange,
   formatTimerDuration,
   formatPercent,
   formatProducingSet,
@@ -209,6 +210,8 @@ type FormatCase = {
   name: string
   expected: unknown
   value: number
+  low: number
+  high: number
   unit: string
   weightUnit: WeightUnit
   trend: Trend
@@ -225,6 +228,7 @@ describe('contract/stats-format.json', () => {
   const cases = JSON.parse(readFileSync(join(import.meta.dirname, '../../../../contract/stats-format.json'), 'utf8')) as Record<string, FormatCase[]>
   const run: Record<string, (c: FormatCase) => unknown> = {
     formatEstimate: (c) => formatEstimate(c.value, c.weightUnit),
+    formatEstimateRange: (c) => formatEstimateRange(c.low, c.high, c.weightUnit),
     formatPercent: (c) => formatPercent(c.value),
     formatTrend: (c) => formatTrend(c.trend, c.unit, c.weightUnit, c.estimate),
     formatRecordValue: (c) => formatRecordValue(c.record, c.weightUnit),

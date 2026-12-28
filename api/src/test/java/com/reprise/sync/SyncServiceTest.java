@@ -26,6 +26,8 @@ import com.reprise.sync.dto.request.PushRequest;
 import com.reprise.sync.dto.response.PushResponse;
 import com.reprise.sync.dto.response.SyncStatusResponse;
 
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
+
 class SyncServiceTest {
 
   private static final Instant FROZEN = Instant.parse("2026-08-21T12:00:00Z");
@@ -40,8 +42,50 @@ class SyncServiceTest {
    */
   private final SyncHandlerFactory handlers = mock(SyncHandlerFactory.class);
 
+  private final SimpleMeterRegistry meters = new SimpleMeterRegistry();
+
   private final SyncService service =
-      new SyncService(applier, handlers, Clock.fixed(FROZEN, ZoneOffset.UTC));
+      new SyncService(applier, handlers, Clock.fixed(FROZEN, ZoneOffset.UTC), meters);
+
+  @Test
+  void should_countEachConflictByTypeAndReason_when_mutationsAreRefused() {
+    // given: two stale routines, one deleted session and one applied routine
+    when(applier.applyInOwnTransaction(eq(USER), any()))
+        .thenReturn(MutationOutcome.conflict(ConflictReason.VERSION_MISMATCH, 4, "server copy"))
+        .thenReturn(MutationOutcome.conflict(ConflictReason.VERSION_MISMATCH, 7, "server copy"))
+        .thenReturn(MutationOutcome.conflict(ConflictReason.DELETED, 2, "server copy"))
+        .thenReturn(MutationOutcome.applied());
+    List<MutationRequest> batch =
+        List.of(
+            upsert(SyncEntityType.ROUTINE),
+            upsert(SyncEntityType.ROUTINE),
+            upsert(SyncEntityType.WORKOUT_SESSION),
+            upsert(SyncEntityType.ROUTINE));
+
+    // when
+    service.push(USER, new PushRequest(UuidV7.generate(), batch));
+
+    // then: one series per type and reason, and nothing for the applied mutation
+    assertThat(conflictCount("ROUTINE", "VERSION_MISMATCH")).isEqualTo(2.0);
+    assertThat(conflictCount("WORKOUT_SESSION", "DELETED")).isEqualTo(1.0);
+    assertThat(meters.find("reprise.sync.conflicts").counters()).hasSize(2);
+    // and: the tags are exactly type and reason, never an id or a version
+    assertThat(meters.find("reprise.sync.conflicts").counters())
+        .allSatisfy(
+            counter ->
+                assertThat(counter.getId().getTags())
+                    .extracting(tag -> tag.getKey())
+                    .containsExactlyInAnyOrder("type", "reason"));
+  }
+
+  private double conflictCount(String type, String reason) {
+    return meters
+        .get("reprise.sync.conflicts")
+        .tag("type", type)
+        .tag("reason", reason)
+        .counter()
+        .count();
+  }
 
   @Test
   void should_reportBothLists_when_someMutationsConflict() {

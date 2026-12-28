@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -247,5 +247,58 @@ describe('StatsExercisePage', () => {
     for (const token of TOUCH_MIN_CLASS.split(' ')) {
       expect(link).toHaveClass(token)
     }
+  })
+})
+
+describe('StatsExercisePage strength after time off', () => {
+  const seedSession = (performedOn: string) =>
+    db.workoutSessions.put({
+      id: `session-${performedOn}`,
+      version: 1,
+      updatedAt: '2026-08-12T10:00:00Z',
+      clientUpdatedAt: null,
+      deletedAt: null,
+      data: {
+        status: 'COMPLETED',
+        performedOn,
+        exercises: [{ exerciseId: DEADLIFT, sets: [{ setType: 'WORKING', completed: true, weightKg: 100, reps: 1 }] }],
+      },
+    })
+
+  afterEach(async () => {
+    await db.workoutSessions.clear()
+  })
+
+  it('should_countDaysOffFromTheDevicesLocalDay_when_theExerciseRestedForAMonth', async () => {
+    // Given: the device's local day is 11 Sep 2026 and the deadlift was last trained on 12 Aug
+    await seedSession('2026-08-12')
+    // When
+    renderPage()
+    // Then
+    const card = await screen.findByRole('region', { name: 'After time off' })
+    expect(within(card).getByText('Last trained 12 Aug 2026 · 30 days ago')).toBeInTheDocument()
+    expect(within(card).getByText('90–100 kg')).toBeInTheDocument()
+  })
+
+  it('should_keepTheCard_when_theRecordsCannotLoad', async () => {
+    // Given: the server refuses, but the mirror holds the history
+    await seedSession('2026-08-12')
+    fetchRecords.mockRejectedValue(new Error('offline'))
+    // When
+    renderPage()
+    // Then: the card sits outside the records state
+    expect(await screen.findByRole('region', { name: 'After time off' })).toBeInTheDocument()
+  })
+
+  it('should_showNoCard_when_theExerciseWasTrainedThisWeek', async () => {
+    // Given
+    await seedSession('2026-09-08')
+    // When
+    renderPage()
+    await screen.findByRole('heading', { name: 'Deadlift' })
+    // Let the mirror read settle before asserting an absence.
+    await act(() => new Promise((resolve) => setTimeout(resolve, 50)))
+    // Then
+    expect(screen.queryByRole('region', { name: 'After time off' })).not.toBeInTheDocument()
   })
 })

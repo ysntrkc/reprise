@@ -420,10 +420,12 @@ github.sha }}`, and the same expression sets `IMAGE_TAG` when `.env.prod` is wri
 file, the smoke script and the image tag actually deployed are all the commit `CI` validated, not
 whatever later landed on `main` while the job was queued.
 
-The job targets the `reprise` GitHub Environment and consumes fifteen of its secrets:
+The job targets the `reprise` GitHub Environment and consumes seventeen of its secrets:
 `SSH_PRIVATE_KEY`, `SSH_KNOWN_HOSTS`, `SSH_USER`, `SSH_HOST`, `DB_PASSWORD`, `JWT_SECRET`,
 `FIELD_ENCRYPTION_KEY`, `BOOTSTRAP_INVITE_CODE`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`,
-`MAIL_PASSWORD`, `MAIL_FROM`, `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY`. Six more
+`MAIL_PASSWORD`, `MAIL_FROM`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `OTLP_METRICS_URL` and
+`OTLP_METRICS_AUTH`; it also writes `OTLP_METRICS_ENABLED`, `true` only while `OTLP_METRICS_URL` is
+set, so a deploy without the metrics secrets starts with export off. Six more
 values the deployed stack needs are **not** secret and are declared instead as the workflow's own
 `env:` blocks — `REPRISE_DOMAIN` at workflow level, because `notify` names the domain too, with
 `REPRISE_LEGACY_DOMAIN` beside it so the two hostnames read together, and `APP_RESET_URL`, `CORS_ALLOWED_ORIGINS`, `DB_USERNAME` and `APP_FEATURES_MCP_WRITE_TOOLS` on the job — precisely
@@ -933,11 +935,11 @@ output names the allowed origins and the packages it would take from them.
 
 ## Secret Management
 
-Twenty-three secrets live in the `reprise` GitHub Environment. **Eleven** reach the host, and only by
+Twenty-five secrets live in the `reprise` GitHub Environment. **Thirteen** reach the host, and only by
 way of `/opt/reprise/.env.prod` (mode `0600`, written fresh by every deploy, never committed):
 `DB_PASSWORD`, `JWT_SECRET`, `FIELD_ENCRYPTION_KEY`, `BOOTSTRAP_INVITE_CODE`, `MAIL_HOST`,
-`MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM`, `VAPID_PUBLIC_KEY` and
-`VAPID_PRIVATE_KEY`. **Twelve** never leave Actions: `SSH_PRIVATE_KEY`, `SSH_KNOWN_HOSTS`,
+`MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM`, `VAPID_PUBLIC_KEY`,
+`VAPID_PRIVATE_KEY`, `OTLP_METRICS_URL` and `OTLP_METRICS_AUTH`. **Twelve** never leave Actions: `SSH_PRIVATE_KEY`, `SSH_KNOWN_HOSTS`,
 `SSH_USER` and `SSH_HOST` open the connection rather than travel down it; `DEPLOY_NOTIFY_TO`
 addresses the deploy and backup mail; `OCI_BACKUP_PAR_URL` is the write-only upload URL for the
 backup bucket (an object-storage pre-authenticated request); `BACKUP_HEARTBEAT_URL` is the ping address of the monitor that notices a backup that

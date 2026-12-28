@@ -1806,7 +1806,9 @@ The scopes above are enforced for API tokens by `TokenRouteScopes`: `measurement
 endpoints (`/body-measurements`, `/series`, `/{id}`), and `measurements:write` for `POST`, `PUT`,
 and `DELETE`. A token lacking the required scope receives `403 INSUFFICIENT_SCOPE`. Token writes
 additionally require `app.features.mcp-write-tools: true` (`403 FEATURE_DISABLED` when off). Standard
-JWT authentication is also accepted.
+JWT authentication is also accepted. Measurements also travel through `/api/v1/sync/push` and
+`/api/v1/sync/pull` as `BODY_MEASUREMENT` (see Synchronisation); a REST write clears the row's client
+stamp.
 Every read and write is owner-scoped. `GET /body-measurements` accepts `from`, `to`, `cursor` and
 `limit`, returns cursor pages newest first, and excludes tombstones. `GET /body-measurements/{id}`
 also excludes a tombstoned or another user's row.
@@ -2306,7 +2308,14 @@ which is why the answer is a `200` rather than a `207`: `applied` names the ids 
 Conflicts are never resolved silently. The client shows both copies via `ConflictBanner` and the
 user chooses.
 
-`entityType` values a push accepts: `WORKOUT_SESSION`, `ROUTINE`, `PLACE`, `SYMPTOM_ENTRY` and `SYMPTOM_ISSUE`. All five roots carry their own `client_updated_at`; `EXERCISE` is pull-only and a push naming it is refused `FORBIDDEN`. `BODY_MEASUREMENT` is not a sync type. A push carries at most 500 mutations (BR-09). Symptom reference ids are accepted only when they identify the caller’s session, visible exercise or issue, including a tombstone; an unresolved reference returns `UNRESOLVED_REFERENCE` without disclosing which id failed.
+`entityType` values a push accepts: `WORKOUT_SESSION`, `ROUTINE`, `PLACE`, `SYMPTOM_ENTRY`, `SYMPTOM_ISSUE` and `BODY_MEASUREMENT`. All six roots carry their own `client_updated_at`; `EXERCISE` is pull-only and a push naming it is refused `FORBIDDEN`. A push carries at most 500 mutations (BR-09). Symptom reference ids are accepted only when they identify the caller’s session, visible exercise or issue, including a tombstone; an unresolved reference returns `UNRESOLVED_REFERENCE` without disclosing which id failed.
+
+**A `BODY_MEASUREMENT` mutation meets the REST rules.** Its payload is the `PUT
+/api/v1/body-measurements/{id}` body; the envelope's `entityId` is the row's id. `UPSERT` creates or
+replaces and `DELETE` soft-deletes, with the same validation as REST, the future-date rule included. A
+create, or a replace that moves `measuredOn`, onto a date another live measurement of the same user
+holds is answered `DATE_TAKEN` (BR-04) rather than written. A REST write to a measurement clears
+its client stamp, so a device's lost push never matches it.
 
 **A `PLACE` mutation is always an upsert, whatever `operation` names.** `PlaceSyncHandler.apply`
 does not switch on it — unlike `RoutineSyncHandler` and its session counterpart, no path
@@ -2337,9 +2346,14 @@ persistence in `places.equipment`.
 | `MALFORMED` | the mutation cannot be applied as sent: an `UPSERT` with no payload, a payload that does not bind, a field constraint the payload violates (such as a negative value on a constrained duration, rep, distance, rpm, rest, or target field) — the same annotations the aggregate's own `POST`/`PUT` enforces, run where the handler binds it — or a business rule the payload breaks (other than BR-03's window) | neither |
 | `APPLY_FAILED` | an unexpected server-side fault, including a create that lost a race for its own id, or a `WORKOUT_SESSION`/`ROUTINE` mutation naming a `placeId` the caller cannot use | neither |
 | `UNRESOLVED_REFERENCE` | A symptom references a session, exercise or issue not resolvable for this caller, including a parent not yet synced | neither; the refusal names no link |
+| `DATE_TAKEN` | a `BODY_MEASUREMENT` create, or a replace that moves its date, lands on a date another live measurement of the same user holds (BR-04) | the other row: `serverVersion` is its version and `serverPayload` its whole copy, with its own `id` |
 
-The first four are disagreements: the server understood the mutation and declined it, and the first
-three have a second copy to show. `FORBIDDEN` and `MALFORMED` are permanent refusals with nobody
+The first four and `DATE_TAKEN` are disagreements: the server understood the mutation and declined
+it, and all but `NOT_FOUND` have a second copy to show. `DATE_TAKEN`'s copy is a different row from
+the one pushed: keeping the pushed values means replacing that row at `serverVersion`, keeping the
+other means dropping the push. It is not `MALFORMED`, because the pushed measurement exists only on
+the device. A push that loses the date to a concurrent write after the check is reported
+`APPLY_FAILED`; its retry is answered `DATE_TAKEN`. `FORBIDDEN` and `MALFORMED` are permanent refusals with nobody
 to ask — drop the mutation and report it, never retry, because the same bytes fail identically every
 time. A pushed mutation with a negative numeric value is a `MALFORMED` conflict for that single
 mutation (the rest of the batch is unaffected); `ConflictResponse` carries no `errors` array, and the

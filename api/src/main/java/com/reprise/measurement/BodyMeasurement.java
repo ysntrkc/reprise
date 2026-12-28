@@ -1,6 +1,7 @@
 package com.reprise.measurement;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
 
@@ -8,20 +9,22 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 
+import com.reprise.common.entity.ClientStamped;
 import com.reprise.common.entity.SyncableEntity;
 
 import lombok.Getter;
 import lombok.Setter;
 
 /**
- * Extending {@link SyncableEntity} is a mapping fact and does not enrol this table in the change
- * feed.
+ * One day's body measurements, written offline and synced like the other roots that carry a client
+ * stamp (V35). The stamp columns live here rather than on {@link SyncableEntity} because only the
+ * offline-mutated roots have them.
  */
 @Entity
 @Table(name = "body_measurements")
 @Getter
 @Setter
-class BodyMeasurement extends SyncableEntity {
+class BodyMeasurement extends SyncableEntity implements ClientStamped {
 
   @Column(name = "user_id", nullable = false)
   private UUID userId;
@@ -55,4 +58,13 @@ class BodyMeasurement extends SyncableEntity {
 
   @Column(name = "note")
   private String note;
+
+  @Column(name = "client_updated_at")
+  private Instant clientUpdatedAt;
+
+  @Column(name = "client_stamp_version", insertable = false, updatable = false)
+  private Integer clientStampVersion;
+
+  @Column(name = "client_mutation_id", insertable = false, updatable = false)
+  private UUID clientMutationId;
 }

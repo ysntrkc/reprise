@@ -64,7 +64,7 @@ class RequestedTypesTest {
   void should_ignoreTheUnknownName_when_theCallerNamesATypeThisServerDoesNotHave() {
     // given / when: a client deployed ahead of the server. Rejecting this with a 400 would break
     // the only direction of skew this parameter exists to survive.
-    Set<SyncEntityType> parsed = RequestedTypes.parse("ROUTINE,BODY_MEASUREMENT");
+    Set<SyncEntityType> parsed = RequestedTypes.parse("ROUTINE,FUTURE_TYPE");
 
     // then
     assertThat(parsed).containsExactly(SyncEntityType.ROUTINE);
@@ -74,7 +74,7 @@ class RequestedTypesTest {
   void should_readNothing_when_everyNameIsUnknown() {
     // given / when: the same skew taken to its end. This must NOT collapse into "everything":
     // sending a client types it has just said it cannot read is the failure being removed.
-    Set<SyncEntityType> parsed = RequestedTypes.parse("BODY_MEASUREMENT");
+    Set<SyncEntityType> parsed = RequestedTypes.parse("FUTURE_TYPE");
 
     // then
     assertThat(parsed).isEmpty();

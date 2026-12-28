@@ -4,9 +4,9 @@
 
 ## At a glance
 
-- PostgreSQL stores UUID keys; Flyway migrations are append-only and currently run through V34.
-- Syncable rows carry versions and tombstones; only five offline-mutated roots carry `client_updated_at`, `client_stamp_version` and `client_mutation_id`.
-- Six root types appear in the change feed; exercises are pull-only and measurements stay server-backed.
+- PostgreSQL stores UUID keys; Flyway migrations are append-only and currently run through V35.
+- Syncable rows carry versions and tombstones; only six offline-mutated roots carry `client_updated_at`, `client_stamp_version` and `client_mutation_id`.
+- Seven root types appear in the change feed; exercises are pull-only.
 - Routine and session exercises belong to their aggregates; sets belong to session exercises.
 - Place and exercise references can be nullable; catalogue exercises have no owner.
 - Symptom descriptions, custom exercise names and issue titles are encrypted at rest.
@@ -40,13 +40,12 @@ The per-table exceptions are: `refresh_tokens` and `password_reset_tokens` have 
 |---|---|---|---|
 | `version` | `integer NOT NULL DEFAULT 0` | All synced tables | Optimistic locking; incremented on a persisted change. Hibernate seeds `@Version` at 0, matching the SQL default |
 | `deleted_at` | `timestamptz NULL` | All synced tables | Soft-delete tombstone; kept indefinitely today — an age-based purge (90 days) is planned, with no cleanup job yet |
-| `client_updated_at` | `timestamptz NULL` | Offline-mutated roots: `routines`, `workout_sessions`, `places`, `symptom_entries`, `symptom_issues` | Mutation time on the client; child rows sync with their aggregate, so only the roots carry the client clock |
-| `client_stamp_version` | `integer NULL` | The same five offline-mutated roots | Version after the write that stored the current client timestamp. NULL when unknown or cleared |
-| `client_mutation_id` | `uuid NULL` | The same five offline-mutated roots | UUIDv7 of the write that stored the current client timestamp, when supplied |
+| `client_updated_at` | `timestamptz NULL` | Offline-mutated roots: `routines`, `workout_sessions`, `places`, `symptom_entries`, `symptom_issues`, `body_measurements` | Mutation time on the client; child rows sync with their aggregate, so only the roots carry the client clock |
+| `client_stamp_version` | `integer NULL` | The same six offline-mutated roots | Version after the write that stored the current client timestamp. NULL when unknown or cleared |
+| `client_mutation_id` | `uuid NULL` | The same six offline-mutated roots | UUIDv7 of the write that stored the current client timestamp, when supplied |
 
-Change-feed entity types: `workout_sessions`, `routines`, `places`, `exercises` (global catalogue and caller-owned rows), `symptom_entries` and `symptom_issues`. `exercises` is pull-only; the other five types are
-pushable. `body_measurements` maps `version` and `deleted_at` but remains server-backed, with no
-`SyncEntityType`, sync handler or `client_updated_at`.
+Change-feed entity types: `workout_sessions`, `routines`, `places`, `exercises` (global catalogue and caller-owned rows), `symptom_entries`, `symptom_issues` and `body_measurements`. `exercises` is pull-only; the other six types are
+pushable.
 Sync protocol: [API Endpoints — Synchronisation](reprise-api-endpoints.md#synchronisation--apiv1sync).
 
 ---
@@ -517,6 +516,9 @@ Both inputs are required.
 | `thigh_cm` | `numeric(5,1)` | NULL |
 | `neck_cm` | `numeric(5,1)` | NULL |
 | `note` | `text` | NULL |
+| `client_updated_at` | `timestamptz` | NULL; client mutation time (V35) |
+| `client_stamp_version` | `integer` | NULL; row version that stored the current client stamp (V35) |
+| `client_mutation_id` | `uuid` | NULL; mutation id that stored the current client stamp (V35) |
 | `version` | `integer` | NOT NULL DEFAULT 0 (V9; V5 created it with default 1) |
 | `deleted_at` | `timestamptz` | NULL |
 | `created_at` | `timestamptz` | NOT NULL |
@@ -530,8 +532,10 @@ ON body_measurements (user_id, measured_on)
 WHERE deleted_at IS NULL;
 ```
 
-`idx_measurements_user` (`user_id`, V10) also serves tombstoned rows, unlike the partial unique
-index above.
+`idx_measurements_user` (`user_id`, V10) and `idx_measurements_sync` (`user_id`, `updated_at`, V35,
+for the change feed) also serve tombstoned rows, unlike the partial unique index above. A pushed row
+that would be a second live row for a date is answered with the `DATE_TAKEN` conflict before this
+index is reached.
 
 ### symptom_entries
 
@@ -824,6 +828,11 @@ Existing rows are not backfilled. Stamped writes record it in the same statement
 version. A stamped write with no id clears it, as does an unstamped replacement that clears the
 stamp. An unstamped PATCH does not alter the stamp metadata. The id is only returned with a
 version mismatch in sync push, not on pull.
+
+`V35__measurement_client_stamp.sql` adds nullable `client_updated_at`, `client_stamp_version` and
+`client_mutation_id` to `body_measurements`, which becomes the sixth offline-mutated root, and
+`idx_measurements_sync (user_id, updated_at)` for its change feed. Existing rows keep NULL stamps.
+A REST write to a measurement is an unstamped replacement and clears all three.
 
 Because migrations are not reversible, schema changes are made
 backward-compatibly in three steps — see [CI/CD — Database Backup](reprise-cicd.md#database-backup).

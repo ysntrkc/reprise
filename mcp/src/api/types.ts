@@ -1859,7 +1859,7 @@ export interface components {
         };
         MutationRequest: {
             /** @enum {string} */
-            entityType: "WORKOUT_SESSION" | "ROUTINE" | "EXERCISE" | "PLACE" | "SYMPTOM_ENTRY" | "SYMPTOM_ISSUE";
+            entityType: "WORKOUT_SESSION" | "ROUTINE" | "EXERCISE" | "PLACE" | "SYMPTOM_ENTRY" | "SYMPTOM_ISSUE" | "BODY_MEASUREMENT";
             /** @enum {string} */
             operation: "UPSERT" | "DELETE";
             /** Format: uuid */
@@ -1885,11 +1885,11 @@ export interface components {
         };
         ConflictResponse: {
             /** @enum {string} */
-            entityType?: "WORKOUT_SESSION" | "ROUTINE" | "EXERCISE" | "PLACE" | "SYMPTOM_ENTRY" | "SYMPTOM_ISSUE";
+            entityType?: "WORKOUT_SESSION" | "ROUTINE" | "EXERCISE" | "PLACE" | "SYMPTOM_ENTRY" | "SYMPTOM_ISSUE" | "BODY_MEASUREMENT";
             /** Format: uuid */
             entityId?: string;
             /** @enum {string} */
-            reason?: "VERSION_MISMATCH" | "DELETED" | "NOT_FOUND" | "FORBIDDEN" | "APPLY_FAILED" | "MALFORMED" | "REOPEN_WINDOW_CLOSED" | "UNRESOLVED_REFERENCE";
+            reason?: "VERSION_MISMATCH" | "DELETED" | "NOT_FOUND" | "FORBIDDEN" | "APPLY_FAILED" | "MALFORMED" | "REOPEN_WINDOW_CLOSED" | "UNRESOLVED_REFERENCE" | "DATE_TAKEN";
             /** Format: int32 */
             serverVersion?: number;
             serverPayload?: unknown;
@@ -2466,13 +2466,13 @@ export interface components {
         /** @description One live row on its way down. entityType is declared explicitly; the row's own fields (id, name, and the rest of that entity type's payload) appear as siblings of it, not nested under a wrapper key. */
         ChangeResponse: {
             /** @enum {string} */
-            entityType?: "WORKOUT_SESSION" | "ROUTINE" | "EXERCISE" | "PLACE" | "SYMPTOM_ENTRY" | "SYMPTOM_ISSUE";
+            entityType?: "WORKOUT_SESSION" | "ROUTINE" | "EXERCISE" | "PLACE" | "SYMPTOM_ENTRY" | "SYMPTOM_ISSUE" | "BODY_MEASUREMENT";
         } & {
             [key: string]: unknown;
         };
         DeletionResponse: {
             /** @enum {string} */
-            entityType?: "WORKOUT_SESSION" | "ROUTINE" | "EXERCISE" | "PLACE" | "SYMPTOM_ENTRY" | "SYMPTOM_ISSUE";
+            entityType?: "WORKOUT_SESSION" | "ROUTINE" | "EXERCISE" | "PLACE" | "SYMPTOM_ENTRY" | "SYMPTOM_ISSUE" | "BODY_MEASUREMENT";
             /** Format: uuid */
             entityId?: string;
             /** Format: date-time */
@@ -2485,7 +2485,7 @@ export interface components {
             hasMore?: boolean;
             /** Format: date-time */
             serverTime?: string;
-            omittedTypes?: ("WORKOUT_SESSION" | "ROUTINE" | "EXERCISE" | "PLACE" | "SYMPTOM_ENTRY" | "SYMPTOM_ISSUE")[];
+            omittedTypes?: ("WORKOUT_SESSION" | "ROUTINE" | "EXERCISE" | "PLACE" | "SYMPTOM_ENTRY" | "SYMPTOM_ISSUE" | "BODY_MEASUREMENT")[];
         };
         CursorPageSymptomEntryResponse: {
             items?: components["schemas"]["SymptomEntryResponse"][];

@@ -1,0 +1,220 @@
+{
+  "strengthAfterBreak": [
+    {
+      "name": "Twenty days off makes no claim",
+      "today": "2026-12-18",
+      "exerciseId": "press",
+      "sessions": [
+        {"id": "s1", "data": {"status": "COMPLETED", "performedOn": "2026-11-28", "exercises": [{"exerciseId": "press", "sets": [{"setType": "WORKING", "completed": true, "weightKg": 100, "reps": 1}]}]}}
+      ],
+      "expected": {"kind": "NONE"}
+    },
+    {
+      "name": "Twenty-one days off shows 90 to 100 per cent",
+      "today": "2026-12-18",
+      "exerciseId": "press",
+      "sessions": [
+        {"id": "s2", "data": {"status": "COMPLETED", "performedOn": "2026-11-27", "exercises": [{"exerciseId": "press", "sets": [{"setType": "WORKING", "completed": true, "weightKg": 100, "reps": 1}]}]}}
+      ],
+      "expected": {"kind": "RANGE", "daysOff": 21, "lastTrained": "2026-11-27", "recentBestKg": 100, "recentBestOn": "2026-11-27", "lowPercent": 90, "highPercent": 100, "lowKg": 90.0, "highKg": 100.0}
+    },
+    {
+      "name": "Forty-one days off stays in the first band",
+      "today": "2026-12-18",
+      "exerciseId": "press",
+      "sessions": [
+        {"id": "s3", "data": {"status": "COMPLETED", "performedOn": "2026-11-07", "exercises": [{"exerciseId": "press", "sets": [{"setType": "WORKING", "completed": true, "weightKg": 100, "reps": 1}]}]}}
+      ],
+      "expected": {"kind": "RANGE", "daysOff": 41, "lastTrained": "2026-11-07", "recentBestKg": 100, "recentBestOn": "2026-11-07", "lowPercent": 90, "highPercent": 100, "lowKg": 90.0, "highKg": 100.0}
+    },
+    {
+      "name": "Forty-two days off shows 85 to 95 per cent",
+      "today": "2026-12-18",
+      "exerciseId": "press",
+      "sessions": [
+        {"id": "s4", "data": {"status": "COMPLETED", "performedOn": "2026-11-06", "exercises": [{"exerciseId": "press", "sets": [{"setType": "WORKING", "completed": true, "weightKg": 100, "reps": 1}]}]}}
+      ],
+      "expected": {"kind": "RANGE", "daysOff": 42, "lastTrained": "2026-11-06", "recentBestKg": 100, "recentBestOn": "2026-11-06", "lowPercent": 85, "highPercent": 95, "lowKg": 85.0, "highKg": 95.0}
+    },
+    {
+      "name": "Eighty-three days off stays in the second band",
+      "today": "2026-12-18",
+      "exerciseId": "press",
+      "sessions": [
+        {"id": "s5", "data": {"status": "COMPLETED", "performedOn": "2026-09-26", "exercises": [{"exerciseId": "press", "sets": [{"setType": "WORKING", "completed": true, "weightKg": 100, "reps": 1}]}]}}
+      ],
+      "expected": {"kind": "RANGE", "daysOff": 83, "lastTrained": "2026-09-26", "recentBestKg": 100, "recentBestOn": "2026-09-26", "lowPercent": 85, "highPercent": 95, "lowKg": 85.0, "highKg": 95.0}
+    },
+    {
+      "name": "Eighty-four days off shows 80 to 92 per cent",
+      "today": "2026-12-18",
+      "exerciseId": "press",
+      "sessions": [
+        {"id": "s6", "data": {"status": "COMPLETED", "performedOn": "2026-09-25", "exercises": [{"exerciseId": "press", "sets": [{"setType": "WORKING", "completed": true, "weightKg": 100, "reps": 1}]}]}}
+      ],
+      "expected": {"kind": "RANGE", "daysOff": 84, "lastTrained": "2026-09-25", "recentBestKg": 100, "recentBestOn": "2026-09-25", "lowPercent": 80, "highPercent": 92, "lowKg": 80.0, "highKg": 92.0}
+    },
+    {
+      "name": "A hundred and eighty-one days off stays in the third band",
+      "today": "2026-12-18",
+      "exerciseId": "press",
+      "sessions": [
+        {"id": "s7", "data": {"status": "COMPLETED", "performedOn": "2026-06-20", "exercises": [{"exerciseId": "press", "sets": [{"setType": "WORKING", "completed": true, "weightKg": 100, "reps": 1}]}]}}
+      ],
+      "expected": {"kind": "RANGE", "daysOff": 181, "lastTrained": "2026-06-20", "recentBestKg": 100, "recentBestOn": "2026-06-20", "lowPercent": 80, "highPercent": 92, "lowKg": 80.0, "highKg": 92.0}
+    },
+    {
+      "name": "A hundred and eighty-two days off is a long break with no numbers",
+      "today": "2026-12-18",
+      "exerciseId": "press",
+      "sessions": [
+        {"id": "s8", "data": {"status": "COMPLETED", "performedOn": "2026-06-19", "exercises": [{"exerciseId": "press", "sets": [{"setType": "WORKING", "completed": true, "weightKg": 100, "reps": 1}]}]}}
+      ],
+      "expected": {"kind": "LONG_BREAK", "daysOff": 182, "lastTrained": "2026-06-19"}
+    },
+    {
+      "name": "Epley estimates a five-rep set",
+      "today": "2026-12-18",
+      "exerciseId": "press",
+      "sessions": [
+        {"id": "s9", "data": {"status": "COMPLETED", "performedOn": "2026-11-27", "exercises": [{"exerciseId": "press", "sets": [{"setType": "WORKING", "completed": true, "weightKg": 100, "reps": 5}]}]}}
+      ],
+      "expected": {"kind": "RANGE", "daysOff": 21, "lastTrained": "2026-11-27", "recentBestKg": 116.67, "recentBestOn": "2026-11-27", "lowPercent": 90, "highPercent": 100, "lowKg": 105.0, "highKg": 116.67}
+    },
+    {
+      "name": "No estimable set makes no claim",
+      "today": "2026-12-18",
+      "exerciseId": "press",
+      "sessions": [
+        {"id": "s10", "data": {"status": "COMPLETED", "performedOn": "2026-11-08", "exercises": [{"exerciseId": "press", "sets": [{"setType": "WORKING", "completed": true, "weightKg": 40, "reps": 15}, {"setType": "WORKING", "completed": true, "weightKg": 40, "reps": 15}]}]}}
+      ],
+      "expected": {"kind": "NONE"}
+    },
+    {
+      "name": "Thirteen reps never vote",
+      "today": "2026-12-18",
+      "exerciseId": "press",
+      "sessions": [
+        {"id": "s11", "data": {"status": "COMPLETED", "performedOn": "2026-11-18", "exercises": [{"exerciseId": "press", "sets": [{"setType": "WORKING", "completed": true, "weightKg": 100, "reps": 13}, {"setType": "WORKING", "completed": true, "weightKg": 50, "reps": 5}]}]}}
+      ],
+      "expected": {"kind": "RANGE", "daysOff": 30, "lastTrained": "2026-11-18", "recentBestKg": 58.33, "recentBestOn": "2026-11-18", "lowPercent": 90, "highPercent": 100, "lowKg": 52.5, "highKg": 58.33}
+    },
+    {
+      "name": "A warm-up is not training",
+      "today": "2026-12-18",
+      "exerciseId": "press",
+      "sessions": [
+        {"id": "s12", "data": {"status": "COMPLETED", "performedOn": "2026-11-23", "exercises": [{"exerciseId": "press", "sets": [{"setType": "WARMUP", "completed": true, "weightKg": 100, "reps": 1}]}]}},
+        {"id": "s13", "data": {"status": "COMPLETED", "performedOn": "2026-11-08", "exercises": [{"exerciseId": "press", "sets": [{"setType": "WORKING", "completed": true, "weightKg": 100, "reps": 1}]}]}}
+      ],
+      "expected": {"kind": "RANGE", "daysOff": 40, "lastTrained": "2026-11-08", "recentBestKg": 100, "recentBestOn": "2026-11-08", "lowPercent": 90, "highPercent": 100, "lowKg": 90.0, "highKg": 100.0}
+    },
+    {
+      "name": "Drafts and deleted sessions are ignored",
+      "today": "2026-12-18",
+      "exerciseId": "press",
+      "sessions": [
+        {"id": "s14", "data": {"status": "DRAFT", "performedOn": "2026-11-26", "exercises": [{"exerciseId": "press", "sets": [{"setType": "WORKING", "completed": true, "weightKg": 200, "reps": 1}]}]}},
+        {"id": "s15", "data": {"status": "COMPLETED", "performedOn": "2026-11-26", "exercises": [{"exerciseId": "press", "sets": [{"setType": "WORKING", "completed": true, "weightKg": 200, "reps": 1}]}]}, "deletedAt": "2026-12-01T10:00:00Z"},
+        {"id": "s16", "data": {"status": "COMPLETED", "performedOn": "2026-10-29", "exercises": [{"exerciseId": "press", "sets": [{"setType": "WORKING", "completed": true, "weightKg": 100, "reps": 1}]}]}}
+      ],
+      "expected": {"kind": "RANGE", "daysOff": 50, "lastTrained": "2026-10-29", "recentBestKg": 100, "recentBestOn": "2026-10-29", "lowPercent": 85, "highPercent": 95, "lowKg": 85.0, "highKg": 95.0}
+    },
+    {
+      "name": "Zero and negative loads never set the best but still count as training",
+      "today": "2026-12-18",
+      "exerciseId": "press",
+      "sessions": [
+        {"id": "s17", "data": {"status": "COMPLETED", "performedOn": "2026-11-18", "exercises": [{"exerciseId": "press", "sets": [{"setType": "WORKING", "completed": true, "weightKg": 0, "reps": 5}, {"setType": "WORKING", "completed": true, "weightKg": -20, "reps": 5}]}]}},
+        {"id": "s18", "data": {"status": "COMPLETED", "performedOn": "2026-11-13", "exercises": [{"exerciseId": "press", "sets": [{"setType": "WORKING", "completed": true, "weightKg": 80, "reps": 1}]}]}}
+      ],
+      "expected": {"kind": "RANGE", "daysOff": 30, "lastTrained": "2026-11-18", "recentBestKg": 80, "recentBestOn": "2026-11-13", "lowPercent": 90, "highPercent": 100, "lowKg": 72.0, "highKg": 80.0}
+    },
+    {
+      "name": "Only the 28 days up to last trained can set the best",
+      "today": "2026-12-18",
+      "exerciseId": "press",
+      "sessions": [
+        {"id": "s19", "data": {"status": "COMPLETED", "performedOn": "2026-11-26", "exercises": [{"exerciseId": "press", "sets": [{"setType": "WORKING", "completed": true, "weightKg": 100, "reps": 1}]}]}},
+        {"id": "s20", "data": {"status": "COMPLETED", "performedOn": "2026-10-30", "exercises": [{"exerciseId": "press", "sets": [{"setType": "WORKING", "completed": true, "weightKg": 120, "reps": 1}]}]}},
+        {"id": "s21", "data": {"status": "COMPLETED", "performedOn": "2026-10-29", "exercises": [{"exerciseId": "press", "sets": [{"setType": "WORKING", "completed": true, "weightKg": 150, "reps": 1}]}]}}
+      ],
+      "expected": {"kind": "RANGE", "daysOff": 22, "lastTrained": "2026-11-26", "recentBestKg": 120, "recentBestOn": "2026-10-30", "lowPercent": 90, "highPercent": 100, "lowKg": 108.0, "highKg": 120.0}
+    },
+    {
+      "name": "A light high-rep session moves last trained but not the best",
+      "today": "2026-12-18",
+      "exerciseId": "press",
+      "sessions": [
+        {"id": "s22", "data": {"status": "COMPLETED", "performedOn": "2026-11-26", "exercises": [{"exerciseId": "press", "sets": [{"setType": "WORKING", "completed": true, "weightKg": 40, "reps": 15}]}]}},
+        {"id": "s23", "data": {"status": "COMPLETED", "performedOn": "2026-11-18", "exercises": [{"exerciseId": "press", "sets": [{"setType": "WORKING", "completed": true, "weightKg": 100, "reps": 1}]}]}}
+      ],
+      "expected": {"kind": "RANGE", "daysOff": 22, "lastTrained": "2026-11-26", "recentBestKg": 100, "recentBestOn": "2026-11-18", "lowPercent": 90, "highPercent": 100, "lowKg": 90.0, "highKg": 100.0}
+    },
+    {
+      "name": "A per-side load is not doubled",
+      "today": "2026-12-18",
+      "exerciseId": "press",
+      "sessions": [
+        {"id": "s24", "data": {"status": "COMPLETED", "performedOn": "2026-11-27", "exercises": [{"exerciseId": "press", "sets": [{"setType": "WORKING", "completed": true, "weightKg": 30, "reps": 1, "perSide": true}]}]}}
+      ],
+      "expected": {"kind": "RANGE", "daysOff": 21, "lastTrained": "2026-11-27", "recentBestKg": 30, "recentBestOn": "2026-11-27", "lowPercent": 90, "highPercent": 100, "lowKg": 27.0, "highKg": 30.0}
+    },
+    {
+      "name": "Other exercises never count",
+      "today": "2026-12-18",
+      "exerciseId": "press",
+      "sessions": [
+        {"id": "s25", "data": {"status": "COMPLETED", "performedOn": "2026-11-26", "exercises": [{"exerciseId": "row", "sets": [{"setType": "WORKING", "completed": true, "weightKg": 300, "reps": 1}]}]}},
+        {"id": "s26", "data": {"status": "COMPLETED", "performedOn": "2026-10-19", "exercises": [{"exerciseId": "press", "sets": [{"setType": "WORKING", "completed": true, "weightKg": 100, "reps": 1}]}]}}
+      ],
+      "expected": {"kind": "RANGE", "daysOff": 60, "lastTrained": "2026-10-19", "recentBestKg": 100, "recentBestOn": "2026-10-19", "lowPercent": 85, "highPercent": 95, "lowKg": 85.0, "highKg": 95.0}
+    },
+    {
+      "name": "A tie keeps the later day",
+      "today": "2026-12-18",
+      "exerciseId": "press",
+      "sessions": [
+        {"id": "s27", "data": {"status": "COMPLETED", "performedOn": "2026-11-18", "exercises": [{"exerciseId": "press", "sets": [{"setType": "WORKING", "completed": true, "weightKg": 100, "reps": 1}]}]}},
+        {"id": "s28", "data": {"status": "COMPLETED", "performedOn": "2026-11-13", "exercises": [{"exerciseId": "press", "sets": [{"setType": "WORKING", "completed": true, "weightKg": 100, "reps": 1}]}]}}
+      ],
+      "expected": {"kind": "RANGE", "daysOff": 30, "lastTrained": "2026-11-18", "recentBestKg": 100, "recentBestOn": "2026-11-18", "lowPercent": 90, "highPercent": 100, "lowKg": 90.0, "highKg": 100.0}
+    },
+    {
+      "name": "An uncompleted set is not training",
+      "today": "2026-12-18",
+      "exerciseId": "press",
+      "sessions": [
+        {"id": "s29", "data": {"status": "COMPLETED", "performedOn": "2026-11-26", "exercises": [{"exerciseId": "press", "sets": [{"setType": "WORKING", "completed": false, "weightKg": 100, "reps": 1}]}]}},
+        {"id": "s30", "data": {"status": "COMPLETED", "performedOn": "2026-11-03", "exercises": [{"exerciseId": "press", "sets": [{"setType": "WORKING", "completed": true, "weightKg": 100, "reps": 1}]}]}}
+      ],
+      "expected": {"kind": "RANGE", "daysOff": 45, "lastTrained": "2026-11-03", "recentBestKg": 100, "recentBestOn": "2026-11-03", "lowPercent": 85, "highPercent": 95, "lowKg": 85.0, "highKg": 95.0}
+    },
+    {
+      "name": "A cardio entry never counts",
+      "today": "2026-12-18",
+      "exerciseId": "press",
+      "sessions": [
+        {"id": "s31", "data": {"status": "COMPLETED", "performedOn": "2026-11-18", "exercises": [{"exerciseId": "press", "sets": [{"setType": "WORKING", "completed": true, "weightKg": 100, "reps": 1}], "kind": "CARDIO"}]}}
+      ],
+      "expected": {"kind": "NONE"}
+    },
+    {
+      "name": "A last-trained day after today makes no claim",
+      "today": "2026-12-18",
+      "exerciseId": "press",
+      "sessions": [
+        {"id": "s32", "data": {"status": "COMPLETED", "performedOn": "2026-12-20", "exercises": [{"exerciseId": "press", "sets": [{"setType": "WORKING", "completed": true, "weightKg": 100, "reps": 1}]}]}},
+        {"id": "s33", "data": {"status": "COMPLETED", "performedOn": "2026-11-08", "exercises": [{"exerciseId": "press", "sets": [{"setType": "WORKING", "completed": true, "weightKg": 100, "reps": 1}]}]}}
+      ],
+      "expected": {"kind": "NONE"}
+    },
+    {
+      "name": "No session makes no claim",
+      "today": "2026-12-18",
+      "exerciseId": "press",
+      "sessions": [],
+      "expected": {"kind": "NONE"}
+    }
+  ]
+}

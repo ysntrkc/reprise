@@ -27,9 +27,18 @@ export function formatTimerDuration(seconds: number): string {
   return formatDuration(seconds)
 }
 
+const estimateFigure = (kg: number, unit: WeightUnit): number =>
+  unit === 'kg' ? Math.round(kg * 2) / 2 : Math.round(kg * LB_PER_KG)
+
 /** A one-rep-max estimate carries no more precision than a plate: 0.5 kg, or a whole pound. Display only. */
 export function formatEstimate(kg: number, unit: WeightUnit): string {
-  return unit === 'kg' ? `${DECIMAL.format(Math.round(kg * 2) / 2)} kg` : `${DECIMAL.format(Math.round(kg * LB_PER_KG))} lb`
+  return `${DECIMAL.format(estimateFigure(kg, unit))} ${unit}`
+}
+
+/** Two estimates as one range, each end rounded as `formatEstimate` rounds; one figure when they meet. */
+export function formatEstimateRange(lowKg: number, highKg: number, unit: WeightUnit): string {
+  const [low, high] = [estimateFigure(lowKg, unit), estimateFigure(highKg, unit)]
+  return low === high ? `${DECIMAL.format(low)} ${unit}` : `${DECIMAL.format(low)}–${DECIMAL.format(high)} ${unit}`
 }
 
 /** By the server's `unit`, never guessed from the metric (spec §4.3). */

@@ -117,6 +117,7 @@ import com.reprise.app.tools.accountToolDestinations
 import com.reprise.app.tools.dataToolDestinations
 import com.reprise.app.update.UpdateDialog
 import com.reprise.app.update.UpdateViewModel
+import com.reprise.core.recovery.StrengthAfterBreak
 import com.reprise.core.units.WeightUnit
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
@@ -736,10 +737,13 @@ private fun StatsExerciseDestination(
     val state by model.state.collectAsStateWithLifecycle()
     val unsynced by model.unsynced.collectAsStateWithLifecycle(initialValue = 0)
     val unit by container.prefs.unit.collectAsStateWithLifecycle(initialValue = WeightUnit.KG)
+    val afterBreak by remember(exerciseId) { container.recoveryRepository.strengthAfterBreak(exerciseId) }
+        .collectAsStateWithLifecycle(initialValue = StrengthAfterBreak.None)
     StatsExerciseScreen(
         state,
         unsynced,
         unit,
+        afterBreak,
         onBack = { nav.popBackStack() },
         onRetry = model::retry,
         onRange = model::setRange,

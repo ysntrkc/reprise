@@ -110,6 +110,7 @@ screens. The features build on each other in this order, which is also the order
 | F-20 | MCP server | Read, write and routine-editing tools |
 | F-21 | Progression engine | Offline, history-derived weight, rep and duration prescriptions with an auditable reason (LINEAR, DOUBLE, PYRAMID for per-set rep targets, and TIME) |
 | F-22 | Recovery map | Offline muscle recovery estimates from completed sessions, a Today suggestion, and a front/back map with per-muscle state, time since training, and seven-day volume |
+| F-23 | Strength after time off | Offline, per-exercise estimate of how much recent strength is left after a break, shown as a range on the exercise's Stats page and never applied to a prescription |
 
 Endpoint-level detail for every feature: [API Endpoints](reprise-api-endpoints.md).
 
@@ -287,7 +288,13 @@ the outbox are not counted yet, and the screen says how many.
 - As a user opening Train, I want to see which muscles have recovered and what to train today, without a connection.
 - As a user, I want a body map that shows each muscle's state, how long ago I trained it and its volume over the last seven days.
 
-*Acceptance criteria:* the estimate is computed on the device from completed sessions in the mirror and the device clock; no endpoint or MCP tool serves it. Balance's sets count: completed working, drop and failure sets, never warm-ups or cardio. A primary muscle takes a set's full share and a secondary one half. Effort comes from RIR, or `10 − RPE` when RIR is absent: 1 at a reserve of 1 or less, 0.8 below 4, 0.5 from 4, and 0.8 when neither is logged. Each session's load on a muscle saturates as `1 − exp(−stimulus / 6)` and halves every 48 h (chest, lats, middle and lower back, quadriceps, hamstrings, glutes) or 36 h (the rest); sessions from the last seven days are summed and capped at 1. Below 0.25 is Recovered, below 0.6 Recovering, otherwise Fatigued, and each state carries a label and pattern, never colour alone. Up to three Recovered muscles are suggested: those not trained in 28 days first, then fewest hard sets in seven days, then canonical order. The Train card is hidden when no session was completed in the last 28 days. Seven-day volume follows BR-14, so an assisted set adds zero. The cases in [`contract/recovery.json`](../contract/recovery.json) pin these rules for both clients. A strength (retention) estimate after time off is not part of F-22.
+*Acceptance criteria:* the estimate is computed on the device from completed sessions in the mirror and the device clock; no endpoint or MCP tool serves it. Balance's sets count: completed working, drop and failure sets, never warm-ups or cardio. A primary muscle takes a set's full share and a secondary one half. Effort comes from RIR, or `10 − RPE` when RIR is absent: 1 at a reserve of 1 or less, 0.8 below 4, 0.5 from 4, and 0.8 when neither is logged. Each session's load on a muscle saturates as `1 − exp(−stimulus / 6)` and halves every 48 h (chest, lats, middle and lower back, quadriceps, hamstrings, glutes) or 36 h (the rest); sessions from the last seven days are summed and capped at 1. Below 0.25 is Recovered, below 0.6 Recovering, otherwise Fatigued, and each state carries a label and pattern, never colour alone. Up to three Recovered muscles are suggested: those not trained in 28 days first, then fewest hard sets in seven days, then canonical order. The Train card is hidden when no session was completed in the last 28 days. Seven-day volume follows BR-14, so an assisted set adds zero. The cases in [`contract/recovery.json`](../contract/recovery.json) pin these rules for both clients. Strength after time off is F-23.
+
+#### Strength after time off (F-23)
+
+- As a user coming back after a break, I want to know roughly how much of an exercise's strength I have kept, so that I can choose a sensible first weight myself.
+
+*Acceptance criteria:* the estimate is computed on the device from completed sessions in the mirror and the device clock; no endpoint or MCP tool serves it, and prescriptions (F-21) never read it. An exercise was last trained on the latest completed session with a completed working, drop or failure set of it; cardio entries and warm-ups do not count. The recent best is the highest estimated one-rep maximum (Epley up to 12 reps, a single at its own weight, per-side loads not doubled) among those sets with a positive load, from the 28 days ending on that session; a tie keeps the later day. Nothing is shown with fewer than 21 days off or without a recent best. From 21 to 41 days off the estimate is 90–100 % of the recent best, from 42 to 83 days 85–95 %, from 84 to 181 days 80–92 %, and from 182 days a long break is shown with no number. The cases in [`contract/strength-retention.json`](../contract/strength-retention.json) pin these rules for both clients.
 
 #### Health modules (F-14, F-15, F-17)
 
@@ -496,8 +503,13 @@ Production logs are JSON and every record carries a `traceId`, which is also ret
 in error responses so a user report can be matched to a server log. Symptom descriptions,
 passwords, tokens and email addresses are never logged at any level.
 
-Metrics are exposed in Prometheus format at `/actuator/prometheus`. Key indicators: request
-latency, error rate, sync conflict count, connection-pool utilisation. Exports run synchronously; there is no queued export-job metric.
+Metrics are exposed in Prometheus format at `/actuator/prometheus` inside the Compose network;
+Caddy does not route it. When the deployment has the Grafana Cloud secrets, the API also pushes
+them every minute over OTLP to Grafana Cloud (free tier, 14-day retention); without them export
+stays off. Key indicators: request latency and error rate (`http.server.requests`), sync conflicts
+(`reprise.sync.conflicts`, tagged by entity type and conflict reason and never by user or record),
+and connection-pool utilisation (`hikaricp.connections.*`). Exports run synchronously; there is
+no queued export-job metric.
 
 ### 4.5 Caching Strategy
 

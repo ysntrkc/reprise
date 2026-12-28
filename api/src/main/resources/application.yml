@@ -89,6 +89,11 @@ management:
   metrics:
     tags:
       application: reprise
+  otlp:
+    metrics:
+      export:
+        # Defaults to true and would push to localhost:4318 every minute; only prod turns it on.
+        enabled: false
 
 logging:
   level:

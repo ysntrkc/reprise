@@ -63,7 +63,7 @@ data class ConflictResponse (
     /**
      * 
      *
-     * Values: WORKOUT_SESSION,ROUTINE,EXERCISE,PLACE,SYMPTOM_ENTRY,SYMPTOM_ISSUE
+     * Values: WORKOUT_SESSION,ROUTINE,EXERCISE,PLACE,SYMPTOM_ENTRY,SYMPTOM_ISSUE,BODY_MEASUREMENT
      */
     @Serializable
     enum class EntityType(val value: kotlin.String) {
@@ -72,12 +72,13 @@ data class ConflictResponse (
         @SerialName(value = "EXERCISE") EXERCISE("EXERCISE"),
         @SerialName(value = "PLACE") PLACE("PLACE"),
         @SerialName(value = "SYMPTOM_ENTRY") SYMPTOM_ENTRY("SYMPTOM_ENTRY"),
-        @SerialName(value = "SYMPTOM_ISSUE") SYMPTOM_ISSUE("SYMPTOM_ISSUE");
+        @SerialName(value = "SYMPTOM_ISSUE") SYMPTOM_ISSUE("SYMPTOM_ISSUE"),
+        @SerialName(value = "BODY_MEASUREMENT") BODY_MEASUREMENT("BODY_MEASUREMENT");
     }
     /**
      * 
      *
-     * Values: VERSION_MISMATCH,DELETED,NOT_FOUND,FORBIDDEN,APPLY_FAILED,MALFORMED,REOPEN_WINDOW_CLOSED,UNRESOLVED_REFERENCE
+     * Values: VERSION_MISMATCH,DELETED,NOT_FOUND,FORBIDDEN,APPLY_FAILED,MALFORMED,REOPEN_WINDOW_CLOSED,UNRESOLVED_REFERENCE,DATE_TAKEN
      */
     @Serializable
     enum class Reason(val value: kotlin.String) {
@@ -88,7 +89,8 @@ data class ConflictResponse (
         @SerialName(value = "APPLY_FAILED") APPLY_FAILED("APPLY_FAILED"),
         @SerialName(value = "MALFORMED") MALFORMED("MALFORMED"),
         @SerialName(value = "REOPEN_WINDOW_CLOSED") REOPEN_WINDOW_CLOSED("REOPEN_WINDOW_CLOSED"),
-        @SerialName(value = "UNRESOLVED_REFERENCE") UNRESOLVED_REFERENCE("UNRESOLVED_REFERENCE");
+        @SerialName(value = "UNRESOLVED_REFERENCE") UNRESOLVED_REFERENCE("UNRESOLVED_REFERENCE"),
+        @SerialName(value = "DATE_TAKEN") DATE_TAKEN("DATE_TAKEN");
     }
 
 }

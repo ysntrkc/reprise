@@ -32,9 +32,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.reprise.app.recovery.StrengthAfterBreakCard
 import com.reprise.core.api.model.PersonalRecordResponse
 import com.reprise.core.api.model.ProgressionResponse.Metric
 import com.reprise.core.formatIsoDay
+import com.reprise.core.recovery.StrengthAfterBreak
 import com.reprise.core.stats.RECORD_LABELS
 import com.reprise.core.stats.STATS_MESSAGES
 import com.reprise.core.stats.StatsRange
@@ -52,6 +54,7 @@ internal fun StatsExerciseScreen(
     state: StatsExerciseState,
     unsynced: Int,
     unit: WeightUnit,
+    afterBreak: StrengthAfterBreak = StrengthAfterBreak.None,
     onBack: () -> Unit,
     onRetry: () -> Unit,
     onRange: (StatsRange) -> Unit,
@@ -73,6 +76,10 @@ internal fun StatsExerciseScreen(
         )
         LazyColumn(Modifier.weight(1f)) {
             if (unsynced > 0) item { StatsNotice(Icons.Rounded.CloudUpload, unsyncedMessage(unsynced)) }
+            // Read from the mirror, so it stays while the server's records are unavailable.
+            if (afterBreak != StrengthAfterBreak.None) {
+                item(key = "after-break") { StrengthAfterBreakCard(afterBreak, unit) }
+            }
             if (records == null) {
                 item { StatsFallback(state.records, onRetry) }
             } else {

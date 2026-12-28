@@ -62,6 +62,11 @@ services:
       VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
       VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
       VAPID_SUBJECT: https://${REPRISE_DOMAIN}
+      # Metrics push to Grafana Cloud (sub-project 62). Off until both secrets exist: deploy.yml
+      # writes OTLP_METRICS_ENABLED=false while OTLP_METRICS_URL is unset.
+      OTLP_METRICS_ENABLED: ${OTLP_METRICS_ENABLED:-false}
+      OTLP_METRICS_URL: ${OTLP_METRICS_URL:-}
+      OTLP_METRICS_AUTH: ${OTLP_METRICS_AUTH:-}
       # OAuth for remote MCP (sub-project 29). The resource must equal the mcp service's
       # MCP_PUBLIC_URL character for character: a token is bound to it, and the api refuses one
       # minted for any other audience.

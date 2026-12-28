@@ -22,6 +22,9 @@ class StatsFormatContractTest {
             "stats-format.json",
             mapOf(
                 "formatEstimate" to { c -> JsonPrimitive(formatEstimate(c.d("value"), c.weightUnit())) },
+                "formatEstimateRange" to { c ->
+                    JsonPrimitive(formatEstimateRange(c.d("low"), c.d("high"), c.weightUnit()))
+                },
                 "formatPercent" to { c -> JsonPrimitive(formatPercent(c.d("value"))) },
                 "formatTrend" to { c ->
                     val trend = formatTrend(c.getValue("trend").decoded(), c.text("unit"), c.weightUnit(), c.estimate())

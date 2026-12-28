@@ -266,9 +266,7 @@ class SyncControllerTest {
         .willReturn(new PullResponse(List.of(), List.of(), null, false, NOW, List.of()));
 
     // when / then
-    mockMvc
-        .perform(get(PULL).param("types", "ROUTINE,BODY_MEASUREMENT"))
-        .andExpect(status().isOk());
+    mockMvc.perform(get(PULL).param("types", "ROUTINE,FUTURE_TYPE")).andExpect(status().isOk());
 
     verify(pullAssembler).pull(USER, null, 0, false, Set.of(SyncEntityType.ROUTINE));
   }

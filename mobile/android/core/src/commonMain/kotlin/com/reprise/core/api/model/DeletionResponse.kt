@@ -45,7 +45,7 @@ data class DeletionResponse (
     /**
      * 
      *
-     * Values: WORKOUT_SESSION,ROUTINE,EXERCISE,PLACE,SYMPTOM_ENTRY,SYMPTOM_ISSUE
+     * Values: WORKOUT_SESSION,ROUTINE,EXERCISE,PLACE,SYMPTOM_ENTRY,SYMPTOM_ISSUE,BODY_MEASUREMENT
      */
     @Serializable
     enum class EntityType(val value: kotlin.String) {
@@ -54,7 +54,8 @@ data class DeletionResponse (
         @SerialName(value = "EXERCISE") EXERCISE("EXERCISE"),
         @SerialName(value = "PLACE") PLACE("PLACE"),
         @SerialName(value = "SYMPTOM_ENTRY") SYMPTOM_ENTRY("SYMPTOM_ENTRY"),
-        @SerialName(value = "SYMPTOM_ISSUE") SYMPTOM_ISSUE("SYMPTOM_ISSUE");
+        @SerialName(value = "SYMPTOM_ISSUE") SYMPTOM_ISSUE("SYMPTOM_ISSUE"),
+        @SerialName(value = "BODY_MEASUREMENT") BODY_MEASUREMENT("BODY_MEASUREMENT");
     }
 
 }

@@ -21,6 +21,7 @@ import com.reprise.sync.dto.response.ConflictResponse;
 import com.reprise.sync.dto.response.PushResponse;
 import com.reprise.sync.dto.response.SyncStatusResponse;
 
+import io.micrometer.core.instrument.MeterRegistry;
 import lombok.RequiredArgsConstructor;
 
 /**
@@ -46,9 +47,13 @@ class SyncService {
 
   private static final Logger LOG = LoggerFactory.getLogger(SyncService.class);
 
+  /** Requirements §4.4's sync conflict count; tagged by type and reason only, never by id. */
+  static final String CONFLICT_METER = "reprise.sync.conflicts";
+
   private final MutationApplier applier;
   private final SyncHandlerFactory handlers;
   private final Clock clock;
+  private final MeterRegistry meters;
 
   public PushResponse push(UUID userId, PushRequest request) {
     List<UUID> applied = new ArrayList<>();
@@ -59,6 +64,7 @@ class SyncService {
       if (outcome.wasApplied()) {
         applied.add(mutation.entityId());
       } else {
+        countConflict(mutation.entityType(), outcome.reason());
         conflicts.add(
             new ConflictResponse(
                 mutation.entityType(),
@@ -71,6 +77,10 @@ class SyncService {
       }
     }
     return new PushResponse(List.copyOf(applied), List.copyOf(conflicts), clock.instant());
+  }
+
+  private void countConflict(SyncEntityType type, ConflictReason reason) {
+    meters.counter(CONFLICT_METER, "type", type.name(), "reason", reason.name()).increment();
   }
 
   /**
@@ -133,13 +143,13 @@ class SyncService {
    * <p>Both are null when no handler has an answer, which the response documents.
    *
    * <p>{@code readOnly} for the reason every read path in this codebase carries it, and for one
-   * more here: two status queries per registered handler; six handlers therefore issue twelve
+   * more here: two status queries per registered handler; seven handlers therefore issue fourteen
    * queries, and without a transaction each one takes its own connection. Inside one they share a
    * single connection. They do not share a snapshot: under PostgreSQL's default READ COMMITTED each
    * query still reads its own, so the two numbers can reflect different instants. The count is two
    * times the number of handlers, so it moved from eight to twelve when symptom issues and entries
-   * joined — it is written out rather than left implicit so a new handler is visibly a change here
-   * too.
+   * joined, and to fourteen with body measurements — it is written out rather than left implicit so
+   * a new handler is visibly a change here too.
    */
   @Transactional(readOnly = true)
   public SyncStatusResponse status(UUID userId) {

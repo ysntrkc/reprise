@@ -64,8 +64,9 @@ public record SyncRecord(
    * that believes it polls again from a cursor that is still correct, so the rest arrives late
    * rather than not at all.
    *
-   * <p>{@code ExerciseSyncHandler} and {@code PlaceSyncHandler} do not call this and do not need
-   * to: both map their payload from the row already in hand, with no second read to race against.
+   * <p>{@code ExerciseSyncHandler}, {@code PlaceSyncHandler} and {@code BodyMeasurementSyncHandler}
+   * do not call this and do not need to: each maps its payload from the row already in hand, with
+   * no second read to race against.
    */
   public static Optional<SyncRecord> ofRow(
       SyncEntityType entityType,

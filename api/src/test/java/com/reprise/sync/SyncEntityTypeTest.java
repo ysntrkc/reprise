@@ -6,9 +6,10 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Spec §1.2: `client_updated_at` exists on `routines`, `workout_sessions`, `places`,
- * `symptom_entries` and `symptom_issues` — the five aggregate roots a client mutates offline — and
- * on no other table, which is the schema's own statement about which rows those are. `exercises`
- * carries `version` and `deleted_at` but not that column — it flows down and never up.
+ * `symptom_entries`, `symptom_issues` and `body_measurements` — the six aggregate roots a client
+ * mutates offline — and on no other table, which is the schema's own statement about which rows
+ * those are. `exercises` carries `version` and `deleted_at` but not that column — it flows down and
+ * never up.
  */
 class SyncEntityTypeTest {
 
@@ -29,9 +30,10 @@ class SyncEntityTypeTest {
   void should_coverEveryType_when_countingPushableAndPullable() {
     // given / when / then: every declared type is pullable; the split is only about push,
     // so a new type added without a decision about push shows up here
-    assertThat(SyncEntityType.values()).hasSize(6);
+    assertThat(SyncEntityType.values()).hasSize(7);
     assertThat(SyncEntityType.SYMPTOM_ENTRY.pushable()).isTrue();
     assertThat(SyncEntityType.SYMPTOM_ISSUE.pushable()).isTrue();
+    assertThat(SyncEntityType.BODY_MEASUREMENT.pushable()).isTrue();
   }
 
   @Test

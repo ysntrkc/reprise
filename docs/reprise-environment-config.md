@@ -98,6 +98,7 @@ management:
     show-details: never
   health.mail.enabled: false
   metrics.tags.application: reprise
+  otlp.metrics.export.enabled: false   # defaults to true; only prod pushes
 
 logging:
   level:
@@ -308,6 +309,15 @@ spring:
     password: ${MAIL_PASSWORD:}
     properties.mail.smtp.starttls.enable: ${MAIL_STARTTLS_ENABLE:true}
     properties.mail.smtp.starttls.required: ${MAIL_STARTTLS_REQUIRED:true}
+
+management:
+  otlp.metrics.export:
+    # Off until the deploy has the Grafana Cloud secrets; deploy.yml derives the flag from the URL.
+    enabled: ${OTLP_METRICS_ENABLED:false}
+    url: ${OTLP_METRICS_URL:}
+    step: 1m
+    headers.Authorization: Basic ${OTLP_METRICS_AUTH:}
+  opentelemetry.resource-attributes.deployment.environment: prod
 
 logging:
   level:
@@ -554,6 +564,9 @@ Cleanup jobs driven by these values: [Database Schema — Cleanup Jobs](reprise-
 | `VAPID_PUBLIC_KEY` | If notifications enabled | all | base64url, 65-byte P-256 point (`app.push.public-key`) |
 | `VAPID_PRIVATE_KEY` | If notifications enabled | all | base64url, 32-byte scalar (`app.push.private-key`; secret in `.env.prod`) |
 | `VAPID_SUBJECT` | If notifications enabled | all | `https://app.reprise.fyi` (`app.push.subject`; set to `https://${REPRISE_DOMAIN}` in `deploy/compose.prod.yml`) |
+| `OTLP_METRICS_ENABLED` | No | prod | `true` pushes metrics over OTLP (`management.otlp.metrics.export.enabled`); `deploy.yml` writes `true` only while `OTLP_METRICS_URL` is set. Off in every other profile |
+| `OTLP_METRICS_URL` | If metrics enabled | prod | Grafana Cloud OTLP endpoint plus `/v1/metrics`, e.g. `https://otlp-gateway-prod-eu-west-2.grafana.net/otlp/v1/metrics` |
+| `OTLP_METRICS_AUTH` | If metrics enabled | prod | base64 of `<instance id>:<access-policy token with metrics:write>`, sent as `Authorization: Basic …` (secret in `.env.prod`) |
 | `MCP_API_BASE_URL` | MCP | — | `https://app.reprise.fyi/api/v1` (stdio accepts loopback `http`; HTTP mode also accepts a single-label internal `http` host) |
 | `MCP_PUBLIC_URL` | MCP (HTTP mode) | — | `https://app.reprise.fyi/mcp` (absolute https, no credentials/query/fragment, path not `/`) |
 | `MCP_AUTHORIZATION_SERVER` | MCP (HTTP mode) | — | `https://app.reprise.fyi` (https origin, no path; protected-resource metadata names it) |
@@ -665,6 +678,7 @@ working relay (Gmail), not a requirement:
 | `REPRISE_DOMAIN` | `app.reprise.fyi` | read by `web/Caddyfile` to request and renew the certificate; also names the OAuth issuer and the MCP resource |
 | `REPRISE_LEGACY_DOMAIN` | `legacy.example.com`, or empty | a hostname the app moved away from, still serving the same app so installed PWAs can push their outbox; empty serves `REPRISE_DOMAIN` alone |
 | `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` | generated P-256 key pair (base64url) or empty | optional; blank disables Web Push reminders (`403 FEATURE_DISABLED` on the push routes). `deploy/compose.prod.yml` derives `VAPID_SUBJECT: https://${REPRISE_DOMAIN}` |
+| `OTLP_METRICS_URL` / `OTLP_METRICS_AUTH` | Grafana Cloud OTLP endpoint and base64 `<instance id>:<token>`, or empty | optional; empty keeps metrics export off (`OTLP_METRICS_ENABLED=false`) |
 | `APP_FEATURES_MCP_WRITE_TOOLS` | `"true"` | the operator's switch for every token write; set to `"false"` and merge to turn it off |
 
 **Two variables the `api` container needs are deliberately not in that file.**

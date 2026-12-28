@@ -371,6 +371,24 @@ class SchemaMigrationIT extends AbstractIntegrationTest {
   }
 
   @Test
+  void should_indexTheMeasurementChangeFeed_when_migrationV35Applied() {
+    // given / when: V35 enrols body_measurements in the change feed, which walks
+    // (user_id, updated_at) like idx_sessions_sync. Unfiltered, so tombstones are served too.
+    List<String> indexes =
+        jdbc.queryForList(
+            "SELECT indexdef FROM pg_indexes WHERE indexname = 'idx_measurements_sync'",
+            String.class);
+
+    // then
+    assertThat(indexes)
+        .singleElement()
+        .asString()
+        .contains("body_measurements")
+        .contains("(user_id, updated_at)")
+        .doesNotContain("WHERE");
+  }
+
+  @Test
   void should_applyCleanly_when_migrationsRunAgainstAFreshDatabase() {
     // given / when: every migration succeeded, none pending or failed
     Integer failed =
@@ -381,7 +399,7 @@ class SchemaMigrationIT extends AbstractIntegrationTest {
 
     // then: the literal count catches a migration that did not run or ran twice.
     assertThat(failed).isZero();
-    assertThat(applied).isEqualTo(34);
+    assertThat(applied).isEqualTo(35);
   }
 
   @Test
@@ -495,7 +513,12 @@ class SchemaMigrationIT extends AbstractIntegrationTest {
     // then
     assertThat(tables)
         .containsExactlyInAnyOrder(
-            "routines", "workout_sessions", "places", "symptom_entries", "symptom_issues");
+            "routines",
+            "workout_sessions",
+            "places",
+            "symptom_entries",
+            "symptom_issues",
+            "body_measurements");
   }
 
   @Test
@@ -512,7 +535,12 @@ class SchemaMigrationIT extends AbstractIntegrationTest {
     // then
     assertThat(tables)
         .containsExactlyInAnyOrder(
-            "routines", "workout_sessions", "places", "symptom_entries", "symptom_issues");
+            "routines",
+            "workout_sessions",
+            "places",
+            "symptom_entries",
+            "symptom_issues",
+            "body_measurements");
   }
 
   @Test
@@ -529,7 +557,12 @@ class SchemaMigrationIT extends AbstractIntegrationTest {
     // then
     assertThat(tables)
         .containsExactlyInAnyOrder(
-            "routines", "workout_sessions", "places", "symptom_entries", "symptom_issues");
+            "routines",
+            "workout_sessions",
+            "places",
+            "symptom_entries",
+            "symptom_issues",
+            "body_measurements");
   }
 
   @Test

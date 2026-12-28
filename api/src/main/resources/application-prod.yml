@@ -106,6 +106,21 @@ spring:
             enable: ${MAIL_STARTTLS_ENABLE:true}
             required: ${MAIL_STARTTLS_REQUIRED:true}
 
+management:
+  otlp:
+    metrics:
+      export:
+        # Off until the deploy has the Grafana Cloud secrets, so a deploy without them starts
+        # rather than failing on an unresolved URL; deploy.yml derives the flag from the secret.
+        enabled: ${OTLP_METRICS_ENABLED:false}
+        url: ${OTLP_METRICS_URL:}
+        step: 1m
+        headers:
+          Authorization: Basic ${OTLP_METRICS_AUTH:}
+  opentelemetry:
+    resource-attributes:
+      deployment.environment: prod
+
 logging:
   level:
     root: INFO

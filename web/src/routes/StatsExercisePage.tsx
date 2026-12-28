@@ -6,6 +6,8 @@ import RangeControl from '../components/stats/RangeControl'
 import RecordList from '../components/stats/RecordList'
 import { StaleNotice, StatsFallback, UnsyncedNotice } from '../components/stats/StatsNotices'
 import { TOUCH_MIN_CLASS } from '../components/ui/touch'
+import StrengthAfterBreakCard from '../features/recovery/StrengthAfterBreakCard'
+import { useStrengthAfterBreak } from '../features/recovery/useStrengthAfterBreak'
 import { todayIn } from '../features/stats/dates'
 import { METRIC_LABELS, offeredMetrics, resolveMetric, writeMetric } from '../features/stats/metrics'
 import { useExerciseRecords, useProgression } from '../features/stats/queries'
@@ -175,6 +177,7 @@ export default function StatsExercisePage() {
   const records = useExerciseRecords(id)
   const recordsState = useStatsView(records)
   const unsynced = useUnsyncedSessions()
+  const afterBreak = useStrengthAfterBreak(id)
   const retryRecords = () => void records.refetch()
 
   if (id === null) return <InvalidExercise />
@@ -184,6 +187,7 @@ export default function StatsExercisePage() {
     <main className="px-5 py-4">
       <ExerciseHeader name={name} />
       <UnsyncedNotice count={unsynced} />
+      <StrengthAfterBreakCard estimate={afterBreak} />
       {recordsState.kind !== 'ready' ? (
         <StatsFallback state={recordsState} onRetry={retryRecords} />
       ) : recordsState.data.length === 0 ? (

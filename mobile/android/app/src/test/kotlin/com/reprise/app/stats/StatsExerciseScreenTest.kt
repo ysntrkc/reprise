@@ -19,6 +19,7 @@ import com.reprise.core.api.model.ProgressionPoint
 import com.reprise.core.api.model.ProgressionResponse
 import com.reprise.core.api.model.ProgressionResponse.Metric
 import com.reprise.core.api.model.Trend
+import com.reprise.core.recovery.StrengthAfterBreak
 import com.reprise.core.stats.StatsRange
 import com.reprise.core.stats.StatsView
 import com.reprise.core.units.WeightUnit
@@ -42,10 +43,12 @@ class StatsExerciseScreenTest {
     private fun show(
         state: StatsExerciseState,
         unsynced: Int = 0,
+        afterBreak: StrengthAfterBreak = StrengthAfterBreak.None,
     ) = compose.setContent {
         StatsExerciseScreen(
             state = state,
             unsynced = unsynced,
+            afterBreak = afterBreak,
             unit = WeightUnit.KG,
             onBack = {},
             onRetry = {},
@@ -174,6 +177,19 @@ class StatsExerciseScreenTest {
         // Then
         compose.awaitText("No stats for this exercise.")
         compose.onNodeWithText("Sessions").assertDoesNotExist()
+    }
+
+    @Test
+    fun should_keepTheTimeOffCard_when_theServerCannotBeReached() {
+        // Given / When: the card reads the mirror, so it stays without records.
+        show(
+            StatsExerciseState(records = StatsView.NeedsConnection),
+            afterBreak = StrengthAfterBreak.LongBreak(199, "2026-06-02"),
+        )
+
+        // Then
+        compose.awaitText("Stats need a connection.")
+        compose.onNodeWithText("Long break").assertExists()
     }
 
     private fun <T : Any> ready(value: T) = StatsView.Ready(value, false, null, false)

@@ -89,6 +89,7 @@ class BooleanPropertyGuard {
           "server.compression.enabled",
           "management.endpoint.health.probes.enabled",
           "management.health.mail.enabled",
+          "management.otlp.metrics.export.enabled",
           "springdoc.api-docs.enabled",
           "springdoc.swagger-ui.enabled",
           "app.catalog.seed-on-startup",
