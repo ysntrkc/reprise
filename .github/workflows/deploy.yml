@@ -1,4 +1,7 @@
 name: Deploy
+# Storage cleanup reads the deployed commit from this title (.github/scripts/prune-images.sh). The
+# run's own head_sha is main's tip when the run started, not always the commit it deploys.
+run-name: Deploy ${{ github.event.workflow_run.head_sha || github.sha }}
 
 # Triggered by CI finishing, not by the push itself: a deploy pulls images that CI's own
 # `build` job publishes, and that job runs after `lint` and `test` and finishes minutes after
