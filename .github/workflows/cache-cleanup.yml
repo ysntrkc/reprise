@@ -17,10 +17,15 @@ on:
   schedule:
     - cron: '41 4 * * 1'
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Only list the image versions a real run would delete. Skips the cache pass.
+        type: boolean
+        default: false
 
 permissions:
   contents: read
-  # Deleting Actions caches and artifacts.
+  # Deleting Actions caches and artifacts, and reading which commit was last deployed.
   actions: write
   # Deleting superseded container image versions, in the job at the bottom.
   packages: write
@@ -51,6 +56,7 @@ env:
 
 jobs:
   prune:
+    if: ${{ !inputs.dry_run }}
     runs-on: ubuntu-latest
     steps:
       # Two passes, in this order, because they answer different questions. The first asks
@@ -107,29 +113,32 @@ jobs:
           done < <(fetch | jq -r '.[] | "\(.id)\t\(.sizeInBytes)\t\(.ref)\t\(.key)"')
           echo "done; approximate total now ${total} bytes"
 
-  # Every commit that lands on main publishes four image versions and deletes none, so this
+  # Every commit that lands on main publishes a version of each image and deletes none, so this
   # grows forever on its own. It had reached 33 api versions and 14 web ones — several gigabytes
   # of a private registry — before anybody looked. Packages are metered separately from Actions
   # storage, so this was not what broke the builds; it is the same shape of problem one tab over,
   # and left alone it becomes the next outage rather than the last one.
   #
-  # `min-versions-to-keep` is the whole safety story: `latest` and the running deployment are
-  # always among the newest, and five is a rollback window of roughly the last five releases.
-  # The action is GitHub's own and pinned to a release, for the reason the Trivy pin in ci.yml
-  # gives.
+  # A script rather than actions/delete-package-versions, which can only count: five versions are
+  # kept as a rollback window, but a merge that skips the deploy publishes images too, so the
+  # running version can be older than those five. The script reads which commit is deployed and
+  # keeps it, and deletes nothing when it cannot tell.
+  #
+  # Each package must list this repository with the Admin role under "Manage Actions access"
+  # (docs/reprise-cicd.md): with Write it can publish but every delete answers "Package not found".
   packages:
     runs-on: ubuntu-latest
     strategy:
-      # One image's pruning failing should not hide the other's result.
+      # One image's pruning failing should not hide the others' results.
       fail-fast: false
       matrix:
-        image: [api, web]
+        image: [api, web, mcp]
     steps:
-      - uses: actions/delete-package-versions@v5
-        with:
-          owner: ${{ github.repository_owner }}
-          package-name: reprise/${{ matrix.image }}
-          package-type: container
-          # Tagged and untagged versions alike are pruned oldest first (the action's default);
-          # what protects `latest` and the running deployment is this count alone.
-          min-versions-to-keep: 5
+      - uses: actions/checkout@v7
+      - run: .github/scripts/prune-images.sh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          IMAGE: ${{ matrix.image }}
+          KEEP: '5'
+          DRY_RUN: ${{ inputs.dry_run || false }}

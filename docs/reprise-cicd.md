@@ -275,7 +275,18 @@ Three rules keep storage bounded:
 > [!WARNING]
 > Because `scan` deletes the `api-image` artifact immediately after inspection to conserve storage, retrying a failed `scan` job requires re-running the entire workflow (or re-running `build`), not `scan` alone. Retrying `scan` alone will fail with a missing artifact error.
 
-`.github/workflows/cache-cleanup.yml` runs weekly to trim caches to an 8 GB budget (LRU first), drop caches older than 2 days on non-main branches, and prune old container image versions.
+`.github/workflows/cache-cleanup.yml` runs weekly to trim caches to an 8 GB budget (LRU first), drop caches older than 2 days on non-main branches, and prune old `api`, `web` and `mcp` image versions.
+
+`.github/scripts/prune-images.sh` does the image pass. It keeps the newest five versions, `latest`,
+the last successfully deployed version and any version a later, failed deploy may have started. The
+deployed version needs its own rule because every push to `main` publishes images, while a merge of
+documents or of the Android app alone skips the deploy, so the running version can be older than the
+newest five. The script takes the deployed commit from the Deploy run titles, and deletes nothing if
+it cannot find that commit or its image. A manual run with `dry_run` only lists the
+image versions a real run would delete, and skips the cache pass.
+
+Each of the three packages must give this repository the **Admin** role (Package settings → Manage
+Actions access). Write is enough to publish, but a delete then fails with "Package not found".
 
 
 ### Path filters and Actions minutes

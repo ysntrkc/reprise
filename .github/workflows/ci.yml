@@ -93,6 +93,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      # Here because a change under .github/ always runs this job, and it takes a second.
+      - run: .github/scripts/prune-images.test.sh
       - uses: actions/setup-java@v5
         with:
           distribution: temurin

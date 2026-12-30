@@ -34,6 +34,7 @@ reprise/
 ├── deploy/compose.prod.yml     # production stack
 ├── web/Caddyfile               # edge configuration
 ├── .github/workflows/          # CI/CD — see reprise-cicd.md
+├── .github/scripts/            # image pruning for the cleanup workflow, and its test
 ├── mobile/android/             # Android app (Gradle, outside the Maven reactor)
 ├── contract/                   # shared rule cases that web and Android test against
 ├── .env.example
