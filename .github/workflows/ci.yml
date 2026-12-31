@@ -7,11 +7,13 @@ on:
 
 concurrency:
   group: ci-${{ github.ref }}
-  # A new push to a pull request abandons the run it replaces. On main nothing is cancelled: Deploy
-  # diffs only the one merge it was triggered by, so a merge of documents that cancelled the run
-  # before it would leave that commit's change undeployed, and an Android tag needs a successful
-  # run on exactly the commit it points at.
+  # A new push to a pull request abandons the run it replaces. On main every run waits its turn and
+  # none is cancelled, running or waiting (`queue: single` would drop the waiting one): Deploy diffs
+  # only the one merge it was triggered by, so a merge of documents that cancelled the run before it
+  # would leave that commit's change undeployed, and an Android tag needs a successful run on exactly
+  # the commit it points at. GitHub refuses `max` together with cancelling, hence the two expressions.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  queue: ${{ github.event_name == 'pull_request' && 'single' || 'max' }}
 
 env:
   JAVA_VERSION: '25'

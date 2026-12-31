@@ -155,11 +155,11 @@ another carries `!cancelled()` in its `if:`, so an upstream job *skipped* for la
 not skip it too; an upstream *failure* still does.
 
 `concurrency` is keyed on the ref. A second push to a pull request cancels the run it replaces; a push to
-`main` waits for the run before it instead. Cancelling there loses work: `deploy` diffs only the merge
-that triggered it, so a merge of documents that cancelled the run before it would leave that commit's
-change undeployed, and an Android tag needs a successful run on exactly the commit it points at. `deploy`
-sets `queue: max` for the same reason, so every waiting deploy runs in order rather than being replaced
-by a newer one. (`actionlint` up to 1.7.12 does not know that key and reports it.)
+`main` waits its turn behind every run before it (`queue: max`). Cancelling there loses work: `deploy` diffs
+only the merge that triggered it, so a merge of documents that cancelled the run before it would leave that
+commit's change undeployed, and an Android tag needs a successful run on exactly the commit it points at.
+`deploy` sets `queue: max` for the same reason, so every waiting deploy runs in order rather than being
+replaced by a newer one. (`actionlint` up to 1.7.12 does not know `queue` and reports it.)
 
 Every job in every workflow has a `timeout-minutes`, about twice its slowest normal run or more, because
 GitHub's default lets a hung step hold a runner for six hours.
