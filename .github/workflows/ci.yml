@@ -7,7 +7,11 @@ on:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # A new push to a pull request abandons the run it replaces. On main nothing is cancelled: Deploy
+  # diffs only the one merge it was triggered by, so a merge of documents that cancelled the run
+  # before it would leave that commit's change undeployed, and an Android tag needs a successful
+  # run on exactly the commit it points at.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   JAVA_VERSION: '25'
@@ -17,6 +21,8 @@ env:
 permissions:
   contents: read
 
+# Every job has a `timeout-minutes` of about twice its slowest normal run or more. Without one, a
+# hung step holds its runner for GitHub's default of six hours.
 jobs:
   # Which parts of the tree a pull request changes, so the jobs below can skip what it cannot
   # affect. Pull requests only: on main every job but `build` and `scan` is skipped outright (see
@@ -47,6 +53,7 @@ jobs:
   changes:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     outputs:
       api: ${{ steps.diff.outputs.api }}
       web: ${{ steps.diff.outputs.web }}
@@ -91,11 +98,12 @@ jobs:
     needs: changes
     if: github.event_name == 'pull_request' && !cancelled() && needs.changes.outputs.api != 'false'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       # Here because a change under .github/ always runs this job, and it takes a second.
       - run: .github/scripts/prune-images.test.sh
-      - uses: actions/setup-java@v5
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: ${{ env.JAVA_VERSION }}
@@ -106,9 +114,10 @@ jobs:
     needs: changes
     if: github.event_name == 'pull_request' && !cancelled() && needs.changes.outputs.api != 'false'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-java@v5
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: ${{ env.JAVA_VERSION }}
@@ -128,12 +137,13 @@ jobs:
     needs: changes
     if: github.event_name == 'pull_request' && !cancelled() && needs.changes.outputs.web != 'false'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: web
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
           node-version: '24'
           cache: npm
@@ -154,12 +164,13 @@ jobs:
       !cancelled() &&
       (github.event_name == 'push' || needs.changes.outputs.mcp != 'false')
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     defaults:
       run:
         working-directory: mcp
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
           node-version: '24'
           cache: npm
@@ -176,24 +187,38 @@ jobs:
   # reaches only the release workflow. Not a required check until 55a merges.
   #
   # Robolectric downloads one `android-all-instrumented` jar (140-240 MB) per SDK level the tests
-  # run on, from Maven Central into ~/.m2, which `setup-gradle` does not cache. A download that
+  # run on, from Maven Central into ~/.m2, which no setup action caches. A download that
   # failed twice on one pull request (`MavenArtifactFetcher`, an IOException) failed the whole job
   # for something the code did not do, so those jars are cached here and warmed on main by
-  # `warm-caches`, the only place a key can be saved that pull requests read.
+  # `warm-caches`, the only place a key can be saved that pull requests read. The Gradle
+  # dependencies and the wrapper distribution are cached by setup-java and warmed the same way.
   android:
     needs: changes
     if: github.event_name == 'pull_request' && !cancelled() && needs.changes.outputs.android != 'false'
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     defaults:
       run:
         working-directory: mobile/android
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-java@v5
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
+          cache: gradle
+          # Downloaded dependencies only; the wrapper distribution has a cache of its own.
+          cache-path: ~/.gradle/caches/modules-2
+          cache-dependency-path: |
+            mobile/android/**/*.gradle.kts
+            mobile/android/gradle.properties
+            mobile/android/gradle/libs.versions.toml
+            mobile/android/gradle/wrapper/gradle-wrapper.properties
+      # Checks the wrapper jar and writes the job summary. Its own cache stays off: it saves only from
+      # main, where this job never runs, so it never had anything to restore.
       - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: external
       # The key is read from the tree (scripts/robolectric-cache-inputs.sh), not typed here, so it
       # moves with the Robolectric version and the SDK levels and cannot be forgotten: a new
       # version or level is a new key, the old entry ages out, and the first run on the new key
@@ -206,6 +231,14 @@ jobs:
           path: ~/.m2/repository/org/robolectric
           key: ${{ steps.robolectric.outputs.key }}
       - run: ./gradlew check koverVerify assembleRelease
+      # The log names a failed test and its line, not the message or the output.
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        continue-on-error: true
+        with:
+          name: android-test-reports
+          path: mobile/android/*/build/reports/tests/
+          retention-days: 3
       - run: scripts/check-api-models-current.sh
 
   # The offline journey (docs/reprise-testing-strategy.md:337): a routine created with no network
@@ -213,9 +246,25 @@ jobs:
   # returns and be visible from a second browser context. It needs a real Postgres, a real API on
   # the dev profile, and an account seeded through the real registration endpoint — nothing here is
   # mocked, because the round trip through the server is the assertion that matters.
-  e2e:
+  #
+  # One job per engine, each with its own database and API, since a run takes ten minutes on
+  # Chromium and nearly seven on WebKit. The required check is the `e2e` job below, not these: a
+  # matrix job reports one check per entry, under names the ruleset does not know.
+  e2e-browser:
+    name: e2e (${{ matrix.project }})
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     needs: [changes, test, web]
+    strategy:
+      # One engine failing should not hide the other's result.
+      fail-fast: false
+      matrix:
+        # The projects of web/playwright.config.ts. WebKit is the iPhone profile (spec 2026-10-17 R3).
+        include:
+          - project: chromium
+            browser: chromium
+          - project: webkit-iphone
+            browser: webkit
     # Runs when either side of the journey changed. `!cancelled()` because on a web-only change
     # `test` is skipped, and without it that skip would skip this job too.
     if: >-
@@ -246,12 +295,12 @@ jobs:
           --health-retries 10
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-java@v5
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: ${{ env.JAVA_VERSION }}
           cache: maven
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
           node-version: '24'
           cache: npm
@@ -272,11 +321,9 @@ jobs:
           # retried, which is exactly what makes a flaky test unactionable. Raised here rather than
           # by weakening the test or the retries: the limit is production behaviour worth keeping,
           # and it is a rate limit against guessing, not against this runner's own account.
-          # 300, not 100, since the suite runs twice (Chromium and WebKit iPhone, spec 2026-10-17 R3).
           APP_AUTH_CLIENT_ATTEMPTS: '300'
           # `app.auth.account-attempts` (20 per fifteen minutes per email) runs out the same way:
-          # every spec signs the one e2e account in, so each project alone sits near 20 before
-          # retries.
+          # every spec signs the one e2e account in, so one project sits near 20 before retries.
           APP_AUTH_ACCOUNT_ATTEMPTS: '300'
         run: |
           nohup ./mvnw -B -pl api spring-boot:run -Dspring-boot.run.profiles=dev > api.log 2>&1 &
@@ -291,43 +338,57 @@ jobs:
           cat api.log
           exit 1
       - run: npm ci
-      # Both projects in this one job: one API, one database, one build, and the required check's
-      # name unchanged. WebKit is the iPhone profile (spec 2026-10-17 R3).
-      - run: npx playwright install --with-deps chromium webkit
-      - name: Run the e2e journeys on Chromium and WebKit iPhone
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Run the e2e journeys
         env:
           E2E_API_BASE_URL: http://localhost:8080/api/v1
-        run: npm run test:e2e
+        run: npm run test:e2e -- --project=${{ matrix.project }}
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.project }}
           path: web/playwright-report/
           retention-days: 7
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: api-log
+          name: api-log-${{ matrix.project }}
           path: api.log
           retention-days: 7
+
+  # The required check for both engines. `always()`, not `!cancelled()`: a skipped job reports
+  # success, so this one must run and fail when an engine failed or was cancelled. Skipped engines
+  # pass, as the diff can leave them nothing to test and `test` and `web` are required themselves.
+  e2e:
+    needs: e2e-browser
+    if: always() && github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          RESULT: ${{ needs.e2e-browser.result }}
+        run: |
+          echo "e2e on both engines: ${RESULT}"
+          [ "${RESULT}" = success ] || [ "${RESULT}" = skipped ]
 
   # Pull requests restore the Maven and web npm caches main saved, and with lint, test and web no
   # longer running on main, nothing there would save a new key after a POM or lockfile change, or
   # after an eviction — every later pull request would start cold. Same setup inputs as those jobs,
   # so the same keys; the slow command runs only on a miss (the setup actions save on a miss, after
   # a successful job). mcp's npm cache is already saved by the `mcp` job on main.
-  # The Robolectric jars `android` restores are saved here too. No setup action does that one: the
-  # step is `actions/cache` itself, and the slow command is the narrowest Gradle run that makes
-  # Robolectric fetch every SDK level, run only on a miss.
+  # The Gradle dependencies and the Robolectric jars `android` restores are saved here too. No setup
+  # action does the jars: that step is `actions/cache` itself, and its slow command is the narrowest
+  # Gradle run that makes Robolectric fetch every SDK level.
   # `continue-on-error`, because a cache warm-up must never stop a deploy.
   warm-caches:
     if: github.event_name == 'push'
     continue-on-error: true
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - id: java
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: ${{ env.JAVA_VERSION }}
@@ -337,7 +398,7 @@ jobs:
       - if: steps.java.outputs.cache-hit != 'true'
         run: ./mvnw -B -pl api -am dependency:go-offline spotless:check checkstyle:check
       - id: node
-        uses: actions/setup-node@v5
+        uses: actions/setup-node@v7
         with:
           node-version: '24'
           cache: npm
@@ -345,9 +406,9 @@ jobs:
       - if: steps.node.outputs.cache-hit != 'true'
         working-directory: web
         run: npm ci
-      # Same key as `android`'s, from the same script. The classes are the tests that override the
-      # SDK level; every other test runs on the default level, so these reach all of them. Last in
-      # the job, because the second setup-java below replaces the JDK the steps above used.
+      # Same keys as `android`'s: the Robolectric one from the same script, the Gradle one from the
+      # same setup-java inputs. Last in the job, because the second setup-java replaces the JDK the
+      # steps above used.
       - id: robolectric
         run: mobile/android/scripts/robolectric-cache-inputs.sh | tee -a "${GITHUB_OUTPUT}"
       - id: robolectric-cache
@@ -355,12 +416,22 @@ jobs:
         with:
           path: ~/.m2/repository/org/robolectric
           key: ${{ steps.robolectric.outputs.key }}
-      - if: steps.robolectric-cache.outputs.cache-hit != 'true'
-        uses: actions/setup-java@v5
+      - id: gradle
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
-      - if: steps.robolectric-cache.outputs.cache-hit != 'true'
+          cache: gradle
+          # Downloaded dependencies only; the wrapper distribution has a cache of its own.
+          cache-path: ~/.gradle/caches/modules-2
+          cache-dependency-path: |
+            mobile/android/**/*.gradle.kts
+            mobile/android/gradle.properties
+            mobile/android/gradle/libs.versions.toml
+            mobile/android/gradle/wrapper/gradle-wrapper.properties
+      # The classes are the tests that override the SDK level; every other test runs on the default
+      # level, so these reach all of them. They also fetch what the unit tests compile and run with.
+      - if: steps.robolectric-cache.outputs.cache-hit != 'true' || steps.gradle.outputs.cache-hit != 'true'
         working-directory: mobile/android
         env:
           CLASSES: ${{ steps.robolectric.outputs.classes }}
@@ -368,16 +439,21 @@ jobs:
           args=()
           for class in ${CLASSES}; do args+=(--tests "${class}"); done
           ./gradlew --no-daemon :app:testDebugUnitTest "${args[@]}"
+      # The rest of what `android` downloads: ktlint, Android Lint, Kover's reporter and R8.
+      - if: steps.gradle.outputs.cache-hit != 'true'
+        working-directory: mobile/android
+        run: ./gradlew --no-daemon spotlessCheck lint :core:koverVerify assembleRelease
 
   integration:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     needs: [changes, test]
     if: >-
       github.event_name == 'pull_request' && !cancelled() &&
       needs.changes.outputs.api != 'false' && needs.test.result == 'success'
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-java@v5
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: ${{ env.JAVA_VERSION }}
@@ -392,6 +468,7 @@ jobs:
 
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     needs: [changes, lint, test]
     # Always on main, where deploy pulls this commit's images. On a pull request, whenever any
     # image's inputs changed. `!cancelled()` because `lint` and `test` are skipped on main and on
@@ -551,6 +628,7 @@ jobs:
 
   scan:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     needs: [changes, build]
     # Always on main, which deploys exactly the bytes scanned here. On a pull request only when
     # the api image's inputs changed: a CVE disclosed against an unchanged image is still caught

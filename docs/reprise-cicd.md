@@ -48,7 +48,7 @@ flowchart TD
         mcp["mcp (tsc, eslint, vitest, build) *"]
         android["android (gradle check, Kover, release build, API-model check)"]
         integration["integration (Testcontainers IT) *"]
-        e2e["e2e (Playwright, Chromium + WebKit iPhone) *"]
+        e2e["e2e (Playwright, one job each for Chromium and WebKit iPhone) *"]
         build_pr["build (docker images: api, web, mcp) *"]
         scan_pr["scan (Trivy api image scan) *"]
 
@@ -68,7 +68,7 @@ flowchart TD
     subgraph MAIN["Push to main"]
         direction TB
         mcp_main["mcp (save npm cache) *"]
-        warm["warm-caches (Maven, web npm & Robolectric jars)"]
+        warm["warm-caches (Maven, web npm, Gradle & Robolectric jars)"]
         build_main["build (push ghcr.io: sha & latest) *"]
         scan_main["scan (Trivy scan pushed image) *"]
 
@@ -131,9 +131,9 @@ version stale, the whole resilience design missing — and a copy that silently 
 file it describes is worse than no copy, because nothing fails when it is wrong. What follows is
 the part a reader cannot recover by opening the file: why it is shaped this way.
 
-**Eleven jobs.** `lint`, `test`, `web`, `mcp`, `e2e`, `integration`, `build` and `scan` are the
-recommended required checks; `changes` only classifies the diff and `warm-caches` only saves
-dependency caches on `main`, so neither should be. `android` can be required as well — it reports
+**Twelve jobs.** `lint`, `test`, `web`, `mcp`, `e2e`, `integration`, `build` and `scan` are the
+recommended required checks; `changes` only classifies the diff, `warm-caches` only saves
+dependency caches on `main`, and `e2e-browser` reports through `e2e`, so none of the three should be. `android` can be required as well — it reports
 success when skipped, like the others. Which checks are required is not in `ci.yml` and cannot be
 read there — it lives in the repository ruleset for `main`. Reading it takes the ruleset's own id
 (list the rulesets first); the collection endpoint returns the ruleset but not its checks:
@@ -149,11 +149,20 @@ gh api repos/{owner}/{repo}/rulesets/<id> \
 > A required status check job cannot be renamed or removed without updating the repository ruleset simultaneously. If renamed in `ci.yml` alone, every pull request will block indefinitely waiting for a check that will never report again.
 
 The dependency graph is deliberately shallow. `changes` runs first (pull requests only); `lint`,
-`test`, `web` and `mcp` then start together; `integration` waits on `test`; `e2e` waits on `test`
-**and** `web`; `build` waits on `lint` and `test`; `scan` waits on `build`. Every job that waits on
+`test`, `web` and `mcp` then start together; `integration` waits on `test`; `e2e-browser` waits on
+`test` **and** `web`, and `e2e` on it; `build` waits on `lint` and `test`; `scan` waits on `build`. Every job that waits on
 another carries `!cancelled()` in its `if:`, so an upstream job *skipped* for lack of changes does
-not skip it too; an upstream *failure* still does. `concurrency` is keyed on the ref with `cancel-in-progress`, so a
-second push to the same branch abandons the first run rather than racing it.
+not skip it too; an upstream *failure* still does.
+
+`concurrency` is keyed on the ref. A second push to a pull request cancels the run it replaces; a push to
+`main` waits for the run before it instead. Cancelling there loses work: `deploy` diffs only the merge
+that triggered it, so a merge of documents that cancelled the run before it would leave that commit's
+change undeployed, and an Android tag needs a successful run on exactly the commit it points at. `deploy`
+sets `queue: max` for the same reason, so every waiting deploy runs in order rather than being replaced
+by a newer one. (`actionlint` up to 1.7.12 does not know that key and reports it.)
+
+Every job in every workflow has a `timeout-minutes`, about twice its slowest normal run or more, because
+GitHub's default lets a hung step hold a runner for six hours.
 
 `web` is a self-contained job, not steps spliced into `lint`. It owns five web-only gates —
 `check:types-current` (which regenerates `src/api/types.ts` from the OpenAPI spec and fails on any
@@ -173,7 +182,7 @@ tree; npm 10 can still `npm ci` from it, but regenerate it with npm 11.
 `android` runs `./gradlew check koverVerify assembleRelease` and then the API-model currency check in
 `mobile/android/`, on JDK 21. Its Robolectric tests fetch one `android-all-instrumented` jar per SDK
 level from Maven Central into `~/.m2/repository/org/robolectric` (about 140–240 MB each, roughly
-500 MB for the three levels used today), a directory `setup-gradle` does not cache. A failed download
+500 MB for the three levels used today), a directory no setup action caches. A failed download
 once failed the job on two runs of one pull request with nothing wrong in the code, so the directory is
 cached with `actions/cache`, restored by `android` and saved by `warm-caches` on `main`, the only ref
 whose cache pull requests can read. The key comes from
@@ -193,11 +202,22 @@ other tests run on the default level, which those classes' own tests reach as we
 exact match, with no `restore-keys`, so a prefix hit never brings back jars no test reads. An old key is
 never refreshed and ages out by GitHub's seven-day rule or by `cache-cleanup`.
 
-`e2e` runs every Playwright journey ([Testing Strategy](reprise-testing-strategy.md)) against a real
-Postgres service and a real API on the `dev` profile, twice: on Chromium and on WebKit with an
-iPhone 15 profile, one after the other in this one job (`playwright install --with-deps chromium
-webkit`), so the required check, its path filter and the single API/database/build setup stay as
-they were (sub-project 49). Locally, WebKit needs system libraries that `install --with-deps`
+The Gradle dependencies (`~/.gradle/caches/modules-2`) and the wrapper distribution are cached by
+`setup-java`, keyed on the build scripts, the version catalogue and the wrapper properties, saved by
+`warm-caches` and restored by `android` and by the release workflow, which once failed on a plugin
+download. `setup-gradle` keeps its own cache off (`cache-provider: external`): it saves only from `main`,
+where no Gradle job runs, so it never had anything to restore. On a miss `warm-caches` also runs
+`spotlessCheck lint :core:koverVerify assembleRelease`, which adds several minutes to that one run on `main`.
+
+The unit tests are most of the job. `maxParallelForks` in `app/build.gradle.kts` runs them in one JVM per
+core but one, three at most, because Robolectric runs one test at a time in each. When the job fails it
+uploads the HTML test reports as `android-test-reports`, since the log gives only the test and its line.
+
+`e2e-browser` runs every Playwright journey ([Testing Strategy](reprise-testing-strategy.md)) against a
+real Postgres service and a real API on the `dev` profile, in two parallel jobs: Chromium, and WebKit with
+an iPhone 15 profile. Each has its own database, API and build, so neither sees the other's data. `e2e` is
+the required check over both. It runs even when they failed or were cancelled, because a skipped job
+reports success, and passes only if they succeeded or were skipped. Locally, WebKit needs system libraries that `install --with-deps`
 installs with `sudo`; without it, run the suite in `mcr.microsoft.com/playwright:v<version>-noble`
 with `--network host`. Two overrides in it are load-bearing and look
 arbitrary without their reason. `APP_CORS_ALLOWED_ORIGINS` points at `:4173`, the preview server the
@@ -330,12 +350,15 @@ anything: every condition tests `!= 'false'`, never `== 'true'`, and an empty ou
 | Pull request touches | changes | lint | test | integration | web | mcp | e2e | build | scan | Billed |
 |---|---|---|---|---|---|---|---|---|---|---|
 | `mcp/` only | run | skip | skip | skip | skip | run | skip | run | skip | ~7 min |
-| `web/` only | run | skip | skip | skip | run | skip | run | run | skip | ~19 min |
-| `api/` only | run | run | run | run | skip | skip | run | run | run | ~27 min |
+| `web/` only | run | skip | skip | skip | run | skip | run | run | skip | ~22 min |
+| `api/` only | run | run | run | run | skip | skip | run | run | run | ~30 min |
 | `docs/*.md` only | run | skip | skip | skip | skip | skip | skip | skip | skip | ~1 min |
-| `docs/openapi.json` | run | run | run | run | run | run | run | run | run | ~33 min |
-| `.github/`, `deploy/` | run | run | run | run | run | run | run | run | run | ~33 min |
-| `web/` + `mcp/` | run | skip | skip | skip | run | run | run | run | skip | ~20 min |
+| `docs/openapi.json` | run | run | run | run | run | run | run | run | run | ~36 min |
+| `.github/`, `deploy/` | run | run | run | run | run | run | run | run | run | ~36 min |
+| `web/` + `mcp/` | run | skip | skip | skip | run | run | run | run | skip | ~23 min |
+
+The repository is public, so GitHub charges nothing for these minutes on its standard runners; the
+column is what a private fork would pay. `e2e` counts both engines.
 
 `android` is not a required check, so it has no column. A `mobile/android/`-only diff runs `changes`
 and `android` and skips every column above. `android` also runs in the `docs/openapi.json` and
@@ -357,8 +380,8 @@ the only job there that saves the mcp npm cache key pull requests restore. `warm
 requests restore the Maven and web npm caches only from keys `main` saved, and with `lint`, `test`
 and `web` gone from `main` nothing else would save a new key after a POM or lockfile change, or
 after an eviction. It uses the same setup inputs as those jobs, so the same keys, and runs the slow
-command only on a cache miss. It also saves the Robolectric jar cache `android` restores
-([above](#main-workflow)), the one entry here that no setup action manages. `build` still runs because `deploy` pulls this commit's images by SHA, and
+command only on a cache miss. It also saves the Gradle and Robolectric caches `android` restores
+([above](#main-workflow)); the Robolectric one is the one entry here that no setup action manages. `build` still runs because `deploy` pulls this commit's images by SHA, and
 `scan` because it inspects those exact pushed bytes, whose `apk upgrade` layer is new on every
 build. `deploy` is unchanged: it fires when `CI` on `main` concludes `success`, and skipped jobs
 do not stop that. **If the ruleset ever allows a direct push or a bypass actor, or drops the

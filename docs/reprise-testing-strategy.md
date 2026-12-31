@@ -343,7 +343,7 @@ Lombok-generated code, DTO records, `RepriseApplication.main`.
 Running the journeys locally needs Postgres and the API on `:8080` with test-sized rate budgets and
 the preview origin allowed: start the API with `APP_AUTH_CLIENT_ATTEMPTS=300`,
 `APP_AUTH_ACCOUNT_ATTEMPTS=300` and `APP_CORS_ALLOWED_ORIGINS=http://localhost:4173`, then run
-`cd web && npm run test:e2e` (the tests use the production preview server on port 4173; the `e2e`
+`cd web && npm run test:e2e` (the tests use the production preview server on port 4173; the `e2e-browser`
 job in `.github/workflows/ci.yml` has the complete environment).
 
 Every journey runs twice, on `chromium` and on `webkit-iphone` (WebKit, `devices['iPhone 15']`). Network loss is `context.setOffline(true)`; WebKit cannot navigate under it, so reopening uses `gotoOffline` (API cut only) there, and `offline-shell.spec.ts` kills its own preview server to prove the worker serves a never-visited URL on both engines. iOS checks: `ios-touch` (synthetic TouchEvents), `ios-layout` (CDP safe-area inset on Chromium; a 393×323 auth viewport on WebKit), `ios-emulation`.
