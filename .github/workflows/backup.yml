@@ -29,6 +29,7 @@ concurrency:
 jobs:
   backup:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     # For SSH_*, MAIL_* and AGE_BACKUP_RECIPIENT, which live here beside the deploy credentials.
     environment: reprise
     permissions:
@@ -181,6 +182,7 @@ jobs:
     # scheduled run, so the test is false there and this job runs as it always did.
     if: ${{ !cancelled() && !inputs.pre_deploy }}
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     environment: reprise
     # It reads the repository for deploy/send-mail.sh and sends one mail. Nothing else.
     permissions:

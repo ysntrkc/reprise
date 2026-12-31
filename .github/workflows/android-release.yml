@@ -20,6 +20,7 @@ concurrency:
 jobs:
   release:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     environment: reprise
     defaults:
       run:
@@ -48,11 +49,24 @@ jobs:
           fi
       # The tag's own message becomes the release notes; checkout leaves the annotated tag object behind.
       - run: git fetch --force origin "refs/tags/${GITHUB_REF_NAME}:refs/tags/${GITHUB_REF_NAME}"
-      - uses: actions/setup-java@v5
+      # The Gradle cache `warm-caches` in ci.yml saves on main, with the same inputs, so a release does
+      # not depend on every plugin repository answering. Read-only: a tag's cache serves no other run.
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
+          cache: gradle
+          # Downloaded dependencies only; the wrapper distribution has a cache of its own.
+          cache-path: ~/.gradle/caches/modules-2
+          cache-dependency-path: |
+            mobile/android/**/*.gradle.kts
+            mobile/android/gradle.properties
+            mobile/android/gradle/libs.versions.toml
+            mobile/android/gradle/wrapper/gradle-wrapper.properties
+          cache-read-only: true
       - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: external
 
       - name: Version from the tag
         id: version

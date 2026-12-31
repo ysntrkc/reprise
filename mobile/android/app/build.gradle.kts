@@ -95,6 +95,9 @@ android {
 }
 
 tasks.withType<Test>().configureEach {
+    // Robolectric runs one test at a time per JVM, so the suite's length is its number of JVMs. One
+    // core is left for Gradle; the cap keeps a laptop's memory in hand (each JVM takes about 1 GB).
+    maxParallelForks = (Runtime.getRuntime().availableProcessors() - 1).coerceIn(1, 3)
     val contract = rootDir.resolve("../../contract")
     systemProperty("reprise.contract.dir", contract.absolutePath)
     inputs.file(contract.resolve("exercise-writes.json")).withPathSensitivity(PathSensitivity.RELATIVE)

@@ -58,6 +58,7 @@ jobs:
   prune:
     if: ${{ !inputs.dry_run }}
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       # Two passes, in this order, because they answer different questions. The first asks
       # whether a cache still belongs to anything: one on a ref other than main that nothing has
@@ -128,6 +129,7 @@ jobs:
   # (docs/reprise-cicd.md): with Write it can publish but every delete answers "Package not found".
   packages:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     strategy:
       # One image's pruning failing should not hide the others' results.
       fail-fast: false
